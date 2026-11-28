@@ -46,3 +46,19 @@ export const popIn: Variants = {
 export function staggerList(gap = 0.06, delay = 0): Variants {
   return { hidden: {}, show: { transition: { staggerChildren: gap, delayChildren: delay } } };
 }
+
+// One menu entrance for every teacher and public page (design reference
+// audit 5, owner 2026-11-28: "from audit only push 5"): a short fade and rise,
+// 0.25 seconds, 40 ms between items, never more than 8 steps of wait. Calm
+// motion (Still) shows everything at once. `inView` waits until the part
+// scrolls onto the screen.
+export const MENU_ENTER = { y: 12, duration: 0.25, stagger: 0.04, maxSteps: 8 } as const;
+export function menuEnter(i = 0, still = false, inView = false) {
+  if (still) return { initial: false as const };
+  const to = { opacity: 1, y: 0 };
+  return {
+    initial: { opacity: 0, y: MENU_ENTER.y },
+    ...(inView ? { whileInView: to, viewport: { once: true, amount: 0.15 } } : { animate: to }),
+    transition: { duration: MENU_ENTER.duration, ease: EASE.out, delay: Math.min(i, MENU_ENTER.maxSteps) * MENU_ENTER.stagger },
+  };
+}

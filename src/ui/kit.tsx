@@ -1,6 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Check } from '@phosphor-icons/react';
+import { motion } from 'motion/react';
 import Title from './Title';
+import { menuEnter } from './motion/presets';
+import { useReducedMotion } from './useReducedMotion';
 
 // Shared pieces in the platform's sticker style. Touch targets are at least
 // 44px tall (iPad first).
@@ -69,12 +72,12 @@ export function Panel({ children, className = '' }: { children: ReactNode; class
 // format from the teacher section").
 export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <motion.div {...menuEnter(0, useReducedMotion())} className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div className="min-w-0">
         <h1 className="title-bubble text-2xl sm:text-3xl tracking-tight"><Title text={title} /></h1>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-    </div>
+    </motion.div>
   );
 }
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';import { motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowRight, CalendarCheck, ChalkboardTeacher, ChatCircleDots, Check, Clock, Gift, Printer, ShieldCheck } from '@phosphor-icons/react';
 import { t } from '../i18n';
@@ -21,7 +21,7 @@ export default function BetaPage() {
   const reduce = useReducedMotion();
   // The Apply links hide once the beta is full or over (Design Chair, 2026-11-26).
   const open = betaOpen();
-  const enter = (i: number) => ({ initial: reduce ? false : { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: reduce ? 0 : Math.min(i, 8) * 0.05 } });
+  const enter = (i: number) => menuEnter(i, reduce);
   return (
     <>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 grid gap-10">

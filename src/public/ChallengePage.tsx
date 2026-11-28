@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';import { motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowRight, CalendarStar, Crown, PaintBrush, Scissors, Sparkle } from '@phosphor-icons/react';
 import { SPECIAL_DAYS, closeDate } from '../theme/tags';
@@ -39,7 +39,7 @@ export default function ChallengePage() {
 
         <section aria-labelledby="prizes" className="grid gap-4">
           <h2 id="prizes" className="title-bubble text-4xl"><Title text={t('challenge.prizes')} /></h2>
-          <motion.article initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+          <motion.article {...menuEnter(0, reduce)}
             className={`${card} hover-lift !bg-butter max-w-2xl`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
             <h3 className="font-display text-3xl flex items-center gap-2"><Crown weight="fill" size={32} color="var(--lemon)" aria-hidden="true" /><Title text={t('challenge.winner')} /></h3>
             <ul className="grid gap-2 pl-6 m-0 list-disc text-lg font-semibold">{[1, 2, 3].map((n) => <li key={n}>{t(`challenge.winner.${n}` as StringKey)}</li>)}</ul>

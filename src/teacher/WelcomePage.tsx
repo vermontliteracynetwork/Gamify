@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';import { motion } from 'motion/react';
 import { ArrowRight, Check, Clock, HandHeart, Sparkle } from '@phosphor-icons/react';
 import { LAUNCH_OFFER, PRICES_USD_PER_YEAR, TIERS, TRIAL, perMonthUSD } from '../config';
 import { BETA } from '../beta/spec';
@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import type { StringKey } from '../i18n/en';
 import { useSettings } from '../settings/SettingsContext';
 import { buttonClasses } from '../ui/kit';
-import { PRESS, SPRING } from '../ui/motion';
+import { PRESS } from '../ui/motion';
 import Title from '../ui/Title';
 
 // The welcome screen, shown once right after a teacher makes her account
@@ -45,7 +45,7 @@ export default function WelcomePage() {
     t('welcome.plus.live'),
   ];
   const proLines: StringKey[] = ['upgrade.pro.3', 'upgrade.pro.2', 'plans.pro.more.2', 'plans.pro.more.3'];
-  const arrive = (i: number) => (still ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { ...SPRING.soft, delay: 0.06 * i } });
+  const arrive = (i: number) => menuEnter(i, still);
   const press = still ? {} : PRESS;
 
   return (

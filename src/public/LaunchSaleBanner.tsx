@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { HandWord, PowerSticker, Sprinkle, paperCss } from '../brand/ScrapbookKit';
+import { menuEnter } from '../ui/motion';import { HandWord, PowerSticker, Sprinkle, paperCss } from '../brand/ScrapbookKit';
 import { PP } from '../brand/PaletteProposal';
 import { LAUNCH_OFFER } from '../config';
 import { t } from '../i18n';
@@ -32,7 +32,7 @@ export default function LaunchSaleBanner() {
   const off = Math.round(LAUNCH_OFFER.discount * 100);
   const days = Math.max(1, Math.ceil((Date.parse(`${LAUNCH_OFFER.endsBefore}T00:00:00-05:00`) - Date.now()) / 86_400_000));
   return (
-    <motion.section aria-labelledby="sale-title" initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+    <motion.section aria-labelledby="sale-title" {...menuEnter(0, reduce)}
       className="relative rounded-[1.75rem] border-[3.5px] border-border" style={{ boxShadow: `0 8px 0 ${INK}` }}>
       <span aria-hidden="true" className="absolute inset-0 rounded-[1.5rem] overflow-hidden" style={paperCss('gingham-pink', 3)} />
       <div className="relative grid gap-6 px-5 py-7 sm:px-8 sm:py-9 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto] items-center">

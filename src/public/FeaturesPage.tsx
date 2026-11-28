@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { menuEnter } from '../ui/motion';import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Broadcast, CaretDown, GameController, House, Infinity as InfinityIcon, SquaresFour, UsersThree, ChalkboardTeacher, ChartBar, Check, FileText, Leaf, Lock, PaintBrush, SortAscending, SpeakerHigh, Star, TextAa, X, type Icon } from '@phosphor-icons/react';
 import type { PlayMode } from '../data/types';
@@ -49,7 +49,7 @@ const MORE: { key: string; items: number }[] = [
 export default function FeaturesPage() {
   useScrapbookGround(); // owner 2026-11-26: scrapbook A
   const reduce = useReducedMotion();
-  const enter = { initial: reduce ? false : { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.15 } } as const;
+  const enter = menuEnter(0, reduce, true);
   return (
     <div>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-4 grid gap-20 sm:gap-24">

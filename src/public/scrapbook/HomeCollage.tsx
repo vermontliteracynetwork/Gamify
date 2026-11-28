@@ -23,26 +23,32 @@ const Stickers = lazy(() => art().then((m) => ({ default: m.CollageStickers })))
 const Tape = lazy(() => import('../../brand/ScrapbookKit').then((m) => ({ default: m.Tape })));
 
 type Geo = { colW: number; vw: number; vh: number };
-function layout({ colW, vw, vh }: Geo) {
-  const wide = vw >= 1024, phone = vw < 640;
-  // Spaced out (owner 2026-11-26: "space out the hero section (right images and stickers)"):
-  // wider gaps between covers and more room around them for the stickers.
-  // Larger cards, spaced further apart (owner 2026-11-26: "make the game cards
-  // larger and space them out").
-  const cols = wide ? 2 : 3, rows = 6 / cols, gap = phone ? 18 : wide ? 44 : 30, frac = wide ? 0.9 : 0.9, fill = wide ? 0.88 : 0.8;
+// Bigger covers and wider papers (owner, 2026-11-28: "i want the game covers
+// to be larger and the scrapbook background decor to be wider"): on laptops
+// the collage tries two across and three across and keeps whichever gives the
+// bigger covers in the screen height, with tighter gaps; the papers always
+// span the whole column, past the covers on both sides.
+function fitGrid(cols: number, colW: number, vh: number, wide: boolean, phone: boolean) {
+  const rows = 6 / cols, gap = phone ? 16 : wide ? 22 : 26, frac = wide ? 0.88 : 0.9, fill = wide ? 0.88 : 0.8;
   let gw = colW * frac;
   let cw = (gw - (cols - 1) * gap) / cols, ch = cw * 0.9;
-  let gh = rows * ch + (rows - 1) * gap, boxH = gh / fill, bw = colW;
-  // Short laptop windows (1190 x 540): fit the screen height.
-  // Fit the first screen with the stickers that hang past the edges (owner 2026-11-26: "shrink it to fit").
+  let gh = rows * ch + (rows - 1) * gap, boxH = gh / fill;
+  // Short laptop windows (1190 x 540): fit the screen height, stickers included.
   const maxH = Math.max(400, vh - 175);
   if (wide && boxH > maxH) {
     boxH = maxH; gh = boxH * fill; ch = (gh - (rows - 1) * gap) / rows; cw = ch / 0.9;
-    gw = cols * cw + (cols - 1) * gap; bw = gw / frac;
+    gw = cols * cw + (cols - 1) * gap;
   }
+  return { cols, gap, cw, ch, gw, gh, boxH };
+}
+function layout({ colW, vw, vh }: Geo) {
+  const wide = vw >= 1024, phone = vw < 640;
+  const grid = wide ? [fitGrid(2, colW, vh, wide, phone), fitGrid(3, colW, vh, wide, phone)].sort((x, y) => y.cw - x.cw)[0] : fitGrid(3, colW, vh, wide, phone);
+  // The papers span the full column, wider than the covers.
+  const bw = Math.max(colW, grid.gw / 0.86);
   // Sticker sizes follow the collage (the mockup's sizes at a 570px laptop column, a 350px phone).
   const k = phone ? Math.min(1.4, bw / 350) : Math.max(0.62, Math.min(1.05, bw / 570));
-  return { cols, gap, cw, ch, gw, gh, boxH, bw, k, phone, tablet: !wide && !phone, mat: phone ? 4 : 7 };
+  return { ...grid, bw, k, phone, tablet: !wide && !phone, mat: phone ? 4 : 7 };
 }
 
 export default function HomeCollage() {

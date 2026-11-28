@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowRight, CaretLeft, CaretRight, Crown, Megaphone, Sparkle, Ticket, type Icon, Barbell, Brain, Buildings, Eraser, HandHeart, House, RocketLaunch, ChalkboardTeacher, Heart, PaintBrush, ShieldCheck, Sliders, Stack, UsersThree } from '@phosphor-icons/react';
@@ -68,9 +68,9 @@ export default function PublicHome() {
   return (
     <ScrapbookPage strength="B">
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
-        <section className="relative grid lg:grid-cols-[46fr_54fr] gap-8 lg:gap-12 items-center lg:min-h-[calc(100svh-7rem)]">
+        <section className="relative grid lg:grid-cols-[42fr_58fr] gap-8 lg:gap-10 items-center lg:min-h-[calc(100svh-7rem)] lg:w-[min(calc(100vw-8rem),86rem)] lg:left-1/2 lg:-translate-x-1/2">
           <Suspense fallback={null}><HeroMargin /></Suspense>
-          <motion.div initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="grid gap-6 content-center">
+          <motion.div {...menuEnter(0, reduce)} className="grid gap-6 content-center">
             {/* Two lines on a laptop, as on the mockup: "Every question / becomes a game". */}
             <h1 className="hero-title title-bubble text-[2.6rem] sm:text-6xl lg:text-[3.3rem] xl:text-[3.7rem] leading-none">{heroLines().map((line, i) => <span key={i} className="sm:block sm:whitespace-nowrap">{i ? ' ' : ''}<Title text={line} /></span>)}</h1>
             <p className="text-lg sm:text-xl font-semibold leading-snug max-w-xl">{t('public.heroSub')}</p>

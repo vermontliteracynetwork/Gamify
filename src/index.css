@@ -1125,3 +1125,5 @@ html[data-motion="still"] .code-caret { animation: none; }
 .dev-dash .dash-blank { display: grid; justify-items: center; align-content: center; gap: 0.75rem; text-align: center; min-height: 12rem; padding: 2rem 1rem; max-width: none; color: var(--text-muted); }
 .dev-dash .dash-blank .dash-icon { background: var(--dash-purple-soft); color: var(--dash-purple); }
 .dev-dash .dash-blank p { color: var(--text); max-width: 32rem; }
+/* A page with its own pattern (Sprinkles on Log in, checker on Join) hides the blob ground so the pattern shows. */
+html[data-pattern] .ambient-ground { display: none; }

@@ -544,4 +544,17 @@ want in the carosel and promotional otherwise."
     (code, name, a practice question and power-ups, the gear supports, the
     flag), and a "How to Play" picture poster for pre-readers. Fixed: the kit
     said to tap a speech bubble, but Tell Gamify is the flag button.
+118. [x] **Audit 5 only** (owner 2026-11-28: "from audit only push 5"): one
+    shared menu entrance (src/ui/motion menuEnter: 0.25 s fade and rise, 40 ms
+    stagger, nothing on Still) on Pricing, Features, Research, Beta, Welcome,
+    Home, Challenge, Themes, the sale banner and every teacher page title.
+    Findings 1 to 4 are dropped.
+119. [x] **Hero collage**: larger covers, wider papers, a wider hero on big
+    screens.
+120. [x] **Cover boards match Match Three** (Game Show, Board Game, Four in a
+    Row, Bubble Pop).
+121. [x] **Sprinkles behind Log in and Sign up** (the pattern was hidden under
+    the page color and blob ground).
+122. [x] **Solid / see-through toggle** in the Theme Builder: whole circle.
+123. [ ] **Googler to main, and everything pushed to main** (owner 2026-11-28).
 

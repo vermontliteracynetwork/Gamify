@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { menuEnter } from '../ui/motion';import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowRight, Crown, Heart, MagnifyingGlass, Sparkle, Trophy } from '@phosphor-icons/react';
@@ -118,7 +118,7 @@ export function ThemeGallery({ signedIn = false }: { signedIn?: boolean }) {
           {shown.map((x, i) => {
             const fav = favorites.includes(x.theme.id);
             return (
-              <motion.li key={x.theme.id} layout={!reduce} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : Math.min(i, 8) * 0.04 }}
+              <motion.li key={x.theme.id} layout={!reduce} {...menuEnter(i, reduce)}
                 className={`${sbCard} hover-lift overflow-hidden grid gap-2 content-start pb-4`}>
                 {/* The theme's own preview is the card's picture band, edge to
                     edge (Scrapbook A); the heart sits in its top-right corner,

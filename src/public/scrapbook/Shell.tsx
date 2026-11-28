@@ -46,7 +46,12 @@ function usePatternGround(ground?: CSSProperties) {
     // On the root so it fills the whole window and the space down to the footer.
     const b = document.documentElement.style, was = b.cssText;
     Object.assign(b, ground, { backgroundAttachment: 'fixed' });
-    return () => { b.cssText = was; };
+    // The body's own color painted over the pattern (owner, 2026-11-28: "add
+    // the sprinkles background to the log in/sign up pages"), so it steps aside.
+    const body = document.body.style, bodyWas = body.background;
+    body.background = 'transparent';
+    document.documentElement.dataset.pattern = 'on';
+    return () => { b.cssText = was; body.background = bodyWas; delete document.documentElement.dataset.pattern; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }

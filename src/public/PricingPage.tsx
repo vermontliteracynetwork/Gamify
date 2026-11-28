@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { menuEnter } from '../ui/motion';import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowDown, ArrowRight, Buildings, CaretDown, House, Check } from '@phosphor-icons/react';
@@ -40,7 +40,7 @@ export default function PricingPage() {
   const tiers: Tier[] = ['free', 'plus', 'pro'];
   // "Compare every feature" glides down to the chart.
   const toChart = (e: MouseEvent) => { e.preventDefault(); document.getElementById('compare')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', '#compare'); };
-  const enter = (i: number) => ({ initial: reduce ? false : { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: reduce ? 0 : i * 0.06 } });
+  const enter = (i: number) => menuEnter(i, reduce);
 
   return (
     <ScrapbookPage strength="A">

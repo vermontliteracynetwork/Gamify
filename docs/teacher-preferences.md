@@ -518,3 +518,16 @@ line that fits, and add each new preference the same turn she says it.
   No "how often" in the Theme Builder: the system sets defaults and teachers
   switch power-ups on or off in the menus.
 - Affiliate payouts: Stripe Connect, bank transfer only is fine (owner, 2026-11-27).
+- 2026-11-28 (owner): Reference audit: build only finding 5 (one shared menu
+  entrance, src/ui/motion menuEnter); 1 to 4 are not wanted.
+- 2026-11-28 (owner): Home hero: bigger game covers and wider scrapbook papers
+  (three across on wide screens when that gives bigger covers).
+- 2026-11-28 (owner): Covers with a game board (Game Show, Board Game, Match
+  Three, Four in a Row, Bubble Pop) all use Match Three's board box: 5:4, 76%
+  of the cover height, centered on a full-bleed background.
+- 2026-11-28 (owner): Sprinkles pattern behind Log in and Sign up (patterns now
+  show over the blob ground).
+- 2026-11-28 (owner): The solid / see-through toggle fills its whole circle:
+  solid is a solid black circle, see-through is gray checks inside the black
+  ring. Apply everywhere.
+

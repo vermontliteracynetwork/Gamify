@@ -35,9 +35,12 @@ function Scatter({ icons, colors }: { icons: Icon[]; colors: string[] }) {
 // /brand Game mockups' covers wear them (owner, 2026-11-26).
 const kitPattern = (id: string) => PATTERNS.find((x) => x.id === id)!.make(false);
 
-// The box Match Three's board fills; Four in a Row's rack and Bubble Pop's
-// playfield stand exactly as tall inside it (owner, 2026-11-25: "the same
-// size as the match three (hight)").
+// The box Match Three's board fills. Game Show, Board Game, Four in a Row and
+// Bubble Pop fill the very same box (owner, 2026-11-28: "set a default aspect
+// ratio for games that have a specific game board ... the gameboard and
+// background size to be the same ... use the match three sizing for all"):
+// every board is 5:4 and 76% of the cover's height, centered on a full-bleed
+// background.
 // Every board sits the same height in its cover, whatever the card's shape
 // (owner, 2026-11-26: "fix the sizing of the cover images").
 const BOARD_BOX = 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[76%] max-w-[92%] aspect-[5/4]';
@@ -56,21 +59,23 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
             <rect x="0" y="84" width="160" height="16" fill="#fabe37" stroke="#1d1a33" strokeWidth="1.4" />
             <path d="M0 0 H22 C18 30 22 60 16 92 H0 Z M160 0 H138 C142 30 138 60 144 92 H160 Z" fill="#f055a5" stroke="#1d1a33" strokeWidth="1.4" />
             <path d={`M0 0 H160 V7 ${Array.from({ length: 16 }, (_, i) => `Q${155 - i * 10} 13 ${150 - i * 10} 7`).join(' ')} Z`} fill="#f055a5" stroke="#1d1a33" strokeWidth="1.4" />
-            <rect x="36" y="18" width="88" height="62" rx="6" fill="#6a45f0" stroke="#1d1a33" strokeWidth="1.6" />
-            {Array.from({ length: 14 }, (_, i) => <circle key={i} cx={42 + i * 5.8} cy="21.5" r="1.2" fill={i % 2 ? '#fffaf0' : '#fabe37'} />)}
-            {Array.from({ length: 14 }, (_, i) => <circle key={`b${i}`} cx={42 + i * 5.8} cy="76.5" r="1.2" fill={i % 2 ? '#fabe37' : '#fffaf0'} />)}
+          </svg>
+          <div className={BOARD_BOX}><svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 80">
+            <rect x="1" y="1" width="98" height="78" rx="7" fill="#6a45f0" stroke="#1d1a33" strokeWidth="1.8" />
+            {Array.from({ length: 15 }, (_, i) => <circle key={i} cx={8 + i * 6} cy="5.5" r="1.3" fill={i % 2 ? '#fffaf0' : '#fabe37'} />)}
+            {Array.from({ length: 15 }, (_, i) => <circle key={`b${i}`} cx={8 + i * 6} cy="74.5" r="1.3" fill={i % 2 ? '#fabe37' : '#fffaf0'} />)}
             {Array.from({ length: 6 }, (_, i) => {
-              const x = 42 + (i % 3) * 26.5, y = 26 + Math.floor(i / 3) * 24.5;
+              const x = 8 + (i % 3) * 29, y = 11 + Math.floor(i / 3) * 30;
               const won = ['', '#ddd6ff', '', '', '#ffd3e6', ''][i];
               return (
                 <g key={i}>
-                  <rect x={x} y={y} width="23" height="21" rx="2.5" fill={won || '#fff1b8'} stroke="#1d1a33" strokeWidth="1.1" />
-                  {won ? <text x={x + 11.5} y={y + 14} textAnchor="middle" fontSize="8" fontWeight="900" fill="#1d1a33">+30</text>
-                    : <path d={`M${x + 11.5} ${y + 4.5} Q${x + 12.5} ${y + 9.5} ${x + 17} ${y + 10.5} Q${x + 12.5} ${y + 11.5} ${x + 11.5} ${y + 16.5} Q${x + 10.5} ${y + 11.5} ${x + 6} ${y + 10.5} Q${x + 10.5} ${y + 9.5} ${x + 11.5} ${y + 4.5} Z`} fill="#fabe37" stroke="#1d1a33" strokeWidth="0.8" />}
+                  <rect x={x} y={y} width="26" height="27" rx="3" fill={won || '#fff1b8'} stroke="#1d1a33" strokeWidth="1.2" />
+                  {won ? <text x={x + 13} y={y + 17.5} textAnchor="middle" fontSize="9" fontWeight="900" fill="#1d1a33">+30</text>
+                    : <path d={`M${x + 13} ${y + 6} Q${x + 14.2} ${y + 12.3} ${x + 19.5} ${y + 13.5} Q${x + 14.2} ${y + 14.7} ${x + 13} ${y + 21} Q${x + 11.8} ${y + 14.7} ${x + 6.5} ${y + 13.5} Q${x + 11.8} ${y + 12.3} ${x + 13} ${y + 6} Z`} fill="#fabe37" stroke="#1d1a33" strokeWidth="0.9" />}
                 </g>
               );
             })}
-          </svg>
+          </svg></div>
         </div>
       );
     case 'match-three':
@@ -100,17 +105,15 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
       return (
         <div className={base} style={{ backgroundColor: '#f6f0e4', ...kitPattern('squiggle-pastel'), backgroundPosition: 'center', backgroundSize: '45% auto' }} aria-hidden="true">
           {/* The rack stands as tall as Match Three's board (owner, 2026-11-25). */}
-          <div className={BOARD_BOX}><svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="18 22 64 75" preserveAspectRatio="xMidYMid meet">
-            <rect x="24" y="96" width="5" height="4" fill="#2f7fc4" stroke="#1d1a33" strokeWidth="0.8" /><rect x="71" y="96" width="5" height="4" fill="#2f7fc4" stroke="#1d1a33" strokeWidth="0.8" />
-            <rect x="18" y="22" width="64" height="75" rx="5" fill="#4ba3e8" stroke="#1d1a33" strokeWidth="1.6" />
+          <div className={BOARD_BOX}><svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 80">
+            <rect x="1" y="1" width="98" height="78" rx="7" fill="#4ba3e8" stroke="#1d1a33" strokeWidth="1.8" />
             {grid.map((row, r) => row.split('').map((ch, c) => {
-              const cx = 26 + c * 9.6, cy = 31 + r * 11;
-              if (ch === 'p') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4" fill="#6a45f0" stroke="#1d1a33" strokeWidth="0.9" /><circle cx={cx} cy={cy} r="1.2" fill="#fffaf0" /></g>;
-              if (ch === 'g') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4" fill="#fabe37" stroke="#1d1a33" strokeWidth="0.9" /><path d={`M${cx} ${cy - 2.2} l0.7 1.5 1.6 .2 -1.2 1.1 .3 1.6 -1.4 -.8 -1.4 .8 .3 -1.6 -1.2 -1.1 1.6 -.2 Z`} fill="#1d1a33" /></g>;
-              return <circle key={`${r}-${c}`} cx={cx} cy={cy} r="4" fill="#fffaf0" stroke="#1d1a33" strokeWidth="0.9" />;
+              const cx = 13 + c * 14.8, cy = 10.5 + r * 11.8;
+              if (ch === 'p') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4.8" fill="#6a45f0" stroke="#1d1a33" strokeWidth="1" /><circle cx={cx} cy={cy} r="1.4" fill="#fffaf0" /></g>;
+              if (ch === 'g') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4.8" fill="#fabe37" stroke="#1d1a33" strokeWidth="1" /><path d={`M${cx} ${cy - 2.6} l0.8 1.8 1.9 .2 -1.4 1.3 .4 1.9 -1.7 -1 -1.7 1 .4 -1.9 -1.4 -1.3 1.9 -.2 Z`} fill="#1d1a33" /></g>;
+              return <circle key={`${r}-${c}`} cx={cx} cy={cy} r="4.8" fill="#fffaf0" stroke="#1d1a33" strokeWidth="1" />;
             }))}
-            <path d="M26 86 L54.8 53" stroke="#1d1a33" strokeWidth="3.4" strokeLinecap="round" /><path d="M26 86 L54.8 53" stroke="#fabe37" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="90" cy="28" r="5" fill="#6a45f0" stroke="#1d1a33" strokeWidth="1" /><circle cx="90" cy="28" r="1.5" fill="#fffaf0" />
+            <path d="M13 69.5 L57.4 34.1" stroke="#1d1a33" strokeWidth="3.8" strokeLinecap="round" /><path d="M13 69.5 L57.4 34.1" stroke="#fabe37" strokeWidth="2" strokeLinecap="round" />
           </svg></div>
         </div>
       );
@@ -243,16 +246,16 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
       return (
         <div className={base} style={{ backgroundColor: '#f6f0e4', ...kitPattern('doodle'), backgroundPosition: 'center', backgroundSize: '40% auto' }} aria-hidden="true">
           {/* The playfield stands as tall as Match Three's board (owner, 2026-11-25). */}
-          <div className={BOARD_BOX}><svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="24 4 52 92" preserveAspectRatio="xMidYMid meet">
-            <rect x="24" y="4" width="52" height="92" rx="6" fill="#bfdff3" stroke="#1d1a33" strokeWidth="2" />
-            {Array.from({ length: 4 }, (_, r) => Array.from({ length: r % 2 ? 6 : 7 }, (_, c) => {
+          <div className={BOARD_BOX}><svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 80">
+            <rect x="1" y="1" width="98" height="78" rx="7" fill="#bfdff3" stroke="#1d1a33" strokeWidth="1.8" />
+            {Array.from({ length: 4 }, (_, r) => Array.from({ length: r % 2 ? 12 : 13 }, (_, c) => {
               const k = (r * 3 + c * 5) % BUBBLE_COLORS.length;
-              return <circle key={`${r}-${c}`} cx={29 + c * 7 + (r % 2 ? 3.5 : 0)} cy={10 + r * 6.2} r="3.3" fill={BUBBLE_COLORS[k]} stroke="#1d1a33" strokeWidth="0.8" />;
+              return <circle key={`${r}-${c}`} cx={8 + c * 7 + (r % 2 ? 3.5 : 0)} cy={8 + r * 6.2} r="3.3" fill={BUBBLE_COLORS[k]} stroke="#1d1a33" strokeWidth="0.8" />;
             }))}
-            <path d="M25 46 H75" stroke="#f055a5" strokeWidth="1" strokeDasharray="2 1.6" />
-            <path d="M50 86 L58 36" stroke="#1d1a33" strokeWidth="1.1" strokeDasharray="0.1 2.4" strokeLinecap="round" />
-            <circle cx="50" cy="86" r="4.6" fill="#f055a5" stroke="#1d1a33" strokeWidth="1" />
-            <path d="M47.6 84.2 q1.2-1.8 3-2" stroke="#fffaf0" strokeWidth="1" fill="none" strokeLinecap="round" />
+            <path d="M3 37 H97" stroke="#f055a5" strokeWidth="1" strokeDasharray="2 1.6" />
+            <path d="M50 70 L62 30" stroke="#1d1a33" strokeWidth="1.1" strokeDasharray="0.1 2.4" strokeLinecap="round" />
+            <circle cx="50" cy="70" r="4.6" fill="#f055a5" stroke="#1d1a33" strokeWidth="1" />
+            <path d="M47.6 68.2 q1.2-1.8 3-2" stroke="#fffaf0" strokeWidth="1" fill="none" strokeLinecap="round" />
           </svg></div>
         </div>
       );
@@ -264,8 +267,8 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
       const path: [number, number][] = [...Array.from({ length: 7 }, (_, i) => [i, 0] as [number, number]), [6, 1], ...Array.from({ length: 7 }, (_, i) => [6 - i, 2] as [number, number]), [0, 3], ...Array.from({ length: 7 }, (_, i) => [i, 4] as [number, number])];
       return (
         <div className={base} style={{ background: `${PARK_BG} center / cover` }} aria-hidden="true">
-          <div className="absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 h-[68%] max-w-[84%] aspect-[16/10] rounded-[7%] border-[0.2rem] border-[#1d1a33] shadow-[0_0.2rem_0_#1d1a33]" style={QUIET_MAT}>
-            <svg className="absolute inset-0 w-full h-full" viewBox="0 0 80 50">
+          <div className={`${BOARD_BOX} rounded-[7%] border-[0.2rem] border-[#1d1a33] shadow-[0_0.2rem_0_#1d1a33]`} style={QUIET_MAT}>
+            <svg className="absolute inset-0 w-full h-full" viewBox="0 -7 80 64">
               {path.map(([c, r], i) => {
                 const x = 4 + c * 10.4, y = 3.5 + r * 9;
                 const kind = i === 0 ? 'start' : i === path.length - 1 ? 'finish' : i === 9 ? 'lose' : i === 15 ? 'again' : '';
@@ -280,8 +283,8 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
               <path d="M7.4 5.6 l3 1.8 -3 1.8 Z" fill={INK} />
             </svg>
             {/* Pawns stand centered on their own squares (owner, 2026-11-26): square 2 and square 12. */}
-            <span className="absolute w-[10%]" style={{ left: '23.4%', top: '21%', transform: 'translate(-50%, -86%)' }}><CrayonPawn color={PK.pink} size="100%" /></span>
-            <span className="absolute w-[10%]" style={{ left: '49.4%', top: '57%', transform: 'translate(-50%, -86%)' }}><CrayonPawn color="#6a45f0" size="100%" /></span>
+            <span className="absolute w-[10%]" style={{ left: '23.4%', top: '27.3%', transform: 'translate(-50%, -86%)' }}><CrayonPawn color={PK.pink} size="100%" /></span>
+            <span className="absolute w-[10%]" style={{ left: '49.4%', top: '55.5%', transform: 'translate(-50%, -86%)' }}><CrayonPawn color="#6a45f0" size="100%" /></span>
           </div>
           {/* The die rests on the grass beside the board, clear of the finish square (owner, 2026-11-26). */}
           <span className="absolute right-[1.5%] bottom-[5%] w-[9.5%] rotate-6"><CrayonDieFace value={3} size="100%" /></span>

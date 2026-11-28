@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';import { motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowSquareOut, CheckCircle, MagnifyingGlass } from '@phosphor-icons/react';
 import { t } from '../i18n';
@@ -19,7 +19,7 @@ export default function ResearchPage() {
   const reduce = useReducedMotion();
   const tab = (['works', 'sources'].includes(params.get('tab') ?? '') ? params.get('tab') : 'works') as Tab;
   const card = 'hover-lift bg-surface border-bold border-border rounded-panel p-6 grid gap-3 content-start';
-  const enter = (i: number) => ({ initial: reduce ? false : { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: reduce ? 0 : Math.min(i, 8) * 0.05 } });
+  const enter = (i: number) => menuEnter(i, reduce);
   const allSources = [...FINDINGS.flatMap((f) => f.sources), ...CAUTIONS.flatMap((c) => c.sources)].filter((s, i, a) => a.findIndex((x) => x.url === s.url) === i);
 
   return (

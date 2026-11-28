@@ -517,7 +517,7 @@ function Pages({ items, per }: { items: ReactNode[]; per: number }) {
 }
 
 // The checkerboard that means "see-through", like in drawing apps.
-const CHECKER = { backgroundColor: '#ffffff', backgroundImage: 'conic-gradient(#d9dce6 25%, transparent 0 50%, #d9dce6 0 75%, transparent 0)', backgroundSize: '10px 10px' };
+const CHECKER = { backgroundColor: '#ffffff', backgroundImage: 'conic-gradient(#c4c7d1 25%, transparent 0 50%, #c4c7d1 0 75%, transparent 0)', backgroundSize: '10px 10px' };
 
 function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear }: { piece: ThemePieceSpec; image?: string; clear: boolean; onClearBg: () => void; onFile: (f: File | undefined) => void; onDraw: () => void; onClear: () => void }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -543,10 +543,9 @@ function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear }: 
       <div className="shrink-0 flex gap-1 col-start-3">
         <IconButton variant="main" className="!w-8 !h-8" label={t('builder.drawPiece', { piece: piece.label })} onClick={onDraw}><PaintBrush weight="fill" size={15} /></IconButton>
         <button type="button" onClick={onClearBg} aria-pressed={clear} aria-label={t(clear ? 'builder.clearPiece' : 'builder.solidPiece', { piece: piece.label })} data-tip={t(clear ? 'builder.clearPiece' : 'builder.solidPiece', { piece: piece.label })}
-          className="shrink-0 w-8 h-8 rounded-full border-std border-border grid place-items-center overflow-hidden active:scale-95 motion-safe:transition"
-          style={clear ? CHECKER : { background: '#fffaf0' }}>
-          <span className={`block w-3.5 h-3.5 rounded-[4px] border-std border-border ${clear ? 'bg-transparent border-dashed' : 'bg-[#f6a5c0]'}`} />
-        </button>
+          className="shrink-0 w-8 h-8 rounded-full border-std border-border active:scale-95 motion-safe:transition"
+          // The whole circle shows the choice (owner, 2026-11-28): solid is a solid black circle, see-through is gray checks inside the black ring.
+          style={clear ? { ...CHECKER, backgroundSize: '8px 8px' } : { background: '#1d1a33' }} />
         {image && <IconButton className="!w-8 !h-8" label={t('builder.removePiece', { piece: piece.label })} onClick={onClear}><Trash weight="bold" size={14} /></IconButton>}
       </div>
     </div>
