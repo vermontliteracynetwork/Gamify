@@ -536,4 +536,16 @@ line that fits, and add each new preference the same turn she says it.
 - Pricing and claims (owner, 2026-11-26: "remove these"; "this needs to be removed and updated to something different. dont make claims"): the Founding Subscriber sale banner and the "Themes are why teachers upgrade" card are off the Pricing page (replaces "keep the sale banner" from 2026-11-25); the Universal Design for Learning card became "Settings for every learner", a plain list of real settings. No claims in customer text: say what a feature is, never that Gamify "follows" a framework or what it does for students.
 - 2026-11-28 (owner): Googler's cover board uses the same Match Three box, and
   so does every future game with a game board (BOARD_BOX in src/games/covers.tsx).
+- 2026-11-28 (owner): Theme Builder: only pictures and the game's own
+  power-ups change; colors, title font, sounds and power-up motion are always
+  Classic's. Tabs: Download, Edit, Share. A My themes tab lists every theme;
+  the editor never shows other themes. Power-up label is "Action".
+- 2026-11-28 (owner): Create an Activity order: game, questions, who, how,
+  start; from a game card, skip the game step.
+- 2026-11-28 (owner): No class card in any portal's side menu.
+- 2026-11-28 (owner): Refer-a-friend needs the colleague to sign up for 6+
+  months ("sign up for 6+ months").
+- 2026-11-28 (owner): Caret lists start with the first item open.
+- 2026-11-28 (owner): No "UDL" wording; benefit cards use well-known keyword
+  titles with one short, enticing line.
 

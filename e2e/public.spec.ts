@@ -219,7 +219,7 @@ test.describe('footer and legal pages', () => {
 
 test.describe('features page', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
-  test('real game pictures cycle every theme, a look to try, a question with supports, and the ways to play', async ({ page }) => {
+  test('real game pictures cycle every theme, a question with supports, and the ways to play', async ({ page }) => {
     await page.goto('/features');
     // The real games: pick one, and its live picture flips through every theme it can wear.
     const games = page.locator('#games');
@@ -230,13 +230,12 @@ test.describe('features page', () => {
     await expect(pictures.getByRole('img', { name: 'Four in a Row in the Animal Friends theme' })).toBeVisible();
     await pictures.getByRole('button', { name: 'Previous theme' }).click();
     await expect(pictures.getByRole('img', { name: 'Four in a Row in the Classic theme' })).toBeVisible();
-    // A game with only Classic says class themes show up there too.
-    await games.getByRole('button', { name: 'Territory', exact: true }).click();
-    await expect(games.getByText('Themes your class makes for this game show up here too.')).toBeVisible();
-    // Try a look: the picture redraws from the colors picked.
-    await page.locator('#themes').scrollIntoViewIfNeeded();
-    await page.getByRole('radio', { name: 'Night' }).click();
-    await expect(page.getByRole('radio', { name: 'Night' })).toHaveAttribute('aria-checked', 'true');
+    // The card's words, centered (owner, 2026-11-28): the theme name, the game, its ways, one line, two links; no theme guide link.
+    await expect(games.getByText('Classic', { exact: true })).toBeVisible();
+    await expect(games.getByRole('link', { name: /Theme guide/ })).toHaveCount(0);
+    await expect(games.getByRole('link', { name: /How to play/ })).toBeVisible();
+    // The Try a Theme section is gone (owner, 2026-11-28).
+    await expect(page.locator('#themes')).toHaveCount(0);
     await page.getByRole('button', { name: 'Bigger text' }).click();
     await expect(page.getByRole('button', { name: 'Bigger text' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'A 1/4' }).click();
@@ -258,9 +257,8 @@ test.describe('features page', () => {
     const pictures = games.getByRole('group', { name: 'Bowling in every theme' });
     await pictures.getByRole('button', { name: 'Next theme' }).click();
     await expect(pictures.getByRole('img', { name: 'Bowling in the Space Lanes theme' })).toBeVisible();
-    await expect(pictures.getByText('Made by your class')).toBeVisible();
   });
-  test('Game Show wears its studio in every theme, and Try it redraws the studio from the colors picked', async ({ page }) => {
+  test('Game Show wears its studio in every theme', async ({ page }) => {
     await page.goto('/features');
     const games = page.locator('#games');
     await games.getByRole('button', { name: 'Game Show', exact: true }).click();
@@ -270,11 +268,6 @@ test.describe('features page', () => {
     const pic = pictures.getByRole('img', { name: /^Game Show in the .+ theme$/ });
     await expect(pic.locator('[data-studio]')).toBeVisible();
     await expect(pic.getByText(/^[1-4]$/)).toHaveCount(0);
-    const tryIt = page.getByRole('img', { name: 'Game Show in the Your look theme' });
-    await expect(tryIt.locator('[data-studio]')).toBeVisible();
-    const before = await tryIt.locator('[data-studio] rect').first().getAttribute('fill');
-    await page.getByRole('radio', { name: 'Night' }).click();
-    await expect(tryIt.locator('[data-studio] rect').first()).not.toHaveAttribute('fill', before!);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CaretLeft, CaretRight, Pause, Play } from '@phosphor-icons/react';
 import { classicTheme } from '../theme/classic';
@@ -82,7 +82,7 @@ function useCycleMotion() {
 // A game's picture that cycles through every theme it can wear, with prev,
 // next and pause, a dot per theme and the theme's name. It turns on its own
 // only while it is on screen and nobody is pointing at or focused inside it.
-export function ThemeCycler({ gameId, gameName, looks, every = 3800, className = '' }: { gameId: string; gameName: string; looks: ShowLook[]; every?: number; className?: string }) {
+export function ThemeCycler({ gameId, gameName, looks, every = 3800, className = '', details }: { gameId: string; gameName: string; looks: ShowLook[]; every?: number; className?: string; details?: ReactNode }) {
   const { auto, slide, still } = useCycleMotion();
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
@@ -135,6 +135,16 @@ export function ThemeCycler({ gameId, gameName, looks, every = 3800, className =
       </div>
       <div className={`grid items-center gap-2 sm:gap-3 ${n > 1 ? 'grid-cols-[auto_1fr_auto]' : ''}`}>
         {n > 1 && <button type="button" className={round} onClick={() => go(-1)} aria-label={t('features.cycle.prev')} data-tip={t('features.cycle.prev')}><CaretLeft weight="bold" size={20} aria-hidden="true" /></button>}
+        {details ? (
+          // The Features game card (owner, 2026-11-28): the theme's name in Grow
+          // Year between the arrows, then the game, its ways to play, a line
+          // about it and the links, all centered.
+          <div className="min-w-0 grid justify-items-center gap-2 text-center">
+            <p className="title-bubble text-3xl sm:text-4xl leading-none m-0" aria-live={playing && !held ? 'off' : 'polite'}>{name}</p>
+            {n > 1 && <span className="sr-only">{t('features.cycle.count', { n: at + 1, total: n })}</span>}
+            {details}
+          </div>
+        ) : (
         <div className="min-w-0 grid justify-items-center gap-1 text-center">
           <p className="min-w-0 max-w-full flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 leading-tight" aria-live={playing && !held ? 'off' : 'polite'}>
             <b className="font-heading text-lg">{name}</b>
@@ -148,6 +158,7 @@ export function ThemeCycler({ gameId, gameName, looks, every = 3800, className =
           ) : <span className="text-sm font-semibold text-muted">{t('features.cycle.only')}</span>}
           {n > 1 && <span className="sr-only">{t('features.cycle.count', { n: at + 1, total: n })}</span>}
         </div>
+        )}
         {n > 1 && <button type="button" className={round} onClick={() => go(1)} aria-label={t('features.cycle.next')} data-tip={t('features.cycle.next')}><CaretRight weight="bold" size={20} aria-hidden="true" /></button>}
       </div>
     </div>

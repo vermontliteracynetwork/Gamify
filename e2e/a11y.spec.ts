@@ -76,7 +76,7 @@ test.describe('full sweep', () => {
     expect(await scan(page)).toEqual([]);
     await page.goto('/teacher/themes/game-show');
     expect(await scan(page)).toEqual([]);
-    await page.getByRole('tab', { name: 'Upload' }).click();
+    await page.getByRole('tab', { name: 'Edit' }).click();
     await page.getByRole('button', { name: /^Draw the / }).first().click();
     await page.waitForTimeout(400);
     expect(await scan(page)).toEqual([]);

@@ -221,7 +221,7 @@ function Home({ w }: W) {
       <span className="font-bold" style={{ fontSize: p ? 16 : 17, color: PP.quiet }}>{t('public.freeNote')}</span>
     </div>
   );
-  const why: [Icon, StringKey, StringKey, string][] = [[Lightning, 'public.why.practice', 'public.why.practice.text', PP.butter], [Rocket, 'public.why.support', 'public.why.support.text', PP.blush], [Heart, 'public.why.mistakes', 'public.why.mistakes.text', PP.mint], [UsersThree, 'public.why.together', 'public.why.together.text', PP.blueCrystal], [ShieldCheck, 'public.why.udl', 'public.why.udl.text', PP.lavender]];
+  const why: [Icon, StringKey, StringKey, string][] = [[Lightning, 'public.why.practice', 'public.why.practice.text', PP.butter], [Rocket, 'public.why.support', 'public.why.support.text', PP.blush], [Heart, 'public.why.mistakes', 'public.why.mistakes.text', PP.mint], [UsersThree, 'public.why.together', 'public.why.together.text', PP.blueCrystal]];
   const who: [Icon, StringKey, StringKey, StringKey, string][] = [[ChalkboardTeacher, 'public.who.teachers', 'public.who.teachers.text', 'public.who.teachers.go', PP.butter], [Buildings, 'public.who.schools', 'public.who.schools.text', 'public.who.schools.go', PP.mint], [House, 'public.who.homeschool', 'public.who.homeschool.text', 'public.who.homeschool.go', PP.blush]];
   return (
     <Page w={w} on="public.nav.home">

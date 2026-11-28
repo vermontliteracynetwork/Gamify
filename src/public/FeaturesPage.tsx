@@ -8,13 +8,11 @@ import { speak } from '../engine/feedback';
 import { GameCover } from '../games/covers';
 import { MODE_BRIGHT, MODE_COLORS, MODE_ICONS, ModeBadge, SHOWN_MODES, shownModes } from '../games/ModeBadge';
 import { GAMES } from '../games/registry';
-import { GameScene, showcaseThemes, ThemeCycler } from '../games/scenes';
+import { showcaseThemes, ThemeCycler } from '../games/scenes';
 import { t } from '../i18n';
 import type { StringKey } from '../i18n/en';
 import { useSettings } from '../settings/SettingsContext';
-import { classicTheme } from '../theme/classic';
 import { useMadeThemes } from '../theme/made';
-import type { GameTheme } from '../theme/types';
 import { buttonClasses } from '../ui/kit';
 import Title from '../ui/Title';
 import { useReducedMotion } from '../ui/useReducedMotion';
@@ -73,16 +71,7 @@ export default function FeaturesPage() {
           <QuestionDemo />
         </motion.section>
 
-        <motion.section id="themes" {...enter} aria-labelledby="themes-title" className="grid lg:grid-cols-2 gap-8 items-center scroll-mt-24">
-          <LookDemo />
-          <div className="grid gap-4">
-            <h2 id="themes-title" className="title-bubble text-4xl sm:text-5xl leading-tight"><Title text={t('features.theme.title')} /></h2>
-            <Points prefix="features.theme" n={4} />
-            <p className="font-semibold bg-butter border-std border-border rounded-input p-3">{t('features.theme.challenge')}</p>
-            <Link to="/login?mode=signup" className={buttonClasses('primary', 'justify-self-start hover-pop', 'lg')}><PaintBrush weight="bold" size={20} />{t('features.theme.cta')}</Link>
-          </div>
-        </motion.section>
-
+        {/* The Try a Theme and Class Themes section is gone (owner, 2026-11-28: "remove this section entirely"). */}
         {/* Made by your class: the theme story in pictures, right after the themes (owner, 2026-11-27). */}
         <ThemeGallery />
 
@@ -99,7 +88,7 @@ export default function FeaturesPage() {
             {([[SortAscending, 'var(--color-blue-crystal)'], [ChartBar, 'var(--color-butter)'], [Lock, 'var(--color-blush)'], [FileText, 'var(--color-mint)']] as [Icon, string][]).map(([I, bg], k) => (
               <li key={k} className={`${card} p-5 flex gap-4 items-start`} style={lift}>
                 <Dot bg={bg}><I weight="bold" size={26} aria-hidden="true" /></Dot>
-                <details className="group flex-1 self-center">
+                <details className="group flex-1 self-center" open={k === 0}>
                   <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center gap-3"><b className="font-heading text-xl leading-snug flex-1">{t(`features.view.${k + 1}` as StringKey)}</b><CaretDown weight="bold" size={18} className="shrink-0 motion-safe:transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
                   <p className="text-sm font-semibold text-muted mt-1 mb-0">{t(`features.view.${k + 1}.text` as StringKey)}</p>
                 </details>
@@ -117,8 +106,8 @@ export default function FeaturesPage() {
           <h2 id="more-title" className="title-bubble text-4xl leading-tight"><Title text={t('features.moreTitle')} /></h2>
           {/* Each box opens on its own; its neighbor keeps its size (teacher, 2026-10-31). */}
           <div className="grid sm:grid-cols-2 gap-3 items-start">
-            {MORE.map((g) => (
-              <details key={g.key} className={`${card} group p-4 sm:p-5`}>
+            {MORE.map((g, gi) => (
+              <details key={g.key} className={`${card} group p-4 sm:p-5`} open={gi === 0}>
                 <summary className="font-heading font-bold text-xl cursor-pointer min-h-10 list-none [&::-webkit-details-marker]:hidden flex items-center gap-3"><span className="flex-1">{t(`features.${g.key}` as StringKey)}</span><Caret /></summary>
                 <ul className="grid gap-2 list-none p-0 mt-3 mb-0">
                   {Array.from({ length: g.items }, (_, i) => <li key={i} className="flex gap-2 font-semibold"><Check weight="bold" size={20} className="shrink-0 mt-0.5" aria-hidden="true" />{t(`features.${g.key}.${i + 1}` as StringKey)}</li>)}
@@ -181,8 +170,8 @@ function Points({ prefix, n }: { prefix: string; n: number }) {
     <ul className="grid gap-3 list-none p-0 m-0">
       {Array.from({ length: n }, (_, i) => (
         <li key={i}>
-          {/* A short title that scans; the detail is small text under a caret (owner, 2026-11-27). */}
-          <details className="group">
+          {/* A short title that scans; the detail is small text under a caret (owner, 2026-11-27). The first one starts open (owner, 2026-11-28). */}
+          <details className="group" open={i === 0}>
             <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center gap-3">
               <Check weight="bold" size={22} className="shrink-0" aria-hidden="true" />
               <span className="font-heading font-bold text-lg flex-1">{t(`${prefix}.${i + 1}` as StringKey)}</span>
@@ -247,14 +236,15 @@ function GamesShowcase() {
       <div className="grid lg:grid-cols-[auto_minmax(0,1fr)_auto] gap-6 xl:gap-10 items-center">
         <div className="hidden lg:block">{column(left, -1, 0)}</div>
         <div className={`${card} p-4 sm:p-6 grid gap-4 min-w-0`} style={lift}>
-          <ThemeCycler gameId={game.id} gameName={game.name} looks={looks} className="min-w-0" />
-          <p className="text-lg font-bold m-0"><span className="font-heading">{game.name}:</span> {game.tagline}</p>
-          <div className="flex flex-wrap gap-2">{shownModes(game.modes).map((m) => <ModeBadge key={m} mode={m} />)}</div>
-          <p className="flex flex-wrap gap-x-5 gap-y-2 font-bold m-0">
-            <Link to={`/blog/how-to-play/${game.id}`} className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('features.games.howTo')}<ArrowRight weight="bold" size={16} /></Link>
-            <Link to={`/blog/themes/${game.id}`} className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('features.games.guide')}<ArrowRight weight="bold" size={16} /></Link>
-            <Link to="/themes" className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('themes.seeAll')}<ArrowRight weight="bold" size={16} /></Link>
-          </p>
+          <ThemeCycler gameId={game.id} gameName={game.name} looks={looks} className="min-w-0" details={<>
+            <p className="font-heading font-bold text-lg sm:text-xl m-0"><Title text={game.name} /></p>
+            <div className="flex flex-wrap justify-center gap-2">{shownModes(game.modes).map((m) => <ModeBadge key={m} mode={m} />)}</div>
+            <p className="text-sm sm:text-base font-semibold m-0 max-w-md">{game.tagline}</p>
+            <p className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold m-0">
+              <Link to={`/blog/how-to-play/${game.id}`} className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('features.games.howTo')}<ArrowRight weight="bold" size={16} /></Link>
+              <Link to="/themes" className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('themes.seeAll')}<ArrowRight weight="bold" size={16} /></Link>
+            </p>
+          </>} />
         </div>
         <div className="hidden lg:block">{column(right, 1, half)}</div>
       </div>
@@ -304,62 +294,10 @@ function QuestionDemo() {
   );
 }
 
-// Try a theme: pick a game, a background and a board color, and the game's
-// real picture redraws from that theme, the same way the Theme Builder's
-// colors do (people value what they have touched; teacher, 2026-10-25).
-const TRY_GAMES: { id: string; pieces: string[] }[] = [
-  { id: 'game-show', pieces: ['card-back', 'square'] },
-  { id: 'match-three', pieces: ['board'] },
-  { id: 'four-in-a-row', pieces: ['board'] },
-  { id: 'bubble-pop', pieces: ['board'] },
-  { id: 'bowling', pieces: ['lane'] },
-];
 // Palette colors only (Classic Art Director, 2026-11-26).
 export const GROUNDS: [string, string][] = [['mint', '#c8f0dc'], ['sky', '#bfdff3'], ['blush', '#ffd3e6'], ['butter', '#fff1b8'], ['night', '#1d1a33'], ['kelly', '#22b04a']];
 export const PIECES: [string, string][] = [['pink', '#f055a5'], ['yellow', '#fabe37'], ['blue', '#4ba3e8'], ['orange', '#ff9b28'], ['grape', '#6a45f0'], ['white', '#fffaf0']];
 
-function LookDemo() {
-  const [gameId, setGameId] = useState(TRY_GAMES[0].id);
-  const [ground, setGround] = useState(0);
-  const [piece, setPiece] = useState(0);
-  const spec = TRY_GAMES.find((g) => g.id === gameId)!;
-  const theme = useMemo<GameTheme>(() => {
-    const base = classicTheme(gameId);
-    const [, bg] = GROUNDS[ground], [, pc] = PIECES[piece];
-    const dark = bg === '#2b2462' || bg === '#22b04a';
-    return { ...base, id: `try:${gameId}`, name: t('features.try.name'), source: 'custom', backdrop: { kind: 'color' }, colors: { ...base.colors, background: bg, backgroundText: dark ? '#ffffff' : '#1d1a33' }, pieces: { ...base.pieces, ...Object.fromEntries(spec.pieces.map((p) => [p, { color: pc }])) } };
-  }, [gameId, ground, piece, spec]);
-  const name = (id: string) => GAMES.find((g) => g.id === id)?.name ?? id;
-  const chip = (on: boolean) => `min-h-11 px-3 rounded-pill border-std border-border font-bold text-sm ${on ? 'bg-butter ring-[3px] ring-ink' : 'bg-white hover:bg-surface-hover'}`;
-  return (
-    <div className={`${card} p-4 sm:p-5 grid gap-4`} style={lift}>
-      <h3 className="font-heading font-bold text-2xl leading-tight">{t('features.try.title')}</h3>
-      <div className="overflow-hidden rounded-[1.25rem] border-bold border-border" role="img" aria-label={t('features.cycle.picture', { game: name(gameId), theme: t('features.try.name') })}>
-        <GameScene theme={theme} />
-      </div>
-      <div role="group" aria-label={t('features.try.game')} className="flex flex-wrap gap-2">
-        {TRY_GAMES.map((g) => <button key={g.id} type="button" aria-pressed={g.id === gameId} onClick={() => setGameId(g.id)} className={chip(g.id === gameId)}>{name(g.id)}</button>)}
-      </div>
-      <Swatches label={t('features.try.ground')} list={GROUNDS} at={ground} set={setGround} />
-      <Swatches label={t('features.try.pieces')} list={PIECES} at={piece} set={setPiece} />
-      <p className="font-semibold text-sm">{t('features.try.more')}</p>
-    </div>
-  );
-}
-
-function Swatches({ label, list, at, set }: { label: string; list: [string, string][]; at: number; set: (n: number) => void }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="font-bold text-sm w-full sm:w-auto sm:min-w-[8.5rem]">{label}</span>
-      {list.map(([id, hex], k) => (
-        <button key={id} type="button" role="radio" aria-checked={k === at} aria-label={t(`features.color.${id}` as StringKey)} onClick={() => set(k)}
-          className={`w-11 h-11 rounded-full border-std border-border grid place-items-center motion-safe:transition-transform hover:scale-105 ${k === at ? 'ring-[3px] ring-offset-2 ring-ink' : ''}`} style={{ background: hex }}>
-          {k === at && <Check weight="bold" size={18} color={hex === '#1d1a33' || hex === '#6a45f0' || hex === '#22b04a' ? '#ffffff' : '#1d1a33'} aria-hidden="true" />}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 // A way to play: its own pastel and icon (New direction rule 12), what it is,
 // when it fits, and the games that play that way.
@@ -398,7 +336,7 @@ function Proof() {
           <span className="font-semibold">{t('public.why.practice.text')}</span>
         </div>
         <ul className="grid sm:grid-cols-2 gap-4 list-none p-0 m-0">
-          {(['mistakes', 'together', 'support', 'udl'] as const).map((k) => (
+          {(['mistakes', 'together', 'support'] as const).map((k) => (
             <li key={k} className={`${card} p-5 grid gap-1 content-start`} style={lift}>
               <b className="font-heading text-lg leading-snug">{t(`public.why.${k}` as StringKey)}</b>
               <span className="font-semibold">{t(`public.why.${k}.text` as StringKey)}</span>

@@ -99,7 +99,7 @@ export default function ReferenceAudit() {
     <div className="grid gap-6">
       <section className="grid gap-2">
         <h2 className="font-heading text-2xl">Design Reference Audit</h2>
-        <p className="font-semibold max-w-3xl">Five findings from comparing Gamify with the sites you named. Each one is a mockup only. Say yes or no to each and only the yeses get built. Fixed already during the audit: the welcome screen said "Free: one list of 0" and "the last 1 days", and the upgrade box said Plus unlocks every game (Free plays every game now).</p>
+        <p className="font-semibold max-w-3xl">Five findings from comparing Gamify with the sites you named. Your call (2026-11-28): only 5, the shared menu entrance, is built; 1 to 4 are not. Fixed already during the audit: the welcome screen said "Free: one list of 0" and "the last 1 days", and the upgrade box said Plus unlocks every game (Free plays every game now).</p>
       </section>
       <ol className="grid gap-5 list-none m-0 p-0">
         {FINDINGS.map((f, i) => (

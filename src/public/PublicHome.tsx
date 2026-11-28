@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { menuEnter } from '../ui/motion';
 import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { ArrowRight, CaretLeft, CaretRight, Crown, Megaphone, Sparkle, Ticket, type Icon, Barbell, Brain, Buildings, Eraser, HandHeart, House, RocketLaunch, ChalkboardTeacher, Heart, PaintBrush, ShieldCheck, Sliders, Stack, UsersThree } from '@phosphor-icons/react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, CaretLeft, CaretRight, Star, Ticket, Barbell, Brain, Buildings, Eraser, House, RocketLaunch, ChalkboardTeacher, Heart, PaintBrush, ShieldCheck, Sliders, Stack, UsersThree } from '@phosphor-icons/react';
 import IconBadge, { type BadgeColor } from '../ui/IconBadge';
 import { CyclingCover } from '../games/covers';
 import { ModeDot, shownModes } from '../games/ModeBadge';
@@ -19,6 +19,7 @@ import CardTape from './scrapbook/CardTape';
 import ThemePreview from '../theme/builder/ThemePreview';
 import { STARTER_THEMES } from '../theme/starters';
 import { BETA } from '../beta/spec';
+import { HandWord, paperCss, PowerSticker, SchoolSticker, Sprinkle, Tape } from '../brand/ScrapbookKit';
 import SaleNudge from './SaleNudge';
 import { betaOpen } from '../billing/trial';
 
@@ -35,11 +36,10 @@ const FEATURES: Point[] = [
 ];
 const WHY: Point[] = [
   { icon: Brain, key: 'practice', bg: 'lavender' }, { icon: Barbell, key: 'support', bg: 'butter' }, { icon: Eraser, key: 'mistakes', bg: 'mint' },
-  { icon: UsersThree, key: 'together', bg: 'blue-crystal' }, { icon: HandHeart, key: 'udl', bg: 'blush' },
+  { icon: UsersThree, key: 'together', bg: 'blue-crystal' },
 ];
-// Five cards in a tidy grid: three across, then two wider ones (laptop);
-// two across with the last one full width (tablet); one column (phone).
-const WHY_SPAN = ['lg:col-span-2', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-3', 'md:col-span-2 lg:col-span-3'];
+// Four cards, two by two (owner, 2026-11-28: UDL removed; well-known titles, short lines).
+const WHY_SPAN = ['', '', '', ''];
 
 // The look is the /brand Scrapbook Home mockup in strength B (owner,
 // 2026-11-26: "home=b"): the Cream ground, the hero collage of real game
@@ -125,7 +125,7 @@ export default function PublicHome() {
 
         <section className={SECTION}>
           <h2 className={H2}><Title text={t('public.whyTitle')} /></h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-6 gap-5">
+          <div className="grid md:grid-cols-2 gap-5">
             {WHY.map((p, i) => <PointCard key={p.key} point={p} group="why" className={WHY_SPAN[i]} tape={i === 2 ? 2 : undefined} />)}
           </div>
           <ul className="flex flex-wrap gap-3 list-none p-0 m-0 max-sm:grid">
@@ -248,51 +248,51 @@ function ThemesShowcase() {
 function BetaSection() {
   const reduce = useReducedMotion();
   if (!betaOpen()) return null;
-  const perks: [Icon, string, string][] = [
-    [Crown, t('home.beta.perk.pro', { months: BETA.months }), 'var(--color-lemon)'],
-    [PaintBrush, t('home.beta.perk.featured'), 'var(--color-pink)'],
-    [Megaphone, t('home.beta.perk.voice'), 'var(--color-sky)'],
-    [Sparkle, t('home.beta.perk.first'), 'var(--color-mint)'],
+  // The new direction (owner, 2026-11-28: "change this design entirely and make
+  // it more the new direction scrapbook, sticker, tape, colors"): a gingham
+  // page, the pass as a taped paper ticket, each perk a taped note with its
+  // crayon sticker, and the spots as round stickers.
+  const perks: [ReactNode, string, number][] = [
+    [<PowerSticker key="p" id="treasure-chest" size={52} />, t('home.beta.perk.pro', { months: BETA.months }), -2],
+    [<SchoolSticker key="c" kind="crayon" size={52} />, t('home.beta.perk.featured'), 1.5],
+    [<SchoolSticker key="n" kind="notebook" size={52} />, t('home.beta.perk.voice'), 1],
+    [<PowerSticker key="l" id="lightning" size={52} />, t('home.beta.perk.first'), -1.5],
   ];
   const does = [t('home.beta.do.1'), t('home.beta.do.2', { n: BETA.themeGames }), t('home.beta.do.3')];
+  const dots = ['#f055a5', '#fabe37', '#22b04a', '#4ba3e8', '#6a45f0'];
   return (
     <section aria-labelledby="home-beta" className={SECTION}>
-      <div className="relative overflow-hidden rounded-[2rem] border-[3.5px] border-border p-6 sm:p-10 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center" style={{ background: 'radial-gradient(circle at 20% 0%, #3b2a8f, #1d1a33 65%)', boxShadow: '0 8px 0 var(--ink)' }}>
-        {[[6, 12], [22, 80], [48, 8], [64, 90], [90, 20], [96, 70], [36, 50]].map(([x, y], i) => (
-          <motion.span key={i} aria-hidden="true" className="absolute text-[#fdfd94]" style={{ left: `${x}%`, top: `${y}%` }} animate={reduce ? undefined : { opacity: [0.3, 1, 0.3], scale: [0.8, 1.15, 0.8] }} transition={{ duration: 2 + (i % 3), repeat: Infinity, delay: i * 0.3 }}>
-            <Sparkle weight="fill" size={14 + (i % 3) * 6} />
-          </motion.span>
-        ))}
-        {/* The ticket. */}
-        <motion.div className="relative justify-self-center w-full max-w-xl" style={{ rotate: -3 }} animate={reduce ? undefined : { y: [0, -8, 0], rotate: [-3, -1.5, -3] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}>
-          <div className="relative grid grid-cols-[minmax(0,1fr)_6.5rem] rounded-[1.25rem] border-[3.5px] border-border overflow-hidden" style={{ background: 'linear-gradient(135deg,#fff6cf,#fabe37 60%,#ff9b28)', boxShadow: '0 10px 0 rgba(0,0,0,0.35)' }}>
+      <div className="relative rounded-[2rem] border-[3.5px] border-border p-6 sm:p-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center" style={{ ...paperCss('gingham-lavender', 4), boxShadow: '0 8px 0 var(--ink)' }}>
+        <Sprinkle spots={[[18, 14, 22, '#fabe37'], [-8, 160, 18, '#f055a5', 'sparkle'], [520, -12, 20, '#22b04a']]} />
+        {/* The pass: a paper ticket taped to the page. */}
+        <motion.div className="relative justify-self-center w-full max-w-xl" style={{ rotate: -3 }} animate={reduce ? undefined : { y: [0, -6, 0], rotate: [-3, -2, -3] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}>
+          <Tape tone={1} w={110} rot={-5} style={{ left: '50%', top: -14, marginLeft: -55 }} />
+          <div className="relative grid grid-cols-[minmax(0,1fr)_3.5rem] sm:grid-cols-[minmax(0,1fr)_5.5rem] rounded-[1.25rem] border-[3.5px] border-border overflow-hidden" style={{ ...paperCss('butter', 2), boxShadow: '0 8px 0 var(--ink)' }}>
             <div className="p-5 sm:p-7 grid gap-2 border-r-[3px] border-dashed border-border">
-              <span className="justify-self-start rounded-pill bg-[#1d1a33] text-[#fdfd94] px-3 min-h-8 inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider"><Ticket weight="fill" size={16} aria-hidden="true" />{t('home.beta.pass')}</span>
+              <span className="justify-self-start rounded-pill bg-white border-std border-border px-3 min-h-8 inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider"><Ticket weight="fill" size={16} aria-hidden="true" />{t('home.beta.pass')}</span>
               <h2 id="home-beta" className="title-bubble text-[2.4rem] sm:text-[3.2rem] leading-[0.92] m-0"><Title text={t('home.beta.title')} /></h2>
               <p className="m-0 font-display text-2xl sm:text-3xl leading-none">{t('home.beta.free', { months: BETA.months })}</p>
             </div>
-            <div className="grid place-items-center p-2 text-center" aria-hidden="true">
+            <div className="grid place-items-center p-2 text-center bg-white/50" aria-hidden="true">
               <span className="font-display text-sm leading-tight [writing-mode:vertical-rl] rotate-180 tracking-widest">{t('home.beta.admit')}</span>
             </div>
-            {/* The punched notches on the tear line. */}
-            <span aria-hidden="true" className="absolute -top-3 right-[5.4rem] w-6 h-6 rounded-full border-[3px] border-border" style={{ background: '#2a1f6e' }} />
-            <span aria-hidden="true" className="absolute -bottom-3 right-[5.4rem] w-6 h-6 rounded-full border-[3px] border-border" style={{ background: '#1d1a33' }} />
-            {!reduce && <motion.span aria-hidden="true" className="absolute inset-y-0 w-24 -skew-x-12 bg-white/40 pointer-events-none" initial={{ left: '-30%' }} animate={{ left: ['-30%', '130%'] }} transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 2.5, ease: 'easeInOut' }} />}
           </div>
+          <span className="absolute -right-4 -bottom-6 rotate-6" aria-hidden="true"><HandWord text={t('home.beta.word')} size={30} /></span>
         </motion.div>
-        <div className="relative grid gap-5 text-white">
-          <ul className="grid grid-cols-2 gap-3 list-none p-0 m-0">
-            {perks.map(([I, label, bg]) => (
-              <li key={label} className="rounded-[1.1rem] border-[3px] border-border bg-paper text-text p-3 grid gap-2 content-start" style={{ boxShadow: '0 4px 0 #000' }}>
-                <span className="w-11 h-11 rounded-full border-std border-border grid place-items-center" style={{ background: bg }} aria-hidden="true"><I weight="fill" size={22} /></span>
+        <div className="relative grid gap-5">
+          <ul className="grid grid-cols-2 gap-4 list-none p-0 m-0">
+            {perks.map(([art, label, tilt], i) => (
+              <li key={label} className="relative rounded-[1rem] border-[3px] border-border bg-white p-3 grid gap-1 justify-items-start content-start" style={{ transform: `rotate(${tilt}deg)`, boxShadow: '0 4px 0 var(--ink)' }}>
+                <Tape tone={i + 2} w={56} rot={i % 2 ? 8 : -8} style={{ right: 10, top: -10 }} />
+                <span aria-hidden="true">{art}</span>
                 <b className="font-heading leading-tight">{label}</b>
               </li>
             ))}
           </ul>
-          <p className="m-0 text-sm font-semibold text-white/80">{t('home.beta.asks')} {does.join(' · ')}</p>
+          <p className="m-0 text-sm font-bold rounded-input bg-white/80 border-std border-border px-3 py-2">{t('home.beta.asks')} {does.join(' · ')}</p>
           <div className="grid gap-2">
             <span className="text-sm font-bold">{t('home.beta.spots', { n: BETA.spots })}</span>
-            <span className="flex gap-1.5" aria-hidden="true">{Array.from({ length: BETA.spots }, (_, i) => <span key={i} className="w-6 h-8 rounded-[0.4rem] border-[2.5px] border-border" style={{ background: i % 2 ? '#fabe37' : '#fdfd94' }} />)}</span>
+            <span className="flex flex-wrap gap-1.5" aria-hidden="true">{Array.from({ length: BETA.spots }, (_, i) => <span key={i} className="w-8 h-8 rounded-full border-[2.5px] border-border grid place-items-center" style={{ background: dots[i % dots.length], boxShadow: '0 2px 0 var(--ink)' }}><Star weight="fill" size={14} color="#fffaf0" /></span>)}</span>
           </div>
           <Link to="/beta" className={buttonClasses('go', 'hover-pop justify-self-start font-score !text-2xl', 'lg')}><RocketLaunch weight="fill" size={22} />{t('beta.join')}</Link>
         </div>

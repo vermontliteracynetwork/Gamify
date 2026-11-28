@@ -95,24 +95,29 @@ export default function AccountPage() {
           </Panel>
           <ReferFriend username={teacher?.username ?? teacher?.name ?? ''} />
           <Panel className="grid gap-2">
-            <h2 className="font-heading font-bold text-xl">{inTrial ? t('account.planTrial') : t('account.plan', { plan: t(`pricing.${tier}`) })}</h2>
+            {/* Simple (owner, 2026-11-28): Pro just says it is the top plan; the others show short upgrade cards. */}
+            <h2 className="font-heading font-bold text-xl flex items-center gap-2">{real === 'pro' && !upgraded && <span className="w-9 h-9 rounded-full grid place-items-center bg-butter border-std border-border" aria-hidden="true"><Crown weight="fill" size={20} /></span>}{inTrial ? t('account.planTrial') : t('account.plan', { plan: t(`pricing.${tier}`) })}</h2>
+            {real === 'pro' ? (<>
+              <p className="font-bold m-0">{t('account.topPlan')}</p>
+              <PlanUntil />
+              <div className="flex flex-wrap gap-2 mt-1"><Button aria-expanded={billing} onClick={() => setBilling(!billing)}><Receipt weight="bold" size={18} />{t('account.billing')}</Button></div>
+              {billing && <p className="font-semibold text-sm rounded-input bg-butter p-3" role="status">{t('account.billingSoon')}</p>}
+            </>) : (<>
             <p className="font-semibold">{(!TIERS[tier].hasClasses ? t('account.limitsFree', { students: String(TIERS[tier].studentsPerClassroom), sets: String(TIERS[tier].savedQuestionSets) }) : t('account.limits', { classes: String(TIERS[tier].classrooms), sets: String(TIERS[tier].savedQuestionSets) })).replace(/Infinity/g, t('pricing.unlimited'))}</p>
             <p className="font-bold text-lg">{used && used.answers > 0 ? t('account.value', { answers: used.answers, students: used.students, sets: used.sets }) : t('account.valueNew')}</p>
             <PlanUntil />
-            <p className="text-sm font-bold text-muted">{t('account.downgrade')}</p>
             <div className="flex flex-wrap gap-2 mt-1">
               <Link to="/pricing" className={buttonClasses('main')}>{t('account.seePlans')}</Link>
               <Button aria-expanded={billing} onClick={() => setBilling(!billing)}><Receipt weight="bold" size={18} />{t('account.billing')}</Button>
             </div>
             {billing && <p className="font-semibold text-sm rounded-input bg-butter p-3" role="status">{t('account.billingSoon')}</p>}
-            {upgraded ? <p className="font-bold text-lg" role="status">{t('upgrade.done', { plan: upgraded })} {t('upgrade.doneText')}</p> : real === 'pro' ? (
-              <p className="font-bold flex items-center gap-2"><Crown weight="fill" size={22} aria-hidden="true" />{t('account.topPlan')}</p>
-            ) : (
+            {upgraded ? <p className="font-bold text-lg" role="status">{t('upgrade.done', { plan: upgraded })} {t('upgrade.doneText')}</p> : (
               <>
                 <p className="font-heading font-bold text-lg mt-2">{real === 'plus' ? t('account.moreFromPro') : t('account.moreFrom')}</p>
                 <PlanCards suggest={real === 'plus' ? 'pro' : 'plus'} onDone={(p) => setUpgraded(t(`pricing.${p}`))} />
               </>
             )}
+            </>)}
           </Panel>
           {real === 'free' && <AccessCode />}
         </div>

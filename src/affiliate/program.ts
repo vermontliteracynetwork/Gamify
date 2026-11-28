@@ -19,6 +19,7 @@ export const AFFILIATE = {
   proWhileActive: true,  // affiliates get Pro free while they are active, and say so in posts
   referAFriend: true,    // owner 2026-11-27: every Gamify teacher also gets a refer-a-friend link
   friendMonths: 2,       // owner 2026-11-27: both the teacher who shares and the friend who joins get 2 free months
+  friendMinMonths: 6,    // owner 2026-11-28: "sign up for 6+ months" to get anything added
   // owner 2026-11-27: commissions only on multi-month plans (3, 6 or 12 months); monthly plans earn nothing.
   qualifying: ['quarter', 'half', 'year'] as const,
 };

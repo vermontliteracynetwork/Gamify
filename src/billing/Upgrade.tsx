@@ -33,7 +33,7 @@ export function UpgradeDialog({ suggest = 'plus', onClose }: { suggest?: Plan; o
 
 // The plan cards with their one-tap upgrade buttons, in the upgrade box and
 // on the Account page (teacher, 2026-10-26: make upgrading really easy there).
-export function PlanCards({ suggest = 'plus', onDone }: { suggest?: Plan; onDone: (plan: Plan) => void }) {
+export function PlanCards({ onDone }: { suggest?: Plan; onDone: (plan: Plan) => void }) {
   const { settings } = useSettings();
   // The saved plan, not the trial: during the Plus trial, Get Plus still
   // works (it keeps Plus after the trial).
@@ -46,31 +46,28 @@ export function PlanCards({ suggest = 'plus', onDone }: { suggest?: Plan; onDone
     onDone(plan);
     if (settings.celebrations !== 'off' && settings.motion !== 'still') void confetti({ particleCount: 80, spread: 80, origin: { y: 0.5 }, disableForReducedMotion: true });
   }
-  const plans: Plan[] = ['plus', 'pro'];
+  // Only the plans above the one you have, as short sticker cards (owner,
+  // 2026-11-28: "simplify this. use the new colors and make it simple and easy
+  // to scan and upgrade"): the name, the price a month, three short lines and
+  // one button. The renewal line stays (clear terms).
+  const plans: Plan[] = (['plus', 'pro'] as Plan[]).filter((p) => !(tier === p || (tier === 'pro' && p === 'plus') || (tier === 'plus' && p === 'plus')));
+  const paper: Record<Plan, string> = { plus: 'var(--butter)', pro: 'var(--lavender, #ddd6ff)' };
   return (
           <div className="grid sm:grid-cols-2 gap-3">
-            {plans.map((p) => {
-              // The suggested card wears Grape, as on the welcome screen (Design Chair, 2026-11-26).
-              const bright = p === suggest;
-              const muted = bright ? 'text-white' : 'text-muted';
-              const off = tier === p || (tier === 'pro' && p === 'plus');
-              return (
-              <div key={p} className={`rounded-panel border-bold border-border p-4 grid gap-3 content-start ${bright ? 'bg-grape text-white' : 'bg-surface'}`} style={bright ? { boxShadow: 'var(--shadow-sticker)' } : undefined}>
-                {/* No "Best fit" label: the brighter card is the hint (owner removed "Recommended" on Pricing, 2026-11-26). */}
-                <p className="font-display text-2xl">{t(`pricing.${p}` as StringKey)}</p>
-                {/* Every price carries its renewal line (marketing, 2026-11-26; ROSCA clear terms). */}
-                <div><p className="font-display text-5xl leading-none">{t('upgrade.price', { m: perMonthUSD(PRICES_USD_PER_YEAR[p]) })}</p><p className="font-display text-xl">{t('upgrade.perMonth')}</p><p className={`text-sm font-semibold ${muted}`}>{t('pricing.renews.year', { n: PRICES_USD_PER_YEAR[p].toFixed(2).replace(/\.00$/, '') })}</p></div>
-                <ul className="grid gap-1 list-none p-0 m-0">{[1, 2, 3, 4].map((n) => <li key={n} className="flex gap-1.5 font-semibold text-sm"><Check weight="bold" size={18} className="shrink-0" aria-hidden="true" />{t(`upgrade.${p}.${n}` as StringKey)}</li>)}</ul>
-                <div className="grid gap-1">
-                  <button type="button" disabled={off} onClick={() => void go(p)}
-                    className={bright ? 'min-h-14 rounded-pill border-std border-border bg-white text-grape-deep font-bold text-lg inline-flex items-center justify-center gap-2 shadow-[0_3px_0_var(--ink)] hover:bg-surface-hover hover-pop disabled:opacity-60' : buttonClasses('main', 'min-h-14 !text-lg hover-pop')}>{tier === p ? t('upgrade.current') : t('upgrade.go', { plan: t(`pricing.${p}` as StringKey) })}</button>
-                  {inTrial && !off && <p className={`m-0 text-sm font-semibold text-center ${muted}`}>{t('welcome.billingNote')}</p>}
+            {plans.map((p) => (
+              <div key={p} className="relative rounded-panel border-bold border-border p-4 grid gap-2 content-start" style={{ background: paper[p], boxShadow: '0 4px 0 var(--ink)' }}>
+                <span aria-hidden="true" className="absolute -top-2.5 left-6 w-16 h-5 rotate-[-4deg] rounded-[3px] opacity-80" style={{ background: p === 'pro' ? 'repeating-linear-gradient(45deg, #f055a5 0 6px, #ffd3e6 6px 12px)' : 'repeating-linear-gradient(45deg, #22b04a 0 6px, #c8f2c9 6px 12px)' }} />
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-score text-3xl m-0">{t(`pricing.${p}` as StringKey)}</p>
+                  <p className="m-0"><span className="font-score text-3xl">{t('upgrade.price', { m: perMonthUSD(PRICES_USD_PER_YEAR[p]) })}</span><span className="font-bold text-sm">{t('upgrade.perMonthShort')}</span></p>
                 </div>
+                <ul className="grid gap-1 list-none p-0 m-0">{[1, 2, 3].map((n) => <li key={n} className="flex gap-1.5 font-semibold text-sm leading-snug"><Check weight="bold" size={16} className="shrink-0 mt-0.5 text-kelly" aria-hidden="true" />{t(`upgrade.${p}.${n}` as StringKey)}</li>)}</ul>
+                <button type="button" onClick={() => void go(p)} className={buttonClasses('go', 'min-h-12 hover-pop mt-1')}>{t('upgrade.go', { plan: t(`pricing.${p}` as StringKey) })}</button>
+                {inTrial && <p className="m-0 text-xs font-bold text-center">{t('welcome.billingNote')}</p>}
+                <p className="m-0 text-xs font-semibold text-muted text-center">{t('pricing.renews.year', { n: PRICES_USD_PER_YEAR[p].toFixed(2).replace(/\.00$/, '') })}</p>
               </div>
-              );
-            })}
+            ))}
             {saleOn() && <p className="text-sm font-semibold sm:col-span-2 m-0">{t('pricing.founding', { name: LAUNCH_OFFER.name, off: Math.round(LAUNCH_OFFER.discount * 100) })}</p>}
-            <p className="text-sm font-semibold text-muted sm:col-span-2">{t('upgrade.cancelAnytime')}</p>
           </div>
   );
 }

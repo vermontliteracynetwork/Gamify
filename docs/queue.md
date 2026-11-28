@@ -557,4 +557,30 @@ want in the carosel and promotional otherwise."
     the page color and blob ground).
 122. [x] **Solid / see-through toggle** in the Theme Builder: whole circle.
 123. [x] **Googler to main, and everything pushed to main** (owner 2026-11-28).
+124. [x] **Theme Builder rework** (owner 2026-11-28): three tabs (Download,
+    Edit, Share); Edit holds every piece and the game's own power-ups in one
+    page-turn list (power-ups on their own pages); a power-up card is its
+    picture with the paint button, a small Upload under it, the name, then
+    Action with its description as hover text; no add, delete, motion, color,
+    template label or Classic example. No Colors or Style tabs: colors, title
+    font and sounds always come from Classic. Other themes never show in the
+    editor; a My themes tab on the Themes page lists them. Download texts
+    shortened, its intro line removed.
+125. [x] **Create an Activity order**: game, questions, who, how, start; a
+    game card's Start an activity opens on the questions.
+126. [x] **Googler cover** in the shared board box (rule for every future
+    board game, also in the classic-art skill).
+127. [x] **Side menu**: no class card on any portal; more room above the
+    Developer Portal button.
+128. [x] **Refer a friend**: the colleague signs up for 6+ months.
+129. [x] **Account plan**: Pro shows a crown and one line; other plans get
+    short taped sticker cards for the plans above them.
+130. [x] **Home Why it works**: UDL removed; Retrieval Practice, Just-Right
+    Challenge, Low-Stakes Quizzing, Teams or Solo, each one short line.
+131. [x] **Home beta section** in the scrapbook look: gingham page, taped
+    paper ticket, taped perk notes with crayon stickers, sticker spots.
+132. [x] **Features game card**: theme name in Grow Year between the arrows,
+    the game, its ways, one line, How to play and See all themes (no theme
+    guide); the Try a Theme / Class Themes section is removed; caret lists
+    start with the first one open.
 
