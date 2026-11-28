@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, CaretUp, ChartBar, ChatTeardropText, Flag, Flask, GameController, House, PaintBrush, Plus, Question, Sticker, RocketLaunch, SignOut, Stack, UserCircle, UsersThree } from '@phosphor-icons/react';
+import { ChartBar, ChatTeardropText, Flag, Flask, GameController, House, PaintBrush, Plus, Question, Sticker, RocketLaunch, SignOut, Stack, UserCircle, UsersThree } from '@phosphor-icons/react';
 import { setTeacher } from '../auth/session';
-import { data } from '../data';
-import { useAsync } from '../data/hooks';
 import { useIsOwner } from '../owner/useIsOwner';
 import { openReport } from './NavBar';
 import TeacherSurvey from '../beta/TeacherSurvey';
@@ -77,14 +75,14 @@ export default function TeacherNav({ startOpen = false, rail: withRail = true }:
             <ChatTeardropText weight="fill" size={16} />{t('survey.pill')}
           </button>
         )}
-        <ClassSwitcher />
+        {/* No class card in the side menu, on any portal (owner, 2026-11-28); classes live on the Classes page. */}
         <div className="flex items-center justify-between gap-1 pt-1">
           <Link to="/play" aria-label={t('nav.allGames')} title={t('nav.allGames')} className={round}><GameController weight="bold" size={20} /></Link>
           <Link to="/help" aria-label={t('public.nav.help')} title={t('public.nav.help')} className={round}><Question weight="bold" size={20} /></Link>
           <button type="button" onClick={openReport} aria-label={t('report.open')} title={t('report.open')} className={round}><Flag weight="bold" size={20} /></button>
           <button type="button" onClick={() => setTeacher(null)} aria-label={t('nav.logOut')} title={t('nav.logOut')} className={round}><SignOut weight="bold" size={20} /></button>
         </div>
-        {owner && <Link to="/owner" className="min-h-10 px-3 rounded-pill inline-flex items-center justify-center font-bold text-sm no-underline text-text border-std border-border bg-danger hover:bg-blush">{t('nav.devPortal')}</Link>}
+        {owner && <Link to="/owner" className="mt-3 min-h-10 px-3 rounded-pill inline-flex items-center justify-center font-bold text-sm no-underline text-text border-std border-border bg-danger hover:bg-blush">{t('nav.devPortal')}</Link>}
       </nav>}
       <nav aria-label={t('teacherNav.label')} className={`${withRail ? 'min-[1100px]:hidden ' : ''}flex-wrap w-full gap-0.5 p-0.5 rounded-[1.5rem] bg-surface border-std border-border mb-3`}>
         <NavLink to="/teacher" end className={link}><House weight="bold" size={16} />{t('teacherNav.home')}</NavLink>
@@ -118,65 +116,3 @@ export default function TeacherNav({ startOpen = false, rail: withRail = true }:
   );
 }
 
-// The class switcher at the foot of the rail (approved portal Shell): the
-// class in view (or the last one opened), its student count, and Switch class,
-// which opens the list. Free plans have one list, "My students".
-const LAST = 'gamify-last-class';
-function ClassSwitcher() {
-  const path = useLocation().pathname;
-  const inUrl = /^\/teacher\/classes\/([^/]+)/.exec(path)?.[1];
-  useEffect(() => { if (inUrl) try { localStorage.setItem(LAST, inUrl); } catch { /* private window */ } }, [inUrl]);
-  const { value } = useAsync(async () => {
-    const classes = [...await data.listClassrooms()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    const counts = await Promise.all(classes.map(async (c) => (await data.listStudents(c.id)).length));
-    return classes.map((c, i) => ({ id: c.id, name: c.name, count: counts[i] }));
-  }, [path]);
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { setOpen(false); }, [path]);
-  useEffect(() => {
-    if (!open) return;
-    const off = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', off);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  if (!value) return null;
-  let last: string | null = null;
-  try { last = localStorage.getItem(LAST); } catch { /* private window */ }
-  const current = value.find((c) => c.id === inUrl) ?? value.find((c) => c.id === last) ?? value[0];
-  if (!current) {
-    return (
-      <Link to="/teacher/classes" className="rounded-input p-3 grid gap-0.5 text-sm font-semibold bg-cream no-underline text-text hover:bg-surface-2">
-        <b>{t('teacherNav.noClass')}</b>
-        <span className="font-bold inline-flex items-center gap-1 text-grape-deep">{t('teacherHome.addClass')}<ArrowRight weight="bold" size={13} /></span>
-      </Link>
-    );
-  }
-  return (
-    <div ref={box} className="relative">
-      {open && value.length > 0 && (
-        <ul aria-label={t('teacherNav.classes')} className="absolute bottom-full left-0 right-0 mb-2 list-none m-0 p-1.5 grid gap-1 max-h-64 overflow-y-auto rounded-input bg-surface border-std border-border shadow-[var(--shadow-sticker)]">
-          {value.map((c) => (
-            <li key={c.id}>
-              <Link to={`/teacher/classes/${c.id}`} aria-current={c.id === current.id ? 'true' : undefined}
-                className={`min-h-11 px-3 rounded-input flex flex-col justify-center no-underline text-text text-sm ${c.id === current.id ? 'bg-butter' : 'hover:bg-surface-2'}`}>
-                <b className="truncate">{c.name}</b><span className="text-muted font-semibold">{t('classes.cardCount', { count: c.count })}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="rounded-input p-3 grid gap-0.5 text-sm font-semibold bg-cream">
-        <Link to={`/teacher/classes/${current.id}`} className="font-bold truncate no-underline text-text hover:underline">{current.name}</Link>
-        <span className="rail-class-count text-muted">{t('classes.cardCount', { count: current.count })}</span>
-        {value.length > 1
-          ? <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="justify-self-start min-h-8 -ml-1 px-1 rounded-input font-bold inline-flex items-center gap-1 text-grape-deep hover:bg-surface-2">
-              {t('teacherNav.switchClass')}{open ? <CaretUp weight="bold" size={13} /> : <ArrowRight weight="bold" size={13} />}
-            </button>
-          : <Link to="/teacher/classes" className="justify-self-start font-bold inline-flex items-center gap-1 text-grape-deep no-underline hover:underline">{t('teacherNav.allClasses')}<ArrowRight weight="bold" size={13} /></Link>}
-      </div>
-    </div>
-  );
-}

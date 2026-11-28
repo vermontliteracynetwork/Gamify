@@ -39,7 +39,9 @@ const HOWS: { id: How; icon: typeof Play; mode?: 'share' | 'live' | 'solo' | 've
 ];
 // The teacher's order (2026-10-31): who, how, the game, the questions, start.
 // The game comes second (owner, 2026-11-27: "second step in create an activity needs to be choosing the game").
-const STEPS = ['who', 'game', 'how', 'set', 'go'] as const;
+// The order (owner, 2026-11-28): game first, then questions, who, how and
+// start. A game card's "Start an activity" (?game=) skips the game step.
+const STEPS = ['game', 'set', 'who', 'how', 'go'] as const;
 
 export default function ActivityPage() {
   const tier = useTier();
@@ -49,7 +51,7 @@ export default function ActivityPage() {
   const { value: classes = [] } = useAsync(() => data.listClassrooms());
   const { value: mine = [] } = useMySets();
   const sets = [...mine, ...LIBRARY];
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => (GAMES.some((g) => g.id === query.get('game')) ? 1 : 0));
   const [classId, setClassId] = useState(() => query.get('class') ?? '');
   const [gameId, setGameId] = useState(() => query.get('game') ?? '');
   const [how, setHow] = useState<How | ''>('');
@@ -91,7 +93,8 @@ export default function ActivityPage() {
   const ownDevice = (g: (typeof GAMES)[number]) => g.modes.includes('solo') || g.modes.includes('versus');
   // A way the picked game cannot play is shown but cannot be picked.
   const fitsHow = (id: How) => !game || (id === 'each' || id === 'board' ? ownDevice(game) : game.modes.includes(HOWS.find((h) => h.id === id)!.mode!));
-  const ready = [true, !!game, !!how && !locked(how) && !needsClass(how) && !(how === 'homework' && hwChoice !== 'one' && !classId) && !(how === 'homework' && hwChoice === 'themes' && hwThemes.length < 2) && fitsHow(how as How) && (how !== 'board' || board.length > 1), !!set, true][step];
+  const readyBy: Record<(typeof STEPS)[number], boolean> = { who: true, game: !!game, set: !!set, go: true, how: !!how && !locked(how) && !needsClass(how) && !(how === 'homework' && hwChoice !== 'one' && !classId) && !(how === 'homework' && hwChoice === 'themes' && hwThemes.length < 2) && fitsHow(how as How) && (how !== 'board' || board.length > 1) };
+  const ready = readyBy[STEPS[step]];
   const showClasses = TIERS[tier].hasClasses && classes.length > 0;
 
   async function finish() {
@@ -124,10 +127,10 @@ export default function ActivityPage() {
   // Start card with the code shown big. Only the teacher's real picks show.
   const className = classes.find((c) => c.id === classId)?.name;
   const choices: { step: number; value: string }[] = [
-    { step: 0, value: className ?? t('activity.anyone') },
-    { step: 1, value: game?.name ?? '' },
-    { step: 2, value: how === 'board' ? `${t('activity.how.board')}: ${board.map((id) => GAMES.find((g) => g.id === id)?.name).join(', ')}` : how ? t(`activity.how.${how}`) : '' },
-    { step: 3, value: set ? `${set.name || t('sets.untitled')}, ${t('activity.questions', { count: set.questions.length })}` : '' },
+    { step: STEPS.indexOf('who'), value: className ?? t('activity.anyone') },
+    { step: STEPS.indexOf('game'), value: game?.name ?? '' },
+    { step: STEPS.indexOf('how'), value: how === 'board' ? `${t('activity.how.board')}: ${board.map((id) => GAMES.find((g) => g.id === id)?.name).join(', ')}` : how ? t(`activity.how.${how}`) : '' },
+    { step: STEPS.indexOf('set'), value: set ? `${set.name || t('sets.untitled')}, ${t('activity.questions', { count: set.questions.length })}` : '' },
   ];
   const supported = students.filter((st) => st.accommodations && (st.accommodations.tools?.listen || (st.accommodations.triesPerQuestion ?? 1) > 1 || (st.accommodations.readFirstSeconds ?? 0) > 0));
   const options = [
@@ -148,7 +151,7 @@ export default function ActivityPage() {
         <Panel className="grid gap-3 content-start order-last lg:order-none !p-4">
           <h2 className="font-heading font-bold text-base m-0">{t('activity.choices')}</h2>
           <ol className="list-none m-0 p-0 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-            {choices.map(({ step: i, value }) => {
+            {[...choices].sort((a, b) => a.step - b.step).map(({ step: i, value }) => {
               const done = i < step && !!value;
               return (
                 <li key={i} className={`rounded-input p-3 grid gap-0.5 ${done ? 'bg-surface-2' : 'bg-surface-2/50'}`}>

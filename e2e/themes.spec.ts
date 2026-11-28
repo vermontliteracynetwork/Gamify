@@ -43,14 +43,9 @@ test('Theme Builder: upload a piece, save, and play the game in it', async ({ pa
   const cardBack = page.locator('input[type=file]').nth(1); // Upload tab: background, then card back
   await cardBack.setInputFiles({ name: 'card.png', mimeType: 'image/png', buffer: await png(page, '#2a9df4') });
   await expect(page.getByLabel('Added')).toHaveCount(1);
-  await page.getByRole('tab', { name: 'Colors' }).click();
-  // Double-tap a color's circle to open its picker and hex box (teacher, 2026-11-19).
-  await page.getByRole('button', { name: /^Main color: double-tap/ }).dblclick();
-  await page.getByLabel('Main color hex code').fill('#7ad3f5');
-  await page.getByRole('tab', { name: 'Style' }).click();
-  await page.getByRole('radio', { name: 'Storybook' }).click();
-  await page.getByRole('radio', { name: 'Chimes' }).click();
-  await page.screenshot({ path: `test-results/builder-style-${info.project.name}.png` });
+  // Colors, the title font and sounds always come from Classic (owner, 2026-11-28): no tabs for them.
+  await expect(page.getByRole('tab', { name: 'Colors' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Style' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/builder-edit-${info.project.name}.png`, fullPage: true });
   await page.getByRole('button', { name: 'Save theme' }).click();
   await expect(page.getByText('Saved Ocean Party.', { exact: false })).toBeVisible();
@@ -65,7 +60,6 @@ test('Theme Builder: upload a piece, save, and play the game in it', async ({ pa
   await expect(page.getByRole('heading', { name: /^Step 1 of \d+:/ })).toBeVisible();
   await finishSetup(page);
   // The game's own title (the closed Tell Gamify box's heading sits earlier in the page and keeps the site font).
-  expect(await page.locator('h1').first().evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Georgia');
   // The uploaded card back shows on the card face (inside the card since the studio redraw, batch 7).
   const bg = await page.getByRole('button', { name: /^Card 1(,|$)/ }).evaluate((el) => [el, ...el.querySelectorAll('*')].map((e) => getComputedStyle(e).backgroundImage).find((b) => b.includes('url(')) ?? 'none');
   expect(bg).toContain('url(');
@@ -90,7 +84,7 @@ test('Theme Builder: a photo of a drawn template page, uploaded on its card, is 
   await page.addStyleTag({ content: 'header { display: none !important; }' }); // the sticky nav would cover the page top
   const photo = await sheet.screenshot();
   await page.goto('/teacher/themes/game-show');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   // No separate photos button (teacher, 2026-11-01): the piece's own upload
   // takes the photo of its page and cuts the piece out.
   await expect(page.getByRole('button', { name: 'Add photos of the pages' })).toHaveCount(0);
@@ -105,7 +99,7 @@ test('Bowling: ten round ball pieces; a photo of a drawing is cut out; players p
   const problems = watch(page);
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro' })); });
   await page.goto('/teacher/themes/bowling');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   await page.getByPlaceholder('Find a piece').fill('Ball 1');
   await expect(page.getByText('Team 1 icon')).toHaveCount(0);
   // A drawing photographed on gray paper, no template: a red ball.
@@ -199,7 +193,7 @@ for (const shot of [{ name: 'tilted', turn: 6, w: 1500, h: 2000 }, { name: 'side
       return c.toDataURL('image/jpeg', 0.9).split(',')[1];
     }, { scan, shot });
     await page.goto('/teacher/themes/bowling');
-    await page.getByRole('tab', { name: 'Upload' }).click();
+    await page.getByRole('tab', { name: 'Edit' }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Add a picture for Lane' }).click();
     await (await chooser).setFiles({ name: 'lane.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') });
@@ -238,7 +232,7 @@ test('Bowling Pin: the template page is pin-shaped and the cut follows the pin o
   await page.addStyleTag({ content: 'header { display: none !important; }' });
   const shot = await sheet.screenshot({ scale: 'css' });
   await page.goto('/teacher/themes/bowling');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Add a picture for Pin' }).click();
   await (await chooser).setFiles({ name: 'pin.png', mimeType: 'image/png', buffer: shot });
@@ -276,7 +270,7 @@ test('Bowling Pin: paper around a drawn pin outline is cut away, the white insid
   await page.addStyleTag({ content: 'header { display: none !important; }' });
   const shot = await sheet.screenshot({ scale: 'css' });
   await page.goto('/teacher/themes/bowling');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Add a picture for Pin' }).click();
   await (await chooser).setFiles({ name: 'pin.png', mimeType: 'image/png', buffer: shot });
@@ -321,14 +315,14 @@ test('Theme Builder fits the screen: tabs and pages, no scrolling', async ({ pag
   await page.goto('/teacher/themes/match-three');
   await page.addInitScript(() => localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro' })));
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'Upload' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Edit' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText(/^Page 1 of \d/)).toBeVisible();
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(page.getByText(/^Page 2 of \d/)).toBeVisible();
   await page.screenshot({ path: `test-results/builder-tabs-${info.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
-  await page.getByRole('tab', { name: 'Colors' }).click();
-  await page.screenshot({ path: `test-results/builder-colors-${info.project.name}.png` });
+  await page.getByRole('tab', { name: 'Share' }).click();
+  await page.screenshot({ path: `test-results/builder-share-tab-${info.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
 });
 

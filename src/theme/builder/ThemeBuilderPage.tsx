@@ -6,7 +6,7 @@ import { ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, DownloadSimple
 import { CHALLENGE_OPEN, THEME_TRIAL_GAME, TIERS } from '../../config';
 import { newId } from '../../data';
 import { useTier } from '../../data/hooks';
-import { GameCover } from '../../games/covers';
+import { GameCover, ThemeCover } from '../../games/covers';
 import { GAMES } from '../../games/registry';
 
 import { t } from '../../i18n';
@@ -16,10 +16,8 @@ import TeacherNav from '../../ui/TeacherNav';
 import { teacherUsername } from '../credit';
 import { classicTheme } from '../classic';
 import { deleteMadeTheme, saveMadeTheme, useMadeThemes } from '../made';
-import { APPROVED_FONTS, ITEM_MOTIONS, SOUND_PACKS, THEME_FONTS, type GameTheme, type ItemSlotsSpec, type ThemeItem, type SoundPack, type ThemeColors, type ThemePieceSpec } from '../types';
+import { type GameTheme, type ItemSlotsSpec, type ThemeItem, type ThemePieceSpec } from '../types';
 import ItemArt from '../ItemArt';
-import { playEffect } from '../../engine/feedback';
-import { useSettings } from '../../settings/SettingsContext';
 import type { StringKey } from '../../i18n/en';
 import { themeProblems } from '../validate';
 import { cutPhotoForPiece } from './scan';
@@ -48,14 +46,6 @@ export const BUILDER_TARGETS = [...GAMES];
 // students draw on, read back from phone photos. Rebuilt from the
 // Dashboard's Plinko theme builder. `owner` designs become library themes.
 
-const COLOR_FIELDS: { key: keyof ThemeColors; label: string; hint: string }[] = [
-  { key: 'background', label: 'Background', hint: 'Behind the game when there is no background picture' },
-  { key: 'backgroundText', label: 'Title text', hint: 'Words that sit right on the background' },
-  { key: 'accent', label: 'Main color', hint: 'Big buttons and highlights' },
-  { key: 'accentText', label: 'Button text', hint: 'Words on the main color' },
-];
-const HEX = /^#[0-9a-f]{6}$/i;
-
 export default function ThemeBuilderPage({ owner = false }: { owner?: boolean }) {
   const { gameId } = useParams();
   const game = BUILDER_TARGETS.find((g) => g.id === gameId);
@@ -79,13 +69,31 @@ function GamePicker({ owner, base }: { owner: boolean; base: string }) {
   // Public themes tab (owner, 2026-11-26: "give me the ability in the theme
   // tab to view public themes"): the same gallery as the public Themes page.
   const [params, setParams] = useSearchParams();
-  const view = params.get('view') === 'public' ? 'public' : 'make';
+  const view = params.get('view') === 'public' ? 'public' : params.get('view') === 'mine' ? 'mine' : 'make';
+  // My themes (owner, 2026-11-28): every theme this teacher made, each opening on its own.
+  const own = themes.filter((th) => (owner ? th.source === 'library' : th.source === 'custom'));
   return (
     <>
       <PageHeader title={t('builder.title')} />
-      {<Tabs label={t('teacherNav.themes')} value={view} onChange={(v) => setParams(v === 'public' ? { view: 'public' } : {}, { replace: true })}
-        options={[{ id: 'make', label: t('builder.tab.make') }, { id: 'public', label: t('builder.tab.public') }]} />}
-      {view === 'public' ? <ThemeGallery signedIn /> : <>
+      {<Tabs label={t('teacherNav.themes')} value={view} onChange={(v) => setParams(v === 'make' ? {} : { view: v }, { replace: true })}
+        options={[{ id: 'make', label: t('builder.tab.make') }, { id: 'mine', label: t('builder.tab.mine') }, { id: 'public', label: t('builder.tab.public') }]} />}
+      {view === 'public' ? <ThemeGallery signedIn /> : view === 'mine' ? (
+        own.length === 0 ? <Panel><p className="font-bold m-0">{t('builder.mineNone')}</p></Panel> : (
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 list-none m-0 p-0">
+            {own.map((th) => (
+              <li key={th.id}>
+                <Link to={`${base}/${th.gameId}?id=${th.id}`} className="group rounded-panel bg-surface border-bold border-border no-underline overflow-hidden flex flex-col h-full" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+                  {th.pieces.cover?.image ? <ThemeCover theme={th} className="aspect-[16/10] border-b-[2.5px] border-border" /> : <GameCover gameId={th.gameId} className="aspect-[16/10] border-b-[2.5px] border-border" />}
+                  <span className="p-4 grid gap-1">
+                    <span className="font-display text-xl font-bold text-text">{th.name}</span>
+                    <span className="text-sm font-bold text-muted">{BUILDER_TARGETS.find((g) => g.id === th.gameId)?.name}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )
+      ) : <>
       {!owner && TIERS[tier].themeBuilder === 'trial' && <LimitNote className="mb-4">{t('builder.trialNote')}</LimitNote>}
       <StudentRequests />
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -161,6 +169,26 @@ function StudentRequests() {
 function blankTheme(gameId: string, owner: boolean): GameTheme {
   return { ...classicTheme(gameId), id: newId('theme'), name: '', source: owner ? 'library' : 'custom', pieces: {} };
 }
+// Colors, the title font and sound effects always come from Classic and the
+// Gamify look (owner, 2026-11-28: "remove color customization entirely ...
+// colors, title font, sound effects should all be the default from my classic
+// design"). Piece colors are dropped too; only pictures and power-ups change.
+function classicLook(th: GameTheme): GameTheme {
+  const c = classicTheme(th.gameId);
+  const pieces = Object.fromEntries(Object.entries(th.pieces).map(([k, v]) => { const { color: _c, ...rest } = v ?? {}; void _c; return [k, rest]; }));
+  return { ...th, colors: c.colors, fonts: c.fonts, sounds: c.sounds, pieces };
+}
+// The power-ups are always the game's own (owner, 2026-11-28: "it should only
+// ever be replacing/editing the default. no deleting default"): one per
+// Classic power-up, keeping any name, picture, action and amount the teacher
+// changed, and Classic's motion always.
+function fixedItems(spec: ItemSlotsSpec, saved: ThemeItem[] = []): ThemeItem[] {
+  const classic = spec.classic.filter(allowedItem);
+  return classic.map((c, i) => {
+    const mine = saved[i];
+    return mine ? { ...c, id: mine.id, name: mine.name, image: mine.image, ability: allowedItem(mine) ? mine.ability : c.ability, amount: mine.amount ?? c.amount, motion: c.motion, color: undefined } : { ...c, id: newId('item') };
+  });
+}
 
 function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base: string }) {
   const game = BUILDER_TARGETS.find((g) => g.id === gameId)!;
@@ -170,12 +198,13 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   const { themes, reload } = useMadeThemes();
   const mine = themes.filter((th) => th.gameId === gameId && th.source === (owner ? 'library' : 'custom'));
   const editId = params.get('id');
-  const [draft, setDraft] = useState<GameTheme>(() => blankTheme(gameId, owner));
+  const [draft, setDraftRaw] = useState<GameTheme>(() => blankTheme(gameId, owner));
+  const setDraft = (th: GameTheme | ((d: GameTheme) => GameTheme)) => setDraftRaw((d) => classicLook(typeof th === 'function' ? th(d) : th));
   const [status, setStatus] = useState('');
   const [, setBusy] = useState(false);
-  const [tab, setTab] = useState<'download' | 'upload' | 'items' | 'colors' | 'style' | 'share'>('upload');
+  // Three tabs (owner, 2026-11-28): Download, Edit (every piece and every power-up on one page-turn list) and Share.
+  const [tab, setTab] = useState<'download' | 'edit' | 'share'>('edit');
   const [dl, setDl] = useState('');
-  const { settings } = useSettings();
 
   // Work in progress is kept on this device as it changes, and comes back
   // when the builder opens again (teacher, 2026-11-01).
@@ -246,6 +275,9 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   const [tall, setTall] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-height: 860px)').matches);
   useEffect(() => { const m = window.matchMedia('(min-height: 860px)'); const on = () => setTall(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
   const shownPieces = game.themePieces.filter((p) => !find.trim() || `${p.label} ${p.hint}`.toLowerCase().includes(find.trim().toLowerCase()));
+  const items = game.items ? fixedItems(game.items, draft.items) : [];
+  const shownItems = items.map((it, i) => ({ it, i })).filter(({ it, i }) => !find.trim() || `${it.name} ${game.items?.classic.filter(allowedItem)[i]?.name ?? ''}`.toLowerCase().includes(find.trim().toLowerCase()));
+  const [drawingItem, setDrawingItem] = useState<number | null>(null);
   function setPiece(id: string, image: string | undefined) {
     touched.current = true;
     setDraft((d) => {
@@ -283,7 +315,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
     else setStatus(draft.pieces[piece.id]?.image ? `${msg} ${t('builder.clearReupload')}` : msg);
   }
   async function save() {
-    const theme = { ...draft, name: draft.name.trim(), designedBy: owner ? 'Gamify' : teacherUsername() || undefined, studentDesigner: undefined };
+    const theme = { ...classicLook(draft), ...(game.items ? { items: fixedItems(game.items, draft.items) } : {}), name: draft.name.trim(), designedBy: owner ? 'Gamify' : teacherUsername() || undefined, studentDesigner: undefined };
     await saveMadeTheme(theme);
     setDraft(theme); // keep what was saved (credit names) in the open design
     reload();
@@ -307,6 +339,13 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
             onSave={(img) => { setPiece(drawing.id, img); setDrawing(null); setStatus(''); }} />
         </Suspense>
       )}
+      {drawingItem !== null && game.items && items[drawingItem] && (
+        <Suspense fallback={null}>
+          <DrawStudio piece={{ id: 'item', label: items[drawingItem].name || t('builder.items.piece'), width: game.items.width, height: game.items.height, hint: '' }}
+            image={items[drawingItem].image} onClose={() => setDrawingItem(null)}
+            onSave={(img) => { const i = drawingItem; setDraft((d) => { const list = fixedItems(game.items!, d.items); list[i] = { ...list[i], image: img }; return { ...d, items: list }; }); setDrawingItem(null); }} />
+        </Suspense>
+      )}
       {/* One bar across the top (approved /brand Theme Builder, 2026-11-25):
           back to every game, the logo, the theme's name, Save and the design
           tabs. It wraps on narrow screens and never scrolls sideways. */}
@@ -316,10 +355,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
           className="w-11 h-11 shrink-0 rounded-full grid place-items-center border-std border-border bg-white hover:bg-surface-hover text-text"><ArrowLeft weight="bold" size={20} /></Link>
         <Link to="/" aria-label={t('nav.home')} className="shrink-0 hidden sm:flex items-center min-h-11"><img src="/brand/gamify-wordmark.png" alt="Gamify" className="h-7 w-auto" draggable="false" /></Link>
         {!blocked && <>
-          {mine.map((th) => (
-            <button key={th.id} type="button" onClick={() => setParams({ id: th.id })} aria-pressed={draft.id === th.id}
-              className={`min-h-9 tap px-3 rounded-pill border-std font-bold text-sm ${draft.id === th.id ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>{th.name}</button>
-          ))}
+          {/* Other themes never show while one is open (owner, 2026-11-28); they live on the My themes tab. */}
           <label className="grid font-bold text-sm w-56 max-w-full min-w-0 flex-1 sm:flex-none"><span className="sr-only">{t('builder.name')}</span>
             <input id="theme-name" value={draft.name} maxLength={40} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t('builder.namePlaceholder')}
               className={fieldClasses('sm', 'w-full')} />
@@ -329,7 +365,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
           {!isNew && <IconButton variant="danger" label={t('builder.delete')} onClick={() => { if (window.confirm(t('builder.deleteConfirm', { name: draft.name }))) void remove(); }}><Trash weight="bold" size={18} /></IconButton>}
           {/* Paper, pictures and colors are tabs, and long lists turn pages, so the builder never scrolls. */}
           <Tabs size="sm" fill panelIds className="flex-1 basis-full lg:basis-auto min-w-0 lg:min-w-[22rem]" label={t('builder.tabsLabel')} value={tab} onChange={setTab}
-            options={(['download', 'upload', ...(game.items ? ['items' as const] : []), 'colors', 'style', 'share'] as const).map((k) => ({ id: k, label: t(`builder.${k}Title`) }))} />
+            options={(['download', 'edit', 'share'] as const).map((k) => ({ id: k, label: t(`builder.${k}Title`) }))} />
         </>}
       </div>
 
@@ -368,12 +404,10 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
             <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="@container flex-1 min-h-0 overflow-y-auto grid gap-3 content-start pr-1">
               {tab === 'download' && (
                 <>
-                  <p className="font-semibold text-muted text-sm">{t('builder.downloadHint')}</p>
                   <div className="grid sm:grid-cols-2 gap-3">
                     <div className="rounded-input border-std border-border p-3 grid gap-2 content-start">
                       <p className="font-display text-lg flex items-center gap-2"><Printer weight="fill" size={22} aria-hidden="true" />{t('builder.dl.print')}</p>
                       <p className="text-sm font-semibold">{t('builder.dl.printText')}</p>
-                      <p className="text-sm font-semibold text-muted">{t('builder.dl.materials')}</p>
                       <div className="flex flex-wrap gap-2">
                         <Link to={`/teacher/themes/${gameId}/template`} className={buttonClasses('main', 'hover-pop')}><Printer weight="bold" size={18} />{t('builder.dl.blank')}</Link>
                         {GAMES.some((g) => g.id === gameId) && <Link to={`/blog/themes/${gameId}`} className={buttonClasses('secondary', 'hover-pop')}><BookOpen weight="bold" size={18} />{t('builder.dl.guide')}</Link>}
@@ -396,18 +430,18 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
                   {dl && <p className="text-sm font-bold" role="status">{dl}</p>}
                 </>
               )}
-              {tab === 'upload' && (
+              {tab === 'edit' && (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
                     <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('builder.findPiece')} aria-label={t('builder.findPiece')}
                       className="min-h-8 px-3 rounded-input border-std border-border font-bold text-sm flex-1 min-w-40" />
                   </div>
-                  {shownPieces.length === 0 && <p className="font-bold text-sm text-muted">{t('builder.noPieces')}</p>}
-                  <Pages key={`upload-${find}`} per={tall ? 12 : 8} items={shownPieces.map((p) => <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />)} />
+                  {shownPieces.length === 0 && shownItems.length === 0 && <p className="font-bold text-sm text-muted">{t('builder.noPieces')}</p>}
+                  <Pages key={`edit-${find}`} per={tall ? 12 : 8} tall={shownPieces.length} items={[
+                    ...shownPieces.map((p) => <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />),
+                    ...(game.items ? shownItems.map(({ it, i }) => <ItemCard key={it.id} spec={game.items!} item={it} onChange={(patch) => { touched.current = true; setDraft((d) => { const list = fixedItems(game.items!, d.items); list[i] = { ...list[i], ...patch }; return { ...d, items: list }; }); }} onDraw={() => setDrawingItem(i)} onProblem={setStatus} />) : []),
+                  ]} />
                 </>
-              )}
-              {tab === 'items' && game.items && (
-                <ItemsTab spec={game.items} items={draft.items ?? []} onChange={(items) => setDraft({ ...draft, items })} onProblem={setStatus} />
               )}
               {tab === 'share' && (
                 <>
@@ -417,44 +451,6 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
                     {/* Credit is only the teacher's username (owner, 2026-11-26). */}
                   </div>
                   <ShareTab theme={draft} mine={themes} tier={tier} saved={!isNew} problems={problems.length > 0} onChange={async (next) => { setDraft(next); if (!isNew) { await saveMadeTheme(next); reload(); } }} />
-                </>
-              )}
-              {tab === 'style' && (
-                <>
-                  <p className="font-semibold text-muted text-sm">{t('builder.styleHint')}</p>
-                  <p className="font-bold">{t('builder.font')}</p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-label={t('builder.font')}>
-                    {APPROVED_FONTS.map((f) => (
-                      <button key={f} type="button" role="radio" aria-checked={draft.fonts.display === f} aria-label={f} onClick={() => setDraft({ ...draft, fonts: { ...draft.fonts, display: f } })}
-                        className={`min-h-14 px-3 rounded-input border-std text-left ${draft.fonts.display === f ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>
-                        <span className="block text-xl leading-tight" style={{ fontFamily: THEME_FONTS[f] }}>{game.name}</span>
-                        <span className="block text-xs font-bold text-muted">{f}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <p className="font-bold">{t('builder.sounds')}</p>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2" role="radiogroup" aria-label={t('builder.sounds')}>
-                    {SOUND_PACKS.map((p: SoundPack) => (
-                      <button key={p} type="button" role="radio" aria-checked={(draft.sounds ?? 'classic') === p}
-                        onClick={() => { setDraft({ ...draft, sounds: p }); playEffect('right', settings, p); window.setTimeout(() => playEffect('win', settings, p), 450); }}
-                        className={`min-h-12 px-3 rounded-input border-std font-bold ${(draft.sounds ?? 'classic') === p ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>
-                        {t(`builder.sound.${p}` as StringKey)}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-              {tab === 'colors' && (
-                <>
-                  <Pages key="colors" per={6} items={[
-                    ...COLOR_FIELDS.map((f) => (
-                      <ColorField key={f.key} label={f.label} hint={f.hint} value={draft.colors[f.key]} onChange={(v) => setDraft({ ...draft, colors: { ...draft.colors, [f.key]: v } })} />
-                    )),
-                    ...game.themePieces.filter((p) => p.color).map((p) => (
-                      <ColorField key={p.id} label={p.label} hint={t('builder.pieceColorHint')} value={draft.pieces[p.id]?.color ?? p.color!}
-                        onChange={(v) => setDraft({ ...draft, pieces: { ...draft.pieces, [p.id]: { ...draft.pieces[p.id], color: v } } })} />
-                    )),
-                  ]} />
                 </>
               )}
             </div>
@@ -475,10 +471,20 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
 // A grid that turns pages instead of growing (two columns on wider
 // screens). It holds as many rows as fit the space left in the tab, so the
 // builder never scrolls (teacher, 2026-10-31); `per` is the most per page.
-function Pages({ items, per }: { items: ReactNode[]; per: number }) {
+// `tall`: cards from this index on are taller (the power-ups, owner
+// 2026-11-28: pieces and power-ups share one page-turn list); they get pages
+// of their own, so a page never mixes the two sizes.
+function Pages({ items, per, tall = items.length }: { items: ReactNode[]; per: number; tall?: number }) {
   const [page, setPage] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState(per);
+  const [fit, setFit] = useState({ short: per, tall: 2, cardShort: 0, cardTall: 0 });
+  const shortN = Math.min(tall, items.length), tallN = items.length - shortN;
+  const pages: [number, number][] = [];
+  for (let i = 0; i < shortN; i += fit.short) pages.push([i, Math.min(shortN, i + fit.short)]);
+  for (let i = shortN; i < items.length; i += fit.tall) pages.push([i, Math.min(items.length, i + fit.tall)]);
+  if (!pages.length) pages.push([0, 0]);
+  const at = Math.min(page, pages.length - 1);
+  const onTall = pages[at][0] >= shortN && tallN > 0;
   useEffect(() => {
     const el = ref.current;
     const panel = el?.closest('[role=tabpanel]') as HTMLElement | null;
@@ -489,22 +495,24 @@ function Pages({ items, per }: { items: ReactNode[]; per: number }) {
       if (!card) return;
       const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
       const gap = 12;
-      const pager = items.length > cols ? 56 : 0;
-      const room = panel.getBoundingClientRect().bottom - el.getBoundingClientRect().top - pager;
-      const rows = Math.max(1, Math.floor((room + gap) / (card.getBoundingClientRect().height + gap)));
-      setFit(Math.min(per, rows * cols));
+      const room = panel.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 56;
+      const h = Math.max(...[...grid.children].map((c) => (c as HTMLElement).getBoundingClientRect().height));
+      const n = Math.max(1, Math.floor((room + gap) / (h + gap))) * cols;
+      setFit((f) => {
+        const next = onTall ? { ...f, tall: Math.max(1, n), cardTall: h } : { ...f, short: Math.max(1, Math.min(per, n)), cardShort: h };
+        return next.short === f.short && next.tall === f.tall ? f : next;
+      });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(panel);
     return () => ro.disconnect();
-  }, [per, items.length]);
-  const total = Math.max(1, Math.ceil(items.length / fit));
-  const at = Math.min(page, total - 1);
+  }, [per, items.length, onTall]);
+  const total = pages.length;
   return (
     <div ref={ref} className="grid gap-3">
       {/* Two columns of cards (teacher, 2026-11-19). */}
-      <div className="grid grid-cols-2 gap-3">{items.slice(at * fit, at * fit + fit)}</div>
+      <div className="grid grid-cols-2 gap-3 items-start">{items.slice(pages[at][0], pages[at][1])}</div>
       {total > 1 && (
         <div className="flex items-center gap-2">
           <Button aria-label={t('builder.prevPage')} disabled={at === 0} onClick={() => setPage(at - 1)} className="w-11 !px-0"><CaretLeft weight="bold" size={18} /></Button>
@@ -556,119 +564,47 @@ function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear }: 
 // for what it does (only the abilities this game's code can do), how much,
 // and how it moves. Not every ability has to be used. No "how often": every
 // power-up comes up evenly (owner, 2026-11-27), switched on or off in the game menus.
-function ItemsTab({ spec, items, onChange, onProblem }: { spec: ItemSlotsSpec; items: ThemeItem[]; onChange: (items: ThemeItem[]) => void; onProblem: (msg: string) => void }) {
-  const [drawing, setDrawing] = useState<number | null>(null);
-  const drawn = drawing === null ? undefined : items[drawing];
-  const put = (i: number, patch: Partial<ThemeItem>) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
-  const field = fieldClasses('md', 'w-full');
-  function add() {
-    const a = spec.abilities.find((x) => allowedItem({ ability: x.id })) ?? spec.abilities[0];
-    // New ones go first, unnamed: every power-up needs its own name.
-    onChange([{ id: newId('item'), name: '', ability: a.id, amount: a.amount?.default, motion: 'wiggle' }, ...items]);
+// One power-up card in the Edit list (owner, 2026-11-28): the picture in the
+// middle with the paint button beside it and a small Upload under it (tapping
+// the picture uploads too), the name across the card, then its action, with
+// what the action does as hover text. No motion, color, example or delete:
+// motion is Classic's, and every default power-up stays.
+function ItemCard({ spec, item, onChange, onDraw, onProblem }: { spec: ItemSlotsSpec; item: ThemeItem; onChange: (patch: Partial<ThemeItem>) => void; onDraw: () => void; onProblem: (msg: string) => void }) {
+  const file = useRef<HTMLInputElement>(null);
+  const abilities = spec.abilities.filter((a) => allowedItem({ ability: a.id }));
+  const ability = abilities.find((a) => a.id === item.ability) ?? abilities[0];
+  const field = fieldClasses('sm', 'w-full');
+  async function pick(f: File | undefined) {
+    if (!f) return;
+    try { onChange({ image: await imageFileToDataUrl(f, Math.max(spec.width, spec.height), true) }); } catch (err) { onProblem(err instanceof Error ? err.message : String(err)); }
   }
   return (
-    <div className="grid gap-3">
-      {drawn && drawing !== null && (
-        <Suspense fallback={null}>
-          <DrawStudio piece={{ id: 'item', label: drawn.name || t('builder.items.piece'), width: spec.width, height: spec.height, hint: '' }}
-            image={drawn.image} onClose={() => setDrawing(null)} onSave={(img) => { put(drawing, { image: img }); setDrawing(null); }} />
-        </Suspense>
-      )}
-      <p className="font-semibold text-muted text-sm">{spec.hint} {t('builder.items.hint', { max: spec.max })}</p>
-      {items.length === 0 && <p className="font-bold">{t('builder.items.none')}</p>}
-      {/* Start from the game's power-ups in the same order as the template's
-          power-up pages (teacher, 2026-11-13), so each uploaded page lands on
-          the power it was drawn for. Only names and powers: Classic art is never handed out. */}
-      {items.length === 0 && (
-        <Button variant="main" className="justify-self-start" onClick={() => onChange(spec.classic.filter(allowedItem).map((c) => ({ id: newId('item'), name: c.name, ability: c.ability, amount: c.amount, motion: c.motion })))}>
-          <PaintBrush weight="bold" size={18} />{t('builder.items.fromTemplate', { n: spec.classic.length })}
-        </Button>
-      )}
-      <Pages key={`items-${items.length}`} per={2} items={items.map((it, i) => {
-        const ability = spec.abilities.find((a) => a.id === it.ability) ?? spec.abilities[0];
-        return (
-          <div key={it.id} className="rounded-input border-std border-border p-3 grid gap-2 content-start">
-            <span className="text-xs font-bold uppercase tracking-wide text-muted">{t('builder.items.templatePage', { n: i + 1 })}</span>
-            <div className="flex items-center gap-3">
-              <label className="shrink-0 cursor-pointer rounded-input border-std border-dashed border-border-soft p-1" aria-label={t('builder.items.upload', { name: it.name || t('builder.items.piece') })}>
-                <ItemArt item={it} size={64} still />
-                <input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { put(i, { image: await imageFileToDataUrl(f, Math.max(spec.width, spec.height), true) }); } catch (err) { onProblem(err instanceof Error ? err.message : String(err)); } }} />
-              </label>
-              <label className="grid gap-1 font-bold text-sm flex-1">{t('builder.items.name')}
-                <input value={it.name} maxLength={30} onChange={(e) => put(i, { name: e.target.value })} placeholder={t('builder.items.namePlaceholder')} className={field} />
-              </label>
-              <IconButton variant="main" className="self-end" label={t('builder.drawPiece', { piece: it.name || t('builder.items.piece') })} onClick={() => setDrawing(i)}><PaintBrush weight="fill" size={20} /></IconButton>
-            </div>
-            <label className="grid gap-1 font-bold text-sm">{t('builder.items.ability')}
-              <select value={ability.id} onChange={(e) => { const a = spec.abilities.find((x) => x.id === e.target.value)!; put(i, { ability: a.id, amount: a.amount?.default }); }} className={field}>
-                {spec.abilities.filter((a) => allowedItem({ ability: a.id })).map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
-              </select>
-              {/* What the power does, in full (teacher, 2026-11-01: clear and explanatory). */}
-              <span className="text-sm font-semibold leading-snug">{ability.hint}{ability.amount ? ` ${t('builder.items.amountNote', { what: ability.amount.label.toLowerCase() })}` : ''}</span>
-              {spec.classic.find((c) => c.ability === ability.id) && (
-                <span className="flex items-center gap-2 text-xs font-bold">
-                  <ItemArt item={spec.classic.find((c) => c.ability === ability.id)!} size={32} still />
-                  {t('builder.items.example', { name: spec.classic.find((c) => c.ability === ability.id)!.name })}
-                </span>
-              )}
-            </label>
-            {ability.amount && (
-              <label className="grid gap-1 font-bold text-sm">{ability.amount.label}: {it.amount ?? ability.amount.default}
-                <input type="range" min={ability.amount.min} max={ability.amount.max} step={ability.amount.step} value={it.amount ?? ability.amount.default} onChange={(e) => put(i, { amount: Number(e.target.value) })} />
-              </label>
-            )}
-            <label className="grid gap-1 font-bold text-sm">{t('builder.items.motion')}
-              <select value={it.motion} onChange={(e) => put(i, { motion: e.target.value as ThemeItem['motion'] })} className={field}>
-                {ITEM_MOTIONS.map((m) => <option key={m} value={m}>{t(`builder.motion.${m}` as StringKey)}</option>)}
-              </select>
-            </label>
-            <div className="flex flex-wrap items-center gap-2">
-              {!it.image && <label className="flex items-center gap-2 font-bold text-sm">{t('builder.items.color')}<input type="color" value={it.color ?? '#fdfd94'} onChange={(e) => put(i, { color: e.target.value })} className="color-dot w-9 h-9" /></label>}
-              {it.image && <Button onClick={() => put(i, { image: undefined })}>{t('builder.items.removePicture')}</Button>}
-              <IconButton variant="danger" className="ml-auto" label={t('builder.items.delete')} onClick={() => onChange(items.filter((_, j) => j !== i))}><Trash weight="bold" size={18} /></IconButton>
-            </div>
-          </div>
-        );
-      })} />
-      <Button className="justify-self-start" disabled={items.length >= spec.max} onClick={add}><PaintBrush weight="bold" size={18} />{t('builder.items.add')}</Button>
-    </div>
-  );
-}
-
-// A color: just its circle and name (teacher, 2026-11-19: no hint line, no
-// hex box). Double-tap or double-click the circle to open a color picker with
-// a hex code box; what the color is for is hover text.
-function ColorField({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (v: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
-  const lastTap = useRef(0);
-  const id = `color-${label.replace(/\W+/g, '-').toLowerCase()}`;
-  function tap() {
-    const now = Date.now();
-    if (now - lastTap.current < 400) { setOpen((o) => !o); lastTap.current = 0; } else lastTap.current = now;
-  }
-  return (
-    <div className="relative rounded-input border-std border-border-soft p-2 flex items-center gap-2" data-tip={hint}>
-      <button type="button" onClick={tap} aria-expanded={open} aria-label={t('builder.colorOpen', { name: label })}
-        className="shrink-0 w-11 h-11 rounded-full border-bold border-border motion-safe:active:scale-95" style={{ background: value }} />
-      <span className="font-bold text-sm leading-tight min-w-0">{label}</span>
-      {open && (
-        <div className="absolute left-2 top-full mt-1 z-20 bg-surface border-std border-border rounded-input p-2 flex items-center gap-2" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-          <input id={id} type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('builder.colorPick', { name: label })} className="color-dot shrink-0 w-11 h-11" />
-          <input value={text} aria-label={`${label} hex code`} maxLength={7} autoFocus onChange={(e) => { setText(e.target.value); if (HEX.test(e.target.value)) onChange(e.target.value.toLowerCase()); }}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') setOpen(false); }}
-            className={fieldClasses('sm', 'w-24 font-mono uppercase')} />
-          <Button size="sm" onClick={() => setOpen(false)}>{t('builder.colorDone')}</Button>
-        </div>
+    <div className="rounded-input border-std border-border-soft bg-surface p-3 grid gap-2 content-start justify-items-center">
+      <div className="flex items-center justify-center gap-2">
+        <button type="button" onClick={() => file.current?.click()} aria-label={t('builder.items.upload', { name: item.name || t('builder.items.piece') })} className="rounded-input p-1 hover:bg-surface-hover">
+          <ItemArt item={item} size={64} still />
+        </button>
+        <IconButton variant="main" className="!w-9 !h-9" label={t('builder.drawPiece', { piece: item.name || t('builder.items.piece') })} onClick={onDraw}><PaintBrush weight="fill" size={16} /></IconButton>
+      </div>
+      <Button size="sm" className="!min-h-8 !px-3 !text-xs" onClick={() => file.current?.click()}><UploadSimple weight="bold" size={14} />{t('builder.items.uploadShort')}</Button>
+      <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pick(f); }} />
+      <label className="grid gap-1 font-bold text-sm w-full text-center">{t('builder.items.name')}
+        <input value={item.name} maxLength={30} onChange={(e) => onChange({ name: e.target.value })} placeholder={t('builder.items.namePlaceholder')} className={`${field} text-center`} />
+      </label>
+      <label className="grid gap-1 font-bold text-sm w-full text-center" data-tip={ability.hint} title={ability.hint}>{t('builder.items.ability')}
+        <select value={ability.id} onChange={(e) => { const a = abilities.find((x) => x.id === e.target.value)!; onChange({ ability: a.id, amount: a.amount?.default }); }} className={field} title={ability.hint}>
+          {abilities.map((a) => <option key={a.id} value={a.id} title={a.hint}>{a.label}</option>)}
+        </select>
+      </label>
+      {ability.amount && (
+        <label className="grid gap-1 font-bold text-sm w-full">{ability.amount.label}: {item.amount ?? ability.amount.default}
+          <input type="range" min={ability.amount.min} max={ability.amount.max} step={ability.amount.step} value={item.amount ?? ability.amount.default} onChange={(e) => onChange({ amount: Number(e.target.value) })} />
+        </label>
       )}
     </div>
   );
 }
 
-// Share a saved class theme in the public gallery (reviewed by the owner
-// before anyone sees it) and, once entries open, enter the challenge
-// (teacher, 2026-10-25). Credit is the class name, never a student's.
 function ShareTab({ theme, mine, tier, saved, problems, onChange }: { theme: GameTheme; mine: GameTheme[]; tier: EntryTier; saved: boolean; problems: boolean; onChange: (th: GameTheme) => void }) {
   const inGallery = !!theme.gallery && theme.gallery.status !== 'declined' && theme.gallery.status !== 'revise';
   const ready = saved && !problems;

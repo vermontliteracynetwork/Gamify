@@ -7,7 +7,7 @@ test('Theme Builder studio: draw, fill, sticker search, use the picture', async 
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
   await page.goto('/teacher/themes/game-show');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   await page.getByLabel('Find a piece').fill('cover');
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
@@ -78,7 +78,7 @@ test('teacher pages have a footer', async ({ page }) => {
 test('studio: drag a sticker from the shelf onto the picture', async ({ page }, info) => {
   test.skip(info.project.name !== 'laptop', 'mouse drag; iPads tap to place');
   await page.goto('/teacher/themes/game-show');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   await page.getByLabel('Find a piece').fill('cover');
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
@@ -89,7 +89,7 @@ test('studio: drag a sticker from the shelf onto the picture', async ({ page }, 
 
 test('studio: flip a piece, and a warning for words that are hard to read', async ({ page }) => {
   await page.goto('/teacher/themes/game-show');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   await page.getByLabel('Find a piece').fill('cover');
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
@@ -114,7 +114,7 @@ test('studio: flip a piece, and a warning for words that are hard to read', asyn
 // the list after the rainbow button.
 test('studio: two colors, shape outlines, and a made color joins the list', async ({ page }, info) => {
   await page.goto('/teacher/themes/game-show');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   await page.getByLabel('Find a piece').fill('cover');
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
@@ -149,7 +149,7 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
   await page.goto('/teacher/themes/game-show');
-  await page.getByRole('tab', { name: 'Upload' }).click();
+  await page.getByRole('tab', { name: 'Edit' }).click();
   await page.getByLabel('Find a piece').fill('cover');
   const png = async (color: string, plain = false) => Buffer.from(await page.evaluate(([c, flat]) => {
     const k = document.createElement('canvas'); k.width = 800; k.height = 600;

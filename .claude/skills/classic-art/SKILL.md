@@ -48,6 +48,13 @@ the handmade themes teachers and kids make (clean core, handmade edges).
 - One white or cream highlight scribble on round things, top left.
 - Text inside art only if needed, in Grow Year or hand-lettering for one word.
 
+## Game covers with a board (owner, 2026-11-28)
+
+Every game with a game board (Game Show, Board Game, Match Three, Four in a
+Row, Bubble Pop, Googler and every future one) draws its cover board in
+Match Three's box: `BOARD_BOX` in src/games/covers.tsx, 5:4 and 76% of the
+cover's height, centered on a full-bleed background.
+
 ## Drawn in code, generated or bought
 - Preferred: draw in SVG using the shared kit parts so every piece shares the
   same filters, stroke widths and palette.
