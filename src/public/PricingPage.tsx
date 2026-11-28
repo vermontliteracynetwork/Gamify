@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { menuEnter } from '../ui/motion';import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { menuEnter } from '../ui/motion';
 import { motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowDown, ArrowRight, Buildings, CaretDown, House, Check } from '@phosphor-icons/react';

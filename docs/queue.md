@@ -556,5 +556,5 @@ want in the carosel and promotional otherwise."
 121. [x] **Sprinkles behind Log in and Sign up** (the pattern was hidden under
     the page color and blob ground).
 122. [x] **Solid / see-through toggle** in the Theme Builder: whole circle.
-123. [ ] **Googler to main, and everything pushed to main** (owner 2026-11-28).
+123. [x] **Googler to main, and everything pushed to main** (owner 2026-11-28).
 

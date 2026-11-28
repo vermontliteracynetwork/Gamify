@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { menuEnter } from '../ui/motion';import { Link } from 'react-router-dom';
+import { menuEnter } from '../ui/motion';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowRight, Crown, Heart, MagnifyingGlass, Sparkle, Trophy } from '@phosphor-icons/react';

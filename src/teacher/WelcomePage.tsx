@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { menuEnter } from '../ui/motion';import { motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';
+import { motion } from 'motion/react';
 import { ArrowRight, Check, Clock, HandHeart, Sparkle } from '@phosphor-icons/react';
 import { LAUNCH_OFFER, PRICES_USD_PER_YEAR, TIERS, TRIAL, perMonthUSD } from '../config';
 import { BETA } from '../beta/spec';

@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { menuEnter } from '../ui/motion';import { HandWord, PowerSticker, Sprinkle, paperCss } from '../brand/ScrapbookKit';
+import { menuEnter } from '../ui/motion';
+import { HandWord, PowerSticker, Sprinkle, paperCss } from '../brand/ScrapbookKit';
 import { PP } from '../brand/PaletteProposal';
 import { LAUNCH_OFFER } from '../config';
 import { t } from '../i18n';

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { menuEnter } from '../ui/motion';import { AnimatePresence, motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowRight, CaretLeft, CaretRight, Crown, Megaphone, Sparkle, Ticket, type Icon, Barbell, Brain, Buildings, Eraser, HandHeart, House, RocketLaunch, ChalkboardTeacher, Heart, PaintBrush, ShieldCheck, Sliders, Stack, UsersThree } from '@phosphor-icons/react';

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { menuEnter } from '../ui/motion';import { motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';
+import { motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowRight, CalendarStar, Crown, PaintBrush, Scissors, Sparkle } from '@phosphor-icons/react';
 import { SPECIAL_DAYS, closeDate } from '../theme/tags';

@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { menuEnter } from '../ui/motion';import { Link } from 'react-router-dom';
+import { menuEnter } from '../ui/motion';
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Broadcast, CaretDown, GameController, House, Infinity as InfinityIcon, SquaresFour, UsersThree, ChalkboardTeacher, ChartBar, Check, FileText, Leaf, Lock, PaintBrush, SortAscending, SpeakerHigh, Star, TextAa, X, type Icon } from '@phosphor-icons/react';
 import type { PlayMode } from '../data/types';

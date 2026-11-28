@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { menuEnter } from '../ui/motion';import { motion } from 'motion/react';
+import { menuEnter } from '../ui/motion';
+import { motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { ArrowRight, CalendarCheck, ChalkboardTeacher, ChatCircleDots, Check, Clock, Gift, Printer, ShieldCheck } from '@phosphor-icons/react';
 import { t } from '../i18n';

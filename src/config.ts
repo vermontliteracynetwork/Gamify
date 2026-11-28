@@ -179,7 +179,7 @@ export function schoolQuote(seats: number): { perSeat: number; total: number } |
 // Free plays every game (owner, 2026-11-26: "free gets all games (except for
 // new googler game that im creating. that should be locked for plus and
 // pro)"). Games listed here are for paid plans only (Plus, Pro, Homeschool).
-// 'googler' is a placeholder id until her game is built.
+// Googler is built (owner, 2026-11-28: "add my googler game to main").
 export const PAID_ONLY_GAMES = ['googler'];
 export const isFreeGame = (gameId: string) => !PAID_ONLY_GAMES.includes(gameId);
 
