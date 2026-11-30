@@ -31,6 +31,7 @@ test('keyboard: set up Game Show, pick a card and answer', async ({ page }) => {
     const play = page.getByRole('button', { name: 'Play', exact: true });
     if (await play.isVisible()) break;
     // A card-choice step waits for a pick (2026-11-24): Enter on the Share card.
+    await page.waitForTimeout(250); // let the step slide in before reading its Next button
     if (await page.getByRole('button', { name: 'Next', exact: true }).isDisabled()) { await tabTo(page, /^Share/); await page.keyboard.press('Enter'); }
     await tabTo(page, /^Next$/); await page.keyboard.press('Enter');
   }
