@@ -220,6 +220,7 @@ export function SettingsPanel({ open, onClose, context }: { open: boolean; onClo
             <Choice label={t('settings.gameSpeed')} value={s.gameSpeed} options={['slow', 'normal', 'fast']} onChange={(v) => set('gameSpeed', v)} />
             <Toggle label={t('settings.tapOnly')} value={s.tapOnly} onChange={(v) => set('tapOnly', v)} />
             <Toggle label={t('settings.leftHanded')} value={s.leftHanded} onChange={(v) => set('leftHanded', v)} />
+            <Toggle label={t('settings.callouts')} value={!!s.callouts} onChange={(v) => set('callouts', v)} />
             {context && getGame(context) && <StageColorPicker gameId={context} />}
           </>
         )}

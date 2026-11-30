@@ -318,6 +318,12 @@ function ModeCard({ mode }: { mode: PlayMode }) {
         <details className="group">
           <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden inline-flex items-center gap-1 text-sm font-bold text-muted">{t('features.more')}<CaretDown weight="bold" size={14} className="motion-safe:transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
           <p className="text-sm font-semibold text-muted mt-1 mb-0">{t(`features.mode.${mode}` as StringKey)}</p>
+          {/* Where each way shines (owner, 2026-11-30), and the blog post with the ideas. */}
+          {mode !== 'versus' && <>
+            <p className="text-sm font-bold mt-3 mb-1">{t('features.greatFor')}</p>
+            <ul className="grid gap-1 list-disc pl-5 m-0 text-sm font-semibold text-muted">{[1, 2, 3, 4].map((n) => <li key={n}>{t(`features.mode.${mode}.use.${n}` as StringKey)}</li>)}</ul>
+            <Link to="/blog/live-share-or-solo" className="inline-block mt-2 text-sm font-bold underline underline-offset-4">{t('features.modeRead')}</Link>
+          </>}
         </details>
       </span>
     </li>

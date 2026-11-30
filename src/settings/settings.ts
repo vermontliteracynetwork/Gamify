@@ -41,6 +41,10 @@ export interface PlayerSettings {
   // Little readers (market research, 2026-10-31): every question and its answers are read aloud on their own.
   autoRead: boolean;
   leftHanded: boolean;
+  // Number the spots (owner, 2026-11-30): in Share games, every choice gets a
+  // number (Bowling's aim zones, Game Show's cards) so a student on a video
+  // call can say "zone 3" or "card 5" and the teacher makes the move.
+  callouts?: boolean;
   language: 'en';
 }
 

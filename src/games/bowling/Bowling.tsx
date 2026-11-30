@@ -226,6 +226,8 @@ export default function Bowling() {
       if (e.repeat || (e.target as HTMLElement | null)?.closest?.('button, input, select, textarea, [role="slider"], [role="dialog"]')) return;
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tapLane(); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setAim((a) => Math.max(-0.92, Math.min(0.92, a + (e.key === 'ArrowLeft' ? -0.1 : 0.1)))); }
+      // Keys 1 to 5 aim at that zone, so a student on a video call can say "zone 3".
+      if (/^[1-5]$/.test(e.key)) { e.preventDefault(); setAim(Math.max(-0.92, Math.min(0.92, ((-0.8 + (Number(e.key) - 1) * 0.4) * 1.25) / 1.12))); }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -472,7 +474,11 @@ export default function Bowling() {
                 const u0 = -1 + i * 0.4, u1 = u0 + 0.4, [d0, d1] = ZONE_D;
                 const on = canAim && zoneOn === i;
                 const pts = `${A.cx + u0 * A.HW(d0)},${A.Y(d0)} ${A.cx + u1 * A.HW(d0)},${A.Y(d0)} ${A.cx + u1 * A.HW(d1)},${A.Y(d1)} ${A.cx + u0 * A.HW(d1)},${A.Y(d1)}`;
-                return <polygon key={i} points={pts} fill={c} stroke={on ? '#fff' : INK} strokeWidth={on ? 5 : 2.5} strokeLinejoin="round" opacity={canAim && !on ? 0.78 : 1} style={{ transition: still ? 'none' : 'opacity 0.15s, stroke-width 0.15s' }} />;
+                const poly = <polygon points={pts} fill={c} stroke={on ? '#fff' : INK} strokeWidth={on ? 5 : 2.5} strokeLinejoin="round" opacity={canAim && !on ? 0.78 : 1} style={{ transition: still ? 'none' : 'opacity 0.15s, stroke-width 0.15s' }} />;
+                if (!settings.callouts) return <g key={i}>{poly}</g>;
+                // Number the spots: each zone wears its number for video-call play.
+                const dm = (d0 + d1) / 2, zx = A.cx + (u0 + 0.2) * A.HW(dm), zy = A.Y(dm), fs = Math.min(Math.abs(A.Y(d0) - A.Y(d1)) * 0.78, A.HW(dm) * 0.3);
+                return <g key={i}>{poly}<text x={zx} y={zy} textAnchor="middle" dominantBaseline="central" fontSize={fs} fontWeight={900} fill="#fff" stroke={INK} strokeWidth={fs * 0.14} paintOrder="stroke" style={{ fontFamily: 'var(--font-heading)' }}>{i + 1}</text></g>;
               })}
               <path d={`M${A.cx - A.edgeAt(foulY)} ${foulY} H${A.cx + A.edgeAt(foulY)}`} stroke={INK} strokeWidth={4} strokeLinecap="round" />
               {/* Other themes keep their rail across the back wall. */}

@@ -40,6 +40,8 @@ line that fits, and add each new preference the same turn she says it.
 - Everything moves slowly enough to follow: computer turns, menus, pop-ups and play (2026-11-01).
 
 ## Platform
+- Ways to Play wording (owner, 2026-11-30): Live = the whole group, each on a device, and it needs one screen everyone can see (TV, interactive whiteboard, or a computer or iPad turned to the class). Share = one screen or device, many students: whiteboards, one computer, small group centers, the teacher table, intervention groups, and video calls (students take control or call out moves). Solo = homework, individual learning, quiet work, one-on-one services, and WIN / intervention blocks with each student's own set on paid plans. Educators include tutors, interventionists, SLPs and special educators, not only classroom teachers.
+- Every Share game needs a "Number the spots" option so a remote student can call out a move (owner, 2026-11-30; Bowling zones and Game Show cards done; every new Share game must have it).
 - The Gamify logo G shows only in Grow Year text (titles, scores); in Inclusive Sans and every other font it is a plain G (owner, 2026-11-30).
 - Developer portal: her tasks as one visual path with a single next step and a Go button to the screen where it is done (owner, 2026-11-30).
 - Brand look: periwinkle ground, off-white panels, black outlines, pale yellow accent, salmon, coral, navy, mint; Grow Year for titles, Inclusive Sans for everything else (no Loyola).

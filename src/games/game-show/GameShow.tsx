@@ -532,6 +532,8 @@ export default function GameShow() {
                         </span>
                       </span>
                     ) : c.open && c.by !== undefined ? <OpenFace kind={c.kind} by={c.by} w={cardW} /> : <ClosedFace fill={cardBack} art={!cardBackArt} dash={look.dash} w={cardW} />}
+                    {/* Number the spots: each closed card wears its number for video-call play (owner, 2026-11-30). */}
+                    {settings.callouts && !c.open && flipping !== i && <span className="absolute top-[6%] left-[6%] min-w-[1.9em] h-[1.9em] px-1 rounded-full grid place-items-center font-bold text-[clamp(0.8rem,2.2cqw,1.6rem)] leading-none bg-white" style={{ border: `2px solid ${STUDIO.ink}`, color: STUDIO.ink }} aria-hidden="true">{i + 1}</span>}
                     {/* The lucky card stays a secret until it is won (teacher, 2026-11-06). */}
                   </motion.button>
                   );
