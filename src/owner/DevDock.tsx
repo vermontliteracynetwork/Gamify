@@ -4,7 +4,7 @@ import { Code, Eye, PaintBrush, Robot, Siren, SquaresFour, X } from '@phosphor-i
 import { previewTier, setPreviewTier } from '../data';
 import type { Tier } from '../config';
 import { useIsOwner } from './useIsOwner';
-import { startBots, type BotRun } from './botClass';
+import { startBots, type BotRun, type BotStats } from './botClass';
 
 // The owner's floating developer menu (owner, 2026-11-27: "in the magenta
 // color of the developer portal button, i want a floating menu that i can
@@ -28,7 +28,11 @@ export default function DevDock() {
   const [count, setCount] = useState(12);
   const [acc, setAcc] = useState(75);
   const [running, setRunning] = useState<BotRun | null>(null);
-  const [phase, setPhase] = useState('');
+  const [every, setEvery] = useState(3);
+  const [minutes, setMinutes] = useState(0);
+  const [stats, setStats] = useState<BotStats | null>(null);
+  // On a host screen, the live code fills itself in.
+  useEffect(() => { if (!open) return; const m = window.location.pathname.match(/\/teacher\/live\/([A-Za-z0-9]+)/); if (m) setCode((c) => c || m[1].toUpperCase()); }, [open]);
   const lastTap = useRef(0);
   // Drag it anywhere (owner, 2026-11-27: "allow me to move developer button around on drag"); the spot is remembered.
   const [pos, setPos] = useState<{ x: number; y: number }>(() => { try { const v = JSON.parse(localStorage.getItem(POS) ?? 'null'); if (v && typeof v.x === 'number') return v; } catch { /* first time */ } return HOME(); });
@@ -82,11 +86,26 @@ export default function DevDock() {
           <b className="text-sm flex items-center gap-1.5"><Robot weight="bold" size={16} aria-hidden="true" />Pretend students for a live game</b>
           <label className="grid gap-1 text-sm font-bold">Live code<input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code on the host screen" className="min-h-11 px-3 rounded-[0.8rem] border-2 border-[#1d1a33] font-bold uppercase tracking-widest" /></label>
           <label className="grid gap-1 text-sm font-bold">Students: {count}<input type="range" min={1} max={40} value={count} onChange={(e) => setCount(Number(e.target.value))} /></label>
-          <label className="grid gap-1 text-sm font-bold">Right answers: {acc}%<input type="range" min={10} max={100} step={5} value={acc} onChange={(e) => setAcc(Number(e.target.value))} /></label>
+          <label className="grid gap-1 text-sm font-bold">Right answers: {acc}%<input type="range" min={10} max={100} step={5} value={acc} disabled={!!running} onChange={(e) => setAcc(Number(e.target.value))} /></label>
+          <label className="grid gap-1 text-sm font-bold">Each answers about every {every} s<input type="range" min={1} max={20} value={every} disabled={!!running} onChange={(e) => setEvery(Number(e.target.value))} /></label>
+          <label className="grid gap-1 text-sm font-bold">Play for: {minutes ? `${minutes} min` : 'until I stop them'}<input type="range" min={0} max={30} value={minutes} disabled={!!running} onChange={(e) => setMinutes(Number(e.target.value))} /></label>
           {running
-            ? <button type="button" onClick={() => { running.stop(); setRunning(null); setPhase(''); }} className="min-h-12 rounded-full bg-[#1d1a33] text-white font-bold">Stop the {count} students</button>
-            : <button type="button" disabled={code.trim().length < 3} onClick={() => setRunning(startBots(code, count, acc / 100, (s) => setPhase(s.phase)))} className="min-h-12 rounded-full text-white font-bold disabled:opacity-40" style={{ background: '#6a45f0' }}>Send {count} students in</button>}
-          {running && <p className="m-0 text-xs font-semibold text-[#52525b]" role="status">{phase ? `The game is ${phase}. Students answer once it starts.` : 'Joining... let them in from the host screen if the room asks.'}</p>}
+            ? <button type="button" onClick={() => { running.stop(); setRunning(null); setStats(null); }} className="min-h-12 rounded-full bg-[#1d1a33] text-white font-bold">Stop the {count} students</button>
+            : <button type="button" disabled={code.trim().length < 3} onClick={() => { setStats(null); setRunning(startBots(code, { count, accuracy: acc / 100, every, minutes }, setStats)); }} className="min-h-12 rounded-full text-white font-bold disabled:opacity-40" style={{ background: '#6a45f0' }}>Send {count} students in</button>}
+          {running && (!stats || stats.phase !== 'play' && !stats.answered
+            ? <p className="m-0 text-xs font-semibold text-[#52525b]" role="status">{stats?.phase ? ({ lobby: 'The students are in the lobby. They answer once the game starts.', paused: 'The game is paused.', ended: 'The game has ended.' } as Record<string, string>)[stats.phase] ?? 'Waiting for the game to start.' : 'Joining... let them in from the host screen if the room asks.'}</p>
+            : (
+              // The live progress (owner, 2026-11-30): what the host screen should show.
+              <div className="grid grid-cols-2 gap-1.5 text-center" role="status" aria-live="polite">
+                {[
+                  ['Time played', `${Math.floor(stats.playedMs / 60000)}:${String(Math.floor(stats.playedMs / 1000) % 60).padStart(2, '0')}${minutes ? ` of ${minutes}:00` : ''}`],
+                  ['Answers', String(stats.answered)],
+                  ['Right', `${stats.right} (${stats.answered ? Math.round((stats.right / stats.answered) * 100) : 0}%)`],
+                  stats.scoreGame ? ['Googly eyes', String(stats.score)] : ['Game', stats.done ? 'Time is up' : stats.phase],
+                ].map(([k, v]) => <span key={k} className="rounded-[0.8rem] border-2 border-[#1d1a33] px-2 py-1.5 grid"><span className="text-[0.7rem] font-bold uppercase tracking-wide text-[#52525b]">{k}</span><b className="text-base tabular-nums">{v}</b></span>)}
+                {stats.done && <p className="col-span-2 m-0 text-xs font-semibold text-[#52525b]">Time is up: the students stopped answering.</p>}
+              </div>
+            ))}
         </section>
         <section className="grid gap-1.5">
           <b className="text-sm">Go to</b>

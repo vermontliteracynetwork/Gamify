@@ -590,3 +590,28 @@ want in the carosel and promotional otherwise."
     guide); the Try a Theme / Class Themes section is removed; caret lists
     start with the first one open.
 
+133. [ ] **Googler Cooperative eye pit** (owner 2026-11-30: "show googly eyes
+    earned similar to this website layout [bouncyballs.org], bouncing not
+    effected by sound but bouncing animation/movement when new google eyes are
+    dropped in from the top ... not obstructing the counter on the bottom.
+    change the counter to just the total count in grow year font '11/100'"):
+    src/live/GooglyPit.tsx, her Kenney eyes rolling and bouncing on a canvas
+    above the counter; each drop makes the pile hop; Still settles at once.
+    Built; to check in a browser.
+134. [ ] **Googler Competitive eye columns** ("student names should show on
+    the bottom of the screen (top 10) and the googly eyes theyve earned should
+    appear almost like bar graph columns above their names. two eyeballs to a
+    row"): src/live/GooglyColumns.tsx, eyes drop and spring into place,
+    columns slide when the ranking changes. Built; to check.
+135. [ ] **Googler live screen ground** ("same color as the background color
+    of the googler game (not the eyes, but the main color)"): #f6f0e4, a
+    teacher's stage color still wins. Built; to check.
+136. [ ] **Developer menu live progress** ("actually shows the progress of a
+    live mode. let me set a setting for time and match the percentage
+    accuracy"): pace and play-time sliders, every bot held at the set
+    accuracy, Googler bots earn googly eyes (they sent none before, so the
+    goal stayed at 0), live totals in the menu, the code fills itself in on a
+    host screen. Built; to check.
+137. [ ] **UI click much quieter** ("decrease the volume of the main ui click
+    dramatically"): the tap sound plays at a fifth of its old volume. Built;
+    to check by ear.

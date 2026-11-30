@@ -559,3 +559,12 @@ line that fits, and add each new preference the same turn she says it.
 - 2026-11-28 (owner): No "UDL" wording; benefit cards use well-known keyword
   titles with one short, enticing line.
 
+- 2026-11-30: Googler live screens show the googly eyes themselves: a
+  bouncing pile (Cooperative) or columns over the top 10 names (Competitive),
+  dropping in from the top with weight; the count is just "11/100" in Grow
+  Year; the ground is the game's own main color. Motion reacts to new drops,
+  never to sound.
+- 2026-11-30: The main UI click must be quiet (far below the game sounds).
+- 2026-11-30: The developer menu's pretend students must make the live screen
+  really move (score games included), at the accuracy and pace she sets, with
+  the progress shown in the menu.

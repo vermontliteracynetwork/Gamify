@@ -28,6 +28,8 @@ import Dialog from '../ui/Dialog';
 import { logLiveEvent } from './events';
 import { emptyLog, foldAnswer, openLink, pointsOf, ranked, reduceHost, SCORE_GAMES, starColor, type AnswerLog, type LiveLink, type LivePlayer, type LiveState } from './protocol';
 import ClassView, { RevealCard } from './ClassView';
+import GooglyPit from './GooglyPit';
+import GooglyColumns from './GooglyColumns';
 import Sky from '../games/practice/Sky';
 import { PAPER, RESULT_BTN, SkyBurst, SkyCode, SkyGoalCard, SkyPlaying, SkyResults, skyStar, useBoxPct } from '../games/practice/SkyHud';
 import HintButton from '../engine/HintButton';
@@ -301,7 +303,7 @@ function Room({ game }: { game: GameCode }) {
         // (or board) edge to edge, the goal small along the bottom, the
         // leaderboard in the top right, and the teacher's tools behind small
         // buttons, so nothing covers the stars.
-        <div ref={skyStage} className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-hidden" style={skyGame || territory ? undefined : { background: 'var(--stage-bg, var(--color-bg))' }}>
+        <div ref={skyStage} className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-hidden" style={skyGame || territory ? undefined : { background: game.gameId === 'googler' ? 'var(--stage-bg, #f6f0e4)' : 'var(--stage-bg, var(--color-bg))' }}>
           {territory ? null : skyGame ? (
             <Sky theme={skyTheme} still={settings.motion === 'still'} height="100%" bleed
               hole={{ l: colPct?.l ?? 72, t: 0, r: 100, b: 100 }} keepOut={codePct ? [codePct] : undefined}
@@ -309,6 +311,16 @@ function Room({ game }: { game: GameCode }) {
               total={state.mode === 'together' ? goal : Math.max(skyOrder.length, (state.endAt?.right ?? 10) * Math.max(1, inRoom.length))}
               colors={state.mode === 'together' ? undefined : skyOrder.map((pid) => starColor(state.players, pid))}
               label={state.mode === 'together' ? t(W('live.goalText'), { right: classRight, goal }) : t('live.skyLabel', { count: skyOrder.length })} />
+          ) : state.mode === 'together' && game.gameId === 'googler' ? (
+            // Googler Cooperative (teacher, 2026-11-30): every googly eye the
+            // class earns drops in and piles up, above the counter.
+            <div className="absolute inset-x-0 top-0 bottom-[5.5rem]"><GooglyPit count={Math.min(classRight, goal)} goal={goal} still={settings.motion === 'still' || !!reduce} /></div>
+          ) : game.gameId === 'googler' ? (
+            // Googler Competitive (teacher, 2026-11-30): the top 10 names along
+            // the bottom, each with a column of the googly eyes they earned.
+            <div className="absolute inset-x-0 top-20 bottom-[5.5rem] px-4 sm:px-8">
+              <GooglyColumns columns={leaders.slice(0, 10).map((p) => ({ pid: p.pid, name: p.name, eyes: pts(p) }))} still={settings.motion === 'still' || !!reduce} />
+            </div>
           ) : state.mode !== 'together' && (
             <ol className="absolute inset-x-0 top-20 bottom-24 mx-auto max-w-4xl px-6 grid gap-3 content-center list-none m-0" aria-label={t('live.board.leaders')}>
               {leaders.slice(0, 10).map((p, i) => (
@@ -402,8 +414,11 @@ function Room({ game }: { game: GameCode }) {
           </AnimatePresence>
 
           {/* The goal, small and centered along the bottom. */}
-          {!territory && !skyGame && <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(36rem,calc(100%-2rem))] grid gap-1 justify-items-center px-4 py-2 rounded-panel bg-surface/90 border-std border-border">
-            {state.mode === 'together' ? (
+          {!territory && !skyGame && <div className={`absolute bottom-3 left-1/2 -translate-x-1/2 z-10 ${state.mode === 'together' && game.gameId === 'googler' ? 'w-auto px-8' : 'w-[min(36rem,calc(100%-2rem))]'} grid gap-1 justify-items-center px-4 py-2 rounded-panel bg-surface/90 border-std border-border`}>
+            {state.mode === 'together' && game.gameId === 'googler' ? (
+              // Just the count, in Grow Year (teacher, 2026-11-30: "11/100").
+              <p className="m-0 text-4xl leading-none tabular-nums" style={{ fontFamily: 'var(--font-display)' }} role="status" aria-label={t(W('live.goalText'), { right: Math.min(classRight, goal), goal })}>{Math.min(classRight, goal)}/{goal}</p>
+            ) : state.mode === 'together' ? (
               <>
                 <p className="font-display text-lg">{t(W('live.goalText'), { right: classRight, goal })}</p>
                 <div className="w-full h-3 rounded-pill bg-surface-2 border-std border-border overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(classRight, goal)} aria-label={t('live.board.goal')}>
