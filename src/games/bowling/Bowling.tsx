@@ -418,7 +418,7 @@ export default function Bowling() {
       {clock.element}
       {phase !== 'play' && phase !== 'end' && <GameTopRow hint="bowling" onSettings={() => setSettingsOpen(true)} />}
       {phase === 'welcome' && (
-        <GameWelcome game={bowlingManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase(themes.length > 1 ? 'theme' : 'setup')} steps={[
+        <GameWelcome game={bowlingManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
           { icon: <CheckCircle weight="fill" size={22} />, text: t('sb.how1') },
           { icon: <HandTap weight="fill" size={22} />, text: t('sb.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('sb.how3') },
@@ -426,7 +426,7 @@ export default function Bowling() {
       )}
       {phase === 'theme' && <ThemeScreen gameName={bowlingManifest.name} current={theme} themes={themes} playable={playable} onChoose={choose} onBack={() => setPhase('welcome')} onNext={() => setPhase('setup')} />}
       {phase === 'setup' && (
-        <SetupWizard onBack={() => setPhase(themes.length > 1 ? 'theme' : 'welcome')} onPlay={begin} share={teacher && !solo && setup.who !== 'versus' ? { gameId: 'bowling', setId } : undefined} pages={[
+        <SetupWizard onBack={() => setPhase('theme')} onPlay={begin} share={teacher && !solo && setup.who !== 'versus' ? { gameId: 'bowling', setId } : undefined} pages={[
           // Pick the way to play first (teacher, 2026-10-31); students arrive with theirs set.
           ...(!teacher ? [] : [{ id: 'way', title: t('way.title'), content: <div className="grid gap-6"><WayToPlay modes={['share', 'versus', 'solo']} value={solo ? 'solo' : setup.who === 'versus' ? 'versus' : 'share'} onChange={(m) => change({ who: m === 'solo' ? 'solo' : m === 'versus' ? 'versus' : 'teams' })} />{!solo && setup.who !== 'versus' && <ShareHow />}</div> }]),
           ...(game.assigned ? [] : [{ id: 'questions', title: t('setup.questions'), content: <SetPicker sets={sets} value={[setId]} onChange={(ids) => change({ setId: ids[0] })} /> }]),

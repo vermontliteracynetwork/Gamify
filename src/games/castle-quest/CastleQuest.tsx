@@ -382,7 +382,7 @@ export default function CastleQuest() {
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="castle-quest" />
       {phase !== 'play' && phase !== 'end' && <GameTopRow hint="castle-quest" onSettings={() => setSettingsOpen(true)} />}
       {phase === 'welcome' && (
-        <GameWelcome game={castleQuestManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase(themes.length > 1 ? 'theme' : 'setup')} steps={[
+        <GameWelcome game={castleQuestManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
           { icon: <CheckCircle weight="fill" size={22} />, text: t('cq.how1') },
           { icon: <DiceFive weight="fill" size={22} />, text: t('cq.how2') },
           { icon: <FlagCheckered weight="fill" size={22} />, text: t('cq.how3') },
@@ -390,7 +390,7 @@ export default function CastleQuest() {
       )}
       {phase === 'theme' && <ThemeScreen gameName={castleQuestManifest.name} current={theme} themes={themes} playable={playable} onChoose={choose} onBack={() => setPhase('welcome')} onNext={() => setPhase('setup')} />}
       {phase === 'setup' && (
-        <SetupWizard onBack={() => setPhase(themes.length > 1 ? 'theme' : 'welcome')} onPlay={() => begin(team.players)} share={!versus ? { gameId: 'castle-quest', setId } : undefined} pages={[
+        <SetupWizard onBack={() => setPhase('theme')} onPlay={() => begin(team.players)} share={!versus ? { gameId: 'castle-quest', setId } : undefined} pages={[
           { id: 'way', title: t('way.title'), content: <div className="grid gap-6"><WayToPlay modes={['share', 'versus']} value={versus ? 'versus' : 'share'} onChange={(m) => change({ who: m === 'versus' ? 'versus' : 'teams' })} />{!versus && <ShareHow />}</div> },
           ...(game.assigned ? [] : [{ id: 'questions', title: t('setup.questions'), content: <SetPicker sets={sets} value={[setId]} onChange={(ids) => change({ setId: ids[0] })} /> }]),
           { id: 'options', title: t('setup.options'), content: (

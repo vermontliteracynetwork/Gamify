@@ -29,7 +29,10 @@ test('Themes page: sort, filter and favorite; favorites come first when assignin
   // Gamify's own designed themes (Animal Friends, 2026-10-31) are offered too.
   await expect(page.getByText('Animal Friends', { exact: false }).first()).toBeVisible();
   await page.goto('/teacher/themes/game-show');
+  await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByLabel('Theme name').fill('Room 7 Look');
+  await page.getByRole('tab', { name: 'Edit' }).click();
+  await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByRole('button', { name: 'Save theme' }).click();
   await expect(page.getByText('Saved Room 7 Look.', { exact: false })).toBeVisible();
   await page.goto('/teacher/classes/c1');
@@ -56,15 +59,21 @@ test('Themes page: sort, filter and favorite; favorites come first when assignin
 
 test('share a class theme in the gallery: owner approves, and it shows on the Themes page', async ({ page }, info) => {
   await page.goto('/teacher/themes/game-show');
+  await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByLabel('Theme name').fill('Rainbow Room');
+  await page.getByRole('tab', { name: 'Edit' }).click();
+  await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByRole('button', { name: 'Save theme' }).click();
   await expect(page.getByText('Saved Rainbow Room.', { exact: false })).toBeVisible();
-  await page.getByRole('tab', { name: 'Share' }).click();
-  // Tags come first (owner, 2026-11-26), then sharing enters the challenge by default.
-  await expect(page.getByRole('radio', { name: 'Share in the public gallery' })).toBeDisabled();
-  await page.getByPlaceholder('Search tags').fill('pizza');
-  await page.getByRole('button', { name: 'Pizza Day', exact: true }).click();
+  // Public: permission first, then tags (Enter adds one) and special days (owner, 2026-11-30).
   await page.getByRole('radio', { name: 'Share in the public gallery' }).click();
+  await expect(page.getByRole('button', { name: 'Send it to the public gallery' })).toBeDisabled();
+  await page.getByLabel(/I have permission to share this/).check();
+  await page.getByPlaceholder('Search tags').fill('pizza');
+  await page.getByPlaceholder('Search tags').press('Enter');
+  await expect(page.getByRole('list', { name: 'Picked tags' })).toContainText('Pizza');
+  await page.getByRole('button', { name: 'Pizza Day', exact: true }).click();
+  await page.getByRole('button', { name: 'Send it to the public gallery' }).click();
   await expect(page.getByText('Sent to the gallery.', { exact: false })).toBeVisible();
   await expect(page.getByLabel('Enter it in the Theme Building Challenge')).toBeChecked();
   await expect(page.getByText('Pick a special day so your theme is entered.')).toBeVisible();
@@ -80,7 +89,7 @@ test('share a class theme in the gallery: owner approves, and it shows on the Th
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
   await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Gallery review' }).click();
   await page.getByLabel('Theme Building Challenge: special day').selectOption('pizza-day');
-  await expect(page.getByText(/Rainbow Room · Test Teacher · Pizza Day/)).toBeVisible();
+  await expect(page.getByText(/Rainbow Room · Test Teacher · Pizza, Pizza Day/)).toBeVisible();
   await page.getByRole('button', { name: 'Approve' }).click();
   await expect(page.getByText('No themes waiting for review.')).toBeVisible();
 

@@ -167,7 +167,7 @@ function DieTumble({ frame }: { frame: number }) {
 // ---------- The universal power-up set ----------
 export type PowerId =
   | 'magnet' | 'double-dice' | 'double-points' | 'shield' | 'freeze' | 'extra-time' | 'slow-mo' | 'one-more'
-  | 'hint' | 'second-chance' | 'tornado' | 'lightning' | 'mystery-box' | 'treasure-chest' | 'spin-wheel' | 'potion' | 'swap' | 'pop-out';
+  | 'hint' | 'second-chance' | 'tornado' | 'lightning' | 'mystery-box' | 'treasure-chest' | 'spin-wheel' | 'potion' | 'swap' | 'pop-out' | 'key';
 
 const ART: Record<PowerId, () => ReactNode> = {
   magnet: () => (<>
@@ -190,11 +190,22 @@ const ART: Record<PowerId, () => ReactNode> = {
     <Wax d="M50 8 L14 21 V48 C14 71 30 85 50 93 Z" color="#bfdff3" edge={ND.cobaltDeep} />
     <Shine d="M24 28 V46" />
   </>),
+  // An ice cube (owner, 2026-11-30: "for freeze, make it an ice cube"):
+  // rounded, a little lopsided, one melt drop so it never reads as a die;
+  // Paper, Blue crystal and Sky (Classic Art Director fixes, 2026-11-30).
   freeze: () => (<>
-    <Wax d={rr(14, 12, 72, 76, 14)} color={ND.mint} edge={ND.cobaltDeep} hatch={0.25} />
-    <Line d="M50 26 V74 M29 38 L71 62 M29 62 L71 38" color={ND.cobaltDeep} w={5} />
-    <Line d="M43 29 L50 36 L57 29 M43 71 L50 64 L57 71" color={ND.cobaltDeep} w={4} />
+    <Wax d="M30 82 C32 86 34 89 34 92 C34 94.5 32 96 30 96 C28 96 26 94.5 26 92 C26 89 28 86 30 82 Z" color={ND.cobalt} width={3.6} />
+    <Wax d="M15 31 L46 19.5 Q48.5 18.7 51 19.4 L83 28 Q87 29.5 83.5 31 L54 42.6 Q52 43.4 50 42.8 L15.5 34.6 Q11.5 33 15 31 Z" color="#fffaf0" />
+    <Wax d="M15.5 34.6 L50 42.8 Q52 43.4 52 45.5 V84.5 Q52 87.5 49 86.6 L18 77.6 Q15 76.6 15 73.6 V36.6 Q15 34.4 15.5 34.6 Z" color="#bfdff3" />
+    <Wax d="M54 42.6 L83.5 31 Q86 30.2 86 33 V70 Q86 72.4 83.6 73.4 L55 86.2 Q52 87.5 52 84.5 V45.5 Q52 43.4 54 42.6 Z" color={ND.cobalt} />
+    <Shine d="M23 44 C22.5 50 22.5 56 23 61" />
   </>),
+  // The Lucky Key, drawn like Lightning: one closed silhouette, thick, tilted, one shine.
+  key: () => (<g transform="translate(1 -7) rotate(38 50 50)">
+    <Wax rule="evenodd" color={ND.yellow}
+      d="M42.7 43 H94 C96 43 97 44 97 46 V68 C97 70 96 71 94 71 H86 C84 71 83 70 83 68 V57 H79 V64 C79 66 78 67 76 67 H71 C69 67 68 66 68 64 V57 H42.7 A20 20 0 1 1 42.7 43 Z M32.5 49.5 a8.5 8 0 1 0 -17 0 a8.5 8 0 1 0 17 0 Z" />
+    <Shine d="M12 43 C14 39 17 37 20.5 36.5" />
+  </g>),
   'extra-time': () => (<>
     <Wax d="M42 6 H58 V20 H42 Z" color={ND.tangerine} />
     <Wax d={circ(50, 57, 36)} color={ND.tangerine} />
@@ -302,7 +313,7 @@ const ART: Record<PowerId, () => ReactNode> = {
 
 const SEED: Record<PowerId, number> = {
   magnet: 3, 'double-dice': 5, 'double-points': 7, shield: 11, freeze: 13, 'extra-time': 17, 'slow-mo': 19, 'one-more': 23,
-  hint: 29, 'second-chance': 31, tornado: 37, lightning: 41, 'mystery-box': 43, 'treasure-chest': 47, 'spin-wheel': 53, potion: 59, swap: 61, 'pop-out': 73,
+  hint: 29, 'second-chance': 31, tornado: 37, lightning: 41, 'mystery-box': 43, 'treasure-chest': 47, 'spin-wheel': 53, potion: 59, swap: 61, 'pop-out': 73, key: 79,
 };
 
 export function Shell({ size, title, seed, sticker, children }: { size: number; title?: string; seed: number; sticker?: boolean; children: ReactNode }) {
@@ -335,10 +346,10 @@ export function CrayonPawn({ color, size = 48 }: { color: string; size?: number 
 // Solid pastel of each piece's main color (opaque, never a see-through tint).
 // The palette's own pastels (Lavender, Blue crystal, Blush, Butter, Peach, Mint, Aqua).
 export const KIT_PASTEL: Record<PowerId, string> = {
-  magnet: '#ffd3e6', 'double-dice': '#ddd6ff', 'double-points': '#fff1b8', shield: '#bfdff3', freeze: '#c9f1ee',
+  magnet: '#ffd3e6', 'double-dice': '#ddd6ff', 'double-points': '#fff1b8', shield: '#bfdff3', freeze: '#bfdff3',
   'extra-time': '#ffd9b3', 'slow-mo': '#ddd6ff', 'one-more': '#c8f0dc', hint: '#bfdff3', 'second-chance': '#ffd3e6',
   tornado: '#ddd6ff', lightning: '#fff1b8', 'mystery-box': '#ffd3e6', 'treasure-chest': '#ffd9b3', 'spin-wheel': '#fff1b8',
-  potion: '#c8f0dc', swap: '#ffd3e6', 'pop-out': '#ddd6ff',
+  potion: '#c8f0dc', swap: '#ffd3e6', 'pop-out': '#ddd6ff', key: '#fff1b8',
 };
 const PASTEL = KIT_PASTEL;
 const BLOBS = [

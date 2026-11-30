@@ -77,8 +77,9 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: reduce ? 0 : i * 0.08, ease: EASE }}
           >
+            {/* A signed-in teacher picks a game to make an activity with it (owner, 2026-11-30). */}
             <Link
-              to={`/games/${game.id}`}
+              to={teacher ? `/teacher/activity?game=${game.id}` : `/games/${game.id}`}
               className="group relative flex flex-col rounded-panel bg-surface border-bold border-border no-underline overflow-hidden h-full
                          hover:bg-surface-hover active:scale-[0.98] motion-safe:transition-transform"
               style={{ boxShadow: 'var(--shadow-sticker-lg)' }}

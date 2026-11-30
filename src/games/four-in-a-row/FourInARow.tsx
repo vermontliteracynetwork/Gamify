@@ -299,7 +299,7 @@ export default function FourInARow() {
       {phase !== 'play' && phase !== 'end' && <GameTopRow hint="four-in-a-row" onSettings={() => setSettingsOpen(true)} />}
 
       {phase === 'welcome' && (
-        <GameWelcome game={fourInARowManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase(themes.length > 1 ? 'theme' : 'setup')} steps={[
+        <GameWelcome game={fourInARowManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
           { icon: <Question weight="bold" size={22} />, text: t('fr.how1') },
           { icon: <ArrowFatDown weight="fill" size={22} />, text: t('fr.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('fr.how3') },
@@ -311,7 +311,7 @@ export default function FourInARow() {
       )}
 
       {phase === 'setup' && (
-        <SetupWizard onBack={() => setPhase(themes.length > 1 ? 'theme' : 'welcome')} onPlay={() => (setup.way === 'share' && setup.where === 'other' && team.players[1]?.kind !== 'cpu' ? void hostTwoDevices() : begin(team.players, team.level))} pages={[
+        <SetupWizard onBack={() => setPhase('theme')} onPlay={() => (setup.way === 'share' && setup.where === 'other' && team.players[1]?.kind !== 'cpu' ? void hostTwoDevices() : begin(team.players, team.level))} pages={[
           // Share or Solo (teacher, 2026-11-23): Share is two players, on the
           // same device or with a join code; Solo is against the computer.
           { id: 'way', title: t('way.title'), content: (

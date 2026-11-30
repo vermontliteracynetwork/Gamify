@@ -395,7 +395,7 @@ export default function GameShow() {
       {phase !== 'play' && phase !== 'end' && <GameTopRow hint="game-show" onSettings={() => setSettingsOpen(true)} />}
 
       {phase === 'welcome' && (
-        <GameWelcome game={gameShowManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase(themes.length > 1 ? 'theme' : 'setup')} steps={[
+        <GameWelcome game={gameShowManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
           { icon: <UsersThree weight="fill" size={22} />, text: t('tb.how1') },
           { icon: <CheckCircle weight="fill" size={22} />, text: t('tb.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('tb.how3') },
@@ -407,7 +407,7 @@ export default function GameShow() {
       )}
 
       {phase === 'setup' && (
-        <SetupWizard onBack={() => setPhase(themes.length > 1 ? 'theme' : 'welcome')} onPlay={() => begin(team.players, team.level)} share={!versus ? { gameId: 'game-show', setId: setup.setIds[0] } : undefined} pages={[
+        <SetupWizard onBack={() => setPhase('theme')} onPlay={() => begin(team.players, team.level)} share={!versus ? { gameId: 'game-show', setId: setup.setIds[0] } : undefined} pages={[
           // Teams on the big screen, or two players head to head (teacher, 2026-10-31).
           { id: 'way', title: t('way.title'), content: <div className="grid gap-6"><WayToPlay modes={['share', 'versus']} value={versus ? 'versus' : 'share'} onChange={(m) => change({ who: m === 'versus' ? 'versus' : 'teams' })} />{!versus && <ShareHow />}</div> },
           { id: 'board', title: t('setup.board'), content: (

@@ -36,12 +36,13 @@ export function ChoiceRow<T extends string>({ label, value, options, onChange }:
   if (options.some((o) => o.art)) return (
     <div className="grid gap-1.5">
       <span className="font-bold">{label}</span>
-      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-3">
+      {/* Pictured choices sit in one centered row of equal cards (owner, 2026-11-30). */}
+      <div role="radiogroup" aria-label={label} className="grid grid-flow-col auto-cols-fr gap-3 justify-center">
         {options.map((o) => {
           const on = value === o.value;
           return (
             <button key={o.value} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.value)} data-tip={o.tip} aria-description={o.tip}
-              className={`min-w-24 px-4 py-3 rounded-input border-bold bg-surface grid justify-items-center gap-2 font-bold motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 ${on ? 'border-border ring-4 ring-border ring-offset-4 ring-offset-paper' : 'border-border-soft hover:border-border'}`}
+              className={`min-w-0 px-3 py-3 text-center rounded-input border-bold bg-surface grid justify-items-center gap-2 font-bold motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 ${on ? 'border-border ring-4 ring-border ring-offset-4 ring-offset-paper' : 'border-border-soft hover:border-border'}`}
               style={{ boxShadow: on ? '0 4px 0 var(--ink)' : undefined }}>
               {o.art}<span>{o.label}</span>
               {/* Touch screens have no hover, so the tip shows on the card (Claudia, 2026-11-18). */}

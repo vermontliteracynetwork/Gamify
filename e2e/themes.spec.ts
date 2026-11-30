@@ -24,11 +24,11 @@ test('Classic first, plus Gamify\'s designed themes; a game with only Classic sk
   await expect(page.getByRole('heading', { name: 'Pick a Theme' })).toBeVisible();
   await expect(page.getByRole('radio', { name: /Animal Friends/ })).toBeVisible();
   await page.screenshot({ path: `test-results/theme-screen-${info.project.name}.png` });
-  // Cast and Catch wears only Classic, so the theme step is skipped and Back returns to the start.
+  // A game with only Classic still shows the theme step, with blank cards for themes to come (owner, 2026-11-30).
   await page.goto('/games/cast-catch');
   await page.getByRole('button', { name: 'Set up and play' }).click();
-  await expect(page.getByRole('heading', { name: 'Pick a Theme' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /^Step 1 of \d+:/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pick a Theme' })).toBeVisible();
+  await expect(page.getByText('More themes soon').first()).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Set up and play' })).toBeVisible();
 });
@@ -39,7 +39,9 @@ test('Theme Builder: upload a piece, save, and play the game in it', async ({ pa
   await page.goto('/teacher/themes');
   await page.screenshot({ path: `test-results/builder-games-${info.project.name}.png`, fullPage: true });
   await page.getByRole('link', { name: /Game Show/ }).click();
+  await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByLabel('Theme name').fill('Ocean Party');
+  await page.getByRole('tab', { name: 'Edit' }).click();
   const cardBack = page.locator('input[type=file]').nth(1); // Upload tab: background, then card back
   await cardBack.setInputFiles({ name: 'card.png', mimeType: 'image/png', buffer: await png(page, '#2a9df4') });
   await expect(page.getByLabel('Added')).toHaveCount(1);
@@ -47,6 +49,7 @@ test('Theme Builder: upload a piece, save, and play the game in it', async ({ pa
   await expect(page.getByRole('tab', { name: 'Colors' })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Style' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/builder-edit-${info.project.name}.png`, fullPage: true });
+  await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByRole('button', { name: 'Save theme' }).click();
   await expect(page.getByText('Saved Ocean Party.', { exact: false })).toBeVisible();
 
@@ -321,7 +324,7 @@ test('Theme Builder fits the screen: tabs and pages, no scrolling', async ({ pag
   await expect(page.getByText(/^Page 2 of \d/)).toBeVisible();
   await page.screenshot({ path: `test-results/builder-tabs-${info.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
-  await page.getByRole('tab', { name: 'Share' }).click();
+  await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.screenshot({ path: `test-results/builder-share-tab-${info.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
 });

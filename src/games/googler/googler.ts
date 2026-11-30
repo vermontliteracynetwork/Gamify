@@ -5,7 +5,8 @@
 // genre; the teacher pointed at LoveDaisy/tetris_game for the rules only, no
 // code is taken from it. Pure functions, so they are tested.
 
-export const COLS = 8;
+// 12 columns wide (owner, 2026-11-30: "increase the width ... 12 columns").
+export const COLS = 12;
 export const ROWS = 12;
 
 // Every block is a classic four-unit falling-block shape (teacher,
@@ -189,6 +190,31 @@ export function chooseSpots(board: Board, block: Block, n: number, rng: () => nu
     rest.splice(rest.indexOf(pick), 1);
   }
   return out.sort((a, b) => a.col - b.col || a.row - b.row);
+}
+
+// The options for one turn (owner, 2026-11-30: "three different options of
+// shapes show each time, its never the same shape, and the preview drop
+// locations should never overlap"): n different shapes, each with its own
+// landing spot, no two spots sharing a unit. The first is the best spot for
+// its shape; the others are good but varied. Left to right.
+export interface Option { block: Block; spot: Spot }
+export function chooseOptions(board: Board, n: number, rng: () => number, eyeChance = 0.15): Option[] {
+  const order = SHAPES.map((_, i) => i).map((i) => ({ i, k: rng() * WEIGHTS[i] })).sort((a, b) => b.k - a.k).map((x) => x.i);
+  const taken = new Set<string>();
+  const out: Option[] = [];
+  for (const shape of order) {
+    if (out.length >= n) break;
+    const free = allSpots(board, shape).filter((sp) => sp.cells.every(([r, c]) => !taken.has(`${sp.row + r},${sp.col + c}`)));
+    if (!free.length) continue;
+    const block: Block = rng() < eyeChance ? { shape, eyeAt: Math.floor(rng() * SHAPES[shape].cells.length), eye: Math.floor(rng() * 5) } : { shape };
+    const scored = free.map((sp) => ({ sp, v: rate(board, block, sp) + rng() * 2 })).sort((a, b) => b.v - a.v);
+    const spread = scored.filter((x) => !out.some((o) => Math.abs(o.spot.col - x.sp.col) < 2));
+    const pool = (out.length === 0 ? scored.slice(0, 1) : (spread.length ? spread : scored).slice(0, 4));
+    const spot = pool[Math.floor(rng() * pool.length)].sp;
+    spot.cells.forEach(([r, c]) => taken.add(`${spot.row + r},${spot.col + c}`));
+    out.push({ block, spot });
+  }
+  return out.sort((a, b) => a.spot.col - b.spot.col || a.spot.row - b.spot.row);
 }
 
 // XP (teacher: "xp is gained both by collecting googly eyes and rows cleared"):

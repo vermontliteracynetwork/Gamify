@@ -315,7 +315,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
     else setStatus(draft.pieces[piece.id]?.image ? `${msg} ${t('builder.clearReupload')}` : msg);
   }
   async function save() {
-    const theme = { ...classicLook(draft), ...(game.items ? { items: fixedItems(game.items, draft.items) } : {}), name: draft.name.trim(), designedBy: owner ? 'Gamify' : teacherUsername() || undefined, studentDesigner: undefined };
+    const theme = { ...classicLook(draft), ...(game.items ? { items: fixedItems(game.items, draft.items) } : {}), name: draft.name.trim(), designedBy: draft.designedBy?.trim() || (owner ? 'Gamify' : teacherUsername() || undefined), studentDesigner: undefined };
     await saveMadeTheme(theme);
     setDraft(theme); // keep what was saved (credit names) in the open design
     reload();
@@ -355,12 +355,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
           className="w-11 h-11 shrink-0 rounded-full grid place-items-center border-std border-border bg-white hover:bg-surface-hover text-text"><ArrowLeft weight="bold" size={20} /></Link>
         <Link to="/" aria-label={t('nav.home')} className="shrink-0 hidden sm:flex items-center min-h-11"><img src="/brand/gamify-wordmark.png" alt="Gamify" className="h-7 w-auto" draggable="false" /></Link>
         {!blocked && <>
-          {/* Other themes never show while one is open (owner, 2026-11-28); they live on the My themes tab. */}
-          <label className="grid font-bold text-sm w-56 max-w-full min-w-0 flex-1 sm:flex-none"><span className="sr-only">{t('builder.name')}</span>
-            <input id="theme-name" value={draft.name} maxLength={40} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t('builder.namePlaceholder')}
-              className={fieldClasses('sm', 'w-full')} />
-          </label>
-          <Button variant="main" size="sm" disabled={!!blocked || problems.length > 0 || !draft.name.trim()} onClick={() => void save()}><FloppyDisk weight="bold" size={18} />{t('builder.save')}</Button>
+          {/* The name and Save live in the Share tab (owner, 2026-11-30). */}
           {!isNew && game.modes.length > 0 && <IconButton label={t('builder.tryIt')} onClick={() => navigate(`/games/${gameId}`)}><Play weight="fill" size={18} /></IconButton>}
           {!isNew && <IconButton variant="danger" label={t('builder.delete')} onClick={() => { if (window.confirm(t('builder.deleteConfirm', { name: draft.name }))) void remove(); }}><Trash weight="bold" size={18} /></IconButton>}
           {/* Paper, pictures and colors are tabs, and long lists turn pages, so the builder never scrolls. */}
@@ -445,12 +440,10 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
               )}
               {tab === 'share' && (
                 <>
-                  {/* Credit (moved here from the top, 2026-10-31). */}
-                  <div className="grid gap-1">
-                    <p className="font-bold">{t('builder.creditedTo', { name: teacherUsername() })}</p>
-                    {/* Credit is only the teacher's username (owner, 2026-11-26). */}
-                  </div>
-                  <ShareTab theme={draft} mine={themes} tier={tier} saved={!isNew} problems={problems.length > 0} onChange={async (next) => { setDraft(next); if (!isNew) { await saveMadeTheme(next); reload(); } }} />
+                  <ShareTab theme={draft} mine={themes} tier={tier} saved={!isNew} problems={problems.length > 0}
+                    defaultCredit={owner ? 'Gamify' : teacherUsername()} canSave={!blocked && problems.length === 0 && !!draft.name.trim()} onSave={() => void save()}
+                    onDraft={(patch) => setDraft((d) => ({ ...d, ...patch }))}
+                    onChange={async (next) => { setDraft(next); if (!isNew) { await saveMadeTheme(next); reload(); } }} />
                 </>
               )}
             </div>
@@ -605,60 +598,83 @@ function ItemCard({ spec, item, onChange, onDraw, onProblem }: { spec: ItemSlots
   );
 }
 
-function ShareTab({ theme, mine, tier, saved, problems, onChange }: { theme: GameTheme; mine: GameTheme[]; tier: EntryTier; saved: boolean; problems: boolean; onChange: (th: GameTheme) => void }) {
+// The Share tab (owner, 2026-11-30: "simple and easy ... give it a header"):
+// 1 the name and Save, 2 who it is credited to, 3 just my classes or the
+// public gallery, then, only for public: a permission check, tags and
+// special days, and the challenge.
+function ShareTab({ theme, mine, tier, saved, problems, defaultCredit, canSave, onSave, onDraft, onChange }: { theme: GameTheme; mine: GameTheme[]; tier: EntryTier; saved: boolean; problems: boolean; defaultCredit: string; canSave: boolean; onSave: () => void; onDraft: (patch: Partial<GameTheme>) => void; onChange: (th: GameTheme) => void }) {
   const inGallery = !!theme.gallery && theme.gallery.status !== 'declined' && theme.gallery.status !== 'revise';
+  const [goPublic, setGoPublic] = useState(inGallery);
   const ready = saved && !problems;
   const tags = theme.tags ?? [];
   const opt = (on: boolean) => `min-h-12 px-4 rounded-input border-std font-bold text-left ${on ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`;
+  const publish = () => { const r = autoReview(theme); onChange({ ...theme, gallery: { status: r.lane === 'approve' ? 'approved' : r.lane === 'strike' ? 'declined' : 'pending', at: new Date().toISOString(), by: r.lane === 'hold' ? undefined : 'ai', note: r.lane === 'hold' ? undefined : r.why, reason: r.lane === 'strike' ? 'other' : undefined }, challenge: r.lane !== 'strike' }); };
+  const special = new Set(SPECIAL_DAYS.map((d) => d.tag));
   return (
-    <div className="grid gap-3">
-      <p className="font-semibold text-muted text-sm">{t('builder.shareHint')}</p>
-      <TagPicker value={tags} onChange={(next) => onChange({ ...theme, tags: next })} />
-      <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('builder.shareTitle')}>
-        <button type="button" role="radio" aria-checked={!inGallery} className={opt(!inGallery)} onClick={() => onChange({ ...theme, gallery: undefined, challenge: false })}>{t('builder.shareClass')}</button>
-        {/* Entering the challenge is on by default when sharing (owner, 2026-11-26). */}
-        <button type="button" role="radio" aria-checked={inGallery} disabled={!ready || !tags.length} className={`${opt(inGallery)} disabled:opacity-40`} onClick={() => { const r = autoReview(theme); onChange({ ...theme, gallery: { status: r.lane === 'approve' ? 'approved' : r.lane === 'strike' ? 'declined' : 'pending', at: new Date().toISOString(), by: r.lane === 'hold' ? undefined : 'ai', note: r.lane === 'hold' ? undefined : r.why, reason: r.lane === 'strike' ? 'other' : undefined }, challenge: r.lane !== 'strike' }); }}>{t('builder.shareGallery')}</button>
-      </div>
-      {!saved ? <p className="text-sm font-bold">{t('builder.shareSaveFirst')}</p>
-        : problems ? <p className="text-sm font-bold">{t('builder.shareProblems')}</p>
-        : !tags.length && !inGallery ? <p className="text-sm font-bold">{t('builder.tagsFirst')}</p> : null}
-      {theme.gallery && <p className="text-sm font-bold rounded-input bg-surface-2 p-2" role="status">{t(`builder.gallery.${theme.gallery.status}` as StringKey)}{theme.gallery.reason ? ` ${t(`gallery.reason.${theme.gallery.reason}` as StringKey)}` : ''}{theme.gallery.note ? ` ${t('builder.gallery.note', { note: theme.gallery.note })}` : ''}</p>}
-      <label className={`inline-flex items-center gap-2 font-bold min-h-11 ${inGallery ? '' : 'opacity-60'}`}>
-        <input type="checkbox" className="w-5 h-5" disabled={!inGallery} checked={!!theme.challenge} onChange={(e) => onChange({ ...theme, challenge: e.target.checked })} />
-        {t('builder.shareChallenge')}
+    <div className="grid gap-5">
+      <h2 className="font-heading font-bold text-xl m-0">{t('builder.shareHeader')}</h2>
+      <section className="grid gap-2">
+        <label htmlFor="theme-name" className="font-bold">{t('builder.name')}</label>
+        <div className="flex flex-wrap gap-2">
+          <input id="theme-name" value={theme.name} maxLength={40} onChange={(e) => onDraft({ name: e.target.value })} placeholder={t('builder.namePlaceholder')} className={fieldClasses('md', 'flex-1 min-w-48 max-w-md')} />
+          <Button variant="main" disabled={!canSave} onClick={onSave}><FloppyDisk weight="bold" size={18} />{t('builder.save')}</Button>
+        </div>
+      </section>
+      <label className="grid gap-1 font-bold max-w-md">{t('builder.creditLabel')}
+        <input value={theme.designedBy ?? defaultCredit} maxLength={40} onChange={(e) => onDraft({ designedBy: e.target.value })} className={fieldClasses('md', 'w-full')} />
+        <span className="text-xs font-semibold text-muted">{t('builder.creditHint')}</span>
       </label>
-      {theme.challenge && (
-        <div className="grid gap-2 rounded-input border-std border-border-soft p-3">
-          {/* One month per entry, locked once shared (owner, 2026-11-26). */}
-          <label className="grid gap-1 font-bold">{t('builder.challengeDay')}
-            <select value={theme.challengeDay ?? ''} disabled={!!theme.gallery && !!theme.challengeDay} onChange={(e) => onChange({ ...theme, challengeDay: e.target.value || undefined })} className={fieldClasses('md', 'max-w-md')}>
-              <option value="">{t('builder.challengeDayPick')}</option>
-              {SPECIAL_DAYS.filter((d) => isOpen(d) || d.tag === theme.challengeDay).map((d) => {
-                // Entry limits per plan (owner, 2026-11-26).
-                const full = d.tag !== theme.challengeDay && entryLimitReached(mine, tier, d.tag, theme.gameId, theme.id);
-                return <option key={d.tag} value={d.tag} disabled={full}>{d.name} ({new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}){full ? ` ${t('builder.challengeDayFull')}` : ''}</option>;
-              })}
-            </select>
+      <div className="grid gap-2">
+        <p className="font-bold m-0">{t('builder.whoPlays')}</p>
+        <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('builder.whoPlays')}>
+          <button type="button" role="radio" aria-checked={!goPublic} className={opt(!goPublic)} onClick={() => { setGoPublic(false); onChange({ ...theme, gallery: undefined, challenge: false, tags: tags.filter((x) => !special.has(x)) }); }}>{t('builder.shareClass')}</button>
+          <button type="button" role="radio" aria-checked={goPublic} className={opt(goPublic)} onClick={() => setGoPublic(true)}>{t('builder.shareGallery')}</button>
+        </div>
+      </div>
+      {goPublic && (
+        <div className="grid gap-4 rounded-input border-std border-border-soft p-4">
+          {/* Permission first (owner, 2026-11-30: "add confirmation for share to public for permission slip"). */}
+          <label className="inline-flex items-start gap-2 font-bold text-sm">
+            <input type="checkbox" className="w-5 h-5 mt-0.5 shrink-0" checked={!!theme.permissionOnFile} onChange={(e) => onChange({ ...theme, permissionOnFile: e.target.checked })} />
+            <span>{t('builder.publicPermission')} <Link to="/challenge/permission" target="_blank">{t('builder.permissionLink')}</Link></span>
           </label>
-          <p className="text-xs font-semibold text-muted">{t(`builder.challengeLimit.${tier}` as StringKey)}</p>
-          {!theme.challengeDay ? <p className="text-sm font-bold" role="status">{t('builder.challengeDayNeeded')}</p>
-            : theme.gallery ? <p className="text-sm font-semibold text-muted">{t('builder.challengeDayLocked')}</p> : null}
-          <p className="font-bold">{t('builder.track')}</p>
-          <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('builder.track')}>
-            {(['studio', 'hand'] as const).map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={(theme.challengeTrack ?? 'studio') === k} className={opt((theme.challengeTrack ?? 'studio') === k)}
-                onClick={() => onChange({ ...theme, challengeTrack: k, permissionOnFile: k === 'hand' ? theme.permissionOnFile : undefined })}>{t(`builder.track.${k}`)}</button>
-            ))}
-          </div>
-          {theme.challengeTrack === 'hand' && (
-            <label className="inline-flex items-start gap-2 font-bold text-sm">
-              <input type="checkbox" className="w-5 h-5 mt-0.5" checked={!!theme.permissionOnFile} onChange={(e) => onChange({ ...theme, permissionOnFile: e.target.checked })} />
-              <span>{t('builder.permission')} <Link to="/challenge/permission" target="_blank">{t('builder.permissionLink')}</Link></span>
-            </label>
+          <TagPicker value={tags} onChange={(next) => onChange({ ...theme, tags: next })} specials />
+          {!inGallery && <Button variant="primary" className="justify-self-start" disabled={!ready || !tags.length || !theme.permissionOnFile} onClick={publish}>{t('builder.shareSend')}</Button>}
+          {!saved ? <p className="text-sm font-bold m-0">{t('builder.shareSaveFirst')}</p>
+            : problems ? <p className="text-sm font-bold m-0">{t('builder.shareProblems')}</p>
+            : !theme.permissionOnFile ? <p className="text-sm font-bold m-0">{t('builder.publicPermissionFirst')}</p>
+            : !tags.length && !inGallery ? <p className="text-sm font-bold m-0">{t('builder.tagsFirst')}</p> : null}
+          {theme.gallery && <p className="text-sm font-bold rounded-input bg-surface-2 p-2 m-0" role="status">{t(`builder.gallery.${theme.gallery.status}` as StringKey)}{theme.gallery.reason ? ` ${t(`gallery.reason.${theme.gallery.reason}` as StringKey)}` : ''}{theme.gallery.note ? ` ${t('builder.gallery.note', { note: theme.gallery.note })}` : ''}</p>}
+          <label className={`inline-flex items-center gap-2 font-bold min-h-11 ${inGallery ? '' : 'opacity-60'}`}>
+            <input type="checkbox" className="w-5 h-5" disabled={!inGallery} checked={!!theme.challenge} onChange={(e) => onChange({ ...theme, challenge: e.target.checked })} />
+            {t('builder.shareChallenge')}
+          </label>
+          {theme.challenge && (
+            <div className="grid gap-2">
+              <label className="grid gap-1 font-bold">{t('builder.challengeDay')}
+                <select value={theme.challengeDay ?? ''} disabled={!!theme.gallery && !!theme.challengeDay} onChange={(e) => onChange({ ...theme, challengeDay: e.target.value || undefined })} className={fieldClasses('md', 'max-w-md')}>
+                  <option value="">{t('builder.challengeDayPick')}</option>
+                  {SPECIAL_DAYS.filter((d) => isOpen(d) || d.tag === theme.challengeDay).map((d) => {
+                    const full = d.tag !== theme.challengeDay && entryLimitReached(mine, tier, d.tag, theme.gameId, theme.id);
+                    return <option key={d.tag} value={d.tag} disabled={full}>{d.name} ({new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}){full ? ` ${t('builder.challengeDayFull')}` : ''}</option>;
+                  })}
+                </select>
+              </label>
+              <p className="text-xs font-semibold text-muted m-0">{t(`builder.challengeLimit.${tier}` as StringKey)}</p>
+              {!theme.challengeDay ? <p className="text-sm font-bold m-0" role="status">{t('builder.challengeDayNeeded')}</p>
+                : theme.gallery ? <p className="text-sm font-semibold text-muted m-0">{t('builder.challengeDayLocked')}</p> : null}
+              <p className="font-bold m-0">{t('builder.track')}</p>
+              <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('builder.track')}>
+                {(['studio', 'hand'] as const).map((k) => (
+                  <button key={k} type="button" role="radio" aria-checked={(theme.challengeTrack ?? 'studio') === k} className={opt((theme.challengeTrack ?? 'studio') === k)}
+                    onClick={() => onChange({ ...theme, challengeTrack: k })}>{t(`builder.track.${k}`)}</button>
+                ))}
+              </div>
+            </div>
           )}
+          <p className="text-xs font-semibold text-muted m-0">{CHALLENGE_OPEN ? t('builder.shareChallengeOpen') : t('builder.shareChallengeSoon')} <Link to="/challenge">{t('builder.shareChallengeLink')}</Link></p>
         </div>
       )}
-      <p className="text-xs font-semibold text-muted">{CHALLENGE_OPEN ? t('builder.shareChallengeOpen') : t('builder.shareChallengeSoon')} <Link to="/challenge">{t('builder.shareChallengeLink')}</Link></p>
     </div>
   );
 }

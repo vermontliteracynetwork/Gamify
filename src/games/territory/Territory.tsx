@@ -64,7 +64,7 @@ function TeacherSetup() {
         <GameTopRow onSettings={() => setSettingsOpen(true)} />
         <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="territory" />
         {phase === 'welcome' && (
-          <GameWelcome game={territoryManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase(themes.length > 1 ? 'theme' : 'setup')} steps={[
+          <GameWelcome game={territoryManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
             { icon: <Question weight="bold" size={22} />, text: t('territory.how1') },
             { icon: <Cat weight="fill" size={22} />, text: t('territory.how2') },
             { icon: <ClassModeIcon mode="together" size={14} />, text: t('territory.how3') },
@@ -74,7 +74,7 @@ function TeacherSetup() {
         {phase === 'setup' && (!teacher ? (
           <p className="max-w-lg mx-auto mt-10 font-bold text-lg text-center flex items-center gap-3"><DeviceTablet weight="bold" size={32} aria-hidden="true" />{t('territory.liveOnly')}</p>
         ) : (
-          <SetupWizard onBack={() => setPhase(themes.length > 1 ? 'theme' : 'welcome')} onPlay={() => void openLive()} playLabel={t('way.openLobby')} pages={[
+          <SetupWizard onBack={() => setPhase('theme')} onPlay={() => void openLive()} playLabel={t('way.openLobby')} pages={[
             { id: 'class', title: t('live.howPlay'), content: <ClassPlayOptions value={classPlay} onChange={setClassPlay} /> },
             { id: 'options', title: t('setup.options'), content: (
               <div className="grid gap-5">

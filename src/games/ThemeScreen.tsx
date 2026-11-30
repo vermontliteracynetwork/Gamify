@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, LockSimple, X } from '@phosphor-icons/rea
 import { t } from '../i18n';
 import { creditLine } from '../theme/credit';
 import ThemePreview from '../theme/builder/ThemePreview';
+import { GameScene } from './scenes';
 import type { GameTheme } from '../theme/types';
 import Title from '../ui/Title';
 import DialogFocus from '../ui/DialogFocus';
@@ -17,6 +18,9 @@ export default function ThemeScreen({ gameName, current, themes, playable, onCho
   // Every theme card fits on screen, as big as the space allows (teacher,
   // 2026-11-06: "you cant even see it all").
   const body = useRef<HTMLDivElement>(null);
+  // Always at least three cards (owner, 2026-11-30): themes still to come show as blank cards.
+  const blanks = Math.max(0, 3 - themes.length);
+  const count = themes.length + blanks;
   const [fit, setFit] = useState({ cols: 1, w: 320 });
   useLayoutEffect(() => {
     const el = body.current;
@@ -25,8 +29,8 @@ export default function ThemeScreen({ gameName, current, themes, playable, onCho
     const measure = () => {
       const W = el.clientWidth - 40, H = el.clientHeight - 32;
       let best = { cols: 1, w: 0 };
-      for (let cols = 1; cols <= themes.length; cols++) {
-        const rows = Math.ceil(themes.length / cols);
+      for (let cols = 1; cols <= count; cols++) {
+        const rows = Math.ceil(count / cols);
         const byW = (W - GAP * (cols - 1)) / cols;
         const byH = ((H - GAP * (rows - 1)) / rows - LABEL - PAD) * (4 / 3) + PAD;
         const w = Math.min(byW, byH, 560);
@@ -38,7 +42,7 @@ export default function ThemeScreen({ gameName, current, themes, playable, onCho
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [themes.length]);
+  }, [count]);
   return (
     <div className="grid">
       <section className="menu-panel max-w-6xl w-full mx-auto flex flex-col overflow-hidden" style={{ height: 'calc(100dvh - 6.5rem)' }}>
@@ -55,7 +59,7 @@ export default function ThemeScreen({ gameName, current, themes, playable, onCho
                 onClick={() => (open ? onChoose(th.id) : setPreview(th))}
                 className={`group relative rounded-panel border-bold border-border overflow-hidden text-left grid bg-white motion-safe:transition-transform motion-safe:hover:-translate-y-1 ${on ? 'ring-4 ring-border ring-offset-4 ring-offset-paper' : 'opacity-90 hover:opacity-100'}`}
                 style={{ boxShadow: on ? '0 6px 0 var(--ink)' : '0 3px 0 rgba(0,0,0,0.85)' }}>
-                <span className={`block border-b-[2.5px] border-border overflow-hidden [&>div]:rounded-none [&>div]:border-0 [&>div]:transition-transform [&>div]:duration-300 motion-safe:group-hover:[&>div]:scale-[1.03] ${open ? '' : 'grayscale opacity-70'}`} aria-hidden="true"><ThemePreview theme={th} gameName={gameName} /></span>
+                <span className={`block border-b-[2.5px] border-border overflow-hidden [&>div]:rounded-none [&>div]:border-0 [&>div]:transition-transform [&>div]:duration-300 motion-safe:group-hover:[&>div]:scale-[1.03] ${open ? '' : 'grayscale opacity-70'}`} aria-hidden="true"><GameScene theme={th} className="w-full" /></span>
                 <span className="px-3 py-2 grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-0.5">
                   <span className="col-start-1 font-display text-xl font-bold leading-tight flex items-center gap-1.5">{!open && <LockSimple weight="fill" size={16} aria-hidden="true" />}{th.name}</span>
                   <span className={on ? 'col-start-1 font-semibold text-sm text-muted leading-snug' : 'sr-only'}>{th.designedBy ? t('themeScreen.by', { name: creditLine(th) }) : t('themeScreen.house')}</span>
@@ -64,6 +68,12 @@ export default function ThemeScreen({ gameName, current, themes, playable, onCho
               </button>
             );
           })}
+          {Array.from({ length: blanks }, (_, i) => (
+            <div key={`blank-${i}`} aria-hidden="true" className="rounded-panel border-[3px] border-dashed border-border-soft bg-white/50 grid">
+              <span className="block aspect-[4/3] border-b-[2.5px] border-dashed border-border-soft" />
+              <span className="px-3 py-2 font-display text-xl font-bold text-faint">{t('themeScreen.soon')}</span>
+            </div>
+          ))}
         </div>
         <div className="px-5 pt-2 pb-3 flex justify-center items-center gap-5">
           <button type="button" onClick={onBack} className="min-h-12 px-6 rounded-pill border-[3px] border-border bg-white font-bold text-lg inline-flex items-center gap-2 shadow-[0_4px_0_var(--ink)]"><ArrowLeft weight="bold" size={20} />{t('setup.back')}</button>

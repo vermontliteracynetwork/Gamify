@@ -12,9 +12,17 @@ const KIT: Record<string, PowerId> = {
   'Pin Magnet': 'magnet', 'Jackpot Magnet': 'magnet', 'Bumper Rails': 'shield', 'Golden Pin': 'double-points', 'Golden Ball': 'double-points',
   'Pin Twister': 'tornado', 'Mystery Box': 'mystery-box', 'Mystery Bottle': 'mystery-box', 'Bubble Bundle': 'one-more', 'Double Drop': 'double-points',
   'Extra Plate': 'one-more', 'Tip Jar': 'treasure-chest', 'Watering Can': 'one-more', 'Rain Cloud': 'freeze', 'Golden Hook': 'double-points',
-  'Super Shooter': 'lightning', 'Bouncy Ball': 'one-more', 'Message in a Bottle': 'mystery-box', 'Pop Out': 'pop-out',
+  'Lucky Key': 'key', Magnet: 'magnet', Freeze: 'freeze', 'Super Shooter': 'lightning', 'Bouncy Ball': 'one-more', 'Message in a Bottle': 'mystery-box', 'Pop Out': 'pop-out',
 };
-export const kitFor = (item: ThemeItem): PowerId | undefined => (item.id.startsWith('classic-') ? KIT[item.name] : undefined);
+// Every Classic power-up wears the kit (owner, 2026-11-30: "for all power ups ... a classic theme
+// redrawn in the crayon style ... universal for all classic themes"): by name, else by what it does.
+const BY_JOB: Record<string, PowerId> = {
+  choices: 'key', blast: 'lightning', mega: 'lightning', super: 'lightning', magnet: 'magnet', freeze: 'freeze', rain: 'freeze',
+  double: 'double-points', points: 'double-points', x2: 'double-points', shuffle: 'tornado', twister: 'tornado', tornado: 'tornado',
+  mystery: 'mystery-box', bonus: 'treasure-chest', shield: 'shield', bumpers: 'shield', time: 'extra-time', potion: 'potion',
+  pop: 'pop-out', moves: 'one-more', serves: 'one-more', shots: 'one-more', bounce: 'one-more',
+};
+export const kitFor = (item: ThemeItem): PowerId | undefined => (item.id.startsWith('classic-') ? KIT[item.name] ?? BY_JOB[item.ability ?? ''] : undefined);
 
 // A theme's power-up item: its picture (or a colored circle with its first
 // letter), moving the way the theme chose. Still when motion is off.

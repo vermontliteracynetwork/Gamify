@@ -42,8 +42,8 @@ import type { PlayMode } from '../../data/types';
 import ClassPlayOptions, { classPlayQuery, DEFAULT_CLASS_PLAY, type ClassPlay } from '../../live/ClassPlay';
 import { getLive, liveScore, useLiveRoom } from '../../live/session';
 import { googlerManifest } from './manifest';
-import { CrayonBlock, EYES, GooglyEye, INK } from './art';
-import { chooseSpots, clearRows, COLS, createBoard, fullRows, newBlock, place, pushRow, risingRow, ROWS, SHAPES, squish, xpFor, type Block, type Board, type Spot } from './googler';
+import { CrayonBlock, GooglyEye, INK } from './art';
+import { chooseOptions, clearRows, COLS, createBoard, fullRows, newBlock, place, pushRow, risingRow, ROWS, SHAPES, squish, xpFor, type Block, type Board, type Spot } from './googler';
 
 // Googler (teacher, 2026-11-26): "like tetris, however, it should start out
 // with a halfway filled board and rows should appear after each turn from
@@ -98,9 +98,13 @@ export default function Googler() {
   const [board, setBoardState] = useState<Board>(() => createBoard(Math.random));
   const boardNow = useRef(board);
   const setBoard = (b: Board) => { boardNow.current = b; setBoardState(b); };
-  const [block, setBlock] = useState<Block>(() => newBlock(Math.random));
-  const [spots, setSpots] = useState<Spot[]>([]);
+  // Each option is its own shape at its own spot (owner, 2026-11-30).
+  const [options, setOptionsState] = useState<{ block: Block; spot: Spot }[]>([]);
   const [sel, setSel] = useState(0);
+  const spots = options.map((o) => o.spot);
+  const fallback = useMemo(() => newBlock(Math.random), []);
+  const block = options[sel]?.block ?? fallback;
+  const setOptions = (b: Board) => { const o = chooseOptions(b, boosts.current.choices > 0 ? 5 : 3, Math.random); setOptionsState(o); return o; };
   const [busy, setBusyState] = useState(false);
   const busyNow = useRef(false);
   const setBusy = (b: boolean) => { busyNow.current = b; setBusyState(b); };
@@ -158,9 +162,7 @@ export default function Googler() {
   const sheets = end === 'eyes' ? 0 : Math.floor(eyes / 10);
 
   function nextTurn(b: Board) {
-    const nb = newBlock(Math.random);
-    const n = boosts.current.choices > 0 ? 5 : 3;
-    let s = chooseSpots(b, nb, n, Math.random);
+    let s = setOptions(b);
     if (!s.length) {
       // No room for the block: squish the top away (funny, never game over).
       b = squish(b);
@@ -168,10 +170,8 @@ export default function Googler() {
       say(t('gg.squish'), 0.3);
       setShake((k) => k + 1);
       playClip(`${SND}wind.mp3`, settings, 0.5);
-      s = chooseSpots(b, nb, n, Math.random);
+      s = setOptions(b);
     }
-    setBlock(nb);
-    setSpots(s);
     // Start on the best spot's neighbor half the time, so the pick is the player's.
     setSel(Math.floor(Math.random() * s.length));
   }
@@ -312,7 +312,7 @@ export default function Googler() {
     switch (it.ability) {
       case 'choices': {
         boosts.current.choices += amount(it); syncBoosts();
-        if (!fromStack) setSpots(chooseSpots(b, block, 5, Math.random));
+        if (!fromStack) setOptions(b);
         break;
       }
       case 'freeze': boosts.current.freeze += amount(it); syncBoosts(); break;
@@ -348,7 +348,7 @@ export default function Googler() {
     setBusy(true);
     const b = await firePower(it, boardNow.current, false);
     if (over()) { setBusy(false); return; }
-    if (it.ability === 'blast' || it.ability === 'magnet') { setSpots(chooseSpots(b, block, boosts.current.choices > 0 ? 5 : 3, Math.random)); setSel(0); }
+    if (it.ability === 'blast' || it.ability === 'magnet') { setOptions(b); setSel(0); }
     await flightsDone();
     setBusy(false);
     if (goalMet()) finish();
@@ -359,12 +359,13 @@ export default function Googler() {
   async function drop(index = sel) {
     if (busyNow.current || phase !== 'play' || !spots[index]) return;
     const spot = spots[index];
+    const blk = options[index].block;
     setBusy(true);
     setNote('');
     playEffect('whoosh', settings);
-    setFalling({ id: Date.now(), block, spot });
+    setFalling({ id: Date.now(), block: blk, spot });
     await wait(260 + spot.row * 38);
-    let b = place(boardNow.current, block, spot);
+    let b = place(boardNow.current, blk, spot);
     setFalling(null);
     setBoard(b);
     playClip(`${SND}jump.mp3`, settings, 0.45);
@@ -471,7 +472,7 @@ export default function Googler() {
       {phase === 'play' || phase === 'end' ? <h1 className="sr-only">{t('gg.title')}</h1> : <GameTopRow hint="googler" onSettings={() => setSettingsOpen(true)} />}
 
       {phase === 'welcome' && (
-        <GameWelcome game={googlerManifest} onStart={() => setPhase(themes.length > 1 ? 'theme' : 'setup')} steps={[
+        <GameWelcome game={googlerManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <HandSwipeRight weight="bold" size={22} />, text: t('gg.how1') },
           { icon: <ArrowsDownUp weight="bold" size={22} />, text: t('gg.how2') },
           { icon: <Eye weight="fill" size={22} />, text: t('gg.how3') },
@@ -485,7 +486,7 @@ export default function Googler() {
       )}
 
       {phase === 'setup' && (
-        <SetupWizard onBack={() => setPhase(themes.length > 1 ? 'theme' : 'welcome')} onPlay={way === 'live' ? () => void openLive() : start} playLabel={way === 'live' ? t('way.openLobby') : undefined} pages={[
+        <SetupWizard onBack={() => setPhase('theme')} onPlay={way === 'live' ? () => void openLive() : start} playLabel={way === 'live' ? t('way.openLobby') : undefined} pages={[
           // Ways to play first (teacher, 2026-10-31): Solo, or Live for the class.
           ...(!teacher ? [] : [{ id: 'way', title: t('way.title'), content: <WayToPlay modes={['solo', 'live']} value={way} onChange={setWay} /> }]),
           ...(teacher && way === 'live' ? [{ id: 'class', title: t('live.howPlay'), content: <ClassPlayOptions value={classPlay} onChange={setClassPlay} unit="eyes" /> }] : []),
@@ -543,12 +544,31 @@ export default function Googler() {
                     const top = Math.min(...spot.cells.filter(([, cc]) => cc === c).map(([r]) => r)) + spot.row;
                     return <motion.span key={`lane${sel}-${c}`} aria-hidden="true" className="absolute z-[3] rounded-b-md" style={{ left: `${((spot.col + c) / COLS) * 100}%`, top: 0, width: `${100 / COLS}%`, height: `${(top / ROWS) * 100}%`, background: SPOT_COLORS[sel % SPOT_COLORS.length].fill }} initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} />;
                   })}
-                  {phase === 'play' && !busy && spots.map((sp, i) => ({ sp, i })).sort((a, b) => Number(a.i === sel) - Number(b.i === sel)).map(({ sp, i }) => sp.cells.map(([r, c]) => (
-                    <span key={`s${i}-${r}-${c}`} aria-hidden="true" className={`absolute rounded-[18%] ${i === sel ? 'z-[5]' : 'z-[4]'}`}
-                      style={{ left: `${((sp.col + c) / COLS) * 100}%`, top: `${((sp.row + r) / ROWS) * 100}%`, width: `${100 / COLS}%`, height: `${100 / ROWS}%`, padding: '3%',
-                        // Each spot its own color pair (teacher, 2026-11-26: "make sure the options are shown in different colors").
-                        border: i === sel ? `3px dashed ${INK}` : `3px dotted ${SPOT_COLORS[i % SPOT_COLORS.length].edge}`, background: SPOT_COLORS[i % SPOT_COLORS.length].fill, boxShadow: i === sel ? `0 0 0 3px ${SPOT_COLORS[i % SPOT_COLORS.length].edge}` : undefined }} />
-                  )))}
+                  {/* Every option: its shape filled solid where it would land, one rounded
+                      outline around the whole shape and its number in the middle (owner, 2026-11-30). */}
+                  {phase === 'play' && !busy && options.length > 0 && (
+                    <svg aria-hidden="true" className="absolute inset-0 w-full h-full z-[4] pointer-events-none" viewBox={`0 0 ${COLS} ${ROWS}`} preserveAspectRatio="none">
+                      {options.map((o, i) => ({ o, i })).sort((a, b) => Number(a.i === sel) - Number(b.i === sel)).map(({ o, i }) => {
+                        const on = i === sel;
+                        const cells = o.spot.cells.map(([r, c]) => [o.spot.row + r, o.spot.col + c] as [number, number]);
+                        const has = (r: number, c: number) => cells.some(([a, b]) => a === r && b === c);
+                        // The outline: every unit edge that has no neighbor across it.
+                        const edges = cells.flatMap(([r, c]) => [
+                          !has(r - 1, c) && `M${c} ${r}H${c + 1}`, !has(r + 1, c) && `M${c} ${r + 1}H${c + 1}`,
+                          !has(r, c - 1) && `M${c} ${r}V${r + 1}`, !has(r, c + 1) && `M${c + 1} ${r}V${r + 1}`,
+                        ].filter(Boolean)).join('');
+                        const cy = cells.reduce((n, [r]) => n + r, 0) / cells.length + 0.5, cx = cells.reduce((n, [, c]) => n + c, 0) / cells.length + 0.5;
+                        const mid = cells.reduce((best, p) => (Math.hypot(p[0] + 0.5 - cy, p[1] + 0.5 - cx) < Math.hypot(best[0] + 0.5 - cy, best[1] + 0.5 - cx) ? p : best), cells[0]);
+                        return (
+                          <g key={`o${i}`}>
+                            {cells.map(([r, c]) => <rect key={`${r}-${c}`} x={c} y={r} width={1.02} height={1.02} fill={SHAPE_PASTEL[o.block.shape]} opacity={on ? 1 : 0.85} />)}
+                            <path d={edges} fill="none" stroke={on ? INK : SHAPES[o.block.shape].color} strokeWidth={on ? 0.11 : 0.08} strokeLinecap="round" strokeLinejoin="round" />
+                            <text x={has(Math.floor(cy), Math.floor(cx)) ? cx : mid[1] + 0.5} y={(has(Math.floor(cy), Math.floor(cx)) ? cy : mid[0] + 0.5) + 0.06} textAnchor="middle" dominantBaseline="middle" fontSize={0.72} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>{i + 1}</text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                  )}
                   {/* The stack: every unit keeps its id, so a rising row or a fall glides. */}
                   {board.map((row, r) => row.map((x, c) => {
                     if (!x) return null;
@@ -674,6 +694,8 @@ export default function Googler() {
   );
 }
 
+// The pastel of each shape's color, for its preview (owner, 2026-11-30: "show solid").
+const SHAPE_PASTEL = ['#bfdff3', '#fff1b8', '#ddd6ff', '#c8f0dc', '#ffd3e6', '#ffe0c7', '#bfeee8'];
 // Spot colors: one pastel and its bright per choice (New direction pairs).
 const SPOT_COLORS = [
   { fill: '#fff1b8', edge: '#fabe37' }, { fill: '#c8f0dc', edge: '#22b04a' }, { fill: '#ffd3e6', edge: '#f055a5' },
@@ -744,8 +766,9 @@ function Boosts({ view, items, still }: { view: { choices: number; freeze: numbe
 // The pictured end choices: an eye, a clock face, an XP bolt.
 function EndArt({ kind }: { kind: EndBy }) {
   return (
-    <span className="grid place-items-center w-16 h-16 rounded-xl border-thin border-border bg-white" aria-hidden="true">
-      {kind === 'eyes' ? <img src={EYES[2]} alt="" className="w-11 h-11" /> : kind === 'time'
+    // The icon alone, centered over its word: no box, no shading (owner, 2026-11-30).
+    <span className="grid place-items-center w-14 h-14" aria-hidden="true">
+      {kind === 'eyes' ? <svg viewBox="0 0 100 100" className="w-12 h-12"><circle cx="50" cy="50" r="40" fill="#fff" stroke={INK} strokeWidth="6" /><circle cx="58" cy="44" r="18" fill={INK} /></svg> : kind === 'time'
         ? <svg viewBox="0 0 100 100" className="w-11 h-11"><circle cx="50" cy="52" r="38" fill="#bfdff3" stroke={INK} strokeWidth="6" /><path d="M50 52 V30 M50 52 L66 60" stroke={INK} strokeWidth="6" strokeLinecap="round" /></svg>
         : <Lightning weight="fill" size={44} color="#fabe37" />}
     </span>
