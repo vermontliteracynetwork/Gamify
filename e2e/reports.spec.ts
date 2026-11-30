@@ -22,9 +22,7 @@ test('reports group the question log, show the most common wrong answer, and dow
   await expect(page.getByRole('heading', { name: 'By question: most missed' })).toBeVisible();
   await page.getByRole('tab', { name: 'Activities' }).click();
   await expect(page.getByRole('heading', { name: 'Per question' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Small groups' }).click();
-  await page.getByRole('button', { name: 'Pick the 4 who need it most' }).click();
-  await expect(page.getByText(/Goal: 80% right on first try/)).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Small groups' })).toHaveCount(0); // no groups (owner, 2026-11-30)
   await page.getByRole('tab', { name: 'All answers' }).click();
   await expect(page.getByRole('rowheader', { name: 'Ava' })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Ben' })).toBeVisible();

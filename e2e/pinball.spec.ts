@@ -52,7 +52,7 @@ test('Pinball Versus: the computer shoots and play comes back to the player', as
     if (!s['versus-seeded']) localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'versus-seeded': true, 'setup:pinball': { ...s['setup:pinball'], who: 'versus' } }));
   });
   await page.goto('/games/pinball');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   for (;;) {
     if (await page.getByRole('heading', { name: /Players/ }).isVisible()) break;
     const next = page.getByRole('button', { name: 'Next', exact: true });

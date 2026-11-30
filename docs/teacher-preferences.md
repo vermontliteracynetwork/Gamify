@@ -568,3 +568,21 @@ line that fits, and add each new preference the same turn she says it.
 - 2026-11-30: The developer menu's pretend students must make the live screen
   really move (score games included), at the accuracy and pace she sets, with
   the progress shown in the menu.
+- 2026-11-30: Create an Activity is the main setup. A game's own button says
+  "Play" and its menus show only quick settings; what the activity already
+  decided (questions, way to play, theme) is skipped, and if nothing is left
+  the game just starts. A game opened from Games or Play gets quick start
+  settings in the game-menu format.
+- 2026-11-30: It must be easy to play right now on the device you set up on:
+  "This device" for Share (any computer, iPad or board, also 1:1 with one
+  student) and Solo on this device.
+- 2026-11-30: Share is never "the big screen" only. Say "This device".
+- 2026-11-30: No click or going-back sound on the public site, the teacher
+  portal or the developer portal.
+- 2026-11-30: Text is never cut off and buttons never hidden; a Quality
+  Reviewer must PASS every page before main.
+- 2026-11-30: No Groups, no class progress report, no Assigned sets, no
+  assigned themes, no Ways to play tab. A class has Students and Assignments
+  (homework, assigned games, a game for each student, choice boards, each
+  with its link), all made in Create an Activity.
+- 2026-11-30: No student side beyond the games and their few start menus.

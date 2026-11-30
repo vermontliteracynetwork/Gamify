@@ -8,6 +8,9 @@ import { useSettings } from '../settings/SettingsContext';
 // Tabs swipe, Close/Cancel/Back play the cancel sound, pop-ups play open.
 const TAPPABLE = 'button, a[href], [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="checkbox"], [role="menuitem"], summary, select, input[type="checkbox"], input[type="radio"]';
 
+// Where a student plays: a game, joining with a code, a live game or its mirror.
+const inGame = (path: string) => /^\/(games|join|live|mirror|show|choose)(\/|$)/.test(path) || /^\/teacher\/live\//.test(path);
+
 export default function UiSounds() {
   const { settings } = useSettings();
   useEffect(() => {
@@ -21,7 +24,12 @@ export default function UiSounds() {
       const role = el.getAttribute('role');
       const name = `${el.getAttribute('aria-label') ?? ''} ${el.textContent ?? ''}`.trim();
       // Tabs swipe; Close, Cancel and Back sound like going back; the rest click.
-      playEffect(off ? 'blip' : role === 'tab' ? 'swipe' : /^close\b/i.test(name) && el.closest('[role="dialog"]') ? 'close' : /^(close|cancel|back|not now|no thanks)\b/i.test(name) ? 'cancel' : 'tap', settings);
+      const effect = off ? 'blip' : role === 'tab' ? 'swipe' : /^close\b/i.test(name) && el.closest('[role="dialog"]') ? 'close' : /^(close|cancel|back|not now|no thanks)\b/i.test(name) ? 'cancel' : 'tap';
+      // No click or going-back sound on the public site, the teacher portal
+      // or the developer portal (owner, 2026-11-30: "remove click and undo
+      // sound. its driving me crazy"); games and student screens keep them.
+      if ((effect === 'tap' || effect === 'cancel' || effect === 'close') && !inGame(window.location.pathname)) return;
+      playEffect(effect, settings);
     };
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);

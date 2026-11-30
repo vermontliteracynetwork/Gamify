@@ -615,3 +615,26 @@ want in the carosel and promotional otherwise."
 137. [ ] **UI click much quieter** ("decrease the volume of the main ui click
     dramatically"): the tap sound plays at a fifth of its old volume. Built;
     to check by ear.
+138. [ ] **Create an Activity is the main setup** (owner 2026-11-30): a game's
+    button says Play; a game opened from an activity, code or link skips the
+    steps already decided (questions, way to play, theme) and just starts when
+    nothing is left; Games and Play open a game with its quick start steps
+    (Quick play on each Games card). Built; to check.
+139. [ ] **This device**: Share is "This device" everywhere (any computer, iPad
+    or board, a group or one student with you); Live's shared view is "the
+    class screen"; Create an Activity has Who: This device and How: Solo on
+    this device. Built; to check.
+140. [ ] **No click or going-back sound** on the public site, teacher portal
+    and developer portal. Built; to check.
+141. [ ] **Class page**: Students and Assignments only (no Groups, Report,
+    Progress report, Assigned sets, assigned themes, Ways to play); support
+    chips one per tool with a +N chip, nothing cut off; Reports lose Small
+    groups. Assignments lists everything made for the class in Create an
+    Activity (homework, assigned games, a game for each student, choice boards)
+    with game, questions, theme, dates, code and Copy link. Built; to check.
+142. [ ] **Quality Reviewer** agent on staff (.claude/agents/quality-reviewer.md):
+    PASS at every size before main.
+143. [ ] **Question set preview** (owner 2026-11-30): smaller left panel, no
+    cover, no grade anywhere, round buttons, clickable tags only, question cards
+    without numbers, image only when there is one, double-click flips to the
+    answer. In progress.

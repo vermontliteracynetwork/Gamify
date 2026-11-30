@@ -21,13 +21,8 @@ test('Themes page: sort, filter and favorite; favorites come first when assignin
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1);
   await page.screenshot({ path: `test-results/themes-favs-${info.project.name}.png` });
 
-  // Gamify's designed themes and a theme the teacher designs can be offered.
-  await page.goto('/teacher/classes/c1');
-  await page.getByRole('tab', { name: 'Assigned sets' }).click();
-  await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
-  await page.getByRole('radio', { name: /^Animals and habitats/ }).click();
-  // Gamify's own designed themes (Animal Friends, 2026-10-31) are offered too.
-  await expect(page.getByText('Animal Friends', { exact: false }).first()).toBeVisible();
+  // Assigned sets and themes on the class page are gone (owner, 2026-11-30):
+  // themes are picked in Create an Activity. A theme the teacher designs saves.
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByLabel('Theme name').fill('Room 7 Look');
@@ -35,26 +30,6 @@ test('Themes page: sort, filter and favorite; favorites come first when assignin
   await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByRole('button', { name: 'Save theme' }).click();
   await expect(page.getByText('Saved Room 7 Look.', { exact: false })).toBeVisible();
-  await page.goto('/teacher/classes/c1');
-  await page.getByRole('tab', { name: 'Assigned sets' }).click();
-  await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
-  await page.getByRole('radio', { name: /^Animals and habitats/ }).click();
-  await page.getByRole('checkbox', { name: /Room 7 Look/ }).click();
-  await expect(page.getByText('1 of 10 themes picked.')).toBeVisible();
-  // Theme choices are 2 to 10 (owner, 2026-11-26).
-  await expect(page.getByText('Pick at least 2 themes, or none.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Assign', exact: true })).toBeDisabled();
-  await page.getByRole('checkbox', { name: /Animal Friends/ }).first().click();
-  await page.getByRole('button', { name: 'Assign', exact: true }).click();
-
-  // Ava sees Classic plus the theme her teacher offered.
-  await page.evaluate(() => { localStorage.removeItem('gamify:teacher-session'); sessionStorage.setItem('gamify:arcade-session', JSON.stringify({ classroomId: 'c1', studentId: 's1', name: 'Ava', gameId: 'game-show' })); });
-  await page.goto('/games/game-show');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
-  const radios = page.getByRole('radiogroup', { name: /theme/i }).getByRole('radio');
-  expect(await radios.count()).toBeGreaterThanOrEqual(2);
-  await expect(page.getByRole('radio', { name: /Room 7 Look/ })).toBeVisible();
-  await page.screenshot({ path: `test-results/theme-choices-student-${info.project.name}.png` });
 });
 
 test('share a class theme in the gallery: owner approves, and it shows on the Themes page', async ({ page }, info) => {

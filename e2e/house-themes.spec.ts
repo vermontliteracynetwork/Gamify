@@ -22,7 +22,7 @@ test('Question Tracker Pet Room: a pet joins the room for every right answer', a
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   await page.goto('/games/star-quiz');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('radio', { name: /Pet Room/ }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await finishSetup(page);
@@ -35,7 +35,7 @@ test('Question Tracker Pet Room: a pet joins the room for every right answer', a
 
 test('Four in a Row Animal Friends', async ({ page }, info) => {
   await page.goto('/games/four-in-a-row');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('radio', { name: /Animal Friends/ }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   // Share (two players), then the players page.

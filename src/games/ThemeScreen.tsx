@@ -10,10 +10,18 @@ import DialogFocus from '../ui/DialogFocus';
 
 // Its own screen in every game's start-up: big previews of each theme the
 // game can wear. Locked themes show a lock only (no prices or buy words).
+// Set when the theme step skipped forward, so Back from the setup skips back.
+export const themeSkip = { back: false };
+
 export default function ThemeScreen({ gameName, current, themes, playable, onChoose, onBack, onNext }: {
   gameName: string; current: GameTheme; themes: GameTheme[]; playable: (th: GameTheme) => boolean;
   onChoose: (id: string) => void; onBack: () => void; onNext: () => void;
 }) {
+  // The theme picked in Create an Activity (?theme=) is already decided, so
+  // this step is skipped (owner, 2026-11-30: "theme if given option").
+  const given = (() => { try { const q = new URLSearchParams(window.location.search).get('theme'); return !!q && themes.some((th) => th.id === q); } catch { return false; } })();
+  // Coming back from the setup steps goes on back to the start screen.
+  useLayoutEffect(() => { if (!given) return; if (themeSkip.back) { themeSkip.back = false; onBack(); } else { themeSkip.back = true; onNext(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [preview, setPreview] = useState<GameTheme | null>(null);
   // Every theme card fits on screen, as big as the space allows (teacher,
   // 2026-11-06: "you cant even see it all").
@@ -43,6 +51,7 @@ export default function ThemeScreen({ gameName, current, themes, playable, onCho
     ro.observe(el);
     return () => ro.disconnect();
   }, [count]);
+  if (given) return null;
   return (
     <div className="grid">
       <section className="menu-panel max-w-6xl w-full mx-auto flex flex-col overflow-hidden" style={{ height: 'calc(100dvh - 6.5rem)' }}>

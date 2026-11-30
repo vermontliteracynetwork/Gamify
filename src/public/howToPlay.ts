@@ -27,7 +27,7 @@ export const SHARED_RULES = [
 export const HOW_TO_PLAY: HowToPlay[] = [
   {
     gameId: 'game-show',
-    goal: 'Teams take turns picking cards on the big screen. A right answer turns the card over for points or a power-up. The team with the most points when every card is gone wins.',
+    goal: 'Teams take turns picking cards on one shared device. A right answer turns the card over for points or a power-up. The team with the most points when every card is gone wins.',
     steps: [
       'The teacher makes teams (or the class plays against the computer or the teacher) and picks a question set and a card grid.',
       'Each turn opens with the team\'s icon, big and glowing. The team taps it to begin, and their row glows in the scores.',
@@ -45,7 +45,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
       { name: 'Power-ups', what: 'Double Star doubles a team\'s points and Prize Chest adds bonus points. No power-up ever takes points from another team, and teachers can switch any power-up off.' },
     ],
     rules: ['Up to 10 teams, or two players in Versus.', 'One question per turn to earn a card (the teacher can allow 3 tries or unlimited).', 'Most points wins; ties share the win.'],
-    settings: ['Teams on the big screen, or two players head to head (Versus).', 'Tries for each turn: one (the default), three or unlimited.', 'Surprise cards or category grid.', 'Card grid size.', 'Which power-ups are in play.', 'Teams: you make them, random, the whole class against the computer or against you.'],
+    settings: ['Teams on one device, or two players head to head (Versus).', 'Tries for each turn: one (the default), three or unlimited.', 'Surprise cards or category grid.', 'Card grid size.', 'Which power-ups are in play.', 'Teams: you make them, random, the whole class against the computer or against you.'],
     tips: ['Use the category grid for a unit review across several sets.', 'Turn on Full screen on the smart board.'],
   },
   {
@@ -235,7 +235,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
     ],
     rules: ['A miss brings a new question.', 'Together or compete: the teacher chooses.'],
     settings: ['Number of questions.', 'Live: together or compete, and when it ends (a number right or a time).'],
-    tips: ['Use it as a calm warm-up on the big screen.'],
+    tips: ['Use it as a calm warm-up on one shared device.'],
   },
   {
     gameId: 'territory',
@@ -247,7 +247,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
       'Competitive: Cats against Mice. A right answer adds one of your animals and sends one of theirs away.',
     ],
     pieces: [
-      { name: 'The room', what: 'The big screen: a plain wall, a wooden baseboard, a checker floor and a little arched wooden door the mice come out of.' },
+      { name: 'The room', what: 'The class screen: a plain wall, a wooden baseboard, a checker floor and a little arched wooden door the mice come out of.' },
       { name: 'Cats', what: 'Three looks: a gray tabby, an orange tabby and a black-and-white tuxedo cat.' },
       { name: 'Mice', what: 'Little brown, gray and white mice. They peek out of the door, then scurry in.' },
       { name: 'Poof', what: 'A soft puff of stars when a mouse is caught. Nobody is ever hurt; a scared cat runs out of the room.' },

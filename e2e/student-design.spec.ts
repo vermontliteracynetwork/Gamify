@@ -12,7 +12,7 @@ test('Theme Builder is teachers only: no student design switch or code on the cl
     localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro' }));
   });
   await page.goto('/teacher/classes/c1');
-  await page.getByRole('tab', { name: 'Ways to play' }).click();
+  await expect(page.getByRole('tab', { name: 'Ways to play' })).toHaveCount(0);
   await expect(page.getByText('Students can design themes')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Make a design code' })).toHaveCount(0);
 });
@@ -73,7 +73,7 @@ test('student design mode: a student sends a theme, the teacher approves it, it 
   await expect(page.getByText('Approved Pink Party.', { exact: false })).toBeVisible();
 
   await page.goto('/games/match-three');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('radio', { name: /Pink Party/ })).toBeVisible();
   await expect(page.getByText('Made by Test Teacher')).toBeVisible();
   expect(problems).toEqual([]);

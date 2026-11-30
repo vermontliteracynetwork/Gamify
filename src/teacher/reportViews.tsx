@@ -277,7 +277,7 @@ export function ClassOverview({ log, students, names, sets, classId, example, on
 }
 
 // ---------- 7b. One Activity ----------
-export function ActivityView({ log, students, names, sets, classId, example, onGroup }: ViewInput & { onGroup: (ids: string[], setId?: string) => void }) {
+export function ActivityView({ log, students, names, sets, classId, example }: ViewInput) {
   const animate = useChartAnimate();
   const runs = useMemo(() => activityRuns(log), [log]);
   const [key, setKey] = useState('');
@@ -379,8 +379,7 @@ export function ActivityView({ log, students, names, sets, classId, example, onG
             </ul>
           )}
           <p className="m-0 text-xs font-bold text-muted">{t('rx.firstTryKey')}</p>
-          {kids.length > 0 && <Takeaway text={need.length ? t('rx.s.text', { names: listNames(need.slice(0, 5).map((k) => names.student(k.id))) + (need.length > 5 ? t('rx.more', { n: need.length - 5 }) : '') }) : t('rx.s.allGood')}
-            action={need.length ? { label: t('rx.s.action', { count: need.length }), icon: <UsersThree weight="bold" size={16} />, onClick: () => onGroup(need.map((k) => k.id), run.setId) } : undefined} />}
+          {kids.length > 0 && <Takeaway text={need.length ? t('rx.s.text', { names: listNames(need.slice(0, 5).map((k) => names.student(k.id))) + (need.length > 5 ? t('rx.more', { n: need.length - 5 }) : '') }) : t('rx.s.allGood')} />}
         </ReportCard>
       </div>
     </div>

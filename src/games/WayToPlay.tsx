@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useLayoutEffect } from 'react';
 import { Check } from '@phosphor-icons/react';
 import { ChoicePicked } from './SetupWizard';
 import type { PlayMode } from '../data/types';
@@ -16,6 +16,12 @@ export default function WayToPlay({ modes: given, value, onChange }: { modes: Pl
   // (one player against the computer) when it has no Solo of its own, and is
   // left out when it has one; Share already covers two players on one screen.
   const modes = given.filter((m) => m !== 'versus' || !given.includes('solo'));
+  // The way picked in Create an Activity (?way=, owner 2026-11-30: solo games
+  // "can be launched for individual play even on the device created").
+  useLayoutEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get('way') as PlayMode | null;
+    if (asked && given.includes(asked) && asked !== value) onChange(asked);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const look = (m: PlayMode): PlayMode => (m === 'versus' ? 'solo' : m);
   const picked = useContext(ChoicePicked);
   // Former Versus games show under Solo (teacher, 2026-11-23): when a game has

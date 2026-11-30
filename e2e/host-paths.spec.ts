@@ -12,7 +12,7 @@ test('Play or share: big screen teams, own devices, homework with a due date', a
   await page.getByRole('button', { name: 'Play or share' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: /Game Show/ }).click();
-  await expect(dialog.getByRole('radio', { name: /On the big screen/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(dialog.getByRole('radio', { name: /This device/ })).toHaveAttribute('aria-checked', 'true');
   await dialog.getByRole('radio', { name: /Whole class together/ }).click();
   await page.screenshot({ path: `test-results/host-screen-${info.project.name}.png` });
 
@@ -28,10 +28,10 @@ test('Play or share: big screen teams, own devices, homework with a due date', a
   await page.screenshot({ path: `test-results/host-homework-${info.project.name}.png` });
 
   // Big screen, whole class: one team plus the computer.
-  await dialog.getByRole('radio', { name: /On the big screen/ }).click();
+  await dialog.getByRole('radio', { name: /This device/ }).click();
   await dialog.getByRole('button', { name: 'Play now' }).click();
   await expect(page).toHaveURL(/teams=class/);
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   for (let i = 0; i < 6; i++) {
     await page.waitForTimeout(150);
     if (await page.getByRole('heading', { name: /Teams$/ }).isVisible()) break;

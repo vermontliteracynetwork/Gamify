@@ -7,7 +7,7 @@ const noScroll = async (page: Page) =>
 test('game boards fit the screen without scrolling', async ({ page }) => {
   for (const g of ['game-show', 'match-three', 'four-in-a-row', 'star-quiz']) {
     await page.goto(`/games/${g}`);
-    await expect(page.getByRole('button', { name: 'Set up and play' })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeInViewport();
     await noScroll(page);
   }
   await openSetup(page, '/games/match-three');

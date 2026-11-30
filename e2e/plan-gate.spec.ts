@@ -6,7 +6,7 @@ import { signUpTeacher } from './setup';
 test('Free plan: every game opens, with no lock or upgrade', async ({ page }) => {
   for (const id of ['memory-match', 'bubble-pop']) {
     await page.goto(`/games/${id}`);
-    await expect(page.getByRole('button', { name: 'Set up and play' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
     await expect(page.getByText(/ready for you on Plus/)).toHaveCount(0);
   }
 });

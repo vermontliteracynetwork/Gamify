@@ -149,7 +149,7 @@ function HomeHero({ w }: W) {
   const text = (
     <div className="grid gap-6 content-center">
       <h1 style={{ ...GY, fontSize: ph ? 46 : tab ? 72 : w >= 1400 ? 70 : 62, lineHeight: 1, whiteSpace: ph ? undefined : 'nowrap' }}><GText>Every Question<br />Becomes a Game</GText></h1>
-      <P w={w} big>Gamify turns your own question sets into classroom games: together on one big screen, live on every student device, or on your own.</P>
+      <P w={w} big>Gamify turns your own question sets into classroom games: together on one device, live on every student device, or on your own.</P>
       <div className={`flex gap-3 ${ph ? 'flex-col' : ''}`}><Go w={w} wide={ph}><ChalkboardTeacher weight="bold" size={22} />Start free</Go><Plain w={w} wide={ph}>Join with a code<ArrowRight weight="bold" size={20} /></Plain></div>
       <span className="font-bold" style={{ fontSize: ph ? 16 : 17, color: PP.quiet }}>Free forever for one class of 30. No card needed.</span>
     </div>
@@ -299,7 +299,7 @@ const JOBS: Job[] = [
     points: ['Student choice and ownership: a class theme makes review their game', 'Scaffolded by age, from pre-K to adult learners', 'Paper or digital: print the templates and draw, photos are cut out for you'],
     screen: (bw) => <div className="grid grid-cols-2 gap-3" style={{ width: bw }}>{['match-three', 'bubble-pop'].map((id) => <Screen key={id} id={id} w={(bw - 12) / 2} />)}</div>,
     proof: { kind: 'research', text: FINDINGS[1]?.found ?? '', cite: 'Gamified learning in general, not a study of Gamify itself.' } },
-  { id: 'live', tag: 'Know who needs help', icon: Broadcast, bg: PP.blueCrystal, h: 'Run It Live and See Who Needs Help', t: 'Live on every device, Share on one big screen, or Solo with a code. You see every answer as it happens.',
+  { id: 'live', tag: 'Know who needs help', icon: Broadcast, bg: PP.blueCrystal, h: 'Run It Live and See Who Needs Help', t: 'Live on every device, Share on one device, or Solo with a code. You see every answer as it happens.',
     points: ['Question-by-question results after every game, free', 'Missed questions come back in later games and in Review', 'Live monitor and Lock on Plus and Pro'],
     screen: (bw) => <Screen id="star-quiz" w={bw} />,
     proof: { kind: 'research', text: FINDINGS[0]?.found ?? '', cite: FINDINGS[0]?.sources[0]?.cite ?? '' } },

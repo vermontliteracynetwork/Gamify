@@ -34,20 +34,13 @@ test('Homeschool: the teacher adds students (no class), assigns a set, sets supp
   // Supports show as chips in the roster table (teacher portal 3b).
   await expect(page.getByRole('cell', { name: '0s to read first' })).toBeVisible();
 
-  // Assign Animals and habitats to the whole class.
-  await page.getByRole('tab', { name: 'Assigned sets' }).click();
-  await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
-  await page.getByRole('radio', { name: /^Animals and habitats/ }).click();
-  await page.getByRole('button', { name: 'Assign', exact: true }).click();
-  await expect(page.getByText('Whole class').first()).toBeVisible();
-  // Homeschool: one assigned set per student.
-  await expect(page.getByText('Assigned sets for each student: up to 1.', { exact: false })).toBeVisible();
-  await page.screenshot({ path: `test-results/class-sets-${info.project.name}.png`, fullPage: true });
-
-  // Ways to play: Live, Share and Solo (Versus is part of Solo since
-  // 2026-11-23); no student design switch (Theme Builder is teachers only, 2026-11-26).
-  await page.getByRole('tab', { name: 'Ways to play' }).click();
-  await expect(page.getByText('Students can design themes')).toHaveCount(0);
+  // Assignments (owner, 2026-11-30): no Groups, Report, Assigned sets or Ways to play tabs.
+  await expect(page.getByRole('tab', { name: 'Assigned sets' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Ways to play' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Groups' })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Assignments' }).click();
+  await expect(page.getByText('Nothing assigned yet.', { exact: false })).toBeVisible();
+  await page.screenshot({ path: `test-results/class-assignments-${info.project.name}.png`, fullPage: true });
 
   // Student sign-in through a game code (no class codes or Arcade, teacher
   // 2026-10-31): tap Ava's name and picture (no PIN, owner 2026-11-26).
@@ -61,9 +54,8 @@ test('Homeschool: the teacher adds students (no class), assigns a set, sets supp
   await page.goto('/games/game-show');
   await expect(page.getByRole('heading', { name: 'Ask for a Code' })).toBeVisible();
 
-  // Star Quiz uses the code's set (no question page) and Ava's no-wait support.
+  // Star Quiz with Ava's no-wait support (no assigned set: sets are picked in Create an Activity, 2026-11-30).
   await openSetup(page, '/games/star-quiz');
-  await expect(page.getByRole('heading', { name: /^Step 1 of 1:/ })).toBeVisible();
   await finishSetup(page);
   const q = page.getByRole('dialog');
   await expect(q.getByText('Read the question')).toHaveCount(0);
@@ -105,7 +97,7 @@ test('Pro: upload a student picture; a game link asks students to tap their name
   await expect(page.getByRole('heading', { name: "Who's Playing?" })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mia' }).locator('img')).toHaveCount(1);
   await page.getByRole('button', { name: 'Mia' }).click();
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('gamify:arcade-session')!).name)).toBe('Mia');
   expect(problems).toEqual([]);
 });

@@ -54,7 +54,7 @@ export async function signUpTeacher(page: Page, username = 'miss.jen', { trial =
 // there is more than one theme); this goes past both to the setup pages.
 export async function openSetup(page: Page, path: string, way?: RegExp) {
   await page.goto(path);
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   // With only Classic to wear, the theme step is skipped (2026-10-31).
   const step1 = page.getByRole('heading', { name: /^Step 1 of \d+:/ });
   await expect(page.getByRole('heading', { name: 'Pick a Theme' }).or(step1)).toBeVisible();

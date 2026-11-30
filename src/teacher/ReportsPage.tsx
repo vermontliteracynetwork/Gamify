@@ -18,7 +18,7 @@ import { Link } from 'react-router-dom';
 import { buttonClasses } from '../ui/kit';
 import { EXAMPLE_CLASS, EXAMPLE_STUDENTS, exampleLog } from './exampleReport';
 import PlanPreview from './PlanPreview';
-import { ActivityView, ClassOverview, SmallGroupView } from './reportViews';
+import { ActivityView, ClassOverview } from './reportViews';
 
 // Teacher reports over the question log (development plan Stage 4). Since the
 // approved /brand Teacher portal (7a, 7b, 7d; teacher 2026-11-25) it opens on
@@ -27,7 +27,7 @@ import { ActivityView, ClassOverview, SmallGroupView } from './reportViews';
 // sortable table (group by student, question, set, game, day or team, the
 // most common wrong answer, CSV) stays one tab deeper, in All answers.
 type SortKey = 'label' | 'asked' | 'pct' | 'firstTry' | 'avgSeconds';
-type View = 'overview' | 'activities' | 'groups' | 'table';
+type View = 'overview' | 'activities' | 'table';
 const RANGES = ['all', 'week', 'weeks5', 'days90', 'custom'] as const;
 type Range = (typeof RANGES)[number];
 const pill = 'min-h-11 px-3.5 rounded-pill border-std border-border bg-surface font-bold text-sm text-text';
@@ -66,7 +66,6 @@ export default function ReportsPage() {
   const [filter, setFilter] = useState<ReportFilter>({});
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'asked', desc: true });
   const [view, setView] = useState<View>('overview');
-  const [preset, setPreset] = useState<{ ids: string[]; setId?: string; at: number }>();
 
   const days = TIERS[tier].reportHistoryDays;
   const since = Number.isFinite(days) && !example ? new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) : undefined;
@@ -151,7 +150,7 @@ export default function ReportsPage() {
           className="min-h-11 px-4 rounded-pill border-std border-border bg-surface font-bold">{example ? t('reports.exampleHide') : t('reports.exampleShow')}</button>
       </Panel>
       <Tabs label={t('rx.views')} value={view} onChange={setView} panelIds className="mb-4"
-        options={([['overview', t('rx.overview')], ['activities', t('rx.activities')], ['groups', t('rx.groups')], ['table', t('rx.table')]] as [View, string][]).map(([id, label]) => ({ id, label }))} />
+        options={([['overview', t('rx.overview')], ['activities', t('rx.activities')], ['table', t('rx.table')]] as [View, string][]).map(([id, label]) => ({ id, label }))} />
       {/* The filters are pills in one row (approved /brand Reports, 7a,
           2026-11-25): each reads as its current choice (Room 12, Last 5
           weeks, All games), so the page says what it is showing at a glance
@@ -177,8 +176,7 @@ export default function ReportsPage() {
       </div>
       <div role="tabpanel" id={`panel-${view}`} aria-labelledby={`tab-${view}`}>
       {view === 'overview' && <ClassOverview {...viewInput} onSeeQuestion={(prompt) => { setBy('question'); setFilter({ ...filter, search: prompt }); setView('table'); }} />}
-      {view === 'activities' && <ActivityView {...viewInput} onGroup={(ids, setId) => { setPreset({ ids, setId, at: Date.now() }); setView('groups'); }} />}
-      {view === 'groups' && <SmallGroupView {...viewInput} preset={preset} />}
+      {view === 'activities' && <ActivityView {...viewInput} />}
       {view === 'table' && <>
       <Tabs className="mb-4" label={t('reports.groupBy')} value={by} onChange={setBy} options={(['student', 'question', 'set', 'game', 'day', 'team'] as GroupBy[]).map((g) => ({ id: g, label: t(`reports.by.${g}`) }))} />
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
