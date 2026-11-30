@@ -40,7 +40,10 @@ test('the games need sign-in; a student joins with a game code', async ({ page }
   await expect(page.getByRole('heading', { name: 'Welcome to Gamify' })).toBeVisible();
   await expect(page.getByText('Get started, 0 of 4 done').first()).toBeVisible();
   // Free has no class or student list (owner, 2026-11-26): the Students page says so.
-  await page.getByRole('navigation', { name: 'Teacher pages' }).getByRole('link', { name: 'Students' }).click();
+  // Free sees Classes with its one list and a grayed preview of classes (owner, 2026-11-30).
+  await page.getByRole('navigation', { name: 'Teacher pages' }).getByRole('link', { name: 'Classes' }).click();
+  await expect(page.getByText(/Preview: classes come with Plus/)).toBeVisible();
+  await page.getByRole('link', { name: /My students/i }).click();
   await expect(page.getByRole('heading', { name: 'My Students' })).toBeVisible();
   await expect(page.getByText(/Upgrade to keep a student list/)).toBeVisible();
   // Students get in only with a game code (teacher, 2026-10-31).

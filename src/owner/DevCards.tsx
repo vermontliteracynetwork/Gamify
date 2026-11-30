@@ -18,26 +18,44 @@ export interface OwnerStats {
   answersByWeek: { week: string; n: number }[];
 }
 
+// One account as a line item (0021_owner_accounts.sql).
+export interface OwnerAccount {
+  id: string; email: string | null; name: string; username: string | null; tier: Tier | 'school';
+  planUntil: string | null; planNote: string | null; trialStarted: string | null; referredBy: string | null;
+  joined: string; owner: boolean; test: boolean; classes: number; sets: number;
+}
+
 // Real counts from the cloud (0010_owner_dashboard.sql), owner account only.
-export function useOwnerStats(): { stats: OwnerStats | null; problem: string } {
+// Test accounts (0021) come out of the plan counts, so the income forecast and
+// every income number never count them (owner, 2026-11-30: "should never be
+// considered in the income forecast").
+export function useOwnerStats(): { stats: OwnerStats | null; problem: string; accounts: OwnerAccount[] | null } {
   const [stats, setStats] = useState<OwnerStats | null>(null);
+  const [accounts, setAccounts] = useState<OwnerAccount[] | null>(null);
   const [problem, setProblem] = useState('');
   useEffect(() => {
     if (!supabase) { setProblem(t('owner.statsNoCloud')); return; }
     void (async () => {
       if (!(await supabase.auth.getSession()).data.session) { setProblem(t('owner.statsSignIn')); return; }
-      const { data: d, error } = await supabase.rpc('owner_stats');
-      if (error) setProblem(t('owner.statsSetup'));
-      else setStats(d as OwnerStats);
+      const [{ data: d, error }, acc] = await Promise.all([supabase.rpc('owner_stats'), supabase.rpc('owner_accounts')]);
+      const list = acc.error ? null : ((acc.data ?? []) as OwnerAccount[]);
+      setAccounts(list);
+      if (error) { setProblem(t('owner.statsSetup')); return; }
+      const st = d as OwnerStats;
+      if (list) {
+        const tiers = { ...st.tiers };
+        for (const a of list.filter((x) => x.test)) tiers[a.tier] = Math.max(0, (tiers[a.tier] ?? 0) - 1);
+        setStats({ ...st, tiers });
+      } else setStats(st);
     })();
   }, []);
-  return { stats, problem };
+  return { stats, problem, accounts };
 }
 
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 const PAID: Exclude<Tier, 'free'>[] = ['homeschool', 'plus', 'pro'];
 
-export function SubsCard({ stats, problem }: { stats: OwnerStats | null; problem: string }) {
+export function SubsCard({ stats, problem, accounts }: { stats: OwnerStats | null; problem: string; accounts?: OwnerAccount[] | null }) {
   if (!stats) return <DashEmpty text={problem || t('owner.loading')} icon={problem ? CloudSlash : HourglassMedium} />;
   const yearly = PAID.reduce((n, k) => n + (stats.tiers[k] ?? 0) * PRICES_USD_PER_YEAR[k], 0);
   const tiles: [string, number | string][] = [
@@ -55,7 +73,61 @@ export function SubsCard({ stats, problem }: { stats: OwnerStats | null; problem
         {more.map(([l, v]) => <Tile key={l} label={l} value={v} small />)}
       </div>
       <p className="text-xs font-bold text-muted">{t('owner.subsNote')}</p>
+      <AccountsTable accounts={accounts ?? null} />
     </div>
+  );
+}
+
+// Every account as a line item (owner, 2026-11-30).
+const dateOf = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '–');
+function sourceOf(a: OwnerAccount): string {
+  if (a.test) return a.owner ? 'Your owner account' : 'Test account, payment waived';
+  if (a.tier === 'free') return 'Free plan';
+  if (a.planNote) return `Access code or gift: ${a.planNote}`;
+  if (a.trialStarted && a.planUntil && new Date(a.planUntil) > new Date()) return '7-day Plus trial';
+  return 'Paid (Stripe)';
+}
+function AccountsTable({ accounts }: { accounts: OwnerAccount[] | null }) {
+  if (!accounts) return <p className="text-sm font-semibold text-muted mt-4">Run supabase/migrations/0021_owner_accounts.sql to see every account as a line item.</p>;
+  const tests = accounts.filter((a) => a.test);
+  return (
+    <section aria-labelledby="subs-accounts" className="grid gap-3 mt-6">
+      <h2 id="subs-accounts" className="font-bold text-lg m-0">Every account ({accounts.length})</h2>
+      {tests.length > 0 && (
+        <p className="m-0 rounded-[10px] bg-[#fff1b8] px-3 py-2 text-sm font-semibold">
+          {tests.length === 1 ? '1 account is' : `${tests.length} accounts are`} test-only: completely free, washed of payment, and never counted in the income forecast or any income number.
+        </p>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm min-w-[56rem]">
+          <thead><tr className="text-xs uppercase tracking-wide text-[#71717a]">
+            {['Account', 'Plan', 'How they have it', 'List price a year', 'Paid so far', 'Plan ends', 'Joined', 'Classes', 'Sets', 'Affiliate code', 'In forecast'].map((h) => <th key={h} className="py-2 pr-3 font-bold">{h}</th>)}
+          </tr></thead>
+          <tbody>
+            {accounts.map((a) => {
+              const paidTier = a.tier !== 'free' && a.tier !== 'school';
+              const counts = paidTier && !a.test && sourceOf(a) === 'Paid (Stripe)';
+              return (
+                <tr key={a.id} className={`border-t border-[#e4e4e7] align-top ${a.test ? 'bg-[#fffbea]' : ''}`}>
+                  <td className="py-2 pr-3"><b className="block">{a.name || a.username || '–'}</b><span className="text-xs text-[#71717a] break-all">{a.email ?? ''}</span>{a.test && <span className="block mt-1 text-xs font-bold rounded-full bg-[#ffd3e6] px-2 py-0.5 w-fit">Test only, free</span>}</td>
+                  <td className="py-2 pr-3 font-bold">{t(`owner.plan.${a.tier === 'school' ? 'pro' : a.tier}` as 'owner.plan.free')}</td>
+                  <td className="py-2 pr-3">{sourceOf(a)}</td>
+                  <td className="py-2 pr-3 tabular-nums">{paidTier && !a.test ? money(PRICES_USD_PER_YEAR[a.tier as Exclude<Tier, 'free'>]) : '$0'}</td>
+                  <td className="py-2 pr-3 tabular-nums">$0</td>
+                  <td className="py-2 pr-3">{a.test ? 'Never' : dateOf(a.planUntil)}</td>
+                  <td className="py-2 pr-3">{dateOf(a.joined)}</td>
+                  <td className="py-2 pr-3 tabular-nums">{a.classes}</td>
+                  <td className="py-2 pr-3 tabular-nums">{a.sets}</td>
+                  <td className="py-2 pr-3">{a.referredBy ?? '–'}</td>
+                  <td className="py-2 pr-3 font-bold">{counts ? 'Yes' : 'No'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs font-semibold text-[#71717a] m-0">Paid so far fills in from Stripe once checkout is live. Until then nothing is charged, so every amount is $0.</p>
+    </section>
   );
 }
 

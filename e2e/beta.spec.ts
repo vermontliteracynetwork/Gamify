@@ -59,7 +59,7 @@ test('owner dashboard shows growth tips from the numbers', async ({ page }) => {
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
   await expect(page.getByText('Type the same PIN again', { exact: false })).toBeVisible();
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
-  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Growth chart' }).click();
+  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Growth and usage' }).click();
   const card = page.getByRole('region', { name: 'Growth tips' });
   await expect(card.getByText(/no class or set yet|Nothing to act on/)).toBeVisible();
   await card.screenshot({ path: `test-results/owner-growth-${test.info().project.name}.png` });
@@ -67,7 +67,8 @@ test('owner dashboard shows growth tips from the numbers', async ({ page }) => {
 
 test('a teacher asks for help with Tell Gamify, and it reaches the owner dashboard', async ({ page }) => {
   await page.goto('/teacher/classes');
-  await page.getByRole('button', { name: 'Report a problem, idea or request' }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Classes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Report a problem, idea or request' }).filter({ visible: true }).first().click();
   await page.getByRole('radio', { name: 'I need help' }).click();
   await page.getByLabel('Tell us more (optional)').fill('How do I print the theme template?');
   await page.getByRole('button', { name: 'Send', exact: true }).click();

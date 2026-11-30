@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ChalkboardTeacher, Flag, HouseSimple, List, SignOut, X } from '@phosphor-icons/react';
 import { setTeacher, useSignedIn } from '../auth/session';
@@ -90,7 +91,8 @@ export default function NavBar() {
       {/* Report, for everyone on every page (owner, 2026-11-24), always at the far
           right of the bar (owner, 2026-11-26); student pages show the logo only (rule 10). */}
       {!logoOnly && reportBtn(teacher ? 'hidden md:flex' : !any ? 'hidden lg:flex' : '')}
-      <TellDialog open={tellOpen} role={role} onClose={() => setTellOpen(false)} />
+      {/* On the body, so it opens even where the top bar is hidden (the teacher side menu's Report button). */}
+      {createPortal(<TellDialog open={tellOpen} role={role} onClose={() => setTellOpen(false)} />, document.body)}
     </header>
   );
 }

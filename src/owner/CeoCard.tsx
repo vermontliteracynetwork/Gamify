@@ -7,6 +7,13 @@ import { t } from '../i18n';
 import type { StringKey } from '../i18n/en';
 import { Button, fieldClasses } from '../ui/kit';
 import { VT_ADVISOR_UPDATED, VT_REMINDERS } from './vermont';
+import { data } from '../data';
+import { useAsync } from '../data/hooks';
+import { WAITING } from './waiting';
+import { TEAM } from './agents';
+import { usePathState } from './PathCard';
+import { useOwnerStats } from './DevCards';
+import { POSTS, shownStatus, type Decision } from './marketing/plan';
 
 // The CEO Agent (owner, 2026-11-24: "built into my development portal").
 // Talks to api/ceo.ts, which runs the vendored CEO Agent engine on the
@@ -29,12 +36,54 @@ function loadTurns(): Turn[] {
   try { return JSON.parse(localStorage.getItem(SAVE_KEY) ?? '[]') as Turn[]; } catch { return []; }
 }
 
+// The CEO's full update, always on top (owner, 2026-11-30: "CEO agent should
+// give me a full update all the time"): built from the portal's own numbers,
+// so it shows even before the AI key is in. The Ask button sends it to the
+// CEO Agent for a written briefing.
+function useBrief(): string[] {
+  const path = usePathState();
+  const { stats, accounts } = useOwnerStats();
+  const { value: done = [] } = useAsync(() => data.getSetting<string[]>('owner-waiting-done').then((v) => v ?? []));
+  const { value: reports = [] } = useAsync(() => data.listFeedback());
+  const { value: meta = {} } = useAsync(() => data.getSetting<Record<string, { status: string }>>('feedback-meta').then((v) => v ?? {}));
+  const { value: decisions = {} } = useAsync(() => data.getSetting<Record<string, Decision>>('marketing-decisions').then((v) => v ?? {}));
+  const open = WAITING.filter((w) => !done.includes(w.id));
+  const urgent = open.filter((w) => w.urgent);
+  const tiers = stats?.tiers ?? {};
+  const paid = (tiers.plus ?? 0) + (tiers.pro ?? 0) + (tiers.homeschool ?? 0) + (tiers.school ?? 0);
+  const fresh = reports.filter((r) => (meta[r.id]?.status ?? 'new') === 'new').length;
+  const posts = POSTS.filter((p) => shownStatus(p, decisions) === 'needs-ok').length;
+  const asks = TEAM.reduce((n, a) => n + a.needsYou.length, 0);
+  const tests = accounts?.filter((a) => a.test).length ?? 0;
+  return [
+    `To do: ${open.length} open${urgent.length ? `, ${urgent.length} urgent (${urgent.map((w) => w.title).join('; ')})` : ', nothing urgent'}.`,
+    `Development path: ${path.done} of ${path.total} done${path.next ? `. Next: ${path.next.label}` : ''}.`,
+    stats ? `Teachers: ${stats.teachers} signed up, ${paid} on a paid plan${tests ? ` (not counting ${tests} test ${tests === 1 ? 'account' : 'accounts'})` : ''}. Students: ${stats.students}. Answers: ${stats.answers.toLocaleString()}.` : 'Teachers: the cloud numbers show once you are signed in on the live site.',
+    `Tell Gamify: ${fresh} new ${fresh === 1 ? 'report' : 'reports'}. Marketing: ${posts} ${posts === 1 ? 'post waits' : 'posts wait'} for your OK.`,
+    `Team: ${TEAM.filter((a) => a.status === 'working').length} agents working; ${asks} ${asks === 1 ? 'question' : 'questions'} for you in To do.`,
+  ];
+}
+
+function Brief({ lines, onAsk }: { lines: string[]; onAsk?: () => void }) {
+  return (
+    <section className="dash-card" aria-labelledby="ceo-brief">
+      <div className="dash-card-head">
+        <h2 id="ceo-brief" className="font-bold text-lg m-0 flex items-center gap-2"><Crown weight="fill" size={20} aria-hidden="true" />Full update</h2>
+        <span className="dash-tag">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+      </div>
+      <ul className="grid gap-2 list-none p-0 m-0">{lines.map((l) => <li key={l} className="flex gap-2 text-sm font-medium leading-snug"><span className="dash-dot mt-2" aria-hidden="true" />{l}</li>)}</ul>
+      {onAsk && <Button variant="primary" size="sm" className="justify-self-start" onClick={onAsk}>Ask the CEO what to do next</Button>}
+    </section>
+  );
+}
+
 export default function CeoCard() {
+  const brief = useBrief();
   const [view, setView] = useState<View>({ k: 'loading' });
   const [turns, setTurns] = useState<Turn[]>(loadTurns);
   const [params] = useSearchParams();
   // The Astrology page's Ask button opens here with @astrology_advisor ready.
-  const [draft, setDraft] = useState(() => (params.get('ask') === 'astrology_advisor' ? '@astrology_advisor ' : ''));
+  const [draft, setDraft] = useState(() => (params.get('ask') ? `@${params.get('ask')} ` : ''));
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -89,15 +138,16 @@ export default function CeoCard() {
 
   if (view.k !== 'ready') {
     const msg: Record<string, StringKey> = { loading: 'owner.loading', offline: 'ceo.offline', owner: 'ceo.ownerOnly' };
-    return <section className="dash-card"><DashEmpty text={t(msg[view.k])} icon={Crown} /></section>;
+    return <div className="grid gap-6"><Brief lines={brief} /><section className="dash-card"><DashEmpty text={t(msg[view.k])} icon={Crown} /></section></div>;
   }
   const s = view.s;
-  if (!s.configured) return <section className="dash-card"><DashEmpty text={t('ceo.notConfigured')} icon={Crown} /></section>;
+  if (!s.configured) return <div className="grid gap-6"><Brief lines={brief} /><section className="dash-card"><DashEmpty text={t('ceo.notConfigured')} icon={Crown} /></section></div>;
   const live = new Set((s.departments ?? []).map((d) => d.department));
   const count = (s.departments ?? []).reduce((n, d) => n + d.agents.length, 0);
 
   return (
     <div className="grid gap-6">
+      <Brief lines={brief} onAsk={() => { setDraft(`@ceo_agent Here is today's update:\n${brief.join('\n')}\nWhat are the three most important things I should do next, and why?`); box.current?.focus(); }} />
       <section className="dash-card" aria-labelledby="ceo-team">
         <div className="dash-card-head">
           <h2 id="ceo-team" className="font-bold text-lg flex items-center gap-2 m-0"><Crown weight="fill" size={22} aria-hidden="true" />{s.agentName}</h2>

@@ -10,6 +10,7 @@ import { Button, buttonClasses, PageHeader, Panel } from '../ui/kit';
 import TeacherNav from '../ui/TeacherNav';
 import { LimitNote } from '../billing/Upgrade';
 import { SOFT } from './portalParts';
+import PlanPreview from './PlanPreview';
 
 // The teacher's classrooms (development plan Stage 4), in the approved
 // teacher portal look (/brand?tab=teacher, view 3a, 2026-11-25): one card per
@@ -35,14 +36,37 @@ export default function ClassesPage() {
     if (TIERS[tier].hasClasses || loaded === undefined) return;
     void (async () => {
       const all = await data.listClassrooms();
+      // Free keeps one student list, "My students", made the first time; the
+      // page shows it beside a grayed preview of classes (owner, 2026-11-30).
+      // Homeschool opens its one student list; Free stays here on the preview.
       const first = [...all].sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
-      if (first) { navigate(`/teacher/classes/${first.id}`, { replace: true }); return; }
+      if (first && tier !== 'free') { navigate(`/teacher/classes/${first.id}`, { replace: true }); return; }
+      if (first) return;
       const c = { id: newId('class'), name: t('roster.title'), ownerId: LOCAL_TEACHER_ID, createdAt: new Date().toISOString() };
       await data.saveClassroom(c);
-      navigate(`/teacher/classes/${c.id}`, { replace: true });
+      if (tier !== 'free') { navigate(`/teacher/classes/${c.id}`, { replace: true }); return; }
+      reload();
     })();
-  }, [tier, loaded, navigate]);
-  if (!TIERS[tier].hasClasses) return null;
+  }, [tier, loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!TIERS[tier].hasClasses && tier !== 'free') return null;
+  if (!TIERS[tier].hasClasses) {
+    const mine = [...classes].sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+    const examples = [{ id: 'ex-1', name: 'Room 12', n: 22 }, { id: 'ex-2', name: 'Reading group', n: 6 }, { id: 'ex-3', name: 'Period 3 Science', n: 27 }];
+    return (
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-24">
+        <TeacherNav />
+        <PageHeader title={t('classes.title')} />
+        <ul className="list-none m-0 p-0 grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))]">
+          {mine && <li className="grid"><ClassCard c={mine} edge={SOFT[0]} students={roster[mine.id]} /></li>}
+        </ul>
+        <PlanPreview title={t('classes.previewTitle')}>
+          <ul className="list-none m-0 p-0 grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))]">
+            {examples.map((e, i) => <li key={e.id} className="grid"><ClassCard c={{ id: e.id, name: e.name, ownerId: 'example', createdAt: '' }} edge={SOFT[i + 1]} students={Array.from({ length: e.n }, (_, k) => ({ id: `${e.id}-${k}`, classroomId: e.id, name: '', picturePassword: ['star', 'moon'] as [string, string] }))} /></li>)}
+          </ul>
+        </PlanPreview>
+      </main>
+    );
+  }
 
   async function create() {
     const c = { id: newId('class'), name: name.trim(), ownerId: LOCAL_TEACHER_ID, createdAt: new Date().toISOString() };

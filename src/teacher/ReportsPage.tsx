@@ -17,6 +17,7 @@ import { supportsText } from './reportDoc';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '../ui/kit';
 import { EXAMPLE_CLASS, EXAMPLE_STUDENTS, exampleLog } from './exampleReport';
+import PlanPreview from './PlanPreview';
 import { ActivityView, ClassOverview, SmallGroupView } from './reportViews';
 
 // Teacher reports over the question log (development plan Stage 4). Since the
@@ -130,6 +131,9 @@ export default function ReportsPage() {
             </table>
           )}
         </Panel>
+        <PlanPreview title={t('reports.previewTitle')}>
+          <ClassOverview log={sample} students={EXAMPLE_STUDENTS} names={{ ...names, student: (id?: string) => EXAMPLE_STUDENTS.find((x) => x.id === id)?.name ?? '' }} sets={sets} classId={EXAMPLE_CLASS.id} example onSeeQuestion={() => {}} />
+        </PlanPreview>
       </main>
     );
   }

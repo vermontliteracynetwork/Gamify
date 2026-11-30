@@ -13,6 +13,9 @@ import { AXIS, BAR, ChartContainer, ChartTooltip, ChartTooltipContent, useChartA
 import { useStartSteps } from './GetStarted';
 import { firstTryPct, questionStats } from './reports';
 import { bandColor } from './portalParts';
+import { TIERS } from '../config';
+import { useTier } from '../data/hooks';
+import { UpgradeButton } from '../billing/Upgrade';
 
 // The teacher's home: the command space for the whole portal (owner,
 // 2026-11-30: "a dashboard of cards with simple spacing and layout, icons and
@@ -26,6 +29,7 @@ const card = 'bg-surface border-std border-border rounded-[1.125rem] p-5 shadow-
 
 export default function TeacherHome() {
   const start = useStartSteps();
+  const insights = TIERS[useTier()].questionReports;
   const animate = useChartAnimate();
   const { value: mineSets = [] } = useMySets();
   const { value: facts } = useAsync(async () => {
@@ -130,7 +134,17 @@ export default function TeacherHome() {
           </section>
           <section aria-labelledby="th-reteach" className={`${card} grid gap-3 content-start`}>
             <h2 id="th-reteach" className="font-heading font-bold text-lg m-0 flex items-center gap-2"><Warning weight="bold" size={20} aria-hidden="true" />{t('teacherHome.reteach')}</h2>
-            {reteach ? (
+            {/* Insights are Plus and Pro (owner, 2026-11-30); Free sees the Example class's, grayed. */}
+            {!insights ? (
+              <div className="grid gap-2">
+                <div ref={(el) => el?.setAttribute('inert', '')} aria-hidden="true" className="opacity-55 grid gap-1 pointer-events-none select-none">
+                  <p className="m-0 font-bold text-lg leading-snug">7 + 8 =</p>
+                  <span className="inline-flex items-center gap-2 font-bold text-sm"><span className="w-3 h-3 rounded-full" style={{ background: bandColor(41) }} />{t('teacherHome.reteachPct', { pct: 41 })}</span>
+                </div>
+                <p className="m-0 text-sm font-bold">{t('teacherHome.insightsPlus')}</p>
+                <UpgradeButton suggest="plus" className="min-h-10 px-3 text-sm justify-self-start" />
+              </div>
+            ) : reteach ? (
               <>
                 <p className="m-0 font-bold text-lg leading-snug">{reteach.prompt}</p>
                 <span className="inline-flex items-center gap-2 font-bold text-sm"><span className="w-3 h-3 rounded-full" style={{ background: bandColor(reteach.first) }} />{t('teacherHome.reteachPct', { pct: reteach.first })}</span>

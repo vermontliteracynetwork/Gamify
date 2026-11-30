@@ -14,6 +14,7 @@ import { mrrOf } from './forecast';
 import { POSTS, shownStatus, type Decision } from './marketing/plan';
 import type { useOwnerStats } from './DevCards';
 import { HOME } from './homeCopy';
+import { MOON_DAY, WINDOWS, WINDOW_DATES, moonLongitude, signOf } from './astro';
 import { supabase } from '../data/supabase';
 import type { GameTheme } from '../theme/types';
 
@@ -92,7 +93,9 @@ export default function HomeCards({ owner, go }: { owner: ReturnType<typeof useO
   const tiers = stats?.tiers ?? {};
   const paid = (tiers.plus ?? 0) + (tiers.pro ?? 0) + (tiers.homeschool ?? 0) + (tiers.school ?? 0);
   const mrr = mrrOf({ plus: tiers.plus ?? 0, pro: tiers.pro ?? 0, homeschool: tiers.homeschool ?? 0, schoolSeats: tiers.school ?? 0 });
-  const asks = TEAM.reduce((n, m) => n + m.needsYou.length, 0);
+  const moon = signOf(moonLongitude(new Date()));
+  const today = new Date().toISOString().slice(0, 10);
+  const windowNow = WINDOWS.find((w) => { const r = WINDOW_DATES[w.id]; return r && r[0] <= today && r[1] >= today; });
   const working = TEAM.filter((m) => m.status === 'working').length;
   const okPosts = POSTS.filter((p) => shownStatus(p, decisions) === 'needs-ok').length;
   const pending = themes.filter((th) => th.gallery?.status === 'pending').length;
@@ -102,11 +105,13 @@ export default function HomeCards({ owner, go }: { owner: ReturnType<typeof useO
 
   const groups: { id: string; title: string; cards: CardSpec[] }[] = [
     { id: 'now', title: HOME.groupNow, cards: [
-      { id: 'waiting', icon: ListChecks, value: open.length, label: open.length === 1 ? HOME.waitingOne : HOME.waiting, action: HOME.openList, to: 'waiting', tone: open.length ? 'hero' : 'done', wide: true,
+      { id: 'waiting', icon: ListChecks, value: open.length, label: open.length === 1 ? HOME.waitingOne : HOME.waiting, action: HOME.openList, to: 'focus', tone: open.length ? 'hero' : 'done', wide: true,
         extra: open.length > 0 && <span className="dash-next">{open.slice(0, 3).map((w) => <span key={w.id}>{w.title}</span>)}</span> },
       { id: 'reports', icon: ChatCircleDots, value: fresh, label: HOME.reports, action: HOME.read, to: 'feedback', tone: fresh ? 'needs' : 'calm' },
       { id: 'launch', icon: RocketLaunch, value: days, label: days === 1 ? HOME.launchOne : HOME.launch, action: HOME.checklist, to: 'release', tone: 'calm', chip: HOME.ready(pct),
         extra: <Bar pct={pct} still={still} label={HOME.ready(pct)} /> },
+      // Her stars as one recommendation, tile-sized (owner, 2026-11-30: "recommendations on what to do based on my astrological report").
+      { id: 'astro', icon: MoonStars, value: <span className="text-xl leading-tight block">{moon} Moon</span>, label: MOON_DAY[moon].focus, action: HOME.stars, to: 'astro', tone: 'calm', extra: windowNow && <span className="text-sm font-semibold leading-snug">{windowNow.step}</span> },
     ] },
     { id: 'money', title: HOME.groupMoney, cards: [
       { id: 'teachers', icon: UsersThree, value: stats ? stats.teachers : '–', label: HOME.teachers, action: HOME.open, to: 'subs', tone: 'calm', chip: stats ? HOME.freePaid(tiers.free ?? 0, paid) : HOME.noCloud },
@@ -116,7 +121,7 @@ export default function HomeCards({ owner, go }: { owner: ReturnType<typeof useO
       { id: 'sets', icon: Stack, value: setCounts ? setCounts[range] : '–', label: `question sets by teachers, ${RANGE_LABEL[range]}`, action: HOME.usage, to: 'usage', tone: 'calm', extra: <RangePick value={range} onChange={setRange} /> },
     ] },
     { id: 'people', title: HOME.groupPeople, cards: [
-      { id: 'team', icon: Robot, value: working, label: HOME.agents, action: HOME.meet, to: 'team', tone: asks ? 'needs' : 'calm', chip: asks ? HOME.asks(asks) : undefined },
+      { id: 'team', icon: Robot, value: working, label: HOME.agents, action: HOME.meet, to: 'team', tone: 'calm' },
       { id: 'posts', icon: Megaphone, value: okPosts, label: HOME.posts, action: HOME.review, to: 'marketing', tone: okPosts ? 'needs' : 'calm' },
       { id: 'gallery', icon: PaintBrush, value: pending, label: HOME.gallery, action: HOME.review, to: 'gallery', tone: pending ? 'needs' : 'calm', extra: <ThemeFlow themes={themes} /> },
       { id: 'beta', icon: UsersThree, value: surveys.length, label: HOME.surveys, action: HOME.open, to: 'beta', tone: 'calm' },

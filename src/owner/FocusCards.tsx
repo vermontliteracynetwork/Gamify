@@ -3,7 +3,7 @@ import { ArrowRight, ArrowSquareOut, CheckCircle, Circle, DownloadSimple, Siren,
 import { data } from '../data';
 import { Link } from 'react-router-dom';
 import { WAITING, doLinks, type WaitingItem } from './waiting';
-import { FOCUS_KEY, FOCUS_LISTS } from './focus';
+import { FOCUS_KEY, FOCUS_LISTS, type FocusItem } from './focus';
 import photoRelease from '../../docs/photo-release.md?raw';
 
 // Executive functioning support on the developer portal (owner, 2026-11-27):
@@ -119,16 +119,33 @@ export function ChecklistsCard({ compact = false }: { compact?: boolean }) {
                 <span className="block h-3 rounded-full bg-[#f6f0e4] overflow-hidden" aria-hidden="true"><span className="block h-full rounded-full bg-[#22b04a]" style={{ width: `${pct}%` }} /></span>
                 <span className="text-sm text-[#57506e] font-semibold">{l.why}</span>
               </summary>
-              <ul className="grid gap-1.5 list-none p-0 mt-3 mb-0">
-                {l.items.map((x) => {
+              {/* Items grouped by game, each game its own small list with its count (owner, 2026-11-30). */}
+              {(() => {
+                const row = (x: FocusItem) => {
                   const on = done.includes(x.id);
                   return (
-                    <li key={x.id} className="flex items-center gap-1.5"><button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(x.id)} className={`flex-1 min-h-11 rounded-[0.8rem] border-2 px-3 flex items-center gap-2 text-left font-semibold ${on ? 'border-transparent bg-[#c8f0dc]' : 'border-[#d6cff0] bg-white'}`}>
+                    <li key={x.id} className="flex items-center gap-1.5"><button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(x.id)} className={`flex-1 min-h-11 rounded-[0.8rem] border-2 px-3 flex items-center gap-2 text-left font-semibold ${on ? 'border-transparent bg-[#c8f0dc]' : 'border-[#e8e3f7] bg-white'}`}>
                       {on ? <CheckCircle weight="fill" size={22} color="#22b04a" aria-hidden="true" /> : <Circle weight="bold" size={22} aria-hidden="true" />}<span className={on ? 'line-through' : ''}>{x.label}</span>
-                    </button>{x.to && <Link to={x.to} aria-label={`Go to: ${x.label}`} title="Go there" className="w-11 h-11 shrink-0 rounded-full border-2 border-[#1d1a33] grid place-items-center text-[#1d1a33]"><ArrowRight weight="bold" size={16} /></Link>}</li>
+                    </button>{x.to && <Link to={x.to} aria-label={`Go to: ${x.group ? `${x.group}, ` : ''}${x.label}`} title="Go there" className="w-11 h-11 shrink-0 rounded-full border-2 border-[#1d1a33] grid place-items-center text-[#1d1a33]"><ArrowRight weight="bold" size={16} /></Link>}</li>
                   );
-                })}
-              </ul>
+                };
+                const groups = [...new Set(l.items.map((x) => x.group ?? ''))];
+                if (groups.length === 1 && !groups[0]) return <ul className="grid gap-1.5 list-none p-0 mt-3 mb-0">{l.items.map(row)}</ul>;
+                return (
+                  <div className="grid gap-2 mt-3">
+                    {groups.map((g) => {
+                      const its = l.items.filter((x) => (x.group ?? '') === g);
+                      const k = its.filter((x) => done.includes(x.id)).length;
+                      return (
+                        <details key={g} className="rounded-[0.9rem] bg-[#f7f5fc] px-3 py-2">
+                          <summary className="cursor-pointer font-bold flex items-center gap-2 min-h-9">{k === its.length ? <CheckCircle weight="fill" size={20} color="#22b04a" aria-hidden="true" /> : <Circle weight="bold" size={20} aria-hidden="true" />}<span className="flex-1">{g}</span><span className="tabular-nums text-sm">{k}/{its.length}</span></summary>
+                          <ul className="grid gap-1.5 list-none p-0 mt-2 mb-1">{its.map(row)}</ul>
+                        </details>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </details>
           );
         })}
