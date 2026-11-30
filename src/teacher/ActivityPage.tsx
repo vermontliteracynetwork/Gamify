@@ -404,7 +404,7 @@ export default function ActivityPage() {
                   </div>
                 )}
                 <div className="rounded-panel p-5 grid justify-items-start gap-3 bg-gamify border-std border-border">
-                  {code ? <CodeBox big code={code} setName={set.name} onCopied={() => setStatus(t('host.copied'))} onShow={!homework && how === 'code' ? () => navigate(`/show/${code.code}`) : undefined} />
+                  {code ? <CodeBox big code={code} setName={set.name} onCopied={() => setStatus(t('host.copied'))} />
                     : <Button variant={!homework && (how === 'screen' || how === 'here' || how === 'lobby') ? 'go' : 'main'} size="lg" onClick={() => void finish()}><GoIcon weight={how === 'screen' || how === 'here' ? 'fill' : 'bold'} size={20} />{t(`activity.go.${goKey}` as StringKey)}</Button>}
                 </div>
                 <Tips items={tips} />

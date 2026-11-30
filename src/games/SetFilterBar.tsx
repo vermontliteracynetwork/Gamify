@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Hash, MagnifyingGlass, SlidersHorizontal, X } from '@phosphor-icons/react';
-import { GRADES, SUBJECTS, type Grade, type SetFilter, type Subject } from '../data/setDetails';
+import { SUBJECTS, type SetFilter, type Subject } from '../data/setDetails';
 import type { QuestionSet } from '../data/types';
 import { suggestTags, tagCounts } from '../data/tags';
 import { t } from '../i18n';
 
-// Filters for question sets: search titles and tags, subject, grade, and a
+// Filters for question sets: search titles and tags, subject (no grades, owner 2026-11-30), and a
 // Common Core standard code. Typing in search offers matching tags from the
 // sets on hand; a picked tag becomes a filter chip (teacher, 2026-10-25).
 export default function SetFilterBar({ value, onChange, sets = [], compact = false, chips = false, stacked = false }: { value: SetFilter; onChange: (f: SetFilter) => void; sets?: Pick<QuestionSet, 'tags'>[]; compact?: boolean; chips?: boolean; stacked?: boolean }) {
@@ -24,8 +24,8 @@ export default function SetFilterBar({ value, onChange, sets = [], compact = fal
     <div className="@container grid gap-2">
     {/* Narrow spaces put search on its own row, so no word is cut short. */}
     {/* stacked: one field a row, for a side panel (the question set library). */}
-    <div className={`grid gap-2 ${stacked ? 'grid-cols-1' : 'grid-cols-3 @3xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]'}`}>
-      <label className={`relative ${stacked ? '' : 'col-span-3 @3xl:col-span-1'}`}>
+    <div className={`grid gap-2 ${stacked ? 'grid-cols-1' : 'grid-cols-2 @3xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]'}`}>
+      <label className={`relative ${stacked ? '' : 'col-span-2 @3xl:col-span-1'}`}>
         <MagnifyingGlass weight="bold" size={compact ? 16 : 20} className="absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
         <input type="search" value={value.search ?? ''} onChange={(e) => onChange({ ...value, search: e.target.value })} placeholder={t('filter.search')} aria-label={t('filter.search')}
           className={`w-full ${compact ? 'pl-8' : 'pl-10'} ${field}`} />
@@ -33,10 +33,6 @@ export default function SetFilterBar({ value, onChange, sets = [], compact = fal
       <select value={value.subject ?? ''} onChange={(e) => onChange({ ...value, subject: (e.target.value || undefined) as Subject | undefined })} aria-label={t('filter.subject')} className={field}>
         <option value="">{t('filter.allSubjects')}</option>
         {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
-      </select>
-      <select value={value.grade ?? ''} onChange={(e) => onChange({ ...value, grade: (e.target.value || undefined) as Grade | undefined })} aria-label={t('filter.grade')} className={field}>
-        <option value="">{t('filter.allGrades')}</option>
-        {GRADES.map((g) => <option key={g} value={g}>{g === 'K' ? t('filter.kindergarten') : g === 'College' ? g : t('filter.gradeN', { n: g })}</option>)}
       </select>
       <input value={value.standard ?? ''} onChange={(e) => onChange({ ...value, standard: e.target.value })} placeholder={t('filter.standard')} aria-label={t('filter.standard')} className={field} />
     </div>
@@ -65,7 +61,7 @@ function ChipFilters({ value, onChange, sets, offers, chosen, chip }: { value: S
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
   const pill = (on: boolean) => `inline-flex items-center gap-1.5 min-h-10 tap px-3.5 rounded-pill border-std border-border font-bold text-sm whitespace-nowrap ${on ? 'bg-mint shadow-[inset_0_0_0_1px_var(--ink)]' : 'bg-white'}`;
-  const count = (value.subject ? 1 : 0) + (value.grade ? 1 : 0) + (value.standard?.trim() ? 1 : 0) + chosen.length;
+  const count = (value.subject ? 1 : 0) + (value.standard?.trim() ? 1 : 0) + chosen.length;
   const topTags = tagCounts(sets).filter((tag) => !chosen.includes(tag)).slice(0, 12);
   return (
     <div className="grid gap-2">
@@ -91,13 +87,7 @@ function ChipFilters({ value, onChange, sets, offers, chosen, chip }: { value: S
                   })}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="grid gap-1 min-w-0 font-bold text-sm">{t('filter.grade')}
-                  <select value={value.grade ?? ''} onChange={(e) => onChange({ ...value, grade: (e.target.value || undefined) as Grade | undefined })} className="w-full min-w-0 min-h-11 px-3 rounded-input border-std border-border bg-white font-bold">
-                    <option value="">{t('filter.allGrades')}</option>
-                    {GRADES.map((g) => <option key={g} value={g}>{g === 'K' ? t('filter.kindergarten') : g === 'College' ? g : t('filter.gradeN', { n: g })}</option>)}
-                  </select>
-                </label>
+              <div className="grid grid-cols-1 gap-2">
                 <label className="grid gap-1 min-w-0 font-bold text-sm">{t('filter.standard')}
                   <input value={value.standard ?? ''} onChange={(e) => onChange({ ...value, standard: e.target.value })} placeholder="L.1.2c" className="w-full min-w-0 min-h-11 px-3 rounded-input border-std border-border bg-white font-semibold" />
                 </label>

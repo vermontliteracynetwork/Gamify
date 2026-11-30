@@ -1,6 +1,6 @@
-import { useMemo, useState, type DragEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Check, Copy, Eye, Question, FileArrowUp, FolderSimple, FolderSimplePlus, Info, MagnifyingGlass, PencilSimple, Play, Plus, RocketLaunch, Trash, Warning } from '@phosphor-icons/react';
+import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Check, Copy, Eye, Question, FileArrowUp, FolderSimple, FolderSimplePlus, Hash, Info, MagnifyingGlass, PencilSimple, Play, Plus, RocketLaunch, Trash, Warning, X } from '@phosphor-icons/react';
 import { TIERS } from '../config';
 import { data, newId } from '../data';
 import { LOCAL_TEACHER_ID, useAsync, useMySets, useTier } from '../data/hooks';
@@ -9,14 +9,13 @@ import type { QuestionSet } from '../data/types';
 import { blankQuestion, isPlayable } from '../engine/questions';
 import { t } from '../i18n';
 import { Button, buttonClasses, fieldClasses, IconButton, PageHeader, Panel, Tabs } from '../ui/kit';
-import { matchesFilter, missingDetails, type SetFilter } from '../data/setDetails';
-import { cleanFolder, facetOptions, folderNames, FOLDERS_KEY, hasFolder, inFolder, matchesFacets, type Facets } from '../data/folders';
-import SetCover, { ART } from '../games/SetCover';
-import SetFilterBar from '../games/SetFilterBar';
+import { matchesFilter, missingDetails, SUBJECTS, type SetFilter, type Subject } from '../data/setDetails';
+import { suggestTags, tagCounts } from '../data/tags';
+import { cleanFolder, folderNames, FOLDERS_KEY, hasFolder, inFolder } from '../data/folders';
+import SetCover from '../games/SetCover';
 import TeacherNav from '../ui/TeacherNav';
 import Dialog from '../ui/Dialog';
 import HostDialog from './HostDialog';
-import Title from '../ui/Title';
 import { LimitNote } from '../billing/Upgrade';
 import { setPlayStats, type PlayStats } from './reports';
 
@@ -44,7 +43,10 @@ export function Hint({ text }: { text: string }) {
 // need-work badge, how the class did on the first try (information scent,
 // NN/g) and Use, which starts Create an Activity with the set filled in.
 export default function QuestionSetsPage() {
-  const [tab, setTab] = useState<Tab>('mine');
+  // A tag tapped on a set's preview opens Public sets with that tag picked (owner, 2026-11-30).
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(params.get('tab') === 'library' ? 'library' : 'mine');
+  const startTag = params.get('tag') ?? undefined;
   const { value: sets = [], reload } = useMySets();
   const tier = useTier();
   const limit = TIERS[tier].savedQuestionSets;
@@ -76,7 +78,7 @@ export default function QuestionSetsPage() {
 
       {tab === 'mine'
         ? <MySets sets={sets} reload={reload} limit={limit} atLimit={atLimit} onHost={setHosting} />
-        : <Library atLimit={atLimit} onCopied={(id) => navigate(`/teacher/sets/${id}`)} onHost={setHosting} />}
+        : <Library atLimit={atLimit} startTag={startTag} onCopied={(id) => navigate(`/teacher/sets/${id}`)} onHost={setHosting} />}
       {hosting && <HostDialog set={hosting} onClose={() => setHosting(null)} />}
     </main>
   );
@@ -92,15 +94,13 @@ function MySets({ sets, reload, limit, atLimit, onHost }: { sets: QuestionSet[];
   const folders = folderNames(sets, saved);
   const [folder, setFolder] = useState<string | null>(null);
   const open = folder && folders.some((f) => f === folder) ? folder : null;
-  const [facets, setFacets] = useState<Facets>({});
+  const [filter, setFilter] = useState<SetFilter>({});
   const [dialog, setDialog] = useState<FolderDialog>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [dropOn, setDropOn] = useState<string | null>(null);
 
   const inView = open ? sets.filter((s) => inFolder(s, open)) : sets;
-  const options = facetOptions(inView);
-  const shown = inView.filter((s) => matchesFacets(s, facets));
-  const filtering = !!(facets.subject || facets.grade || facets.standard || facets.search?.trim());
+  const shown = inView.filter((s) => matchesFilter(s, filter));
 
   async function saveFolders(list: string[]) { await data.setSetting(FOLDERS_KEY, folderNames([], list)); reloadSaved(); }
   async function move(set: QuestionSet, to: string | undefined) {
@@ -136,8 +136,8 @@ function MySets({ sets, reload, limit, atLimit, onHost }: { sets: QuestionSet[];
     on ? 'bg-lavender border-border' : drop ? 'bg-butter border-border' : 'bg-surface-2 border-transparent hover:border-border-soft'}`;
 
   return (
-    <div className="grid gap-4 min-[1000px]:grid-cols-[15rem_minmax(0,1fr)] items-start">
-      <div className="grid gap-4 min-[640px]:max-[999px]:grid-cols-2 items-start">
+    <div className="grid gap-4 min-[900px]:grid-cols-[16rem_minmax(0,1fr)] items-start">
+      <div className="grid gap-4 min-[640px]:max-[899px]:grid-cols-2 items-start min-[900px]:sticky min-[900px]:top-4">
         <Panel className="grid gap-2">
           <div className="flex items-center gap-2">
             <h2 className="font-heading font-bold text-base flex-1">{t('sets.folders')}</h2>
@@ -165,25 +165,10 @@ function MySets({ sets, reload, limit, atLimit, onHost }: { sets: QuestionSet[];
           {folders.length > 0 && <p className="text-xs font-semibold text-muted hidden [@media(pointer:fine)]:block">{t('sets.dropHint')}</p>}
         </Panel>
 
-        <Panel className="grid gap-3">
-          <div className="flex items-center gap-2">
-            <h2 className="font-heading font-bold text-base flex-1">{t('sets.filter')}</h2>
-            {filtering && <Button size="sm" variant="ghost" onClick={() => setFacets({})}>{t('sets.clearFilters')}</Button>}
-          </div>
-          <label className="relative">
-            <MagnifyingGlass weight="bold" size={16} className="absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
-            <input type="search" value={facets.search ?? ''} onChange={(e) => setFacets({ ...facets, search: e.target.value })} placeholder={t('sets.searchMine')} aria-label={t('sets.searchMine')} className={fieldClasses('sm', 'w-full pl-8')} />
-          </label>
-          <Facet label={t('filter.subject')} options={options.subjects} value={facets.subject} onPick={(v) => setFacets({ ...facets, subject: v })} />
-          <Facet label={t('filter.grade')} options={options.grades} value={facets.grade} onPick={(v) => setFacets({ ...facets, grade: v })} />
-          <Facet label={t('sets.standard')} options={options.standards} value={facets.standard} onPick={(v) => setFacets({ ...facets, standard: v })} />
-        </Panel>
+        <SetSearch value={filter} onChange={setFilter} sets={sets} />
       </div>
 
       <div className="grid gap-3 min-w-0">
-        <p className="font-bold text-text text-sm">
-          {Number.isFinite(limit) ? t('sets.count', { count: sets.length, limit }) : t('sets.countUnlimited', { count: sets.length })}
-        </p>
         {atLimit && <LimitNote>{t('sets.limitReached', { limit })}</LimitNote>}
         {sets.length === 0 && <Panel><p className="font-bold text-text">{t('sets.emptyMine')}</p></Panel>}
         {sets.length > 0 && shown.length === 0 && <Panel><p className="font-bold text-text">{open && !inView.length ? t('sets.emptyFolder') : t('sets.noneMatch')}</p></Panel>}
@@ -235,25 +220,6 @@ function MySets({ sets, reload, limit, atLimit, onHost }: { sets: QuestionSet[];
   );
 }
 
-function Facet<T extends string>({ label, options, value, onPick }: { label: string; options: T[]; value?: T; onPick: (v: T | undefined) => void }) {
-  if (!options.length) return null;
-  return (
-    <div className="grid gap-1.5" role="group" aria-label={label}>
-      <b className="text-xs text-muted">{label}</b>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((o) => {
-          const on = value === o;
-          return (
-            <button key={o} type="button" aria-pressed={on} aria-label={t('sets.filterBy', { value: `${label} ${o}` })} onClick={() => onPick(on ? undefined : o)}
-              className={`tap min-h-8 px-3 rounded-pill text-sm font-bold inline-flex items-center gap-1 border-std ${on ? 'bg-mint-soft border-border' : 'bg-surface-2 border-transparent hover:border-border-soft'}`}>
-              {on && <Check weight="bold" size={12} aria-hidden="true" />}{o}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 function FolderNameDialog({ title, start, taken, onClose, onSave }: { title: string; start: string; taken: (n: string) => boolean; onClose: () => void; onSave: (n: string) => void }) {
   const [name, setName] = useState(start);
@@ -272,103 +238,138 @@ function FolderNameDialog({ title, start, taken, onClose, onSave }: { title: str
   );
 }
 
-// One set as a compact card in the wall (owner, 2026-11-27: "use this layout
-// spacing for the cards on question sets", her card-wall reference): a
-// picture when the set has one, else a thin color band; the title centered;
-// the details small; counts and the buttons in one quiet row.
+// One set as a card, the same on My sets and Public sets (owner, 2026-11-30:
+// "show each set made as its own card in the same format as it shows in
+// public sets"): the cover, the title, the subject, the question count, then
+// one row of buttons, Play or share first.
+function SetCard({ set: s, to, label, badges, actions, draggable }: { set: QuestionSet; to: string; label: string; badges?: ReactNode; actions: ReactNode; draggable?: boolean }) {
+  const pic = s.cover ?? s.questions.find((q) => q.imageUrl)?.imageUrl;
+  return (
+    <li draggable={draggable} onDragStart={draggable ? (e) => { e.dataTransfer.setData('text/gamify-set', s.id); e.dataTransfer.effectAllowed = 'move'; } : undefined}
+      className="break-inside-avoid mb-3 bg-surface border-std border-border rounded-[1rem] overflow-hidden flex flex-col hover-lift" style={{ boxShadow: '0 3px 0 var(--ink)' }}>
+      <Link to={to} aria-label={label} className="block border-b-2 border-border">
+        {pic ? <img src={pic} alt="" className="block w-full h-auto max-h-52 object-cover" /> : <SetCover set={s} className={['aspect-[16/9]', 'aspect-[4/3]', 'aspect-[16/7]'][s.questions.length % 3]} />}
+      </Link>
+      <div className="px-3 pt-2.5 pb-2 grid gap-1 text-center">
+        <h3 className="font-heading text-base font-bold leading-snug break-words m-0">{s.name || t('sets.untitled')}</h3>
+        {s.subject && <p className="text-xs font-semibold text-muted m-0">{s.subject}</p>}
+        {badges}
+      </div>
+      <div className="px-3 pb-2 flex items-center gap-2 text-xs font-bold text-muted">
+        <span className="inline-flex items-center gap-1"><Question weight="bold" size={14} aria-hidden="true" />{s.questions.length}<span className="sr-only">{t('sets.questions', { count: s.questions.length })}</span></span>
+      </div>
+      <div className="px-2 pb-2 pt-1.5 flex items-center gap-1 border-t border-border/15">{actions}</div>
+    </li>
+  );
+}
+
 function SetRow({ set: s, stats, confirming, onEdit, onMove, onUse, onHost, onDelete, onConfirm, onCancel }: {
   set: QuestionSet; stats?: PlayStats; confirming: boolean;
   onEdit: () => void; onMove: () => void; onUse: () => void; onHost: () => void; onDelete: () => void; onConfirm: () => void; onCancel: () => void;
 }) {
   const name = s.name || t('sets.untitled');
   const notReady = s.questions.filter((q) => !isPlayable(q)).length;
-  // No grade on a card (owner, 2026-11-30).
-  const sub = s.subject ?? '';
-  const pic = s.cover ?? s.questions.find((q) => q.imageUrl)?.imageUrl;
-  const art = ART[s.subject ?? 'Other'];
+  const badges = (notReady > 0 || missingDetails(s).length > 0 || stats) ? (
+    <p className="flex flex-wrap justify-center gap-1 m-0">
+      {notReady > 0 && <span className="px-2 py-0.5 rounded-pill bg-secondary text-[0.7rem] font-bold inline-flex items-center gap-1"><Warning weight="bold" size={11} aria-hidden="true" />{t('sets.needsWork', { count: notReady })}</span>}
+      {missingDetails(s).length > 0 && <span className="px-2 py-0.5 rounded-pill bg-butter text-[0.7rem] font-bold inline-flex items-center gap-1"><Warning weight="bold" size={11} aria-hidden="true" />{t('sets.needsDetails')}</span>}
+      {stats && <span className="px-2 py-0.5 rounded-pill bg-surface-2 text-[0.7rem] font-bold" title={t('sets.firstTry')}>{t('sets.firstTryPct', { pct: stats.pct })}</span>}
+    </p>
+  ) : undefined;
   return (
-    <li draggable onDragStart={(e) => { e.dataTransfer.setData('text/gamify-set', s.id); e.dataTransfer.effectAllowed = 'move'; }}
-      className="break-inside-avoid mb-3 bg-surface border-std border-border rounded-[1rem] overflow-hidden grid hover-lift" style={{ boxShadow: '0 3px 0 var(--ink)' }}>
-      <button type="button" onClick={onEdit} aria-label={t('sets.editN', { name })} className="block w-full">
-        {pic ? <img src={pic} alt="" className="block w-full max-h-52 object-cover border-b-2 border-border" /> : <span aria-hidden="true" className="block h-3.5 border-b-2 border-border" style={{ background: art.bg }} />}
-      </button>
-      <div className="px-3 pt-2.5 pb-2 grid gap-1 text-center">
-        <h2 className="font-heading text-base font-bold leading-snug"><Title text={name} /></h2>
-        {sub && <p className="text-xs font-semibold text-muted m-0">{sub}</p>}
-        {(notReady > 0 || missingDetails(s).length > 0) && (
-          <p className="flex flex-wrap justify-center gap-1 m-0">
-            {notReady > 0 && <span className="px-2 py-0.5 rounded-pill bg-secondary text-[0.7rem] font-bold inline-flex items-center gap-1"><Warning weight="bold" size={11} aria-hidden="true" />{t('sets.needsWork', { count: notReady })}</span>}
-            {missingDetails(s).length > 0 && <span className="px-2 py-0.5 rounded-pill bg-butter text-[0.7rem] font-bold inline-flex items-center gap-1"><Warning weight="bold" size={11} aria-hidden="true" />{t('sets.needsDetails')}</span>}
-          </p>
-        )}
-      </div>
-      <div className="px-3 pb-2 flex items-center gap-2 text-xs font-bold text-muted">
-        <span className="inline-flex items-center gap-1"><Question weight="bold" size={14} aria-hidden="true" />{s.questions.length}<span className="sr-only">{t('sets.questions', { count: s.questions.length })}</span></span>
-        {(s.standards?.length ?? 0) > 0 && <span className="truncate">{s.standards!.join(', ')}</span>}
-        <span className="flex-1" />
-        {stats ? <span title={t('sets.firstTry')} style={{ color: 'var(--text)' }}><span aria-hidden="true">{stats.pct}%</span><span className="sr-only">{t('sets.firstTryPct', { pct: stats.pct })}</span></span> : <span>{t('sets.notPlayed')}</span>}
-      </div>
-      {confirming ? (
-        <div className="px-3 pb-3 flex flex-wrap items-center gap-2">
-          <span className="font-bold text-xs w-full">{t('sets.deleteConfirm', { name })}</span>
-          <Button variant="danger" size="sm" onClick={onConfirm}>{t('sets.deleteYes')}</Button>
-          <Button variant="ghost" size="sm" onClick={onCancel}>{t('sets.cancel')}</Button>
-        </div>
-      ) : (
-        <div className="px-2 pb-2 pt-1.5 flex items-center gap-1 border-t border-border/15">
-          <Button size="sm" variant="main" onClick={onUse} aria-label={t('sets.useN', { name })} className="flex-1 justify-center">{t('sets.use')}</Button>
-          <IconButton label={t('sets.playN', { name })} onClick={onHost}><Play weight="fill" size={15} /></IconButton>
-          <IconButton label={t('sets.editN', { name })} onClick={onEdit}><PencilSimple weight="bold" size={15} /></IconButton>
-          <IconButton label={t('sets.moveN', { name })} onClick={onMove}><FolderSimple weight="bold" size={15} /></IconButton>
-          <IconButton variant="ghost" label={`${t('sets.delete')}: ${name}`} onClick={onDelete}><Trash weight="bold" size={15} /></IconButton>
-        </div>
-      )}
-    </li>
+    <SetCard set={s} to={`/teacher/sets/${s.id}`} label={t('sets.editN', { name })} badges={badges} draggable actions={confirming ? (
+      <span className="w-full flex flex-wrap items-center gap-2 px-1">
+        <span className="font-bold text-xs w-full">{t('sets.deleteConfirm', { name })}</span>
+        <Button variant="danger" size="sm" onClick={onConfirm}>{t('sets.deleteYes')}</Button>
+        <Button variant="ghost" size="sm" onClick={onCancel}>{t('sets.cancel')}</Button>
+      </span>
+    ) : (
+      <>
+        <Button size="sm" variant="primary" className="flex-1 justify-center" onClick={onHost} aria-label={t('sets.playN', { name })}><Play weight="fill" size={14} />{t('host.open')}</Button>
+        <IconButton label={t('sets.useN', { name })} onClick={onUse}><RocketLaunch weight="bold" size={15} /></IconButton>
+        <IconButton label={t('sets.editN', { name })} onClick={onEdit}><PencilSimple weight="bold" size={15} /></IconButton>
+        <IconButton label={t('sets.moveN', { name })} onClick={onMove}><FolderSimple weight="bold" size={15} /></IconButton>
+        <IconButton variant="ghost" label={`${t('sets.delete')}: ${name}`} onClick={onDelete}><Trash weight="bold" size={15} /></IconButton>
+      </>
+    )} />
   );
 }
 
-// Ready-made sets as a card wall with a search box at the left (owner's
-// screenshots, 2026-11-27): one header'd search panel, picture cards beside it.
-function Library({ atLimit, onCopied, onHost }: { atLimit: boolean; onCopied: (id: string) => void; onHost: (s: QuestionSet) => void }) {
-  const [filter, setFilter] = useState<SetFilter>({});
-  const shown = LIBRARY.filter((s) => matchesFilter(s, filter));
+// The left search panel, the same on My sets and Public sets (owner,
+// 2026-11-30: "visually the same ... filters should have a search to search
+// for tags. searched and applied tags should show in small text pill form
+// with small x to close on far right of pill ... no purple header, no
+// unnessasary text"): search, subject, and a tag search; picked tags are
+// small pills with an x at the right.
+function SetSearch({ value, onChange, sets }: { value: SetFilter; onChange: (f: SetFilter) => void; sets: Pick<QuestionSet, 'tags'>[] }) {
+  const [tag, setTag] = useState('');
+  const chosen = value.tags ?? [];
+  const offers = suggestTags(tagCounts(sets), tag, chosen, tag.trim() ? 8 : 6);
+  const pick = (x: string) => { onChange({ ...value, tags: [...chosen, x] }); setTag(''); };
+  const filtering = !!(value.search?.trim() || value.subject || chosen.length);
+  return (
+    <Panel className="grid gap-3 !p-4">
+      <div className="flex items-center gap-2 min-h-9">
+        <h2 className="font-heading font-bold text-base flex-1 m-0">{t('sets.filter')}</h2>
+        {filtering && <Button size="sm" variant="ghost" onClick={() => { onChange({}); setTag(''); }}>{t('sets.clearFilters')}</Button>}
+      </div>
+      <label className="relative block">
+        <MagnifyingGlass weight="bold" size={16} className="absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+        <input type="search" value={value.search ?? ''} onChange={(e) => onChange({ ...value, search: e.target.value })} placeholder={t('sets.searchTitles')} aria-label={t('sets.searchTitles')} className={fieldClasses('sm', 'w-full pl-9')} />
+      </label>
+      <select value={value.subject ?? ''} onChange={(e) => onChange({ ...value, subject: (e.target.value || undefined) as Subject | undefined })} aria-label={t('filter.subject')} className={fieldClasses('sm', 'w-full')}>
+        <option value="">{t('filter.allSubjects')}</option>
+        {SUBJECTS.map((x) => <option key={x} value={x}>{x}</option>)}
+      </select>
+      <div className="grid gap-2">
+        <label className="relative block">
+          <Hash weight="bold" size={16} className="absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <input type="search" value={tag} onChange={(e) => setTag(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && offers[0]) { e.preventDefault(); pick(offers[0]); } }}
+            placeholder={t('sets.searchTags')} aria-label={t('sets.searchTags')} className={fieldClasses('sm', 'w-full pl-9')} />
+        </label>
+        {chosen.length > 0 && (
+          <ul className="list-none m-0 p-0 grid gap-1.5" aria-label={t('sets.tagsPicked')}>
+            {chosen.map((x) => (
+              <li key={x} className="flex items-center justify-between gap-2 min-h-7 pl-2.5 pr-1 rounded-pill bg-butter border-thin border-border text-xs font-bold min-w-0">
+                <span className="truncate">#{x}</span>
+                <button type="button" onClick={() => onChange({ ...value, tags: chosen.filter((y) => y !== x) })} aria-label={t('filter.removeTag', { tag: x })} className="w-5 h-5 shrink-0 rounded-full grid place-items-center hover:bg-white/70"><X weight="bold" size={11} /></button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {offers.length > 0 && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('details.tagIdeas')}>
+            {offers.map((x) => <button key={x} type="button" onClick={() => pick(x)} aria-label={t('filter.useTag', { tag: x })} className="min-h-7 px-2.5 rounded-pill bg-surface-2 border-thin border-border-soft hover:border-border text-xs font-bold">#{x}</button>)}
+          </div>
+        )}
+      </div>
+    </Panel>
+  );
+}
 
+// Ready-made sets: the same search panel and the same cards as My sets.
+function Library({ atLimit, startTag, onCopied, onHost }: { atLimit: boolean; startTag?: string; onCopied: (id: string) => void; onHost: (s: QuestionSet) => void }) {
+  const [filter, setFilter] = useState<SetFilter>(startTag ? { tags: [startTag] } : {});
+  const shown = LIBRARY.filter((s) => matchesFilter(s, filter));
   return (
     <div className="grid gap-4 min-[900px]:grid-cols-[16rem_minmax(0,1fr)] items-start">
-      <section aria-labelledby="lib-search" className="bg-surface border-bold border-border rounded-panel overflow-hidden min-[900px]:sticky min-[900px]:top-4" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-        <h2 id="lib-search" style={{ color: '#fff' }} className="bg-grape-deep font-heading font-bold text-lg text-center px-4 py-3 border-b-[2.5px] border-border">{t('sets.searchLibrary')}</h2>
-        <div className="p-3 grid gap-3">
-          <SetFilterBar value={filter} onChange={setFilter} sets={LIBRARY} stacked />
-          <p className="text-sm font-semibold text-muted">{t('sets.copyNote')}</p>
-        </div>
-      </section>
+      <div className="grid gap-4 items-start min-[900px]:sticky min-[900px]:top-4"><SetSearch value={filter} onChange={setFilter} sets={LIBRARY} /></div>
       <div className="min-w-0 @container">
-      {shown.length === 0 && <Panel><p className="font-bold">{t('filter.none')}</p></Panel>}
-      <div className="columns-1 @[30rem]:columns-2 @[46rem]:columns-3 @[62rem]:columns-4 @[78rem]:columns-5 gap-3">
-        {shown.map((s) => (
-          <div key={s.id} className="break-inside-avoid mb-3 bg-surface border-std border-border rounded-[1rem] overflow-hidden flex flex-col hover-lift" style={{ boxShadow: '0 3px 0 var(--ink)' }}>
-            <Link to={`/teacher/library/${s.id}`} aria-label={`${t('sets.preview')}: ${s.name}`} className="block border-b-2 border-border">{(() => { const pic = s.cover ?? s.questions.find((q) => q.imageUrl)?.imageUrl; return pic ? <img src={pic} alt="" className="block w-full max-h-52 object-cover" /> : <SetCover set={s} className={['aspect-[16/9]', 'aspect-[4/3]', 'aspect-[16/7]'][s.questions.length % 3]} />; })()}</Link>
-            <div className="px-3 pt-2.5 pb-2 grid gap-1 text-center">
-              <h3 className="font-heading text-base font-bold leading-snug"><Title text={s.name} /></h3>
-              <p className="text-xs font-semibold text-muted m-0">{s.subject}</p>
-            </div>
-            <div className="px-3 pb-2 flex items-center gap-2 text-xs font-bold text-muted">
-              <span className="inline-flex items-center gap-1"><Question weight="bold" size={14} aria-hidden="true" />{s.questions.length}<span className="sr-only">{t('sets.questions', { count: s.questions.length })}</span></span>
-              {(s.standards?.length ?? 0) > 0 && <span className="truncate">{s.standards!.join(', ')}</span>}
-            </div>
-            <div className="px-2 pb-2 pt-1.5 flex items-center gap-1 border-t border-border/15">
+        {shown.length === 0 && <Panel><p className="font-bold">{t('filter.none')}</p></Panel>}
+        <ul className="list-none m-0 p-0 columns-1 @[30rem]:columns-2 @[46rem]:columns-3 @[62rem]:columns-4 @[78rem]:columns-5 gap-3">
+          {shown.map((s) => (
+            <SetCard key={s.id} set={s} to={`/teacher/library/${s.id}`} label={`${t('sets.preview')}: ${s.name}`} actions={<>
               <Button size="sm" variant="primary" className="flex-1 justify-center" onClick={() => onHost(s)}><Play weight="fill" size={14} />{t('host.open')}</Button>
-              <Link to={`/teacher/library/${s.id}`} aria-label={`${t('sets.preview')}: ${s.name}`} title={t('sets.preview')} className={buttonClasses('secondary', 'w-10 h-10 !p-0 justify-center', 'sm')}><Eye weight="bold" size={15} /></Link>
+              <Link to={`/teacher/library/${s.id}`} aria-label={`${t('sets.preview')}: ${s.name}`} data-tip={t('sets.preview')} className={buttonClasses('secondary', 'w-11 h-11 !p-0 justify-center rounded-full')}><Eye weight="bold" size={15} /></Link>
               <IconButton label={`${t('sets.copy')}: ${s.name}`} disabled={atLimit} onClick={async () => {
                 const copy = { ...newSet(s.name, s.questions.map((q) => ({ ...q, id: newId('q'), choices: [...q.choices] }))),
-                  subject: s.subject, grades: s.grades, tags: s.tags, standards: s.standards, noStandard: s.noStandard, cover: s.cover };
+                  subject: s.subject, tags: s.tags, standards: s.standards, noStandard: s.noStandard, cover: s.cover };
                 await data.saveQuestionSet(copy);
                 onCopied(copy.id);
               }}><Copy weight="bold" size={15} /></IconButton>
-            </div>
-          </div>
-        ))}
-      </div>
+            </>} />
+          ))}
+        </ul>
       </div>
     </div>
   );

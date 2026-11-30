@@ -24,7 +24,6 @@ export default function SetDetailsPanel({ set, onChange, readOnly, footer }: { s
   const [tag, setTag] = useState('');
   const field = fieldClasses('md');
   const req = (key: string) => missing.includes(key) && <span className="text-xs font-bold px-2 py-0.5 rounded-pill bg-danger border border-border ml-2">{t('details.required')}</span>;
-  const grades = set.grades ?? [undefined, undefined];
 
   const { value: mySets = [] } = useMySets();
   // Tags from sets in the same subject come first.
@@ -50,22 +49,6 @@ export default function SetDetailsPanel({ set, onChange, readOnly, footer }: { s
           {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </label>
-      <fieldset className="grid gap-1 font-bold min-w-0">
-        <legend>{t('details.grades')}{req('grades')}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {[0, 1].map((k) => (
-            <select key={k} disabled={readOnly} aria-label={k === 0 ? t('details.from') : t('details.to')} value={grades[k] ?? ''} className={`${field} w-full min-w-0`}
-              onChange={(e) => {
-                const v = e.target.value as Grade;
-                const from = (k === 0 ? v : grades[0] ?? v) as Grade, to = (k === 1 ? v : grades[1] ?? v) as Grade;
-                onChange({ ...set, grades: gradeIndex(from) <= gradeIndex(to) ? [from, to] : [to, from] });
-              }}>
-              <option value="">{k === 0 ? t('details.from') : t('details.to')}</option>
-              {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
-            </select>
-          ))}
-        </div>
-      </fieldset>
 
       <div className="grid grid-cols-1 gap-1.5">
         <span className="font-bold">{t('details.tags')}{req('tags')}</span>

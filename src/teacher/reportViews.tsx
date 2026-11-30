@@ -1,7 +1,6 @@
-import { data } from '../data';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowCounterClockwise, ArrowRight, CheckCircle, Info, LinkSimple, Lightbulb, Printer, Target, TrendDown, TrendUp, UsersThree, Warning } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ArrowRight, CheckCircle, Info, LinkSimple, Lightbulb, TrendDown, TrendUp, Warning } from '@phosphor-icons/react';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
 import type { QuestionLogEntry, QuestionSet, Student } from '../data/types';
 import { useStandardText } from '../data/standardText';
@@ -10,7 +9,7 @@ import type { StringKey } from '../i18n/en';
 import { AXIS, ChartContainer, ChartTooltip, ChartTooltipContent, useChartAnimate } from '../ui/chart';
 import { buttonClasses, fieldClasses } from '../ui/kit';
 import {
-  accuracyOverTime, activityRuns, bySkill, dayOf, firstTryPct, playWeek, progressSessions, progressStatus, questionStats, retention, rightPct, studentStats,
+  accuracyOverTime, activityRuns, bySkill, dayOf, firstTryPct, playWeek, questionStats, retention, rightPct, studentStats,
   percent, type ActivityRun,
 } from './reports';
 import type { ReportNames } from './reportDoc';
@@ -386,136 +385,4 @@ export function ActivityView({ log, students, names, sets, classId, example }: V
   );
 }
 
-// ---------- 7d. Small group and 1:1 ----------
-export interface GroupPlan { ids: string[]; goal: number; by: string; setId?: string }
-const groupKey = (classId: string) => `gamify:report-group:${classId || 'all'}`;
-const inDays = (n: number) => new Date(Date.now() + n * 86400000).toLocaleDateString('en-CA');
-export function loadGroup(classId: string): GroupPlan {
-  try { const g = JSON.parse(localStorage.getItem(groupKey(classId)) ?? 'null') as GroupPlan | null; if (g && Array.isArray(g.ids)) return g; } catch { /* private window: start fresh */ }
-  return { ids: [], goal: 80, by: inDays(28) };
-}
-// Saved with the teacher's settings (the cloud when signed in; predicted for
-// the owner 2026-11-25, like her marketing decisions), with this browser as a
-// fast copy. The example report's group stays on this device only.
-const GROUPS_SETTING = 'report-groups';
-function saveGroup(classId: string, g: GroupPlan) {
-  try { localStorage.setItem(groupKey(classId), JSON.stringify(g)); } catch { /* not saved here; the account copy still saves */ }
-  if (classId === 'example') return;
-  void data.getSetting<Record<string, GroupPlan>>(GROUPS_SETTING).then((all) => data.setSetting(GROUPS_SETTING, { ...(all ?? {}), [classId || 'all']: g })).catch(() => {});
-}
-async function loadSavedGroup(classId: string): Promise<GroupPlan | undefined> {
-  if (classId === 'example') return undefined;
-  const all = await data.getSetting<Record<string, GroupPlan>>(GROUPS_SETTING).catch(() => undefined);
-  const g = all?.[classId || 'all'];
-  return g && Array.isArray(g.ids) ? g : undefined;
-}
-
-export function SmallGroupView({ log, students, names, classId, example, preset }: ViewInput & { preset?: { ids: string[]; setId?: string; at: number } }) {
-  const animate = useChartAnimate();
-  const [plan, setPlanState] = useState<GroupPlan>(() => loadGroup(example ? 'example' : classId));
-  const storeKey = example ? 'example' : classId;
-  useEffect(() => {
-    setPlanState(loadGroup(storeKey));
-    let live = true;
-    void loadSavedGroup(storeKey).then((g) => { if (live && g) setPlanState(g); });
-    return () => { live = false; };
-  }, [storeKey]);
-  const setPlan = (g: GroupPlan) => { setPlanState(g); saveGroup(storeKey, g); };
-  // "Group these students" on an Activity report fills the group in.
-  useEffect(() => { if (preset) { const g = { ...loadGroup(storeKey), ids: preset.ids, setId: preset.setId }; setPlanState(g); saveGroup(storeKey, g); } }, [preset]); // eslint-disable-line react-hooks/exhaustive-deps
-  const scoped = useMemo(() => (plan.setId ? log.filter((e) => e.setId === plan.setId) : log), [log, plan.setId]);
-  const playedSets = useMemo(() => [...new Set(log.map((e) => e.setId).filter(Boolean) as string[])], [log]);
-  const pool = students.length ? students : [...new Set(log.map((e) => e.studentId).filter(Boolean) as string[])].map((id) => ({ id, name: names.student(id) }));
-  const ranked = useMemo(() => studentStats(scoped), [scoped]);
-  const lastDay = log.reduce((d, e) => (dayOf(e) > d ? dayOf(e) : d), '');
-  const week = lastDay ? playWeek(scoped, lastDay) : undefined;
-  const members = plan.ids.map((id) => pool.find((s) => s.id === id)).filter(Boolean) as { id: string; name: string }[];
-  const cards = members.map((s) => {
-    const mine = scoped.filter((e) => e.studentId === s.id);
-    const points = progressSessions(mine, plan.goal, plan.by);
-    const stat = studentStats(mine)[0];
-    const mins = week ? Math.round(mine.filter((e) => week.days.includes(dayOf(e))).reduce((a, e) => a + e.ms, 0) / 60000) : 0;
-    return { s, points, status: progressStatus(points), stat, mins };
-  });
-  const sessions = Math.max(0, ...cards.map((c) => c.points.length));
-  const on = cards.filter((c) => c.status === 'on'), below = cards.filter((c) => c.status === 'below');
-  const field = fieldClasses('md');
-  const realClass = example ? '' : classId;
-  const toggle = (id: string) => setPlan({ ...plan, ids: plan.ids.includes(id) ? plan.ids.filter((x) => x !== id) : [...plan.ids, id] });
-  const suggest = () => setPlan({ ...plan, ids: ranked.slice(0, 4).map((r) => r.id) });
-
-  return (
-    <div className="grid gap-3">
-      <ReportCard title={t('rx.group.pick')} tip={t('rx.group.pickTip')}>
-        {pool.length === 0 ? <p className="m-0 font-bold">{t('reports.empty')}</p> : <>
-          <ul className="list-none m-0 p-0 flex flex-wrap gap-1.5" aria-label={t('rx.group.students')}>
-            {pool.map((s) => {
-              const inIt = plan.ids.includes(s.id);
-              return <li key={s.id}><button type="button" aria-pressed={inIt} onClick={() => toggle(s.id)} className={`min-h-10 px-3 rounded-pill border-std font-bold text-sm inline-flex items-center gap-1.5 ${inIt ? 'bg-gamify border-border' : 'bg-surface border-border-soft'}`}>{inIt && <CheckCircle weight="fill" size={16} aria-hidden="true" />}{s.name}</button></li>;
-            })}
-          </ul>
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1 text-sm font-bold">{t('rx.group.goal')}<input type="number" min={50} max={100} step={5} value={plan.goal} onChange={(e) => setPlan({ ...plan, goal: Math.min(100, Math.max(1, Number(e.target.value) || 80)) })} className={`${field} w-24`} /></label>
-            <label className="grid gap-1 text-sm font-bold">{t('rx.group.by')}<input type="date" value={plan.by} onChange={(e) => e.target.value && setPlan({ ...plan, by: e.target.value })} className={field} /></label>
-            <label className="grid gap-1 text-sm font-bold min-w-0">{t('rx.group.set')}
-              <select value={plan.setId ?? ''} onChange={(e) => setPlan({ ...plan, setId: e.target.value || undefined })} className={`${field} max-w-full`}>
-                <option value="">{t('rx.group.allSets')}</option>
-                {playedSets.map((id) => <option key={id} value={id}>{names.set(id)}</option>)}
-              </select>
-            </label>
-            <span className="flex-1" />
-            <button type="button" onClick={suggest} className={buttonClasses('secondary')}><UsersThree weight="bold" size={18} />{t('rx.group.suggest')}</button>
-          </div>
-        </>}
-      </ReportCard>
-
-      {members.length === 0 ? <Empty text={t('rx.group.empty')} /> : <>
-        <div className="flex flex-wrap items-center gap-3 rounded-input bg-gamify border-std border-border px-4 py-3">
-          <Target weight="bold" size={22} className="shrink-0" aria-hidden="true" />
-          <b className="min-w-0 flex-1">{t('rx.group.goalLine', { pct: plan.goal, set: plan.setId ? names.set(plan.setId) : t('rx.group.allSetsLower'), day: fmtLong(plan.by) })}</b>
-          <span className="text-sm font-bold whitespace-nowrap">{t('rx.group.sessions', { count: sessions })}</span>
-        </div>
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3 items-stretch">
-          {cards.map(({ s, points, status, stat, mins }, i) => {
-            const now = points[points.length - 1]?.first;
-            return (
-              <section key={s.id} className="bg-surface border-bold border-border rounded-panel p-4 flex flex-col gap-2 min-w-0" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-                <header className="grid gap-1.5 justify-items-start">
-                  <span className="flex items-center gap-2 min-w-0 max-w-full"><Initial name={s.name} i={i + 2} /><h3 className="font-heading font-bold text-lg m-0 truncate">{s.name}</h3></span>
-                  <span className={`h-7 px-2.5 rounded-pill text-[0.8125rem] font-bold inline-flex items-center gap-1 whitespace-nowrap ${status === 'on' ? 'bg-mint-soft' : status === 'below' ? 'bg-secondary' : 'bg-surface-2'}`}>
-                    {status === 'on' ? <CheckCircle weight="fill" size={14} aria-hidden="true" /> : status === 'below' ? <Warning weight="fill" size={14} aria-hidden="true" /> : null}{t(`rx.status.${status}` as StringKey)}
-                  </span>
-                </header>
-                {points.length === 0 ? <Empty text={t('rx.group.noPlay', { name: s.name })} /> : <>
-                  <ChartContainer label={t('rx.group.chartLabel', { name: s.name, n: points.length, now: now ?? 0, goal: plan.goal })} height={190} config={{ first: { label: t('reports.firstTry'), color: GRAPE }, aim: { label: t('rx.aim'), color: '#57506e' } }}>
-                    <LineChart data={points.map((p, k) => ({ ...p, s: `S${k + 1}` }))} margin={{ top: 10, right: 8, left: -26, bottom: 0 }}>
-                      <XAxis dataKey="s" {...AXIS} /><YAxis domain={[0, 100]} ticks={[0, 50, 80, 100]} {...AXIS} />
-                      <ReferenceLine y={plan.goal} stroke={BAND.high} strokeWidth={2} strokeDasharray="6 4" />
-                      <ChartTooltip content={<ChartTooltipContent labelFormatter={(l) => String(l)} />} />
-                      <Line dataKey="aim" stroke="var(--color-aim)" strokeWidth={1.5} strokeDasharray="2 4" dot={false} isAnimationActive={animate} />
-                      <Line dataKey="first" stroke="var(--color-first)" strokeWidth={3} dot={{ r: 4, fill: 'var(--color-surface)', strokeWidth: 2.5 }} isAnimationActive={animate} />
-                    </LineChart>
-                  </ChartContainer>
-                  <LineKey items={[{ label: t('rx.firstShort'), color: GRAPE }, { label: t('rx.goalN', { pct: plan.goal }), color: BAND.high, dash: true }, { label: t('rx.aim'), color: '#57506e', dots: true }]} />
-                </>}
-                <dl className="grid gap-1 text-sm font-semibold m-0">
-                  <div className="flex items-baseline gap-2"><dt className="text-muted">{t('rx.now')}</dt><dd className="m-0 ml-auto font-bold tabular-nums">{now !== undefined ? `${now}%` : '-'}</dd></div>
-                  <div className="flex items-baseline gap-2"><dt className="text-muted">{t('rx.minutesWeek')}</dt><dd className="m-0 ml-auto font-bold tabular-nums">{mins}</dd></div>
-                  <div className="grid gap-0.5"><dt className="text-muted">{t('rx.slip')}</dt><dd className="m-0 font-bold break-words" title={stat?.slip ? `${stat.slip.prompt}: ${stat.slip.answer}` : undefined}>{stat?.slip ? `“${cut(stat.slip.answer, 34)}”` : '-'}</dd></div>
-                </dl>
-                <div className="mt-auto pt-1">
-                  {status === 'below' ? <ActionButton a={{ label: t('rx.next.below'), to: activityLink(realClass, plan.setId) }} main={false} />
-                    : status === 'on' ? <ActionButton a={{ label: t('rx.next.on'), icon: <Printer weight="bold" size={16} />, to: `/teacher/reports/print?${new URLSearchParams(Object.entries({ class: example ? 'example-class' : classId, student: s.id }).filter(([, v]) => v)).toString()}` }} main={false} />
-                      : <ActionButton a={{ label: t('rx.next.early'), to: activityLink(realClass, plan.setId) }} main={false} />}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-        <Takeaway text={[on.length ? t('rx.group.onText', { names: listNames(on.map((c) => c.s.name)) }) : '', below.length ? t('rx.group.belowText', { names: listNames(below.map((c) => c.s.name)) }) : '', !on.length && !below.length ? t('rx.group.earlyText') : ''].filter(Boolean).join(' ')}
-          action={below.length ? { label: t('rx.group.belowAction', { name: below[0].s.name }), to: activityLink(realClass, plan.setId) } : undefined} />
-      </>}
-    </div>
-  );
-}
 

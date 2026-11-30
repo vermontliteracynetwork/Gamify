@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Broadcast, Check, Sticker } from '@phosphor-icons/react';
+import { ArrowRight, Check, Sticker } from '@phosphor-icons/react';
 import { STARTER, StickerArt } from '../brand/Stickers';
 import { data } from '../data';
 import { listGameCodes } from '../data/gameCodes';
@@ -8,7 +8,7 @@ import { useAsync } from '../data/hooks';
 import { GAMES } from '../games/registry';
 import { t } from '../i18n';
 import { loadMadeThemes } from '../theme/made';
-import { Button, buttonClasses, PageHeader, Panel } from '../ui/kit';
+import { buttonClasses, PageHeader, Panel } from '../ui/kit';
 import Meter from '../ui/Meter';
 import TeacherNav from '../ui/TeacherNav';
 
@@ -62,13 +62,11 @@ export default function AchievementsPage() {
   const board = useRef<HTMLDivElement>(null);
   const done = (id: string) => { const p = progress?.[id]; return !!p && p.have >= p.need; };
   const earned = progress ? STARTER.filter((s) => done(s.id)).length : 0;
-  const bigScreen = () => { void board.current?.requestFullscreen?.().catch(() => undefined); };
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-24">
       <TeacherNav startOpen={false} />
-      <PageHeader title={t('ach.title')}
-        actions={<Button variant="main" onClick={bigScreen}><Broadcast weight="bold" size={18} />{t('ach.bigScreen')}</Button>} />
+      <PageHeader title={t('ach.title')} />
       {progress && earned === 0 && (
         <div className="rounded-card p-5 mb-4 flex flex-wrap items-center gap-4 border-[2.5px] border-dashed border-muted bg-surface/60">
           <span className="w-12 h-12 rounded-full grid place-items-center border-std border-border bg-blush shrink-0"><Sticker weight="bold" size={22} /></span>

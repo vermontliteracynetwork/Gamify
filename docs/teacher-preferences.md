@@ -586,3 +586,12 @@ line that fits, and add each new preference the same turn she says it.
   (homework, assigned games, a game for each student, choice boards, each
   with its link), all made in Create an Activity.
 - 2026-11-30: No student side beyond the games and their few start menus.
+- 2026-11-30: Never a "show on the big screen" button (teachers cast or share
+  their screen). No colored top edge on class cards.
+- 2026-11-30: No grades on question sets anywhere; standards are optional.
+  Tags show only as links to Public sets with that tag picked.
+- 2026-11-30: No groups or small groups anywhere; the only grouping is teams
+  inside a game.
+- 2026-11-30: Classes are optional on every plan. Never make a teacher feel
+  they need a class: one student, a few, or anyone with a code is normal
+  (interventionists, special educators, 1:1 paras).

@@ -115,7 +115,7 @@ export default function HostDialog({ set, onClose }: { set: QuestionSet; onClose
                       {!code && <Button onClick={async () => setCode(await makeGameCode(game.id, set.id))}><QrCode weight="bold" size={18} />{t('host.makeCode')}</Button>}
                     </div>
                     <p className="text-sm font-semibold text-muted">{t('host.liveHint')}</p>
-                    {code && <CodeBox code={code} setName={set.name} onCopied={() => setStatus(t('host.copied'))} onShow={() => navigate(`/show/${code.code}`)} />}
+                    {code && <CodeBox code={code} setName={set.name} onCopied={() => setStatus(t('host.copied'))} />}
                   </div>
                 )}
 
@@ -172,13 +172,13 @@ export function Choices<T extends string>({ label, value, options, onChange }: {
 }
 
 // `big`: the code centered and large, as on the approved Create an Activity (teacher portal 4).
-export function CodeBox({ code, setName, onCopied, onShow, big = false }: { code: GameCode; setName: string; onCopied: () => void; onShow?: () => void; big?: boolean }) {
+// No "show on the big screen" buttons, ever (owner, 2026-11-30: "we can just cast/share screen without this").
+export function CodeBox({ code, setName, onCopied, big = false }: { code: GameCode; setName: string; onCopied: () => void; big?: boolean }) {
   return (
     <div className={`grid gap-2 ${big ? 'justify-items-center text-center' : 'justify-items-start'}`}>
       <p className={`font-display tracking-[0.2em] ${big ? 'text-6xl my-1' : 'text-4xl'}`} aria-label={t('host.codeIs', { code: code.code })}>{code.code}</p>
       <div className={`flex flex-wrap gap-2 ${big ? 'justify-center' : ''}`}>
         <Button onClick={() => { void navigator.clipboard?.writeText(gameLink(code)).catch(() => undefined); onCopied(); }}><Copy weight="bold" size={18} />{t('host.copyLink')}</Button>
-        {onShow && <Button onClick={onShow}><Television weight="bold" size={18} />{t('host.show')}</Button>}
         <a href={classroomShare(gameLink(code), setName)} target="_blank" rel="noreferrer" className={buttonClasses('secondary')}><ShareNetwork weight="bold" size={18} />{t('host.classroom')}</a>
       </div>
       <p className="text-xs font-bold text-muted">{code.due ? t('host.dueOn', { date: new Date(`${code.due}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) }) : t('host.expires', { days: GAME_CODE_DAYS })}</p>

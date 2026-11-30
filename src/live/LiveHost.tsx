@@ -8,12 +8,10 @@ import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
 import { ArrowCounterClockwise, ChartBar, Check, Crown, Star as StarIcon, LockSimple, LockSimpleOpen, Pause, PencilSimple, Play, Stop, SquaresFour, Trash, UsersThree, GearSix, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { TIERS } from '../config';
-import { GAMES } from '../games/registry';
 import { LIBRARY } from '../data/library';
 import { useMySets } from '../data/hooks';
 import type { QuestionSet } from '../data/types';
 import { UpgradeButton } from '../billing/Upgrade';
-import { Plus as PlusIcon } from '@phosphor-icons/react';
 import { findGameCode, type GameCode } from '../data/gameCodes';
 import { useTier } from '../data/hooks';
 import { holdPlanForGame } from '../billing/trial';
@@ -150,9 +148,6 @@ function Room({ game }: { game: GameCode }) {
   const revealed = reveal ? setsInUse.flatMap((x) => x.questions).find((q) => q.id === reveal) : undefined;
   // Groups, a game per group and a set per student: Plus, Homeschool and Pro.
   const paid = tier !== 'free';
-  const groups = state.groups ?? [{ gameId: state.gameId }];
-  // Games a student plays on their own device: solo, live, or a versus game made for two devices (a Share game's Versus is one screen).
-  const playable = GAMES.filter((g) => g.modes.some((m) => m === 'solo' || m === 'live' || (m === 'versus' && !g.modes.includes('share'))));
   const assignOf = (pid: string) => state.assign?.[pid] ?? {};
   const setAssign = (pid: string, patch: { group?: number; setId?: string }) => update((s) => ({ ...s, assign: { ...s.assign, [pid]: { ...s.assign?.[pid], ...patch } } }));
 
@@ -276,11 +271,6 @@ function Room({ game }: { game: GameCode }) {
                         className="min-h-10 pl-1 pr-3 rounded-pill border-std border-border bg-surface font-bold text-sm inline-flex items-center gap-1.5">
                         <SideBadge side={state.teams[p.pid]} size="2rem" />{t(state.teams[p.pid] === 'defender' ? 'territory.cats' : 'territory.mice')}
                       </button>
-                    )}
-                    {paid && p.status === 'in' && groups.length > 1 && (
-                      <select value={assignOf(p.pid).group ?? 0} aria-label={t('live.groupFor', { name: p.name })} onChange={(e) => setAssign(p.pid, { group: Number(e.target.value) })} className="min-h-10 px-2 rounded-input border-std border-border font-bold bg-surface text-sm">
-                        {groups.map((_, i) => <option key={i} value={i}>{t('live.groupN', { n: i + 1 })}</option>)}
-                      </select>
                     )}
                     {paid && p.status === 'in' && (
                       <SetSelect value={assignOf(p.pid).setId ?? state.setId} label={t('live.setFor', { name: p.name })} onChange={(v) => setAssign(p.pid, { setId: v })} />
@@ -555,19 +545,7 @@ function Room({ game }: { game: GameCode }) {
                 ))}
               </div>
             )}
-            <h3 className="font-bold text-lg">{t('live.groups')}</h3>
-            {!paid && <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold">{t('live.groupsPlan')}</p><UpgradeButton className="min-h-10 px-3 text-sm" /></div>}
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {groups.map((g, i) => (
-                <label key={i} className="grid gap-1 font-bold text-sm rounded-input border-std border-border-soft p-2">{t('live.groupN', { n: i + 1 })}
-                  <select value={g.gameId} disabled={!paid} aria-label={t('live.groupGame', { n: i + 1 })} onChange={(e) => update((s) => ({ ...s, groups: groups.map((x, j) => (j === i ? { gameId: e.target.value } : x)) }))} className="min-h-11 px-2 rounded-input border-std border-border font-bold bg-surface">
-                    {playable.map((x) => <option key={x.id} value={x.id}>{x.name}{x.id === 'four-in-a-row' ? ` (${t('live.pairs')})` : ''}</option>)}
-                  </select>
-                </label>
-              ))}
-            </div>
-            {paid && <Button className="justify-self-start" disabled={groups.length >= 8} onClick={() => update((s) => ({ ...s, groups: [...groups, { gameId: s.gameId }] }))}><PlusIcon weight="bold" size={18} />{t('live.addGroup')}</Button>}
-            <p className="text-sm font-semibold text-muted">{t('live.groupsHint')}</p>
+            {/* No lobby groups (owner, 2026-11-30: "the only grouping should be ... assigning teams for games"). */}
             <label className="inline-flex items-center gap-2 font-bold min-h-11"><input type="checkbox" checked={approve} onChange={(e) => setApprove(e.target.checked)} className="w-5 h-5" />{t('live.approveNames')}</label>
           </div>
         </div>
