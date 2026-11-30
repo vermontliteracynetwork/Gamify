@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { playEffect } from '../engine/feedback';
 import { motion } from 'motion/react';
 import { X } from '@phosphor-icons/react';
@@ -22,7 +23,8 @@ export default function Dialog({ title, sub, onClose, closeLabel, size = 'md', c
   // The pop-up sound when a box opens (UI pack, teacher 2026-11-23).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { playEffect('open', settings); }, []);
-  return (
+  // On the body, so no page wrapper's stacking or motion can trap it or its buttons.
+  return createPortal(
     <div className="fixed inset-0 flex items-center justify-center p-4 bg-black/40" style={{ zIndex }} role="dialog" aria-modal="true" aria-labelledby={id}>
       <DialogFocus onClose={onClose} />
       <motion.div initial={settings.motion === 'still' ? false : { scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
@@ -39,6 +41,7 @@ export default function Dialog({ title, sub, onClose, closeLabel, size = 'md', c
         </div>
         {children}
       </motion.div>
-    </div>
+    </div>,
+    document.body,
   );
 }

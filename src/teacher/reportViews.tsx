@@ -190,7 +190,8 @@ export function ClassOverview({ log, students, names, sets, classId, example, on
         <Stat label={t('reports.kept')} value={kept.checked ? `${percent(kept.kept, kept.checked)}%` : t('rp.notYet')} tip={t('rx.tip.kept')} />
         <Stat label={t('rx.threeDays')} value={t('rx.ofN', { n: threePlus, of: roster.length })} />
       </div>
-      <div className="grid lg:grid-cols-2 gap-3 items-start">
+      {/* Cards stack top-aligned in two columns, a gallery with even gaps (owner, 2026-11-30). */}
+      <div className="lg:columns-2 gap-3 [&>*]:break-inside-avoid [&>*]:mb-3">
         <ReportCard title={t('rx.accuracy')} tip={t(time.by === 'week' ? 'rx.accuracyTipWeek' : 'rx.accuracyTipDay')}>
           {pts.length < 2 ? <Empty text={t('rx.accuracyOne', { pct: last.first, right: last.right })} /> : <>
             <ChartContainer label={t('rx.accuracyLabel', { from: first.first, to: last.first, n: pts.length })} height={170} config={{ right: { label: t('reports.right'), color: SKY }, first: { label: t('reports.firstTry'), color: GRAPE } }}>

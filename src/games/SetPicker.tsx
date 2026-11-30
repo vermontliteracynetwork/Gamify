@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUUpLeft, Check, CheckCircle } from '@phosphor-icons/react';
+import { ArrowUDownRight, Check, CheckCircle } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { useSettings } from '../settings/SettingsContext';
 import { gradeLabel, matchesFilter, missingDetails, type SetFilter } from '../data/setDetails';
@@ -102,9 +102,8 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
             const back = flipped.has(s.id);
             const q = s.questions.find(isPlayable);
             return (
-              <div key={s.id} className="[perspective:900px] grid group/flip">
-                {/* On hover the card leans as if about to turn over (owner, 2026-11-30). */}
-                <div className="grid motion-safe:transition-transform motion-safe:duration-300 [transform-origin:left_center] motion-safe:group-hover/flip:[transform:rotateY(-9deg)]">
+              <div key={s.id} className="[perspective:900px] grid relative group/flip">
+                <div className="grid">
                 <motion.button key={back ? 'back' : 'front'} type="button" role={max > 1 ? 'checkbox' : 'radio'} aria-checked={on}
                   initial={still ? false : { rotateY: back ? -90 : 90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.28, ease: 'easeOut' }}
                   aria-label={`${s.name || t('sets.untitled')}, ${s.subject ?? t('sets.otherSubject')}, ${t('filter.gradesShort', { grades: gradeLabel(s.grades!) })}, ${t('setup.count', { count: s.questions.filter(isPlayable).length })}`}
@@ -135,7 +134,7 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
                         <span className="font-bold text-lg leading-snug min-w-0">{(s.name || t('sets.untitled')).replace(/^Example:\s*/i, '')}</span>
                         <span className="flex items-end gap-1.5 text-xs font-bold leading-none">
                           <span className="rounded-pill border-std border-border px-2.5 py-1">{t('setup.count', { count: s.questions.filter(isPlayable).length })}</span>
-                          <span className="ml-auto w-8 h-8 rounded-full border-std border-border grid place-items-center bg-white motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/flip:-rotate-45" aria-hidden="true"><ArrowUUpLeft weight="bold" size={16} /></span>
+                          <span className="ml-auto w-9 h-9" aria-hidden="true" />
                         </span>
                       </span>
                     </>
@@ -161,6 +160,16 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
                   )}
                 </motion.button>
                 </div>
+                {/* The flip button (owner, 2026-11-30): a right-pointing turn arrow at the bottom right;
+                    tap turns the card over, hover lifts the corner as if about to flip. */}
+                <button type="button" onClick={() => setFlipped((f) => { const n = new Set(f); if (n.has(s.id)) n.delete(s.id); else n.add(s.id); return n; })}
+                  aria-label={t(back ? 'sets.flipFront' : 'sets.flipBack', { name: s.name || t('sets.untitled') })} title={t(back ? 'sets.flipFront' : 'sets.flipBack', { name: s.name || t('sets.untitled') })}
+                  className="peer absolute bottom-2.5 right-2.5 z-20 w-9 h-9 rounded-full border-std border-border grid place-items-center bg-white motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:rotate-[-25deg]">
+                  <ArrowUDownRight weight="bold" size={17} aria-hidden="true" />
+                </button>
+                {/* The lifted corner: a folded paper triangle that peeks, then settles (never flips). */}
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-[3px] right-[3px] z-10 w-0 h-0 rounded-tl-[0.6rem] rounded-br-[1.1rem] motion-safe:transition-all motion-safe:duration-300 peer-hover:w-12 peer-hover:h-12 peer-focus-visible:w-12 peer-focus-visible:h-12"
+                  style={{ background: 'linear-gradient(315deg, var(--paper) 0 49%, #e9e2f7 50% 100%)', boxShadow: '-3px -3px 6px rgba(29,26,51,0.18)' }} />
               </div>
             );
           })}

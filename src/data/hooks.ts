@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { Tier } from '../config';
-import { data } from './index';
+import { data, previewTier } from './index';
 import type { QuestionSet } from './types';
 import { withTimeout } from '../lib/withTimeout';
 import { trialState, type TrialState } from '../billing/trial';
@@ -21,31 +21,36 @@ export function useMySets() {
   return useAsync<QuestionSet[]>(() => data.listQuestionSets());
 }
 
-// The teacher's plan. Local builds default to Free until accounts and
-// billing exist (Stages 5 and 7).
-export function useTier(): Tier {
-  const { value, reload } = useAsync<Tier | undefined>(() => data.getSetting<Tier>('tier'));
-  useEffect(() => { window.addEventListener('gamify-tier', reload); return () => window.removeEventListener('gamify-tier', reload); }, [reload]);
-  return value ?? 'free';
-}
-
-// The plan, or null while it loads (so a gate never flashes a lock).
+// The teacher's plan, shared by every component (owner, 2026-11-30: things
+// "showing locked on my account on load"). The last plan this device saw
+// answers at once on the first paint, one read refreshes it for everyone,
+// and a plan change (the 'gamify-tier' event) refreshes it again.
 const TIER_CACHE = 'gamify:tier-cache';
-export function useTierLoaded(): Tier | null {
-  const [tier, setTier] = useState<Tier | null>(null);
-  useEffect(() => {
-    // The last plan this device saw stands in when the cloud does not answer,
-    // so a game page never stays blank (owner, 2026-11-25).
-    const cached = (): Tier => { try { return (localStorage.getItem(TIER_CACHE) as Tier | null) ?? 'free'; } catch { return 'free'; } };
-    const load = () => void withTimeout(data.getSetting<Tier>('tier')).then(
-      (v) => { const tier = v ?? 'free'; try { localStorage.setItem(TIER_CACHE, tier); } catch { /* private window */ } setTier(tier); },
-      (e) => { console.warn('plan not loaded', e); setTier(cached()); });
-    load();
-    window.addEventListener('gamify-tier', load);
-    return () => window.removeEventListener('gamify-tier', load);
-  }, []);
-  return tier;
+const cachedTier = (): Tier | null => {
+  try { return (previewTier() as Tier | null) ?? (localStorage.getItem(TIER_CACHE) as Tier | null); } catch { return null; }
+};
+let tierNow: Tier | null = typeof window === 'undefined' ? null : cachedTier();
+let tierFetched = false;
+let tierLoading: Promise<void> | null = null;
+const tierSubs = new Set<() => void>();
+function refreshTier() {
+  if (tierLoading) return tierLoading;
+  tierLoading = withTimeout(data.getSetting<Tier>('tier')).then(
+    (v) => { tierNow = v ?? 'free'; if (!previewTier()) { try { localStorage.setItem(TIER_CACHE, tierNow); } catch { /* private window */ } } },
+    (e) => { console.warn('plan not loaded', e); tierNow = tierNow ?? 'free'; },
+  ).finally(() => { tierFetched = true; tierLoading = null; tierSubs.forEach((f) => f()); });
+  return tierLoading;
 }
+if (typeof window !== 'undefined') window.addEventListener('gamify-tier', () => { void refreshTier(); });
+function subscribeTier(f: () => void) { tierSubs.add(f); return () => { tierSubs.delete(f); }; }
+function useTierStore(): Tier | null {
+  const v = useSyncExternalStore(subscribeTier, () => tierNow, () => null);
+  useEffect(() => { if (!tierFetched) void refreshTier(); }, []);
+  return v;
+}
+export function useTier(): Tier { return useTierStore() ?? 'free'; }
+// The plan, or null while it loads with nothing cached (so a gate never flashes a lock).
+export function useTierLoaded(): Tier | null { return useTierStore(); }
 
 export const LOCAL_TEACHER_ID = 'local-teacher';
 

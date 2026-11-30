@@ -53,8 +53,30 @@ export function setPreviewTier(tier: string | null) {
   try { if (tier) sessionStorage.setItem(PREVIEW, tier); else sessionStorage.removeItem(PREVIEW); } catch { /* this tab only */ }
   window.dispatchEvent(new Event('gamify-tier'));
 }
+// One read per setting (owner, 2026-11-30: "there is a universal lag ...
+// things are showing locked on my account on load"). Every component used to
+// ask the cloud for the same settings on every page (the plan alone a dozen
+// times). Reads are shared while in flight and kept for 60 seconds; a save
+// updates the kept value at once; signing in or out, or a plan change, clears it.
+const kept = new Map<string, { at: number; value: Promise<unknown> }>();
+const KEEP_MS = 60_000;
+export function forgetSettings(key?: string) { if (key) kept.delete(key); else kept.clear(); }
+function keptSetting<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = kept.get(key);
+  if (hit && Date.now() - hit.at < KEEP_MS) return hit.value as Promise<T>;
+  const value = load().catch((e) => { kept.delete(key); throw e; });
+  kept.set(key, { at: Date.now(), value });
+  return value;
+}
+if (supabase) supabase.auth.onAuthStateChange(() => forgetSettings());
+if (typeof window !== 'undefined') window.addEventListener('gamify-tier', () => { forgetSettings('tier'); forgetSettings('real-tier'); forgetSettings('trial-start'); });
+
 export const data: DataStore = {
   ...base,
+  setSetting: (async (key: string, value: unknown) => {
+    kept.set(`raw:${key}`, { at: Date.now(), value: Promise.resolve(value) });
+    try { return await base.setSetting(key, value); } catch (e) { kept.delete(key); throw e; }
+  }) as DataStore['setSetting'],
   // Share teams from the class list: the log names the student who answered
   // ("Owls: Maya"), so reports show each student, not only the team.
   logQuestion: (async (e: QuestionLogEntry) => {
@@ -71,9 +93,10 @@ export const data: DataStore = {
     // A plan preview from the owner dashboard shows that plan with no trial.
     if ((key === 'tier' || key === 'real-tier') && previewTier()) return previewTier();
     if (key === 'trial-start' && previewTier()) return undefined;
-    if (key === 'tier') return effectiveTier(await base.getSetting<Tier>('tier'), await base.getSetting<string>('trial-start'), Date.now(), gameSince());
-    if (key === 'real-tier') return base.getSetting('tier');
-    return base.getSetting(key);
+    const raw = <T,>(k: string) => keptSetting<T | undefined>(`raw:${k}`, () => base.getSetting<T>(k));
+    if (key === 'tier') { const [tier, start] = await Promise.all([raw<Tier>('tier'), raw<string>('trial-start')]); return effectiveTier(tier, start, Date.now(), gameSince()); }
+    if (key === 'real-tier') return raw('tier');
+    return raw(key);
   }) as DataStore['getSetting'],
 };
 

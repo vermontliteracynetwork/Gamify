@@ -16,13 +16,14 @@ export default function TeacherSurvey({ id, onClose }: { id: SurveyId; onClose: 
   const [sent, setSent] = useState(false);
   async function send() {
     if (going === null || recommend === null) return;
-    await saveSurvey({ id, at: new Date().toISOString(), going, recommend, better: better.trim() });
     setSent(true);
+    void saveSurvey({ id, at: new Date().toISOString(), going, recommend, better: better.trim() }).catch(() => {});
     window.setTimeout(onClose, 1400);
   }
-  async function later() { await snoozeSurvey(); onClose(); }
+  // Close at once; the three-day snooze saves in the background (owner, 2026-11-30: the buttons must always work).
+  function later() { onClose(); void snoozeSurvey().catch(() => {}); }
   return (
-    <Dialog size="md" title={t(`survey.title.${id}` as StringKey)} sub={t('survey.sub')} onClose={() => void later()} closeLabel={t('survey.later')}>
+    <Dialog size="md" title={t('survey.quick')} onClose={later} closeLabel={t('survey.later')}>
         {sent ? <p className="font-display text-2xl text-center py-6" role="status">{t('survey.thanks')}</p> : (
           <>
             <fieldset className="grid gap-2">
@@ -51,7 +52,7 @@ export default function TeacherSurvey({ id, onClose }: { id: SurveyId; onClose: 
             </label>
             <div className="flex flex-wrap gap-2">
               <Button variant="main" disabled={going === null || recommend === null} onClick={() => void send()}>{t('survey.send')}</Button>
-              <Button onClick={() => void later()}>{t('survey.later')}</Button>
+              <Button onClick={later}>{t('survey.later')}</Button>
             </div>
           </>
         )}

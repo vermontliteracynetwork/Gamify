@@ -122,8 +122,9 @@ export default function ReportsPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-24">
         <TeacherNav />
         <PageHeader title={t('reports.title')} actions={<UpgradeButton suggest="plus" label={t('reports.freeUpgrade')} className="min-h-11 px-4" />} />
-        <Panel>
-          {scores.length === 0 ? <p className="font-bold">{t('reports.freeNone')}</p> : (
+        {/* No games today: the preview line takes the card's place (owner, 2026-11-30). */}
+        <Panel className={scores.length === 0 ? '!bg-butter flex flex-wrap items-center gap-3' : ''}>
+          {scores.length === 0 ? <><Eye weight="bold" size={22} aria-hidden="true" /><p className="font-bold m-0 flex-1 min-w-48">{t('reports.previewTitle')}</p><UpgradeButton suggest="plus" className="min-h-10 px-4 text-sm" /></> : (
             <table className="w-full text-left border-collapse">
               <caption className="sr-only">{t('reports.freeTitle')}</caption>
               <thead><tr className="border-b-[2px] border-border"><th scope="col" className="p-2.5 font-bold">{t('rp.student')}</th><th scope="col" className="p-2.5 font-bold">{t('reports.freePct')}</th><th scope="col" className="p-2.5 font-bold">{t('reports.freeRaw')}</th></tr></thead>
@@ -131,7 +132,7 @@ export default function ReportsPage() {
             </table>
           )}
         </Panel>
-        <PlanPreview title={t('reports.previewTitle')}>
+        <PlanPreview title={t('reports.previewTitle')} banner={scores.length > 0}>
           <ClassOverview log={sample} students={EXAMPLE_STUDENTS} names={{ ...names, student: (id?: string) => EXAMPLE_STUDENTS.find((x) => x.id === id)?.name ?? '' }} sets={sets} classId={EXAMPLE_CLASS.id} example onSeeQuestion={() => {}} />
         </PlanPreview>
       </main>

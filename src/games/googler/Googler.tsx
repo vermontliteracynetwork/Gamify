@@ -28,7 +28,6 @@ import { usePowerUps } from '../../engine/usePowerUps';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { PowerUpTray, roleOf, useHeldPowerUps } from '../../engine/HeldPowerUps';
 import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
-import { PATTERNS } from '../../brand/PatternProposal';
 import { useStageColor } from '../../theme/stageColor';
 import ItemArt from '../../theme/ItemArt';
 import type { GameTheme, ThemeItem } from '../../theme/types';
@@ -62,7 +61,6 @@ import { chooseOptions, clearRows, COLS, createBoard, fullRows, newBlock, place,
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
 type EndBy = 'eyes' | 'time' | 'xp';
-const pattern = (id: string, calm: boolean) => PATTERNS.find((p) => p.id === id)!.make(calm);
 const CLEAR_WORDS = ['gg.clear1', 'gg.clear2', 'gg.clear3', 'gg.clear4'] as const;
 const SPARK_KINDS: DoodleKind[] = ['sparkle', 'star', 'dot', 'heart'];
 const SND = '/sounds/board/';
@@ -782,5 +780,30 @@ function Ground({ theme }: { theme: GameTheme }) {
   if (pieceImage(theme, 'background')) return <div className="absolute inset-0" style={pieceFill(theme, 'background', theme.colors.background)} aria-hidden="true" />;
   if (stage || theme.source !== 'house' || theme.name !== 'Classic') return null;
   const plain = settings.backgrounds === 'plain';
-  return <div className="absolute inset-0" style={plain ? { background: '#f6f0e4' } : { backgroundColor: '#f6f0e4', ...pattern('cutpaper-pastel', settings.calm) }} aria-hidden="true" />;
+  return <div className="absolute inset-0" style={plain ? { background: '#f6f0e4' } : { backgroundColor: '#f6f0e4', backgroundImage: `url("${EYE_GROUND}")`, backgroundSize: '720px 450px', backgroundPosition: 'center' }} aria-hidden="true" />;
 }
+
+// The Classic Googler ground (owner, 2026-11-30: option 1, "space the eyeballs
+// out more evenly"): googly-eye outlines in the brand brights, of every size,
+// looking every way, on cream. A jittered grid keeps them evenly spread; the
+// tile repeats seamlessly. Drawn once, as a data URI.
+const EYE_GROUND = (() => {
+  const W = 720, H = 450, COLS = 8, ROWS = 5, BRIGHT = ['#6a45f0', '#4ba3e8', '#22b04a', '#f055a5', '#ff9b28', '#1fb5a8', '#fabe37'];
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  let out = '';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const cw = W / COLS, ch = H / ROWS;
+    const rad = 9 + rnd() * 21;
+    const x = c * cw + cw / 2 + (rnd() - 0.5) * (cw - 2 * rad) * 0.7 + (r % 2 ? cw / 2 : 0);
+    const y = r * ch + ch / 2 + (rnd() - 0.5) * (ch - 2 * rad) * 0.7;
+    const col = BRIGHT[(r * 3 + c * 5 + Math.floor(rnd() * 3)) % BRIGHT.length];
+    const ang = rnd() * Math.PI * 2;
+    const w = Math.max(2.5, rad * 0.14);
+    for (const dx of [0, -W, W]) {
+      const X = x + dx, px = X + Math.cos(ang) * rad * 0.38, py = y + Math.sin(ang) * rad * 0.38;
+      out += `<circle cx='${X.toFixed(1)}' cy='${y.toFixed(1)}' r='${rad.toFixed(1)}' fill='none' stroke='${col}' stroke-width='${w.toFixed(1)}'/><circle cx='${px.toFixed(1)}' cy='${py.toFixed(1)}' r='${(rad * 0.42).toFixed(1)}' fill='${col}'/>`;
+    }
+  }
+  return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${out}</svg>`)}`;
+})();
