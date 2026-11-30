@@ -35,7 +35,6 @@ export const POSTS: Post[] = [
     lists: [
       { heading: 'Question Tracker', items: ['A garden where flowers sprout and bloom', 'A fish tank that fills with fish', 'Sharks circling in the ocean', 'A sky that fills with clouds', 'A road trip, with new sights passing by the car window', 'A birthday cake that gains candles', 'A bookshelf that fills with books', 'A cookie jar that fills with cookies', 'An apple tree that grows apples', 'A pizza that gets its toppings', 'A beehive with honeycomb filling in as a hexagon mosaic (bees flying all around at random)', 'A field where snowmen appear piece by piece (three-ball body, hat, arms, three coal buttons, scarf and face)', 'Fall leaves drifting down', 'Snowflakes falling', 'A jar that fills with stars', 'A pasture that fills with cows', 'A jar that fills with jellybeans', 'A pond that fills with ducks', 'Bugs appearing', 'A garden that fills with butterflies', 'A worm farm that fills with worms'] },
       { heading: 'Game Show', items: ['Space mission control', 'A jungle', 'Under the sea', 'A carnival', 'Dinosaurs'] },
-      { heading: 'Pinball', items: ['Outer space', 'A machine (robots and turning gears)', 'A music sound board'] },
       { heading: 'Board Game', items: ['An enchanted forest (fairies, mushrooms and toadstools)', 'Islands and beaches', 'Mountains (bears, hiking trails and trees)', 'A city skyline', 'A land of candy'] },
       { heading: 'Cast and Catch', items: ['Ice fishing on a frozen lake', 'Pirates', 'Fishing in outer space (aliens and satellites)'] },
       { heading: 'Match Three', items: ['Garden vegetables', 'Fruit', 'Gems and crystals', 'Candy', 'A beach (seashells)', 'Bugs', 'Weather', 'Vintage toys', 'Squishy dumplings'] },
@@ -142,13 +141,13 @@ export const POSTS: Post[] = [
     slug: 'co-op-game-day',
     title: 'Run a Co-op Game Day on One Big Screen',
     summary: 'Turn a co-op class into a friendly tournament: teams, one shared set and one big screen.',
-    cover: 'pinball',
+    cover: 'bowling',
     grades: 'K-12',
     minutes: 45,
     tags: ['homeschool'],
     body: [
       'A co-op class is a great place for a game day. Families bring children of many ages, and a shared screen turns review into a team event.',
-      'Pick one set that fits the group, or one per age group. Put a Share game like Game Show or Pinball on the projector or TV, split the children into teams, and let each team answer together. Older children can read questions aloud for younger teammates.',
+      'Pick one set that fits the group, or one per age group. Put a Share game like Game Show or Bowling on the projector or TV, split the children into teams, and let each team answer together. Older children can read questions aloud for younger teammates.',
       'Co-ops of five or more families can buy like a school, with savings for every family. Each teacher keeps their own students, sets and reports.',
     ],
     tryIt: [
@@ -244,7 +243,7 @@ export const POSTS: Post[] = [
     minutes: 20,
     body: [
       'Team games are fun until one team pulls ahead. Playing as one class against the computer fixes that: everyone is on the same side.',
-      'In Game Show or Pinball, set the class as one team and the computer as the other. The class picks a card or a shot, taps its answer, and the computer takes its turn on its own.',
+      'In Game Show or Bowling, set the class as one team and the computer as the other. The class picks a card or an aim, taps its answer, and the computer takes its turn on its own.',
       'Choose Easy, Medium or Hard for the computer. Start on Easy early in the year, and let the class vote to raise it once they win a few Fridays in a row.',
     ],
     tryIt: [
@@ -316,7 +315,7 @@ export const POSTS: Post[] = [
     slug: 'standards-first-review',
     title: 'Standards-First Review: Filter by Common Core Code',
     summary: 'Pick the standard you are teaching this week, filter the sets, and play in two taps.',
-    cover: 'pinball',
+    cover: 'bowling',
     grades: 'K-8',
     minutes: 10,
     body: [

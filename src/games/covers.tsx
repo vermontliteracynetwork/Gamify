@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { cloneElement, useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { backdropStyle } from '../theme/library';
 import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { houseFor } from '../theme/house';
@@ -46,8 +47,23 @@ const kitPattern = (id: string) => PATTERNS.find((x) => x.id === id)!.make(false
 // (owner, 2026-11-26: "fix the sizing of the cover images").
 const BOARD_BOX = 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[76%] max-w-[92%] aspect-[5/4]';
 
-export function GameCover({ gameId, className = '' }: { gameId: string; className?: string }) {
-  const base = `relative overflow-hidden ${className}`;
+// One cover format for every game (owner, 2026-11-30: "there should only
+// ever be one cover image format that then can be retextured into the new
+// custom themes"). A theme keeps the Classic cover's layout and board box and
+// swaps in its own backdrop, and its own pieces where the cover shows them
+// (Match Three tiles, Four in a Row discs).
+export function GameCover({ gameId, className = '', theme }: { gameId: string; className?: string; theme?: GameTheme }) {
+  const el = coverArt(gameId, `relative overflow-hidden ${className}`, theme) as ReactElement<{ style?: CSSProperties }>;
+  if (!theme) return el;
+  const own = el.props.style ?? {};
+  return cloneElement(el, { style: { containerType: own.containerType, ...backdropStyle(theme, false) } });
+}
+
+const tileArt = (theme?: GameTheme) => theme ? [0, 1, 2, 3, 4, 5].map((k) => theme.pieces[`tile-${k}`]?.image) : [];
+
+function coverArt(gameId: string, base: string, theme?: GameTheme) {
+  const tiles = tileArt(theme);
+  const discs = theme?.discs ?? [];
   switch (gameId) {
     case 'game-show':
       // The approved studio (batch 7, 2026-11-24): pink curtains, lavender
@@ -90,7 +106,7 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
               const lit = r === 1 && c >= 1 && c <= 3;
               return (
                 <span key={`${r}-${c}`} className="grid place-items-center" style={{ background: lit ? '#fff1b8' : (r + c) % 2 ? '#bfdff3' : '#ddd6ff' }}>
-                  <ClassicPiece kind={k} className="w-[78%] h-[78%]" />
+                  {tiles[k] ? <img src={tiles[k]} alt="" className="w-[78%] h-[78%] object-contain" draggable="false" /> : <ClassicPiece kind={k} className="w-[78%] h-[78%]" />}
                 </span>
               );
             }))}
@@ -139,6 +155,7 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
             <rect x="1" y="1" width="98" height="78" rx="7" fill="#4ba3e8" stroke="#1d1a33" strokeWidth="1.8" />
             {grid.map((row, r) => row.split('').map((ch, c) => {
               const cx = 13 + c * 14.8, cy = 10.5 + r * 11.8;
+              if ((ch === 'p' || ch === 'g') && discs.length) return <image key={`${r}-${c}`} href={discs[(ch === 'p' ? 0 : 1) % discs.length].image} x={cx - 5.2} y={cy - 5.2} width="10.4" height="10.4" />;
               if (ch === 'p') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4.8" fill="#6a45f0" stroke="#1d1a33" strokeWidth="1" /><circle cx={cx} cy={cy} r="1.4" fill="#fffaf0" /></g>;
               if (ch === 'g') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4.8" fill="#fabe37" stroke="#1d1a33" strokeWidth="1" /><path d={`M${cx} ${cy - 2.6} l0.8 1.8 1.9 .2 -1.4 1.3 .4 1.9 -1.7 -1 -1.7 1 .4 -1.9 -1.4 -1.3 1.9 -.2 Z`} fill="#1d1a33" /></g>;
               return <circle key={`${r}-${c}`} cx={cx} cy={cy} r="4.8" fill="#fffaf0" stroke="#1d1a33" strokeWidth="1" />;

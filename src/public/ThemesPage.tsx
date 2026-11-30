@@ -10,7 +10,7 @@ import { GAMES } from '../games/registry';
 import { t } from '../i18n';
 import { creditLine } from '../theme/credit';
 import type { StringKey } from '../i18n/en';
-import ThemePreview from '../theme/builder/ThemePreview';
+import { GameScene } from '../games/scenes';
 import { useFavoriteThemes, useMadeThemes } from '../theme/made';
 import { buttonClasses } from '../ui/kit';
 import PillSelect from '../ui/PillSelect';
@@ -83,7 +83,9 @@ export function ThemeGallery({ signedIn = false }: { signedIn?: boolean }) {
   const all = [...base, ...templateFill(GAMES.map((g) => g.id), Math.max(0, PAGE - base.length))];
   const [page, setPage] = useState(0);
   useEffect(() => { setPage(0); }, [game, onlyFavs, q, sort]);
+  // Only games on the site (owner, 2026-11-30: Pinball off public view entirely).
   const filtered = all
+    .filter((x) => GAMES.some((g) => g.id === x.gameId))
     .filter((x) => (!game || x.gameId === game) && (!onlyFavs || favorites.includes(x.theme.id)) && matches(x))
     // Plays, hearts and dates come with cloud accounts; until then the
     // samples keep their showcase order under every sort but Name.
@@ -125,7 +127,7 @@ export function ThemeGallery({ signedIn = false }: { signedIn?: boolean }) {
                     edge (Scrapbook A); the heart sits in its top-right corner,
                     in the spot the preview keeps free for it. */}
                 <div className="relative border-b-[3px] border-border [&>div:first-child]:rounded-none [&>div:first-child]:border-0">
-                  <ThemePreview bare theme={x.theme} gameName={gameName(x.gameId)} corner={<span className="w-11 h-11 shrink-0" aria-hidden="true" />} />
+                  <GameScene theme={x.theme} className="w-full" />
                   <button type="button" aria-pressed={fav} aria-label={t(fav ? 'themes.unfavorite' : 'themes.favorite', { name: x.name })} onClick={() => toggle(x.theme.id)}
                     className={`absolute top-3 right-3 w-11 h-11 rounded-full border-std border-border flex items-center justify-center hover-pop ${fav ? 'bg-blush' : 'bg-surface'}`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
                     <Heart weight={fav ? 'fill' : 'bold'} size={22} color={fav ? '#d6336c' : undefined} />
@@ -204,7 +206,7 @@ function ChallengeSpot() {
             <div className="rounded-[0.9rem] border-[3px] border-border bg-paper overflow-hidden p-2">
               <AnimatePresence mode="wait" initial={false}>
                 {x ? <motion.div key={`${x.id}-${at}`} initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-                  <ThemePreview bare theme={x.theme} gameName={GAMES.find((g) => g.id === x.gameId)?.name ?? ''} />
+                  <GameScene theme={x.theme} className="w-full rounded-[0.6rem]" />
                 </motion.div> : (
                   <motion.div key={`ask-${at}`} className="aspect-[16/10] grid place-items-center rounded-[0.6rem]" style={{ background: 'radial-gradient(circle at 50% 45%, #fff6cf, #ffd3e6 60%, #ddd6ff)' }}
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>

@@ -28,8 +28,7 @@ export const PATH: PathStop[] = [
     { id: 'font', label: 'Grow Year font license for the web', to: '/credits', source: { release: 'grow-year' } },
   ] },
   { id: 'cloud', title: 'Cloud', why: 'Accounts, trials and your private portal.', icon: Database, color: '#ddd6ff', tasks: [
-    { id: 'trial', label: 'Run 0017: the 7-day Plus trial', to: `${GH}0017_plus_trial.sql`, source: { waiting: 'supabase-0017' } },
-    { id: 'cleanup', label: 'Run 0018: nightly Free cleanup', to: `${GH}0018_free_history_cleanup.sql`, source: { waiting: 'free-cleanup' } },
+    { id: 'affiliates', label: 'Run 0020: affiliate dashboards', to: `${GH}0020_affiliate_dashboard.sql`, source: { waiting: 'supabase-0020' } },
     { id: 'others', label: 'Run 0013, 0014, 0015 and 0019', to: GH, source: { waiting: 'supabase-0013-0019' } },
     { id: 'two-step', label: 'Two-step sign-in for this portal', to: `${GH}0012_owner_two_step_and_replies.sql`, source: { waiting: 'owner-two-step' } },
     { id: 'owner-email', label: 'Your email in Vercel (portal is yours only)', to: 'https://vercel.com/dashboard', source: { waiting: 'owner-email' } },

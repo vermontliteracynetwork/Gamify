@@ -70,6 +70,7 @@ const BetaPage = lazyPage(() => import('./public/BetaPage'));
 const BetaApplyPage = lazyPage(() => import('./public/BetaApplyPage'));
 const AffiliatesPage = lazyPage(() => import('./public/AffiliatesPage'));
 const RefLink = lazyPage(() => import('./affiliate/RefLink'));
+const AffiliateDashboard = lazyPage(() => import('./affiliate/AffiliateDashboard'));
 const DeviceCheckPage = lazyPage(() => import('./public/DeviceCheckPage'));
 const PermissionSlip = lazyPage(() => import('./public/PermissionSlip'));
 const ConformanceReport = lazyPage(() => import('./public/ConformanceReport'));
@@ -215,6 +216,7 @@ function AnimatedRoutes() {
           <Route path="/teacher/games" element={<RequireTeacher><TeacherGamesPage /></RequireTeacher>} />
           <Route path="/teacher/sets" element={<RequireTeacher><QuestionSetsPage /></RequireTeacher>} />
           <Route path="/teacher/beta" element={<RequireTeacher><TeacherBetaPage /></RequireTeacher>} />
+          <Route path="/teacher/affiliate" element={<RequireTeacher><AffiliateDashboard /></RequireTeacher>} />
           <Route path="/teacher/sets/import" element={<RequireTeacher><ImportPage /></RequireTeacher>} />
           <Route path="/teacher/sets/:id" element={<RequireTeacher><SetEditorPage /></RequireTeacher>} />
           <Route path="/teacher/library/:id" element={<RequireTeacher><SetEditorPage library /></RequireTeacher>} />

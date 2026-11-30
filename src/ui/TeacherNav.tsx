@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChartBar, ChatTeardropText, Flag, Flask, GameController, House, PaintBrush, Plus, Question, Sticker, RocketLaunch, SignOut, Stack, UserCircle, UsersThree } from '@phosphor-icons/react';
+import { Handshake, ChartBar, ChatTeardropText, Flag, Flask, GameController, House, PaintBrush, Plus, Question, Sticker, RocketLaunch, SignOut, Stack, UserCircle, UsersThree } from '@phosphor-icons/react';
 import { setTeacher } from '../auth/session';
 import { useIsOwner } from '../owner/useIsOwner';
 import { openReport } from './NavBar';
@@ -10,8 +10,11 @@ import { t } from '../i18n';
 import GetStarted, { useStartSteps } from '../teacher/GetStarted';
 import BetaChecklist from '../teacher/BetaChecklist';
 import { useBetaSteps, useBetaTester } from '../beta/tester';
-import { useTier } from '../data/hooks';
+import { useAsync, useTier } from '../data/hooks';
+import { isAffiliate } from '../affiliate/stats';
 import { TIERS } from '../config';
+import { PATTERNS } from '../brand/PatternProposal';
+import { useSettings } from '../settings/SettingsContext';
 import TrialNotes, { TrialChip } from '../billing/TrialNotes';
 
 // The teacher menu, on every teacher page. The get started checklist lives on
@@ -45,11 +48,17 @@ export default function TeacherNav({ startOpen = false, rail: withRail = true }:
   // No Search: Gamify has no search across teacher pages yet. No Activities
   // item: there is no Activities list page yet, so Create an Activity stays.
   const owner = useIsOwner();
+  const calm = useSettings().settings.calm;
+  const quiet = PATTERNS.find((p) => p.id === 'quiet')!.make(calm);
+  // Affiliates (and the owner, to preview) see their dashboard (owner, 2026-11-30).
+  const { value: aff } = useAsync(isAffiliate);
   const round = 'w-11 h-11 shrink-0 rounded-full grid place-items-center border-std border-border bg-white hover:bg-surface-hover text-text no-underline';
   const rail = ({ isActive }: { isActive: boolean }) =>
     `rail-item min-h-11 px-3 rounded-input inline-flex items-center gap-3 font-bold no-underline text-text ${isActive ? 'bg-gamify shadow-[inset_0.25rem_0_0_var(--color-grape)]' : 'hover:bg-surface-2'}`;
   return (
     <>
+      {/* The portal ground: the Quiet doodle pattern (owner, 2026-11-30). */}
+      <div aria-hidden="true" className="no-print fixed inset-0 -z-10 pointer-events-none" style={quiet} />
       {withRail && <nav aria-label={t('teacherNav.label')} className="teacher-rail no-print hidden min-[1100px]:flex fixed left-0 top-0 bottom-0 z-40 w-[14.5rem] flex-col gap-1.5 px-4 py-4 overflow-y-auto bg-surface border-r-[2.5px] border-border">
         <Link to="/" aria-label={t('teacherNav.site')} title={t('teacherNav.site')} className="rail-logo self-start min-h-11 flex items-center mb-2 active:scale-95 motion-safe:transition-transform">
           <img src="/brand/gamify-wordmark.png" alt="Gamify" className="h-9 w-auto" draggable="false" />
@@ -63,6 +72,7 @@ export default function TeacherNav({ startOpen = false, rail: withRail = true }:
         <NavLink to="/teacher/themes" className={rail}><PaintBrush weight="bold" size={20} />{t('teacherNav.themes')}</NavLink>
         <NavLink to="/teacher/achievements" className={rail}><Sticker weight="bold" size={20} />{t('teacherNav.achievements')}</NavLink>
         {betaOn && <NavLink to="/teacher/beta" className={rail}><Flask weight="bold" size={20} />{t('teacherNav.beta')}</NavLink>}
+        {aff && <NavLink to="/teacher/affiliate" className={rail}><Handshake weight="bold" size={20} />{t('teacherNav.affiliate')}</NavLink>}
         <NavLink to="/teacher/account" className={rail}><UserCircle weight="bold" size={20} />{t('teacherNav.account')}</NavLink>
         <span className="flex-1" />
         {unfinished && (
@@ -93,6 +103,7 @@ export default function TeacherNav({ startOpen = false, rail: withRail = true }:
         <NavLink to="/teacher/themes" className={link}><PaintBrush weight="bold" size={16} />{t('teacherNav.themes')}</NavLink>
         <NavLink to="/teacher/achievements" className={link}><Sticker weight="bold" size={16} />{t('teacherNav.achievements')}</NavLink>
         {betaOn && <NavLink to="/teacher/beta" className={link}><Flask weight="bold" size={16} />{t('teacherNav.beta')}</NavLink>}
+        {aff && <NavLink to="/teacher/affiliate" className={link}><Handshake weight="bold" size={16} />{t('teacherNav.affiliate')}</NavLink>}
         <NavLink to="/teacher/account" className={link}><UserCircle weight="bold" size={16} />{t('teacherNav.account')}</NavLink>
         {unfinished && (
           <button type="button" aria-expanded={showing} onClick={() => setOpen(!showing)}

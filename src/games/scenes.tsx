@@ -4,7 +4,6 @@ import { CaretLeft, CaretRight, Pause, Play } from '@phosphor-icons/react';
 import { classicTheme } from '../theme/classic';
 import { houseFor } from '../theme/house';
 import { STARTER_THEMES } from '../theme/starters';
-import ThemePreview from '../theme/builder/ThemePreview';
 import GameShowPreview from '../theme/builder/previews/game-show';
 import type { GameTheme } from '../theme/types';
 import { useSettings } from '../settings/SettingsContext';
@@ -20,10 +19,10 @@ import { GameCover, ThemeCover } from './covers';
 //   Classic          -> the approved Classic cover art (GameCover), the main design;
 //   Game Show        -> the theme's own studio around the Classic cover's 3 x 2 board;
 //   discs or a room  -> the theme's own cover scene (ThemeCover: its pieces or pets);
-//   any other theme  -> the game's live preview from the Theme Builder
-//                       (ThemePreview, bare: the game screen with no name lettering),
-//                       which reads the theme's colors, backdrop and every piece,
-//                       with Classic art in whatever the theme left empty.
+//   a room           -> the theme's own room with its pets (ThemeCover);
+//   any other theme  -> the same Classic cover layout and board box, retextured
+//                       with the theme's backdrop and pieces (GameCover theme=,
+//                       owner 2026-11-30: one cover format for every theme).
 // A theme made in the Theme Builder (saved on this device until cloud
 // accounts) or added to Gamify's library joins the cycle on its own.
 
@@ -45,21 +44,19 @@ export function showcaseThemes(gameId: string, made: GameTheme[] = []): ShowLook
   return out.filter((l) => (seen.has(l.theme.id) ? false : (seen.add(l.theme.id), true)));
 }
 
-const isClassic = (th: GameTheme) => th.id === classicTheme(th.gameId).id;
+const isClassic = (th: GameTheme) => th.id === classicTheme(th.gameId).id || th.id === `classic:${th.gameId}`;
 
 // One game's picture wearing one theme, filling its box (4:3). Decorative:
 // the caller names it.
 export function GameScene({ theme, className = '' }: { theme: GameTheme; className?: string }) {
   const box = `relative overflow-hidden aspect-[4/3] ${className}`;
-  if (isClassic(theme)) return <div className={box}><GameCover gameId={theme.gameId} className="w-full h-full" /></div>;
+  if (isClassic(theme)) return <div className={box}><GameCover gameId={theme.gameId} className="!absolute inset-0 w-full h-full" /></div>;
   // Game Show keeps the Classic cover's board (3 x 2, no meter) in every theme's studio, so the board never jumps as the picture cycles.
   if (theme.gameId === 'game-show') return <div className={`${box} [&>*]:!border-0 [&>*]:!rounded-none [&>*]:absolute [&>*]:inset-0`} aria-hidden="true"><GameShowPreview theme={theme} cover /></div>;
-  if (theme.discs?.length || theme.itemImages?.length) return <div className={box}><ThemeCover theme={theme} className="w-full h-full" /></div>;
-  return (
-    <div className={`${box} [&>*]:!border-0 [&>*]:!rounded-none [&>*]:absolute [&>*]:inset-0`} aria-hidden="true">
-      <ThemePreview theme={theme} gameName="" bare />
-    </div>
-  );
+  // A room (the Question Tracker's pet room) is a scene, not a board: it keeps its own room picture.
+  if (theme.itemImages?.length) return <div className={box}><ThemeCover theme={theme} className="!absolute inset-0 w-full h-full" /></div>;
+  // Every other theme: the one cover format, retextured (owner, 2026-11-30).
+  return <div className={box}><GameCover gameId={theme.gameId} theme={theme} className="!absolute inset-0 w-full h-full" /></div>;
 }
 
 // Whether the pictures may turn on their own: never with the Motion setting

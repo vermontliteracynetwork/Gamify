@@ -219,16 +219,16 @@ h1.font-display { font-family: var(--font-display); font-weight: 400; }
    grow year font, i prefer capitiizlizing every letter rather than sentence case"). */
 h1:not(.font-body), .title-bubble { text-transform: uppercase; }
 .dev-dash h1 { text-transform: none; }
-/* Inside the teacher portal, titles wear the professional heading font,
-   Inclusive Sans bold, in normal case (owner, 2026-11-26: "inside the teacher
-   portal, use less of the grow year font and more of the professional style
-   inclusive sans"). Grow Year stays in the logo, the public site, game menus
-   and game stages. The portal is any page with the teacher menu. */
-body:has(.teacher-rail) main :is(h1, .title-bubble):not(.font-body) {
+/* Inside the teacher portal, page titles (h1) wear Grow Year in capitals
+   (owner, 2026-11-30: "change the title text of each page to grow year");
+   other title bubbles inside the portal keep the heading font, Inclusive Sans
+   bold, in normal case (owner, 2026-11-26). The portal is any page with the
+   teacher menu. */
+body:has(.teacher-rail) main .title-bubble:not(h1, .font-body) {
   font-family: var(--font-heading); font-weight: 700; text-transform: none; letter-spacing: -0.01em;
 }
-body:has(.teacher-rail) main :is(h1, .title-bubble) .logo-g { display: none; }
-body:has(.teacher-rail) main :is(h1, .title-bubble) .logo-g-text { display: inline; }
+body:has(.teacher-rail) main .title-bubble:not(h1) .logo-g { display: none; }
+body:has(.teacher-rail) main .title-bubble:not(h1) .logo-g-text { display: inline; }
 /* Question and answer text reads in the body font, even in a heading
    (teacher, 2026-10-24: "questions should be in standard font"). */
 h1.font-body, h2.font-body, h3.font-body { font-family: var(--font-body); font-synthesis: weight style; letter-spacing: normal; }
@@ -1053,8 +1053,9 @@ html, body, body * { overflow-wrap: normal; word-break: normal; hyphens: manual;
 /* Full-screen teacher tools with their own one bar (the Theme Builder editor,
    the class check-in) hide the site bar on every screen. */
 body:has(.solo-bar) .site-header { display: none; }
-/* Signed-in teacher pages stand on light purple (owner, 2026-11-26: "logged
-   in teacher background should be light purple"; was Cream). */
+/* Signed-in teacher pages stand on the Quiet doodle ground (owner,
+   2026-11-30: "turn the purple background to the Quiet doodle ground
+   pattern"), drawn by TeacherNav over this lavender base. */
 /* Only on teacher portal pages (the ones with the teacher menu), never on game menus. */
 body:has(.teacher-rail) .ambient-ground { background-color: var(--lavender) !important; background-image: none !important; }
 

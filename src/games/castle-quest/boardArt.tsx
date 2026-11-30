@@ -62,6 +62,9 @@ export function BoardArt({ L, ox, oy, n, kinds, theme, wobble, still, here, colo
               {!img && kind === 'lose' && <HourglassHigh weight="fill" size={icon} color={PK.lemon} />}
               {!img && kind === 'again' && <ArrowsClockwise weight="bold" size={icon} color={PK.pink} className={still ? '' : 'cq-spin-slow'} />}
             </div>
+            {/* Number the spots (owner, 2026-11-30): every square wears its number so a
+                student on a video call can say "I'm on 12" or "move me to 15". */}
+            {settings.callouts && i > 0 && i < n - 1 && <span aria-hidden="true" className="absolute -top-[12%] -left-[12%] grid place-items-center rounded-full font-bold leading-none tabular-nums" style={{ width: s * 0.42, height: s * 0.42, fontSize: s * 0.24, background: '#fffaf0', border: `2px solid ${INK}`, color: INK, fontFamily: 'var(--font-heading)' }}>{i}</span>}
           </div>
         );
       })}

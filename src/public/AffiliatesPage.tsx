@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChartLineUp, Link as LinkIcon, Megaphone, Wallet } from '@phosphor-icons/react';
 import { Check, Handshake } from '@phosphor-icons/react';
 import { data, newId } from '../data';
 import { t } from '../i18n';
@@ -7,6 +8,8 @@ import { Button, buttonClasses, fieldClasses } from '../ui/kit';
 import Title from '../ui/Title';
 import PublicFooter from './PublicFooter';
 import { AFFILIATE, commission } from '../affiliate/program';
+import { money } from '../affiliate/stats';
+import { Slider } from '../ui/fields';
 
 // Become a Gamify affiliate (owner, 2026-11-25): teachers, homeschool
 // parents and education creators with an audience earn a share of the
@@ -20,19 +23,22 @@ export default function AffiliatesPage() {
   return (
     <>
       <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 grid gap-10">
-        <section className="grid gap-4 justify-items-start text-left">
+        <section className="grid lg:grid-cols-[1.2fr_1fr] gap-8 items-center">
+        <div className="grid gap-4 justify-items-start text-left">
           <h1 className="title-bubble text-4xl sm:text-6xl min-w-0"><Title text={t('affPage.title')} /></h1>
           <p className="text-xl font-bold max-w-3xl">{t('affPage.sub', terms)}</p>
           <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
             {(['share', 'pro', 'offer'] as const).map((k) => <li key={k} className="bg-surface border-std border-border rounded-pill px-3 min-h-10 inline-flex items-center gap-1.5 font-bold text-sm"><Check weight="bold" size={16} aria-hidden="true" />{t(`affPage.chip.${k}` as StringKey, terms)}</li>)}
           </ul>
           <a href="#apply" className={buttonClasses('primary', 'justify-self-start hover-pop', 'lg')}>{t('affPage.apply')}</a>
+        </div>
+        <DashPeek />
         </section>
 
         <section aria-labelledby="aff-how" className="grid md:grid-cols-2 gap-5 items-start">
           <div className={card} style={{ boxShadow: 'var(--shadow-sticker)' }}>
             <h2 id="aff-how" className="font-display text-2xl"><Title text={t('affPage.howTitle')} /></h2>
-            <ol className="grid gap-2 pl-6 m-0 list-decimal font-semibold">{[1, 2, 3, 4].map((n) => <li key={n}>{t(`affPage.how.${n}` as StringKey, terms)}</li>)}</ol>
+            <ol className="grid gap-3 list-none p-0 m-0">{[1, 2, 3, 4].map((n) => { const I = STEP_ICONS[n - 1]; return <li key={n} className="grid grid-cols-[auto_1fr] gap-3 items-start font-semibold"><span className="w-11 h-11 rounded-full border-std border-border grid place-items-center" style={{ background: STEP_COLORS[n - 1] }}><I weight="bold" size={22} aria-hidden="true" /></span><span><b className="block">{t(`affPage.step.${n}` as StringKey)}</b>{t(`affPage.how.${n}` as StringKey, terms)}</span></li>; })}</ol>
           </div>
           <div className={card} style={{ boxShadow: 'var(--shadow-sticker)' }}>
             <h2 className="font-display text-2xl"><Title text={t('affPage.earnTitle')} /></h2>
@@ -42,6 +48,8 @@ export default function AffiliatesPage() {
             <p className="text-sm font-semibold text-muted m-0">{t('affPage.earnNote', terms)}</p>
           </div>
         </section>
+
+        <Calculator />
 
         <section aria-labelledby="aff-who" className="grid md:grid-cols-2 gap-5 items-start">
           <div className="grid gap-3">
@@ -72,10 +80,58 @@ export default function AffiliatesPage() {
           <p className="m-0 font-semibold">{t('affPage.friendText', terms)}</p>
         </section>
 
+        <section aria-labelledby="aff-faq" className="grid gap-3">
+          <h2 id="aff-faq" className="title-bubble text-4xl"><Title text={t('affPage.faqTitle')} /></h2>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <details key={n} className={`${card} !gap-1`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
+              <summary className="cursor-pointer font-heading font-bold text-lg">{t(`affPage.faq.${n}q` as StringKey)}</summary>
+              <p className="m-0 font-semibold">{t(`affPage.faq.${n}a` as StringKey, terms)}</p>
+            </details>
+          ))}
+        </section>
+
         <ApplyForm />
       </main>
       <PublicFooter />
     </>
+  );
+}
+
+const STEP_ICONS = [Megaphone, LinkIcon, ChartLineUp, Wallet];
+const STEP_COLORS = ['#fff1b8', '#bfdff3', '#ddd6ff', '#c8f0dc'];
+
+// A peek at the affiliate dashboard (labeled Example), so a creator sees what
+// they get before they apply (owner, 2026-11-30).
+function DashPeek() {
+  const tiles: [string, string, string][] = [[t('affDash.clicks'), '412', '#bfdff3'], [t('affDash.signups'), '18', '#ddd6ff'], [t('affDash.paid'), '9', '#c8f0dc']];
+  return (
+    <div className="relative justify-self-center w-full max-w-md rotate-[1.5deg]" aria-label={t('affPage.peekLabel')} role="img">
+      <div className="bg-surface border-bold border-border rounded-panel p-4 grid gap-3" style={{ boxShadow: 'var(--shadow-sticker-lg)' }}>
+        <span className="justify-self-start rounded-pill border-std border-border bg-butter px-3 min-h-8 inline-flex items-center text-xs font-bold">{t('affPage.peekTag')}</span>
+        <div className="rounded-panel border-bold border-border p-4 text-white grid gap-1" style={{ background: 'linear-gradient(135deg, #6a45f0 0%, #8f6bff 55%, #4ba3e8 100%)' }}>
+          <span className="font-bold text-sm">{t('affDash.balance')}</span>
+          <span className="font-score text-4xl leading-none">$186.40</span>
+          <span className="text-xs font-semibold">{t('affPage.peekPay')}</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">{tiles.map(([l, v, c]) => <div key={l} className="rounded-input border-std border-border p-2 grid gap-0.5" style={{ background: c }}><span className="text-[0.7rem] font-bold leading-tight">{l}</span><span className="font-score text-2xl leading-none">{v}</span></div>)}</div>
+        <svg viewBox="0 0 200 50" className="w-full h-14" aria-hidden="true"><path d="M0 40 C20 30 30 36 45 26 S70 12 90 22 S120 38 140 18 S175 8 200 14" fill="none" stroke="#6a45f0" strokeWidth="3" strokeLinecap="round" />{[30, 70, 110, 150, 185].map((x, i) => <rect key={x} x={x} y={44 - (i % 3) * 6 - 6} width="8" height={(i % 3) * 6 + 6} rx="2" fill="#f055a5" stroke="#1d1a33" strokeWidth="1" />)}</svg>
+      </div>
+    </div>
+  );
+}
+
+// What could I earn? A slider for new yearly subscribers a month.
+function Calculator() {
+  const [n, setN] = useState(3);
+  const per = commission('plus', 'year');
+  const year = per * n * 12;
+  return (
+    <section aria-labelledby="aff-calc" className={`${card} !p-6 !bg-butter`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
+      <h2 id="aff-calc" className="font-display text-2xl"><Title text={t('affPage.calcTitle')} /></h2>
+      <Slider label={t('affPage.calcLabel')} value={n} min={1} max={20} onChange={setN} />
+      <p className="m-0 text-lg font-bold">{t('affPage.calcResult', { n, year: money(year), per: money(per) })}</p>
+      <p className="m-0 text-sm font-semibold text-muted">{t('affPage.calcNote')}</p>
+    </section>
   );
 }
 

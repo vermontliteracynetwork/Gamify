@@ -64,7 +64,7 @@ export default function GameShowPreview({ theme, cover = false }: { theme: GameT
                 {Array.from({ length: 6 }, (_, i) => (
                   <span key={i} className="relative rounded-[0.9rem] overflow-hidden" style={{ border: '3px solid #1d1a33', boxShadow: COVER_WON[i] !== undefined ? 'none' : '0 4px 0 #1d1a33' }}>
                     {COVER_WON[i] !== undefined
-                      ? <span className="absolute inset-0 grid place-items-center" style={{ background: teamPastel(COVER_WON[i]), borderRadius: '0.9rem' }}><b className="font-display tabular-nums leading-none" style={{ fontSize: 40, color: '#1d1a33' }}>+30</b></span>
+                      ? <span className="absolute inset-0 grid place-items-center" style={{ background: teamPastel(COVER_WON[i]), borderRadius: '0.9rem' }}>{/* Board only: no scores on a cover (owner, 2026-11-30). */}</span>
                       : <ClosedFace fill={back} art={!backArt} dash={look.dash} w={coverW} />}
                   </span>
                 ))}
