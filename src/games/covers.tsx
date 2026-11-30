@@ -71,7 +71,7 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
               return (
                 <g key={i}>
                   <rect x={x} y={y} width="26" height="27" rx="3" fill={won || '#fff1b8'} stroke="#1d1a33" strokeWidth="1.2" />
-                  {won ? <text x={x + 13} y={y + 17.5} textAnchor="middle" fontSize="9" fontWeight="900" fill="#1d1a33">+30</text>
+                  {won ? null
                     : <path d={`M${x + 13} ${y + 6} Q${x + 14.2} ${y + 12.3} ${x + 19.5} ${y + 13.5} Q${x + 14.2} ${y + 14.7} ${x + 13} ${y + 21} Q${x + 11.8} ${y + 14.7} ${x + 6.5} ${y + 13.5} Q${x + 11.8} ${y + 12.3} ${x + 13} ${y + 6} Z`} fill="#fabe37" stroke="#1d1a33" strokeWidth="0.9" />}
                 </g>
               );
@@ -102,17 +102,15 @@ export function GameCover({ gameId, className = '' }: { gameId: string; classNam
       // Googler changes, 2026-11-26): eyes alone in their cells with no block
       // behind, the eye bar with XP on top, a Tee over its landing spot.
       // In Match Three's board box like every board game (owner, 2026-11-28:
-      // "the googler board should be the same format as match three"): the
-      // eye bar runs across the top of the board, the field fills the rest.
-      const stack = ['........', '.  1....', '33.15...', '3e55.666', '22.44e66', '01e10.66'];
-      const cw = 12.5, chh = 100 / 6;
+      // "the googler board should be the same format as match three"). The
+      // board only, like Match Three: no eye bar, no XP, no score (owner,
+      // 2026-11-30: "there should never be anything but the gameboard").
+      // Seven rows so the cells stay square in the 5:4 box.
+      const stack = ['........', '........', '.  1....', '33.15...', '3e55.666', '22.44e66', '01e10.66'];
+      const cw = 12.5, chh = 100 / 7;
       return (
         <div className={base} style={{ backgroundColor: '#f6f0e4', ...kitPattern('cutpaper-pastel') }} aria-hidden="true">
-          <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] bg-[#fffaf0] p-[2.5%] shadow-[0_0.25rem_0_#1d1a33] flex flex-col gap-[3%]`}>
-            <div className="h-[16%] shrink-0 rounded-full border-[0.15rem] border-[#1d1a33] bg-white flex items-center gap-[2.5%] px-[4%]">
-              {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className="h-[70%] aspect-square rounded-full grid place-items-center" style={{ border: `0.12rem ${i < 2 ? 'solid' : 'dashed'} ${i < 2 ? '#1d1a33' : 'rgba(29,26,51,0.4)'}`, background: i < 2 ? '#fff1b8' : 'transparent' }}>{i < 2 && <StillEye look={[0.6, -0.2]} className="w-[94%]" />}</span>)}
-              <span className="ml-auto font-display text-[clamp(0.7rem,2vw,1.4rem)] leading-none text-[#1d1a33]">70<span className="text-[0.55em] font-bold">XP</span></span>
-            </div>
+          <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] bg-[#fffaf0] p-[2.5%] shadow-[0_0.25rem_0_#1d1a33] flex flex-col`}>
             <div className="relative flex-1 min-h-0" style={{ backgroundImage: 'linear-gradient(#ddd6ff 1px, transparent 1px), linear-gradient(90deg, #ddd6ff 1px, transparent 1px)', backgroundSize: `${cw}% ${chh}%` }}>
               {stack.flatMap((row, r) => row.split('').map((ch, c) => {
                 if (ch === '.' || ch === ' ') return null;

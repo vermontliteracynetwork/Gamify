@@ -2,7 +2,7 @@ import DashEmpty from './DashEmpty';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ProductionLine from './ProductionLine';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckSquare, FileText, Siren, ListChecks, ChartLineUp, ChatCircleDots, CreditCard, Crown, CurrencyDollar, Eye, Factory, GameController, Handshake, Megaphone, MoonStars, Notebook, PaintBrush, SquaresFour, Robot, Star, Ticket, UsersThree } from '@phosphor-icons/react';
+import { CheckSquare, FileText, MapTrifold, Siren, ListChecks, ChartLineUp, ChatCircleDots, CreditCard, Crown, CurrencyDollar, Eye, Factory, GameController, Handshake, Megaphone, MoonStars, Notebook, PaintBrush, SquaresFour, Robot, Star, Ticket, UsersThree } from '@phosphor-icons/react';
 import { data } from '../data';
 import { useAsync } from '../data/hooks';
 import type { FeedbackReport } from '../data/types';
@@ -29,6 +29,7 @@ import { HOME } from './homeCopy';
 import OwnerGate from './OwnerGate';
 import { ChecklistsCard, DoFirstCard, DoFirstStrip, DoLinks, DraftsCard, UrgentPopup } from './FocusCards';
 import TeamCard from './TeamCard';
+import { PathCard, PathStrip } from './PathCard';
 import { GrowthChartCard } from './GrowthChart';
 import { supabase } from '../data/supabase';
 import { quoteDetails, quotePdf, type QuoteRequest } from '../lib/quotePdf';
@@ -64,9 +65,10 @@ export default function OwnerPage(_props: { view?: 'line' } = {}) {
   return inner;
 }
 
-type SectionId = 'focus' | 'checklists' | 'drafts' | 'overview' | 'ceo' | 'team' | 'release' | 'forecast' | 'stripe' | 'waiting' | 'feedback' | 'subs' | 'growth' | 'usage' | 'income' | 'books' | 'access' | 'preview' | 'gallery' | 'beta' | 'marketing' | 'astro' | 'affiliates';
+type SectionId = 'path' | 'focus' | 'checklists' | 'drafts' | 'overview' | 'ceo' | 'team' | 'release' | 'forecast' | 'stripe' | 'waiting' | 'feedback' | 'subs' | 'growth' | 'usage' | 'income' | 'books' | 'access' | 'preview' | 'gallery' | 'beta' | 'marketing' | 'astro' | 'affiliates';
 const SECTIONS: { id: SectionId; label: StringKey; icon: typeof Star; group: NavGroup }[] = [
   { id: 'overview', label: 'owner.dashboard', icon: SquaresFour, group: 'home' },
+  { id: 'path', label: 'owner.path', icon: MapTrifold, group: 'today' },
   { id: 'focus', label: 'owner.focus', icon: Siren, group: 'today' },
   { id: 'checklists', label: 'owner.checklists', icon: CheckSquare, group: 'today' },
   { id: 'waiting', label: 'owner.waiting', icon: ListChecks, group: 'today' },
@@ -107,10 +109,11 @@ function Desktop() {
   const owner = useOwnerStats();
   const current = SECTIONS.find((x) => x.id === section)!;
   const body: Record<SectionId, ReactNode> = {
+    path: <PathCard />,
     focus: <DoFirstCard go={(x) => go(x as SectionId)} />,
     checklists: <ChecklistsCard />,
     drafts: <DraftsCard />,
-    overview: <div className="grid gap-8"><DoFirstStrip go={(x) => go(x as SectionId)} /><AstroHomeCard onMore={() => go('astro')} /><HomeCards owner={owner} go={(x) => go(x as SectionId)} /></div>,
+    overview: <div className="grid gap-8"><PathStrip open={() => go('path')} /><DoFirstStrip go={(x) => go(x as SectionId)} /><AstroHomeCard onMore={() => go('astro')} /><HomeCards owner={owner} go={(x) => go(x as SectionId)} /></div>,
     ceo: <CeoCard />,
     team: <TeamCard />,
     release: <ProductionLine section="release" />,

@@ -6,6 +6,7 @@ based on my past requests." Read this before building anything, apply every
 line that fits, and add each new preference the same turn she says it.
 
 ## Games: look and feel
+- Board-game covers (Googler, Match Three, Four in a Row, Bubble Pop and the like) are the game board only: no score, XP, eye bar, numbers or HUD (owner, 2026-11-30: "there shuld never be anuthing but the gameboard for games like this").
 - The Golden Rule (.claude/skills/golden-rule) governs all game design.
 - Video-game quality, held to popular classroom games and mobile hits; never "it works, ship it".
 - Match her reference images and her exact words; use the assets she uploads first.
@@ -39,6 +40,8 @@ line that fits, and add each new preference the same turn she says it.
 - Everything moves slowly enough to follow: computer turns, menus, pop-ups and play (2026-11-01).
 
 ## Platform
+- The Gamify logo G shows only in Grow Year text (titles, scores); in Inclusive Sans and every other font it is a plain G (owner, 2026-11-30).
+- Developer portal: her tasks as one visual path with a single next step and a Go button to the screen where it is done (owner, 2026-11-30).
 - Brand look: periwinkle ground, off-white panels, black outlines, pale yellow accent, salmon, coral, navy, mint; Grow Year for titles, Inclusive Sans for everything else (no Loyola).
 - Students reach games only by a code or link; class students tap their name.
 - "Activity" is the word for game + set + who plays.

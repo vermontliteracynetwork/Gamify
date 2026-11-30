@@ -16,7 +16,7 @@ export const RELEASE: ReleaseStage[] = [
   ] },
   { id: 'cloud', title: 'Cloud setup', items: [
     { id: 'supabase', text: 'Supabase project', state: 'done' },
-    { id: 'migrations', text: 'Run Supabase migrations 0001 to 0012', state: 'you', note: 'Owner page lists each one' },
+    { id: 'migrations', text: 'Run Supabase migrations 0001 to 0019', state: 'you', note: 'My path lists each one' },
     { id: 'two-step', text: 'Two-step sign-in for the owner page', state: 'you' },
     { id: 'voice', text: 'Read-aloud voice key in Vercel', state: 'you' },
     { id: 'email', text: 'Quote emails (after the domain)', state: 'you' },

@@ -978,6 +978,7 @@ export const en = {
   'gallery.reason.unfinished': 'Some pieces looked unfinished.',
   'gallery.reason.other': 'Write to Gamify with the Tell Gamify button to ask why.',
   'owner.waiting': 'Waiting on you',
+  'owner.path': 'My path',
   'owner.focus': 'Do first',
   'owner.checklists': 'Checklists',
   'owner.drafts': 'Drafts',
