@@ -9,7 +9,7 @@ import type { QuestionSet } from '../data/types';
 import { blankQuestion, isPlayable } from '../engine/questions';
 import { t } from '../i18n';
 import { Button, buttonClasses, fieldClasses, IconButton, PageHeader, Panel, Tabs } from '../ui/kit';
-import { gradeLabel, matchesFilter, missingDetails, type SetFilter } from '../data/setDetails';
+import { matchesFilter, missingDetails, type SetFilter } from '../data/setDetails';
 import { cleanFolder, facetOptions, folderNames, FOLDERS_KEY, hasFolder, inFolder, matchesFacets, type Facets } from '../data/folders';
 import SetCover, { ART } from '../games/SetCover';
 import SetFilterBar from '../games/SetFilterBar';
@@ -282,7 +282,8 @@ function SetRow({ set: s, stats, confirming, onEdit, onMove, onUse, onHost, onDe
 }) {
   const name = s.name || t('sets.untitled');
   const notReady = s.questions.filter((q) => !isPlayable(q)).length;
-  const sub = [s.subject, s.grades && t('filter.gradesShort', { grades: gradeLabel(s.grades) })].filter(Boolean).join(' · ');
+  // No grade on a card (owner, 2026-11-30).
+  const sub = s.subject ?? '';
   const pic = s.cover ?? s.questions.find((q) => q.imageUrl)?.imageUrl;
   const art = ART[s.subject ?? 'Other'];
   return (
@@ -349,7 +350,7 @@ function Library({ atLimit, onCopied, onHost }: { atLimit: boolean; onCopied: (i
             <Link to={`/teacher/library/${s.id}`} aria-label={`${t('sets.preview')}: ${s.name}`} className="block border-b-2 border-border">{(() => { const pic = s.cover ?? s.questions.find((q) => q.imageUrl)?.imageUrl; return pic ? <img src={pic} alt="" className="block w-full max-h-52 object-cover" /> : <SetCover set={s} className={['aspect-[16/9]', 'aspect-[4/3]', 'aspect-[16/7]'][s.questions.length % 3]} />; })()}</Link>
             <div className="px-3 pt-2.5 pb-2 grid gap-1 text-center">
               <h3 className="font-heading text-base font-bold leading-snug"><Title text={s.name} /></h3>
-              <p className="text-xs font-semibold text-muted m-0">{s.subject} · {t('filter.gradesShort', { grades: gradeLabel(s.grades!) })}</p>
+              <p className="text-xs font-semibold text-muted m-0">{s.subject}</p>
             </div>
             <div className="px-3 pb-2 flex items-center gap-2 text-xs font-bold text-muted">
               <span className="inline-flex items-center gap-1"><Question weight="bold" size={14} aria-hidden="true" />{s.questions.length}<span className="sr-only">{t('sets.questions', { count: s.questions.length })}</span></span>

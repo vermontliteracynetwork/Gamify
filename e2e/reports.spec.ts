@@ -58,7 +58,7 @@ test('Get started shows on Teacher Home; other tabs keep its pill, except Accoun
   await expect(page.getByRole('button', { name: /^Get started \d\/4$/ })).toHaveCount(0);
 });
 
-test('classes list shows each class\'s week at a glance', async ({ page }) => {
+test('classes list: each card is the class name, its students and Open class, and opens the class', async ({ page }) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('gamify:seeded-week')) return;
     localStorage.setItem('gamify:seeded-week', '1');
@@ -69,7 +69,11 @@ test('classes list shows each class\'s week at a glance', async ({ page }) => {
     localStorage.setItem('gamify:log', JSON.stringify([e('1', 's1', 'right'), e('2', 's2', 'right'), e('3', 's2', 'skipped'), e('4', 's1', 'right')]));
   });
   await page.goto('/teacher/classes');
-  await expect(page.getByText('This week: 4 questions answered, 75% right, 2 students played. Most played: Game Show.')).toBeVisible();
+  const card = page.getByRole('link', { name: /Room 9/ });
+  await expect(card).toContainText('Open class');
+  await expect(page.getByText(/This week:/)).toHaveCount(0);
+  await card.click();
+  await expect(page).toHaveURL(/\/teacher\/classes\/w1/);
 });
 
 test('Free shows only today\'s score for each student; paid plans get the example report', async ({ page }) => {

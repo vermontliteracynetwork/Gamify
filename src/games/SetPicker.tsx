@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Check, CheckCircle } from '@phosphor-icons/react';
+import { ArrowUUpLeft, Check, CheckCircle } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { useSettings } from '../settings/SettingsContext';
 import { gradeLabel, matchesFilter, missingDetails, type SetFilter } from '../data/setDetails';
@@ -91,7 +91,7 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
       </div>
       {hidden > 0 && <p className="text-sm font-bold text-muted">{t('filter.needDetails', { count: hidden })}</p>}
       {shown.length === 0 && <p className="font-bold">{t('filter.none')}</p>}
-      <div ref={gallery} className="overflow-y-auto overscroll-contain -mx-4 px-4 pt-2 pb-4" style={{ maxHeight: high ?? '68vh' }}>
+      <div ref={gallery} className="overflow-y-auto overscroll-contain -mx-5 px-5 pt-4 pb-6" style={{ maxHeight: high ?? '68vh' }}>
         {/* Even rows of short cards, three across at most (Universal views 4,
             approved 2026-11-25). */}
         <div className="grid items-stretch" style={{ gridTemplateColumns: `repeat(${Math.min(cols, 3)}, minmax(0, 1fr))`, gap: COL_GAP }}>
@@ -102,7 +102,9 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
             const back = flipped.has(s.id);
             const q = s.questions.find(isPlayable);
             return (
-              <div key={s.id} className="[perspective:900px] grid">
+              <div key={s.id} className="[perspective:900px] grid group/flip">
+                {/* On hover the card leans as if about to turn over (owner, 2026-11-30). */}
+                <div className="grid motion-safe:transition-transform motion-safe:duration-300 [transform-origin:left_center] motion-safe:group-hover/flip:[transform:rotateY(-9deg)]">
                 <motion.button key={back ? 'back' : 'front'} type="button" role={max > 1 ? 'checkbox' : 'radio'} aria-checked={on}
                   initial={still ? false : { rotateY: back ? -90 : 90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.28, ease: 'easeOut' }}
                   aria-label={`${s.name || t('sets.untitled')}, ${s.subject ?? t('sets.otherSubject')}, ${t('filter.gradesShort', { grades: gradeLabel(s.grades!) })}, ${t('setup.count', { count: s.questions.filter(isPlayable).length })}`}
@@ -112,8 +114,8 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
                   // Picked: a Paper gap and an ink ring, and a Kelly check (Universal views 4).
                   style={{ boxShadow: on ? '0 0 0 4px var(--paper), 0 0 0 7px var(--ink), 0 6px 0 7px var(--ink)' : '0 4px 0 var(--ink)' }}>
                   {on && (
-                    <span className="absolute top-1.5 right-1.5 z-10 w-8 h-8 rounded-full bg-kelly border-[3px] border-border flex items-center justify-center font-display motion-safe:animate-[pop_0.3s_ease-out]">
-                      {max > 1 ? value.indexOf(s.id) + 1 : <Check weight="bold" size={16} />}
+                    <span className="absolute top-2 right-3 z-10 w-6 h-6 rounded-full bg-kelly border-std border-border flex items-center justify-center font-display text-xs motion-safe:animate-[pop_0.3s_ease-out]">
+                      {max > 1 ? value.indexOf(s.id) + 1 : <Check weight="bold" size={13} />}
                     </span>
                   )}
                   {!back ? (
@@ -124,18 +126,16 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
                           <I weight="fill" size={13} color={art.ink} aria-hidden="true" />
                         </span>
                         {s.subject ?? t('sets.otherSubject')}
-                        {/* When it was made, at the band's right (Universal views 4). */}
-                        {s.createdAt && <span className="ml-auto text-xs font-bold whitespace-nowrap">{t('sets.madeOn', { date: new Date(s.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) })}</span>}
                       </span>
                       <span className="px-3.5 pt-2.5 pb-3.5 grid gap-2 min-w-0">
                         {/* A cover keeps the shape it was uploaded in. */}
                         {s.cover && <img src={s.cover} alt="" className="w-full h-auto rounded-input border-std border-border" />}
-                        <span className="font-bold text-lg leading-snug min-w-0">{s.name || t('sets.untitled')}</span>
-                        {/* The first question, so the teacher knows the set at a glance. */}
-                        {q && <span className="text-sm font-semibold leading-snug px-3 py-1.5 rounded-input bg-[#f6f0e4] truncate">{q.prompt}</span>}
-                        <span className="flex flex-wrap gap-1.5 text-xs font-bold leading-none">
-                          <span className="rounded-pill border-std border-border px-2.5 py-1">{t('filter.gradesShort', { grades: gradeLabel(s.grades!) })}</span>
+                        {/* The front: subject, title and count only (owner, 2026-11-30: no grade,
+                            no date made, no example; the example is on the back). */}
+                        <span className="font-bold text-lg leading-snug min-w-0">{(s.name || t('sets.untitled')).replace(/^Example:\s*/i, '')}</span>
+                        <span className="flex items-end gap-1.5 text-xs font-bold leading-none">
                           <span className="rounded-pill border-std border-border px-2.5 py-1">{t('setup.count', { count: s.questions.filter(isPlayable).length })}</span>
+                          <span className="ml-auto w-8 h-8 rounded-full border-std border-border grid place-items-center bg-white motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/flip:-rotate-45" aria-hidden="true"><ArrowUUpLeft weight="bold" size={16} /></span>
                         </span>
                       </span>
                     </>
@@ -160,6 +160,7 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
                     </>
                   )}
                 </motion.button>
+                </div>
               </div>
             );
           })}

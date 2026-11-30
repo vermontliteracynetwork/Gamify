@@ -30,9 +30,11 @@ export function useGameTheme(gameId: string) {
   const { teacher } = useSignedIn();
   const listed = offered.length > 1 ? offered : all;
   const themes = teacher ? listed : listed.filter(playable);
-  const [id, setId] = useState(themes[0].id);
-  // Every game opens in Classic (teacher, 2026-11-08); a pick lasts for this visit.
-  useEffect(() => { setId(themes[0].id); }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Every game opens in Classic (teacher, 2026-11-08), or in the theme the
+  // teacher picked for the activity (?theme=, owner 2026-11-30); a pick lasts for this visit.
+  const asked = () => { try { const q = new URLSearchParams(window.location.search).get('theme'); return themes.find((th) => th.id === q)?.id; } catch { return undefined; } };
+  const [id, setId] = useState(() => asked() ?? themes[0].id);
+  useEffect(() => { setId(asked() ?? themes[0].id); }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
   const chosen = themes.find((th) => th.id === id && playable(th)) ?? themes[0];
   const { settings } = useSettings();
   const theme = settings.calm ? calmVersion(chosen) : chosen;

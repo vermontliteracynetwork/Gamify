@@ -19,8 +19,10 @@ test('Teacher Games tab: every game, each starts an activity with it picked', as
   await page.screenshot({ path: `test-results/teacher-games-${info.project.name}.png` });
   await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Bubble Pop' }) }).getByRole('link', { name: 'Start an activity' }).click();
   await expect(page).toHaveURL(/\/teacher\/activity\?game=bubble-pop/);
-  // The game is already picked, so it opens on the questions (owner, 2026-11-28).
-  await expect(page.getByRole('searchbox', { name: 'Search titles and tags' })).toBeVisible();
+  // The game is fixed: the steps skip Game and start with When (owner, 2026-11-30).
+  await expect(page.getByRole('heading', { level: 1, name: /Play Bubble Pop/i })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Right now/ })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: /^\d?Game/ })).toHaveCount(0);
 });
 
 test('Themes page: a Public themes tab shows the shared gallery', async ({ page }, info) => {
@@ -83,7 +85,10 @@ test('Account: Your plan starts from value and upgrades in one tap', async ({ pa
 // Live mode comes with Plus, not Free (owner, 2026-11-26).
 test('Free plan: Live mode (a class lobby) is locked', async ({ page }, info) => {
   await page.goto('/teacher/activity');
+  await page.getByRole('radio', { name: /Right now/ }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('radio', { name: /Question Tracker/ }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
   await page.getByRole('radio', { name: /^Animals and habitats/ }).click();

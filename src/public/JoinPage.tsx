@@ -99,8 +99,9 @@ export default function JoinPage() {
     playCloudCode(game.cloud ? game.code : '');
     if (game.design) { navigate(STUDENT_THEME_BUILDER ? '/arcade/design' : '/join'); return; }
     if (game.live) { setLive({ code: game.code, pid: studentId, name: who }); navigate(`/live/${game.code}`); return; }
-    if (game.versus) { navigate(`/games/${game.gameId}?set=${game.setId}&versus=${game.code}`); return; }
-    navigate(`/games/${game.gameId}?set=${game.setId}`);
+    const look = game.themeId ? `&theme=${game.themeId}` : '';
+    if (game.versus) { navigate(`/games/${game.gameId}?set=${game.setId}&versus=${game.code}${look}`); return; }
+    navigate(`/games/${game.gameId}?set=${game.setId}${look}`);
   }
 
   if (game && rosters.length > 0 && !guest) {

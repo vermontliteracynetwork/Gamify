@@ -6,6 +6,7 @@
 // and every task opens the screen where it is done. The Chief of Staff keeps
 // this current with waiting.ts and release.ts.
 import type { Icon } from '@phosphor-icons/react';
+import { repoFile, repoFolder } from './repo';
 import { Buildings, Scales, Database, CreditCard, UsersThree, CheckSquare, RocketLaunch } from '@phosphor-icons/react';
 
 // Where a task's tick lives: a Waiting on you item, a release line item, or a
@@ -14,7 +15,7 @@ export type PathSource = { waiting: string } | { release: string } | { list: str
 export interface PathTask { id: string; label: string; to: string; source: PathSource }
 export interface PathStop { id: string; title: string; why: string; icon: Icon; color: string; tasks: PathTask[] }
 
-const GH = 'https://github.com/vermontliteracynetwork/Gamify/blob/main/supabase/migrations/';
+const GH = (file: string) => repoFile(`supabase/migrations/${file}`);
 
 export const PATH: PathStop[] = [
   { id: 'business', title: 'Business', why: 'The company that sells Gamify, its name and its cover.', icon: Buildings, color: '#bfdff3', tasks: [
@@ -28,9 +29,9 @@ export const PATH: PathStop[] = [
     { id: 'font', label: 'Grow Year font license for the web', to: '/credits', source: { release: 'grow-year' } },
   ] },
   { id: 'cloud', title: 'Cloud', why: 'Accounts, trials and your private portal.', icon: Database, color: '#ddd6ff', tasks: [
-    { id: 'affiliates', label: 'Run 0020: affiliate dashboards', to: `${GH}0020_affiliate_dashboard.sql`, source: { waiting: 'supabase-0020' } },
-    { id: 'others', label: 'Run 0013, 0014, 0015 and 0019', to: GH, source: { waiting: 'supabase-0013-0019' } },
-    { id: 'two-step', label: 'Two-step sign-in for this portal', to: `${GH}0012_owner_two_step_and_replies.sql`, source: { waiting: 'owner-two-step' } },
+    { id: 'affiliates', label: 'Run 0020: affiliate dashboards', to: GH('0020_affiliate_dashboard.sql'), source: { waiting: 'supabase-0020' } },
+    { id: 'others', label: 'Run 0013, 0014, 0015 and 0019', to: repoFolder('supabase/migrations'), source: { waiting: 'supabase-0013-0019' } },
+    { id: 'two-step', label: 'Two-step sign-in for this portal', to: GH('0012_owner_two_step_and_replies.sql'), source: { waiting: 'owner-two-step' } },
     { id: 'owner-email', label: 'Your email in Vercel (portal is yours only)', to: 'https://vercel.com/dashboard', source: { waiting: 'owner-email' } },
   ] },
   { id: 'payments', title: 'Payments', why: 'The day this is done, teachers can pay.', icon: CreditCard, color: '#c8f0dc', tasks: [

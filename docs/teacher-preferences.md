@@ -40,6 +40,10 @@ line that fits, and add each new preference the same turn she says it.
 - Everything moves slowly enough to follow: computer turns, menus, pop-ups and play (2026-11-01).
 
 ## Platform
+- Teacher Home is a calm dashboard of cards: one Start button, the get-started steps until done, four numbers, a week chart, what to reteach, and icon tiles to every place (owner, 2026-11-30).
+- Class cards show only the class name, the student count and Open class; the whole card opens the class (owner, 2026-11-30).
+- Question set cards: no grade, no date made, no example on the front; a left turn arrow bottom right and a slight lean on hover that hints the flip; the check sits centered in the band, the same size as the subject icon; borders never cut off (owner, 2026-11-30).
+- Create an Activity: When (now or homework) first, then Game, Theme, Questions, Who, How, Start; from a game card the game is fixed; never show a choice that needs a class without one, or one the game cannot do; Start is a left-aligned list of every setting with icons and tips under a closed caret (owner, 2026-11-30; docs/create-activity.md).
 - Ways to Play wording (owner, 2026-11-30): Live = the whole group, each on a device, and it needs one screen everyone can see (TV, interactive whiteboard, or a computer or iPad turned to the class). Share = one screen or device, many students: whiteboards, one computer, small group centers, the teacher table, intervention groups, and video calls (students take control or call out moves). Solo = homework, individual learning, quiet work, one-on-one services, and WIN / intervention blocks with each student's own set on paid plans. Educators include tutors, interventionists, SLPs and special educators, not only classroom teachers.
 - Every Share game needs a "Number the spots" option so a remote student can call out a move (owner, 2026-11-30; Bowling zones and Game Show cards done; every new Share game must have it).
 - The Gamify logo G shows only in Grow Year text (titles, scores); in Inclusive Sans and every other font it is a plain G (owner, 2026-11-30).

@@ -240,7 +240,7 @@ test.describe('features page', () => {
     await expect(page.getByRole('button', { name: 'Bigger text' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'A 1/4' }).click();
     await expect(page.getByText('You got it!', { exact: false })).toBeVisible();
-    await expect(page.getByText('lock screens with one tap', { exact: false }).first()).toBeAttached();
+    await expect(page.getByText('lock screens in one tap', { exact: false }).first()).toBeAttached();
   });
   test('a theme made in the Theme Builder joins the game picture cycle', async ({ page }) => {
     await page.goto('/features');

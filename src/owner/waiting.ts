@@ -1,3 +1,4 @@
+import { repoFile } from './repo';
 // Things only the owner can do (money, accounts, legal, going live), shown
 // first on the owner desktop every time it opens (teacher, 2026-10-25: "keep
 // them in a log and present them to me the next time I log in"). Claudia
@@ -187,7 +188,7 @@ export const WAITING: WaitingItem[] = [
 // link"). Files named in the steps become GitHub links on main; services
 // named in them link to their dashboards; portal views link inside the app.
 export interface DoLink { label: string; href: string; external: boolean }
-const REPO = 'https://github.com/vermontliteracynetwork/Gamify/blob/main/';
+
 const SERVICES: [RegExp, string, string][] = [
   [/supabase/i, 'Open Supabase', 'https://supabase.com/dashboard'],
   [/vercel/i, 'Open Vercel', 'https://vercel.com/dashboard'],
@@ -210,8 +211,8 @@ export function doLinks(w: Pick<WaitingItem, 'how' | 'why' | 'title'>): DoLink[]
   const out: DoLink[] = [];
   const seen = new Set<string>();
   const add = (l: DoLink) => { if (!seen.has(l.href)) { seen.add(l.href); out.push(l); } };
-  for (const m of w.how.match(/\b(?:supabase|docs|src)\/[\w./-]+\.(?:sql|md|ts|tsx)\b/g) ?? []) add({ label: m.endsWith('.sql') ? `SQL on GitHub: ${m.split('/').pop()}` : `${m.split('/').pop()} on GitHub`, href: REPO + m, external: true });
+  for (const m of w.how.match(/\b(?:supabase|docs|src)\/[\w./-]+\.(?:sql|md|ts|tsx)\b/g) ?? []) add({ label: m.endsWith('.sql') ? `SQL on GitHub: ${m.split('/').pop()}` : `${m.split('/').pop()} on GitHub`, href: repoFile(m), external: true });
   for (const [re, label, href] of SERVICES) if (re.test(w.how)) add({ label, href, external: true });
   for (const [re, label, href] of VIEWS) if (re.test(text)) add({ label, href, external: href.startsWith('http') });
-  return out.slice(0, 4);
+  return out.slice(0, 6);
 }

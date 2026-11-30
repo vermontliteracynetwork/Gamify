@@ -28,7 +28,7 @@ export default function LiveLobby() {
   useEffect(() => {
     if (!playing || !me) return;
     const r = routeFor(state, me.pid);
-    navigate(`/games/${r.gameId}?set=${r.setId}${r.pair ? `&pair=${r.pair.code}&seat=${r.pair.seat}` : ''}`, { replace: true });
+    navigate(`/games/${r.gameId}?set=${r.setId}${r.pair ? `&pair=${r.pair.code}&seat=${r.pair.seat}` : ''}${state.themeId && r.gameId === state.gameId ? `&theme=${state.themeId}` : ''}`, { replace: true });
   }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
   // Question Tracker waits in its own night sky (approved mockup, batch 7):
   // her stars around the waiting card, the game's star in the card.

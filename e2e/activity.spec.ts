@@ -8,9 +8,13 @@ test('Create an activity: pick the game, how they play and the set, then get a c
   await page.goto('/teacher/sets');
   await page.getByRole('button', { name: 'Create an Activity' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /Create an Activity/i })).toBeVisible();
-  // Game first, then questions, who and how (owner, 2026-11-28).
+  // When first, then the game, theme, questions, who and how (owner, 2026-11-30).
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await page.getByRole('radio', { name: /Right now/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('radio', { name: /Question Tracker/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('radio', { name: /Classic/ }).first()).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
   await page.getByRole('radio', { name: /^Animals and habitats/ }).click();
@@ -20,6 +24,10 @@ test('Create an activity: pick the game, how they play and the set, then get a c
   await page.getByRole('radio', { name: /A code to play on their own/ }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Ready to start')).toBeVisible();
+  // A class-only way never shows without a class (owner, 2026-11-30).
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('radio', { name: /A game for each student/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Make the code' }).click();
   await expect(page.getByLabel(/^Game code [A-Z]{5}/)).toBeVisible();
   await page.screenshot({ path: `test-results/activity-${info.project.name}.png`, fullPage: true });
@@ -41,19 +49,24 @@ test('Pro choice board: the class code opens a board of the chosen games', async
   await page.getByLabel('Add students (type or paste names, one per line)').fill('Ava');
   await page.getByRole('button', { name: 'Add 1 student' }).click();
   await page.goto('/teacher/activity');
-  // Pick a game first; the choice board starts with it and adds more.
-  await page.getByRole('radio', { name: /Question Tracker/ }).click();
+  await page.getByRole('radio', { name: /Right now/ }).click();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
-  await page.getByRole('radio', { name: /^Animals and habitats/ }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('radio', { name: /Room 9/ }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
+  // The choice board is picked on the game step: several games at once.
   await page.getByRole('radio', { name: /Choice board/ }).click();
+  await page.getByRole('checkbox', { name: /Question Tracker/ }).click();
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
   await page.getByRole('checkbox', { name: /Match Three/ }).click();
   // Two-player games join the board, played against the computer.
   await page.getByRole('checkbox', { name: /Four in a Row/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
+  await page.getByRole('radio', { name: /^Animals and habitats/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  // A choice board needs the class list: no "Anyone with the code".
+  await expect(page.getByRole('radio', { name: /Anyone with the code/ })).toHaveCount(0);
+  await page.getByRole('radio', { name: /Room 9/ }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Make the choice board code' }).click();
   const code = ((await page.getByLabel(/^Game code [A-Z]{5}/).getAttribute('aria-label')) ?? '').slice(-5);

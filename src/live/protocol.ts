@@ -14,6 +14,8 @@ export interface LivePlayer { pid: string; name: string; status: PlayerStatus; a
 export type LivePhase = 'lobby' | 'play' | 'paused' | 'ended';
 export interface LiveState {
   code: string; gameId: string; setId: string; phase: LivePhase;
+  // The look the teacher picked (owner, 2026-11-30).
+  themeId?: string;
   players: LivePlayer[]; locks: Record<string, string>; roomLocked: boolean; at: number;
   // A new round (Play again) starts every student's count from zero.
   round: number;

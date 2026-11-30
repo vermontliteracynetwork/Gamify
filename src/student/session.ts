@@ -16,7 +16,7 @@ import type { PoolSet } from '../engine/picker';
 // (2026-10-31): the game ends at that time or that score, whichever first.
 // `plan`: a homework link made during the teacher's Plus trial carries Plus
 // until its due date (owner, 2026-11-26).
-export interface ArcadeSession { classroomId: string; studentId: string; name: string; gameId?: string; board?: { gameIds: string[]; setId: string }; endAt?: number; goal?: number; plan?: Tier }
+export interface ArcadeSession { classroomId: string; studentId: string; name: string; gameId?: string; board?: { gameIds: string[]; setId: string; themes?: Record<string, string> }; endAt?: number; goal?: number; plan?: Tier }
 const KEY = 'gamify:arcade-session';
 const EVENT = 'gamify-arcade-session';
 

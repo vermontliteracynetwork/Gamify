@@ -11,18 +11,19 @@ import type { Tier } from '../config';
 // Saved on this device until cloud accounts (Stage 5) share them.
 // `due` (YYYY-MM-DD) makes it homework: the code works through that day.
 // `plan`: homework made during the Plus trial keeps Plus until its due date.
-export interface GameCode { code: string; gameId: string; setId: string; createdAt: string; live?: boolean; versus?: boolean; mirror?: boolean; design?: boolean; rosterClass?: string; cloud?: boolean; due?: string; lobby?: ClassLobby; minutes?: number; endAt?: number; goal?: number; plan?: Tier }
+export interface GameCode { code: string; gameId: string; setId: string; createdAt: string; live?: boolean; versus?: boolean; mirror?: boolean; design?: boolean; rosterClass?: string; cloud?: boolean; due?: string; themeId?: string; lobby?: ClassLobby; minutes?: number; endAt?: number; goal?: number; plan?: Tier }
 // The teacher's clock (2026-10-31): `minutes` each student plays, or
 // `endAt` (ms) when every game ends together; `goal` ends a game at a score.
 // `due`: a choice board sent as homework (owner, 2026-11-27) lasts until its due date.
-export interface PlayLimits { minutes?: number; endAt?: number; goal?: number; due?: string }
+// themeId: the look the teacher picked in Create an Activity (owner, 2026-11-30).
+export interface PlayLimits { minutes?: number; endAt?: number; goal?: number; due?: string; themeId?: string }
 
 // Pro class lobby (teacher, 2026-10-31): one fresh code for a class; each
 // student (or group) gets their own game and set, or picks from a choice
 // board. `plan` maps a student id to what they play; anyone not in it gets
 // `all` (the whole-class pick).
 export interface LobbyPick { gameId: string; setId: string }
-export interface ClassLobby { classId: string; all?: LobbyPick; plan: Record<string, LobbyPick>; board?: { gameIds: string[]; setId: string } }
+export interface ClassLobby { classId: string; all?: LobbyPick; plan: Record<string, LobbyPick>; board?: { gameIds: string[]; setId: string; themes?: Record<string, string> } }
 const KEY = 'game-codes';
 // Game codes stop working after two weeks (development plan Stage 5:
 // codes expire), so an old code on a board can't be reused by strangers.
@@ -50,7 +51,7 @@ export async function makeGameCode(gameId: string, setId: string, kind: 'play' |
   const all = await withTimeout(listGameCodes()).catch((e) => { console.warn('game codes not loaded', e); return [] as GameCode[]; });
   const live = kind === 'live', versus = kind === 'versus', mirror = kind === 'mirror', design = kind === 'design';
   // A two-device game gets a fresh code every time; others reuse theirs.
-  const same = versus || mirror || limits.minutes || limits.endAt || limits.goal ? undefined : all.find((c) => c.gameId === gameId && c.setId === setId && !!c.live === live && !c.versus && !!c.design === design && c.due === due);
+  const same = versus || mirror || limits.minutes || limits.endAt || limits.goal ? undefined : all.find((c) => c.gameId === gameId && c.setId === setId && !!c.live === live && !c.versus && !!c.design === design && c.due === due && c.themeId === limits.themeId);
   if (same) return same;
   // A class list or cloud hiccup never stops a game from opening (teacher, 2026-11-06).
   const classCodes = (await withTimeout(data.listClassrooms()).catch(() => [])).map((c) => c.joinCode ?? '');

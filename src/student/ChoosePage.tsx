@@ -14,7 +14,7 @@ export default function ChoosePage() {
   const session = useSession();
   const reduce = useReducedMotion();
   if (!session?.board) return <Navigate to="/join" replace />;
-  const { gameIds, setId } = session.board;
+  const { gameIds, setId, themes = {} } = session.board;
   const games = GAMES.filter((g) => gameIds.includes(g.id));
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 min-h-[calc(100dvh-4rem)] grid gap-8 content-center">
@@ -23,7 +23,7 @@ export default function ChoosePage() {
         {games.map((g, i) => (
           <motion.li key={g.id} className={games.length <= 2 ? 'w-[min(100%,24rem)]' : 'w-[min(100%,18rem)]'} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : i * 0.07 }}
             whileHover={reduce ? undefined : { y: -6 }} whileTap={{ scale: 0.97 }}>
-            <Link to={`/games/${g.id}?set=${setId}`} className="block rounded-panel border-bold border-border bg-surface overflow-hidden no-underline text-text" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+            <Link to={`/games/${g.id}?set=${setId}${themes[g.id] ? `&theme=${themes[g.id]}` : ''}`} className="block rounded-panel border-bold border-border bg-surface overflow-hidden no-underline text-text" style={{ boxShadow: 'var(--shadow-sticker)' }}>
               <GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border" />
               <span className="block p-3 font-display text-2xl text-center uppercase"><Title text={g.name} /></span>
             </Link>
