@@ -35,7 +35,7 @@ test('the week 1 teacher survey appears in the menu, and its answers reach the o
   });
   await page.goto('/teacher/reports');
   await page.getByRole('button', { name: 'Quick survey' }).click();
-  await expect(page.getByRole('heading', { name: /One week in/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Quick survey/i })).toBeVisible();
   await page.getByRole('radio', { name: 'Really well' }).click();
   await page.getByRole('radio', { name: '9', exact: true }).click();
   await page.getByLabel('What would make Gamify better for you? (optional)').fill('More science sets');

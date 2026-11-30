@@ -79,7 +79,8 @@ test('classes list: each card is the class name, its students and Open class, an
 test('Free shows only today\'s score for each student; paid plans get the example report', async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'free' })); });
   await page.goto('/teacher/reports');
-  await expect(page.getByText('No games played today yet.', { exact: false })).toBeVisible();
+  // No games today: the Plus preview line takes the empty card's place (owner, 2026-11-30).
+  await expect(page.getByText(/Preview: full reports for every class/).first()).toBeVisible();
 });
 
 test('the example report shows 20 students on paid plans, even with no class data', async ({ page }, info) => {
