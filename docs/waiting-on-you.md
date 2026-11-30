@@ -58,6 +58,6 @@ Things only Kayden can do (money, accounts, legal, going live). The same list sh
 - **Beta photo release form (2026-11-27, legal).** A parent or guardian release for photos with faces; hands, back of head or work only need the school and teacher OK. Shot list and rules: docs/photo-brief.md. Ask the attorney, then add it as a beta requirement.
 - (2026-11-30, setup) Run the database updates 0013, 0014, 0015 and 0019 in the Supabase SQL Editor (teacher card notes, question set folders, affiliate sign-up counts, the portal's teacher set counts). Each is safe to run twice. Shown as the Cloud stop on My path in /owner.
 - **Run 0020 so affiliates can see their own dashboard (2026-11-30, setup).** Supabase SQL Editor: run supabase/migrations/0020_affiliate_dashboard.sql, then give each approved affiliate their Gamify account email in /owner, Affiliates.
-- **Run 0021 so Subscriptions lists every account (2026-11-30, setup).** Supabase SQL Editor: run supabase/migrations/0021_owner_accounts.sql. Test accounts stay out of every income number.
 - (2026-11-30, decide) Pick the Classic Googler background: docs/mockups/googler-ground-a.png, -b, -c.
 - (2026-11-30, decide) Freeze as an ice cube (with a melt drop) next to Board Game's dice, or another shape there.
+
