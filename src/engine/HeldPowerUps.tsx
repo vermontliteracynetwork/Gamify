@@ -64,6 +64,8 @@ export function PowerUpTray({ manifest, items, onUse, disabled = false, auto = f
             style={{ boxShadow: off ? '0 3px 0 var(--color-border)' : '0 0 0 3px var(--butter), 0 3px 0 var(--color-border)' }}
             initial={still ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={still ? { duration: 0.01 } : POP_IN}
             whileHover={off || still ? undefined : { scale: 1.06 }} whileTap={off || still ? undefined : { scale: 0.94 }}>
+            {/* Number the spots: "use power-up 2" on a video call (owner, 2026-11-30). */}
+            {settings.callouts && <span aria-hidden="true" className="absolute top-1 left-1 w-6 h-6 rounded-full border-2 border-border bg-white grid place-items-center text-xs font-bold">{i + 1}</span>}
             <span className="grid place-items-center min-h-0"><ItemArt item={it} size={42} still={still || off} /></span>
             <span className="grid place-items-center text-[13px] font-bold leading-[1.1] text-center min-h-[2.3em]">{it.name}</span>
           </motion.button>

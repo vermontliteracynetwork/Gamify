@@ -550,17 +550,20 @@ export default function Googler() {
                         const on = i === sel;
                         const cells = o.spot.cells.map(([r, c]) => [o.spot.row + r, o.spot.col + c] as [number, number]);
                         const has = (r: number, c: number) => cells.some(([a, b]) => a === r && b === c);
-                        // The outline: every unit edge that has no neighbor across it.
-                        const edges = cells.flatMap(([r, c]) => [
-                          !has(r - 1, c) && `M${c} ${r}H${c + 1}`, !has(r + 1, c) && `M${c} ${r + 1}H${c + 1}`,
-                          !has(r, c - 1) && `M${c} ${r}V${r + 1}`, !has(r, c + 1) && `M${c + 1} ${r}V${r + 1}`,
-                        ].filter(Boolean)).join('');
                         const cy = cells.reduce((n, [r]) => n + r, 0) / cells.length + 0.5, cx = cells.reduce((n, [, c]) => n + c, 0) / cells.length + 0.5;
                         const mid = cells.reduce((best, p) => (Math.hypot(p[0] + 0.5 - cy, p[1] + 0.5 - cx) < Math.hypot(best[0] + 0.5 - cy, best[1] + 0.5 - cx) ? p : best), cells[0]);
                         return (
                           <g key={`o${i}`}>
-                            {cells.map(([r, c]) => <rect key={`${r}-${c}`} x={c} y={r} width={1.02} height={1.02} fill={SHAPE_PASTEL[o.block.shape]} opacity={on ? 1 : 0.85} />)}
-                            <path d={edges} fill="none" stroke={on ? INK : SHAPES[o.block.shape].color} strokeWidth={on ? 0.11 : 0.08} strokeLinecap="round" strokeLinejoin="round" />
+                            {/* One outline with rounded corners (owner, 2026-11-30): each unit, stretched into its
+                                neighbors, is drawn twice, first with a thick stroke, then filled on top, so only
+                                the shape's outer edge shows. */}
+                            {[true, false].map((stroke) => cells.map(([r, c]) => {
+                              const x0 = c - (has(r, c - 1) ? 0.5 : 0), x1 = c + 1 + (has(r, c + 1) ? 0.5 : 0);
+                              const y0 = r - (has(r - 1, c) ? 0.5 : 0), y1 = r + 1 + (has(r + 1, c) ? 0.5 : 0);
+                              const w = on ? 0.2 : 0.15;
+                              return <rect key={`${stroke ? 's' : 'f'}${r}-${c}`} x={x0 + 0.05} y={y0 + 0.05} width={x1 - x0 - 0.1} height={y1 - y0 - 0.1} rx={0.24}
+                                fill={SHAPE_PASTEL[o.block.shape]} stroke={stroke ? (on ? INK : SHAPES[o.block.shape].color) : 'none'} strokeWidth={stroke ? w : 0} />;
+                            }))}
                             <text x={has(Math.floor(cy), Math.floor(cx)) ? cx : mid[1] + 0.5} y={(has(Math.floor(cy), Math.floor(cx)) ? cy : mid[0] + 0.5) + 0.06} textAnchor="middle" dominantBaseline="middle" fontSize={0.72} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>{i + 1}</text>
                           </g>
                         );

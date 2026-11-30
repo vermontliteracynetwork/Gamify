@@ -34,7 +34,7 @@ export const PATH: PathStop[] = [
     { id: 'privacy', label: 'Privacy and Terms drafts', to: '/privacy', source: { release: 'privacy' }, by: 'claudia' },
   ] },
   { id: 'cloud', title: 'Cloud', why: 'Accounts, trials and your private portal.', icon: Database, color: '#ddd6ff', tasks: [
-    { id: 'affiliates', label: 'Run 0020: affiliate dashboards', to: GH('0020_affiliate_dashboard.sql'), source: { waiting: 'supabase-0020' } },
+    { id: 'affiliates', label: 'Run 0020: affiliate dashboards', to: GH('0020_affiliate_dashboard.sql'), source: { release: 'supabase' } },
     { id: 'others', label: 'Run 0013, 0014, 0015 and 0019', to: repoFolder('supabase/migrations'), source: { waiting: 'supabase-0013-0019' } },
     { id: 'two-step', label: 'Two-step sign-in for this portal', to: GH('0012_owner_two_step_and_replies.sql'), source: { waiting: 'owner-two-step' } },
     { id: 'owner-email', label: 'Your email in Vercel (portal is yours only)', to: 'https://vercel.com/dashboard', source: { waiting: 'owner-email' } },
