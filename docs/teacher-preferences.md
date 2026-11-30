@@ -6,6 +6,7 @@ based on my past requests." Read this before building anything, apply every
 line that fits, and add each new preference the same turn she says it.
 
 ## Games: look and feel
+- Freeze is an ice cube (with one melt drop) in every game, Board Game included (owner, 2026-11-30).
 - Board-game covers (Googler, Match Three, Four in a Row, Bubble Pop and the like) are the game board only: no score, XP, eye bar, numbers or HUD (owner, 2026-11-30: "there shuld never be anuthing but the gameboard for games like this").
 - The Golden Rule (.claude/skills/golden-rule) governs all game design.
 - Video-game quality, held to popular classroom games and mobile hits; never "it works, ship it".
