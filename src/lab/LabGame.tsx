@@ -33,6 +33,7 @@ import { makeSfx } from './sfx';
 import { LAB_MODES } from './registry';
 import { ModeBadge } from '../games/ModeBadge';
 import type { LabCtx, LabDef, LabPower } from './types';
+import { labArt } from './crayon';
 import { wordsFrom } from './words';
 
 type Phase = 'welcome' | 'setup' | 'play' | 'end';
@@ -202,7 +203,7 @@ export default function LabGame({ def }: { def: LabDef }) {
             ...(solo ? [] : [{ id: 'teams', title: t('setup.teams'), ready: team.players.length > 0, content: <TeamSetup key={versus ? 'versus' : 'share'} vsComputer={versus} mode={versus ? 'versus' : 'share'} min={versus ? 2 : def.minTeams ?? 1} max={versus ? 2 : def.maxTeams ?? 8} embedded onChange={(players, level) => setTeam({ players, level })} /> }]),
             ...(def.powers.length ? [{ id: 'powers', title: t('tb.powers'), content: (
               <PowerUpCards hint={t('pu.switchHint')} onChange={(id, on) => change({ off: on ? setup.off.filter((x) => x !== id) : [...new Set([...setup.off, id])] })}
-                cards={def.powers.map((p) => ({ id: p.id, name: p.name, hint: p.desc, art: <span className="w-12 h-12 inline-flex [&>svg]:w-full [&>svg]:h-full">{p.art}</span>, on: !setup.off.includes(p.id) }))} />
+                cards={def.powers.map((p) => ({ id: p.id, name: p.name, hint: p.desc, art: <span className="w-12 h-12 inline-flex [&>svg]:w-full [&>svg]:h-full">{labArt(p)}</span>, on: !setup.off.includes(p.id) }))} />
             ) }] : []),
           ]} />
         )}
@@ -214,7 +215,7 @@ export default function LabGame({ def }: { def: LabDef }) {
               {(status || myHeld.length > 0) && (
                 <div className="lg:hidden absolute left-2 bottom-2 z-10 flex items-center gap-2 pointer-events-none">
                   {status && <div className="score-card px-3 py-1.5 font-bold text-sm">{status}</div>}
-                  {myHeld.map((p, i) => <span key={`${p.id}-${i}`} className="score-card w-16 p-1 grid justify-items-center gap-0.5"><span className="w-9 h-9 inline-flex [&>svg]:w-full [&>svg]:h-full">{p.art}</span><span className="text-[0.65rem] font-bold leading-tight text-center">{p.name}</span></span>)}
+                  {myHeld.map((p, i) => <span key={`${p.id}-${i}`} className="score-card w-16 p-1 grid justify-items-center gap-0.5"><span className="w-9 h-9 inline-flex [&>svg]:w-full [&>svg]:h-full">{labArt(p)}</span><span className="text-[0.65rem] font-bold leading-tight text-center">{p.name}</span></span>)}
                 </div>
               )}
             </section>
@@ -235,7 +236,7 @@ export default function LabGame({ def }: { def: LabDef }) {
                 <ul className="hidden lg:grid gap-2 list-none m-0 p-0 content-start" aria-label="Power-ups held">
                   {myHeld.map((p, i) => (
                     <motion.li key={`${p.id}-${i}`} initial={still ? false : { x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="score-card flex items-center gap-2 p-2" title={p.desc}>
-                      <span className={`w-10 h-10 inline-flex [&>svg]:w-full [&>svg]:h-full ${still ? '' : 'pu-bob'}`}>{p.art}</span>
+                      <span className={`w-10 h-10 inline-flex [&>svg]:w-full [&>svg]:h-full ${still ? '' : 'pu-bob'}`}>{labArt(p)}</span>
                       <span className="font-bold leading-tight">{p.name}</span>
                     </motion.li>
                   ))}
@@ -292,7 +293,7 @@ export function LabPowerCard({ p, text, still, onClose }: { p: LabPower; text: s
         <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label={t('class.close')}
           className="absolute top-3 right-3 w-11 h-11 rounded-full border-bold border-border bg-surface-2 flex items-center justify-center motion-safe:hover:scale-110 motion-safe:transition-transform"><X weight="bold" size={20} /></button>
         {!still && <span aria-hidden="true" className="absolute top-6 w-44 h-44 rounded-full pu-rays opacity-70" />}
-        <span className={`relative w-32 h-32 inline-flex [&>svg]:w-full [&>svg]:h-full ${still ? '' : 'pu-bob'}`}>{p.art}</span>
+        <span className={`relative w-32 h-32 inline-flex [&>svg]:w-full [&>svg]:h-full ${still ? '' : 'pu-bob'}`}>{labArt(p)}</span>
         <span className="relative font-display text-3xl leading-tight"><PopText text={p.name} /></span>
         <span className="relative font-bold text-lg leading-snug text-balance">{text}</span>
         <TapOk onTap={onClose} className="relative mt-2" />

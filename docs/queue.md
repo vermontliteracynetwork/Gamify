@@ -362,11 +362,17 @@ want in the carosel and promotional otherwise."
     the board and info on white). Built; to check.
 76. [ ] **Crayon power-ups on an orange tile** in Every Game ("show my power up
     icons ... the classic crayon style should be applied everywhere"). Done on
-    Features; other places with pack art (Game Lab) still to sweep.
+    Features. Game Lab swept (2026-11-30, src/lab/crayon.tsx): a Lab power-up
+    that does a kit job (Magnet, Shield, Extra Time, Slow-mo, Hint, One More,
+    Freeze, Lightning, Prize Chest, Second Chance, Double Dice, Key, Double
+    Points) wears the crayon kit picture on its card, the setup switches and
+    the held list; game-only and silly ones keep their own art. Built; to
+    check in a browser.
 77. [ ] **Features Plus and Pro as short icon tiles** (different words from
     Pricing). Built.
-78. [ ] **Pro: "All games, and early access"** in the chart (owner's call;
-    there is no early-access setting in the code yet, to build).
+78. [x] **Pro: "All games, and early access"** in the chart: built
+    (EARLY_ACCESS_GAMES in src/config.ts opens a listed game to Pro first);
+    the first game is a Waiting on you decision.
 79. [ ] **Themes page challenge as an award frame** ("seriously improve"):
     Lemon card with turning rays, real looks cycling in a gold frame, "Your
     class here?" ribbon and a medal. Built; to check.
