@@ -646,7 +646,7 @@ want in the carosel and promotional otherwise."
     slowest, set order; each student's row; Print or save as PDF. Built; to
     check. Next: assigned but not yet played activities and homework in the
     list; research notes in docs/report-research.md.
-145. [ ] **Home dashboard**: four shortcut cards in brand colors (built); a
+145. [x] **Home dashboard** (built 2026-11-30, checked at 1440x900 Plus, 1190x540 Pro, 820x1180 Free: Themes to try row of six, an idea from the blog cycling beside the portal places, With Pro locked features with Upgrade to Pro on Free and Plus): four shortcut cards in brand colors (built); a
     blog card that cycles articles; one row of game covers in different themes
     (recently played, you may like); a Pro feature or two shown locked on Free
     and Plus with Upgrade to Pro.
@@ -682,5 +682,5 @@ want in the carosel and promotional otherwise."
 155. [ ] **Game lengths**: every game's default settings aim at an 8 to 12
     minute game ("normal" options picked; XP and other goals set to reach in
     8 to 12 minutes); short 5 to 8, long 12 to 16.
-156. [ ] **Public pages, signed in**: picking a game on a public page opens its
+156. [x] **Public pages, signed in** (built: Home game cards, the Features game card and every How to play guide open the game's quick start): picking a game on a public page opens its
     quick start setup and play.

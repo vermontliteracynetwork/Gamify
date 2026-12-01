@@ -94,11 +94,12 @@ export function UpgradeHost() {
 
 // Only on Free (owner, 2026-11-27: "for plans that are already upgraded, dont
 // show upgrade banenrs"), and never while the plan is still loading.
-export function UpgradeButton({ suggest = 'plus', className = '', label }: { suggest?: Plan; className?: string; label?: string }) {
+// `toPro`: also shown on Plus (a Pro-only feature shown locked, owner 2026-11-30).
+export function UpgradeButton({ suggest = 'plus', className = '', label, toPro = false }: { suggest?: Plan; className?: string; label?: string; toPro?: boolean }) {
   const tier = useTierLoaded();
-  if (tier !== 'free') return null;
+  if (tier !== 'free' && !(toPro && tier === 'plus')) return null;
   return (
-    <button type="button" onClick={() => openUpgrade(suggest)} className={buttonClasses('main', `hover-pop ${className}`)} style={{ boxShadow: 'var(--shadow-sticker)' }}>
+    <button type="button" onClick={() => openUpgrade(suggest)} className={buttonClasses(toPro ? 'go' : 'main', `hover-pop ${className}`)} style={{ boxShadow: 'var(--shadow-sticker)' }}>
       <Sparkle weight="fill" size={18} aria-hidden="true" />{label ?? t('upgrade.button')}
     </button>
   );

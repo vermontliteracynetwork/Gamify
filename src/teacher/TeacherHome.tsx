@@ -16,6 +16,7 @@ import { bandColor } from './portalParts';
 import { TIERS } from '../config';
 import { useTier } from '../data/hooks';
 import { UpgradeButton } from '../billing/Upgrade';
+import { BlogCycler, ProPeek, ThemeRow } from './HomeExtras';
 
 // The teacher's home: the command space for the whole portal (owner,
 // 2026-11-30: "a dashboard of cards with simple spacing and layout, icons and
@@ -29,7 +30,9 @@ const card = 'bg-surface border-std border-border rounded-[1.125rem] p-5 shadow-
 
 export default function TeacherHome() {
   const start = useStartSteps();
-  const insights = TIERS[useTier()].questionReports;
+  const tierNow = useTier();
+  const insights = TIERS[tierNow].questionReports;
+  const pro = tierNow === 'pro';
   const animate = useChartAnimate();
   const { value: mineSets = [] } = useMySets();
   const { value: facts } = useAsync(async () => {
@@ -161,10 +164,15 @@ export default function TeacherHome() {
           </section>
         </div>
 
-        {/* Row 4: every place in the portal. */}
+        {/* Row 4: themes to try, one row that always fits (owner, 2026-11-30). */}
+        <ThemeRow log={log} />
+
+        {/* Row 5: an idea from the blog beside every place in the portal. */}
+        <div className="grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <BlogCycler />
         <section aria-labelledby="th-places" className={`${card} grid gap-3`}>
           <h2 id="th-places" className="font-heading font-bold text-lg m-0">{t('teacherHome.places')}</h2>
-          <ul className="grid grid-cols-3 sm:grid-cols-6 gap-3 list-none p-0 m-0">
+          <ul className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 2xl:grid-cols-6 gap-3 list-none p-0 m-0">
             {places.map(({ icon: I, label, to, bg }) => (
               <li key={label}>
                 <Link to={to} className="hover-pop grid justify-items-center gap-2 rounded-input p-3 no-underline text-text hover:bg-surface-2 text-center">
@@ -175,6 +183,10 @@ export default function TeacherHome() {
             ))}
           </ul>
         </section>
+        </div>
+
+        {/* Free and Plus: what Pro adds, locked but visible, one tap to upgrade. */}
+        {!pro && <ProPeek />}
       </div>
     </main>
   );
