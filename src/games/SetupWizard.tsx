@@ -122,8 +122,11 @@ function Wizard({ pages: given, onBack, onPlay, playLabel, share }: { pages: Set
       const hs = items.map((_, k) => refs.current[k]?.offsetHeight ?? 0);
       // Option cards sit two side by side on wide screens (Universal views 5),
       // so a page holds rows of two.
-      setBw(box.clientWidth);
-      const per = cols(box.clientWidth);
+      // The card's width, not the body's: two columns cap the body at 64rem,
+      // which could drop it under the two-column width and flip the layout
+      // back and forth (owner's screen recording, 2026-11-30).
+      setBw(card.clientWidth);
+      const per = cols(card.clientWidth);
       const groups: number[][] = [];
       let cur: number[] = [], used = 0, rowH = 0;
       hs.forEach((h, k) => {

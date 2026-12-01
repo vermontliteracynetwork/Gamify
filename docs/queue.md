@@ -657,7 +657,7 @@ want in the carosel and promotional otherwise."
 148. [ ] **After her final design and sound edits on each game**: update every
     game's How to play guide with the new pictures (owner to-do; also in
     src/owner/waiting.ts).
-149. [ ] **Googler setup glitch** (screen recording 2026-11-30): the Options
+149. [x] **Googler setup glitch** (fixed 2026-11-30: the two-column test read the body, which two columns narrow; it now reads the card. Checked steady at 1920x1000, 1880x830, 1600x760, 1280x720 and 1190x540) (screen recording 2026-11-30): the Options
     page flips between layouts and the step meter jumps; the Power-ups page
     is cut off at the top and bottom. Fix the measuring loop and fit the cards.
 150. [ ] **Googler play**: type the number of the shape to place; shape
