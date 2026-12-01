@@ -1,3 +1,4 @@
+import { useTeacher } from '../auth/session';
 import { Link } from 'react-router-dom';
 import { menuEnter } from '../ui/motion';
 import { AnimatePresence, motion } from 'motion/react';
@@ -65,6 +66,8 @@ function heroLines() {
 }
 
 export default function PublicHome() {
+  // Signed in, a game picked here opens its quick start and play (owner, 2026-11-30).
+  const teacherIn = !!useTeacher();
   const reduce = useReducedMotion();
   return (
     <ScrapbookPage strength="B">
@@ -109,7 +112,7 @@ export default function PublicHome() {
           <h2 className={H2}><Title text={t('public.gamesTitle')} /></h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {GAMES.map((g) => (
-              <Link key={g.id} to="/login?mode=signup" className={`hover-lift group block ${CARD} overflow-hidden no-underline text-text`}>
+              <Link key={g.id} to={teacherIn ? `/games/${g.id}` : '/login?mode=signup'} className={`hover-lift group block ${CARD} overflow-hidden no-underline text-text`}>
                 <span className="block overflow-hidden border-b-[3px] border-border"><CyclingCover gameId={g.id} className="aspect-[16/9]" /></span>
                 <div className="p-4 grid gap-2">
                   <h3 className="font-display text-2xl"><Title text={g.name} /></h3>

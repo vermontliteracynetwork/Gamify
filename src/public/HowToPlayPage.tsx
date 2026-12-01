@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, PaintBrush } from '@phosphor-icons/react';
+import { ArrowRight, BookOpen, PaintBrush, Play } from '@phosphor-icons/react';
+import { useTeacher } from '../auth/session';
 import { GameCover } from '../games/covers';
 import { ModeBadge, shownModes } from '../games/ModeBadge';
 import { GAMES } from '../games/registry';
@@ -30,6 +31,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function HowToPlayPage() {
+  const teacher = useTeacher();
   const { gameId } = useParams();
   const game = howToGames().find((g) => g.id === gameId);
   const h = HOW_TO_PLAY.find((x) => x.gameId === gameId);
@@ -46,6 +48,7 @@ export default function HowToPlayPage() {
             <div className="flex flex-wrap gap-2">{shownModes(game.modes).map((m) => <ModeBadge key={m} mode={m} withHint />)}</div>
           </div>
           <GameCover gameId={game.id} className="aspect-[16/9] w-full rounded-panel border-bold border-border" />
+          {teacher && <Link to={`/games/${game.id}`} className={buttonClasses('go', 'justify-self-start min-h-12 px-6')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
 
           <div className="grid sm:grid-cols-2 gap-4">
             {SHOTS.map((s) => (
