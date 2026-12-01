@@ -169,7 +169,7 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
                 ${isRight ? 'bg-mint' : TILE_COLORS[i]} ${shown && !isRight && !isWrong ? 'opacity-40' : ''} ${isRight ? 'ring-[5px] ring-success' : ''} ${isWrong ? 'ring-[5px] ring-danger' : ''} ${magnet && i === q.correctIndex && !shown ? 'ring-[5px] ring-accent' : ''}`}
                 style={{ height: qpx('--q-tile'), gap: qpx('--q-gap'), padding: `0 ${qpx('--q-gap')}`, borderRadius: qpx('--q-tile-r'), fontSize: qfpx('--q-tile-fs', ansK), boxShadow: '0 5px 0 var(--ink)' }}>
                 <span className={`shrink-0 rounded-full border-heavy border-border flex items-center justify-center font-display ${isRight ? 'bg-kelly' : BADGE_COLORS[i]}`}
-                  style={{ width: qpx('--q-badge'), height: qpx('--q-badge'), fontSize: qfpx('--q-badge-fs') }}>
+                  style={{ width: qpx('--q-badge'), height: qpx('--q-badge'), fontSize: qfpx('--q-badge-fs'), fontFamily: 'var(--font-display)', color: '#000' }}>
                   {isRight ? <Check weight="bold" size="0.8em" aria-label={t('q.rightMark')} /> : isWrong ? <X weight="bold" size="0.8em" aria-label={t('q.notThisMark')} /> : LETTERS[i]}
                 </span>
                 {q.choiceImages?.[i] && <img src={q.choiceImages[i]!} alt={q.choiceAlts?.[i] ?? ''} className="shrink-0 object-cover rounded-input border-std border-border bg-surface" style={{ width: qpx('--q-badge'), height: qpx('--q-badge') }} />}

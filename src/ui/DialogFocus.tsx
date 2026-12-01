@@ -16,9 +16,13 @@ export default function DialogFocus({ onClose }: { onClose?: () => void }) {
     const before = document.activeElement as HTMLElement | null;
     const items = () => [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
     if (!box.contains(document.activeElement)) {
-      const first = box.querySelector<HTMLElement>('[autofocus]') ?? items()[0];
+      // The box itself takes focus, so no button opens wearing a focus ring
+      // (owner, 2026-11-30: "never double circle icons like the current
+      // flag"); Tab then moves to the first button. A field marked autofocus
+      // still gets it.
+      const first = box.querySelector<HTMLElement>('[autofocus]');
       if (first) first.focus({ preventScroll: true });
-      else { box.tabIndex = -1; box.focus({ preventScroll: true }); }
+      else { if (box.tabIndex < 0 || !box.hasAttribute('tabindex')) box.tabIndex = -1; box.style.outline = 'none'; box.focus({ preventScroll: true }); }
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape' && close.current) { e.stopPropagation(); close.current(); return; }

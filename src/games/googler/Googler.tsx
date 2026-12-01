@@ -783,7 +783,7 @@ function Ground({ theme }: { theme: GameTheme }) {
   if (pieceImage(theme, 'background')) return <div className="absolute inset-0" style={pieceFill(theme, 'background', theme.colors.background)} aria-hidden="true" />;
   if (stage || theme.source !== 'house' || theme.name !== 'Classic') return null;
   const plain = settings.backgrounds === 'plain';
-  return <div className="absolute inset-0" style={plain ? { background: '#f6f0e4' } : { backgroundColor: '#f6f0e4', backgroundImage: `url("${EYE_GROUND}")`, backgroundSize: '720px 450px', backgroundPosition: 'center' }} aria-hidden="true" />;
+  return <div data-game-ground="" className="absolute inset-0" style={plain ? { background: '#f6f0e4' } : { backgroundColor: '#f6f0e4', backgroundImage: `url("${EYE_GROUND}")`, backgroundSize: '720px 450px', backgroundPosition: 'center' }} aria-hidden="true" />;
 }
 
 // The Classic Googler ground (owner, 2026-11-30: option 1, "space the eyeballs

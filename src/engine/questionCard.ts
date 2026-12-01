@@ -5,7 +5,8 @@
 // the color tells them apart.
 export const LETTERS = ['A', 'B', 'C', 'D'];
 export const TILE_COLORS = ['bg-lavender', 'bg-blue-crystal', 'bg-blush', 'bg-butter'];
-export const BADGE_COLORS = ['bg-grape text-white', 'bg-sky', 'bg-pink', 'bg-lemon'];
+// Black letters on every badge (owner, 2026-11-30).
+export const BADGE_COLORS = ['bg-grape text-black', 'bg-sky text-black', 'bg-pink text-black', 'bg-lemon text-black'];
 // Sizes come from the mockup's own drawing (1280 x 800 laptop, 820 x 1180
 // iPad portrait, 390 x 844 phone), scaled to the screen by --u (src/index.css
 // .q-card); text also follows the Text size setting.

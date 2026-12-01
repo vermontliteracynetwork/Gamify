@@ -665,7 +665,7 @@ want in the carosel and promotional otherwise."
     row at the bottom; googly eyes only come up in rows, never inside a
     dropped shape; collecting eyes plays a pop, then the row clears; placement
     suggestions always aim at clearing rows.
-151. [ ] **Question screen**: no double circle on icon buttons (the flag); the
+151. [x] **Question screen** (built 2026-11-30: dialogs open with focus on the box, so no ring on the flag; letters in Grow Year, black; the question sits on the game's own ground, never its board; checked on Googler. Games that paint their ground in a child element mark it data-game-ground, Googler done, others to sweep): no double circle on icon buttons (the flag); the
     question background is only the game's background, never the game board
     (themes with a board drawn in use a part of the picture the board does not
     cover); answer letters in Grow Year, black.
