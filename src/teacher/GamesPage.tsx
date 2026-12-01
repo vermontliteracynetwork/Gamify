@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Lightning, LockSimple, Play } from '@phosphor-icons/react';
+import { ArrowRight, BookOpen, LockSimple, Play, Plus } from '@phosphor-icons/react';
 import { canPlayGame } from '../config';
 import { useTier } from '../data/hooks';
 import { GameCover } from '../games/covers';
@@ -36,8 +36,9 @@ export default function GamesPage() {
                 <p className="text-sm font-semibold text-muted">{g.tagline ?? g.description}</p>
                 <div className="flex flex-wrap items-center gap-2 pt-1 mt-auto">
                   {open
-                    ? <><Link to={`/teacher/activity?game=${g.id}`} className={buttonClasses('main', 'min-h-11 px-4 hover-pop')}><Play weight="fill" size={18} />{t('tgames.start')}</Link>
-                      <Link to={`/games/${g.id}`} className={buttonClasses('secondary', 'min-h-11 px-4 hover-pop')} aria-label={t('tgames.quickHint', { name: g.name })}><Lightning weight="fill" size={18} />{t('tgames.quick')}</Link></>
+                    ? <>{/* Play (quick start) first in Gamify yellow, then Create an activity (owner, 2026-11-30). */}
+                      <Link to={`/games/${g.id}`} className={buttonClasses('go', 'min-h-11 px-4 hover-pop')} aria-label={t('tgames.quickHint', { name: g.name })}><Play weight="fill" size={18} />{t('tgames.play')}</Link>
+                      <Link to={`/teacher/activity?game=${g.id}`} className={buttonClasses('secondary', 'min-h-11 px-4 hover-pop')}><Plus weight="bold" size={18} />{t('tgames.create')}</Link></>
                     : <UpgradeButton />}
                   <Link to={`/blog/how-to-play/${g.id}`} className="min-h-11 px-2 inline-flex items-center gap-1.5 font-bold text-sm text-text"><BookOpen weight="bold" size={18} />{t('tgames.how')}<ArrowRight weight="bold" size={14} /></Link>
                 </div>

@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'game-guides-refresh', kind: 'decide', added: '2026-11-30', title: 'Tell Claudia when each game is final, so its How to play guide gets the new pictures',
+    why: 'You asked (2026-11-30) that after your final design, sound and other edits on each game, every How to play guide is updated with the new images.',
+    how: 'When a game is final, say "Game X is final". Its guide in the Blog (/blog/how-to-play/:game) is then redone with fresh screenshots, steps and settings.' },
   { id: 'affiliate-payout-tool', kind: 'setup', added: '2026-11-27', title: 'Affiliates: set up payouts in Stripe (Stripe Connect)',
     why: 'You chose Stripe for payouts (2026-11-27). Stripe has no affiliate tracker of its own, so the plan is: each creator gets a Stripe promotion code (their 10% follower code), Gamify works out 25% of what that customer pays on 3, 6 and 12-month plans, holds it 30 days, and on the 15th sends it to the creator\'s bank through Stripe Connect ($25 minimum). Stripe collects each creator\'s tax details (W-9) when they sign up for payouts and can send the 1099s. Bank transfer only (you said that is fine, 2026-11-27); Connect adds a small fee per payout.',
     how: 'Once Stripe is live: 1) turn on Stripe Connect (Express accounts) in the Stripe dashboard; 2) turn on 1099 tax forms for Connect; 3) make the coupons: 10% off the first term for followers, "2 months free" for refer-a-friend. Then say "Stripe is ready" and the payout run gets connected to the Affiliates page.' },

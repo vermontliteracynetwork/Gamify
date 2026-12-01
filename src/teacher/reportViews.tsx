@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowCounterClockwise, ArrowRight, CheckCircle, Info, LinkSimple, Lightbulb, TrendDown, TrendUp, Warning } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ArrowLeft, ArrowRight, CheckCircle, Info, LinkSimple, Lightbulb, Printer, TrendDown, TrendUp, Warning } from '@phosphor-icons/react';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
 import type { QuestionLogEntry, QuestionSet, Student } from '../data/types';
 import { useStandardText } from '../data/standardText';
@@ -9,7 +9,7 @@ import type { StringKey } from '../i18n/en';
 import { AXIS, ChartContainer, ChartTooltip, ChartTooltipContent, useChartAnimate } from '../ui/chart';
 import { buttonClasses, fieldClasses } from '../ui/kit';
 import {
-  accuracyOverTime, activityRuns, bySkill, dayOf, firstTryPct, playWeek, questionStats, retention, rightPct, studentStats,
+  accuracyOverTime, activityRuns, answeredOf, bySkill, dayOf, firstTryPct, isFirstTry, playWeek, questionStats, retention, rightPct, studentStats,
   percent, type ActivityRun,
 } from './reports';
 import type { ReportNames } from './reportDoc';
@@ -35,7 +35,6 @@ export interface ViewInput {
 export const BAND = { high: '#22b04a', mid: '#fabe37', low: '#f055a5' } as const;
 export const bandColor = (p: number) => (p >= 80 ? BAND.high : p >= 50 ? BAND.mid : BAND.low);
 const GRAPE = '#6a45f0', SKY = '#4ba3e8', TEAL = '#1fb5a8', INK = '#1d1a33';
-const SKIN = ['#ddd6ff', '#bfdff3', '#ffd3e6', '#fff1b8', '#c8f0dc', '#ffd9b3'];
 
 export const fmtShort = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 const fmtWeekday = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short' });
@@ -105,9 +104,6 @@ export function PctBar({ pct, w = '5rem' }: { pct: number; w?: string }) {
   );
 }
 
-function Initial({ name, i }: { name: string; i: number }) {
-  return <span className="w-8 h-8 rounded-full grid place-items-center font-bold text-sm shrink-0 border-thin border-border" style={{ background: SKIN[i % SKIN.length] }} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>;
-}
 
 function Stat({ label, value, delta, tip }: { label: string; value: string; delta?: number; tip?: string }) {
   return (
@@ -275,112 +271,150 @@ export function ClassOverview({ log, students, names, sets, classId, example, on
   );
 }
 
-// ---------- 7b. One Activity ----------
+// ---------- Activities (owner, 2026-11-30) ----------
+// "Activities (showing a list of all created activities, played games, and
+// homework -- each should be able to be clicked and open to another view that
+// shows all the questions like list items and filters for creating reports by
+// student, full class, multiselect group of students ... to export into pdf".
+// The list: every activity as played (one set, one game, one way, one day).
+// The detail: who (whole class or any students picked), the numbers teachers
+// asked for (raw score, percent right, first try, time to answer, tries), the
+// question log sortable from least to most accurate, each student's row, and
+// Print or save as PDF. Research behind it: first try vs eventual accuracy
+// (retrieval practice, Roediger and Karpicke 2006), the most common wrong
+// answer (distractor analysis), and time read with accuracy (fast and wrong
+// is a guess); competitors show percent and time, rarely first try or the
+// wrong answer in plain words (docs/report-research.md).
+type QSort = 'least' | 'most' | 'slowest' | 'order';
+const MODE_WORD: Record<ActivityRun['mode'], StringKey> = { live: 'rx.way.live', share: 'rx.way.share', solo: 'rx.way.solo', versus: 'rx.way.versus' };
 export function ActivityView({ log, students, names, sets, classId, example }: ViewInput) {
-  const animate = useChartAnimate();
   const runs = useMemo(() => activityRuns(log), [log]);
   const [key, setKey] = useState('');
-  const run: ActivityRun | undefined = runs.find((r) => r.key === key) ?? runs[0];
-  const qs = useMemo(() => (run ? questionStats(run.log) : []), [run]);
-  const kids = useMemo(() => (run ? studentStats(run.log) : []), [run]);
-  if (!run) return <ReportCard title={t('rx.activities')}><p className="font-bold m-0">{t('reports.empty')}</p></ReportCard>;
-
-  // Question numbers follow the set's own order, then the order played.
-  const set = sets.find((s) => s.id === run.setId);
-  const inSet = new Map((set?.questions ?? []).map((q, i) => [q.prompt, i]));
-  const played = [...new Set([...run.log].sort((a, b) => a.at.localeCompare(b.at)).map((e) => e.prompt))];
-  const order = new Map([...played].sort((a, b) => (inSet.get(a) ?? 1e6 + played.indexOf(a)) - (inSet.get(b) ?? 1e6 + played.indexOf(b))).map((p, i) => [p, i + 1]));
-  const num = (p: string) => `Q${order.get(p)}`;
-  const hardest = qs[0];
-  const growth = [...qs].sort((a, b) => (order.get(a.prompt) ?? 0) - (order.get(b.prompt) ?? 0)).slice(0, 20).map((q) => ({ q: num(q.prompt), first: q.first, retry: q.right }));
-  const best = [...qs].sort((a, b) => (b.right - b.first) * b.answered - (a.right - a.first) * a.answered)[0];
-  const bestGain = best ? Math.round(((best.right - best.first) * best.answered) / 100) : 0;
-  const runClass = run.log.find((e) => e.classroomId)?.classroomId;
-  const absent = students.filter((s) => (!runClass || s.classroomId === runClass) && !kids.some((k) => k.id === s.id));
-  const need = kids.filter((k) => k.first < 50);
-  const setName = names.set(run.setId);
-  const realClass = example ? '' : classId || runClass || '';
-  const label = (r: ActivityRun) => `${names.set(r.setId)} · ${names.game(r.gameId)} · ${t(`mode.${r.mode}` as StringKey)} · ${fmtLong(r.day)}`;
-
+  const run = runs.find((r) => r.key === key);
+  if (!runs.length) return <ReportCard title={t('rx.activities')}><p className="font-bold m-0">{t('reports.empty')}</p></ReportCard>;
+  if (run) return <ActivityDetail run={run} students={students} names={names} sets={sets} classId={classId} example={example} onBack={() => setKey('')} />;
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="font-bold" htmlFor="rx-activity">{t('rx.pickActivity')}</label>
-        <select id="rx-activity" value={run.key} onChange={(e) => setKey(e.target.value)} className={fieldClasses('md', 'min-w-0 max-w-full flex-1 sm:flex-none')}>
-          {runs.map((r) => <option key={r.key} value={r.key}>{label(r)}</option>)}
-        </select>
-      </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="grid gap-0.5 min-w-0 flex-1">
-          <h2 className="font-heading font-bold text-xl m-0">{setName}</h2>
-          <p className="m-0 font-semibold text-muted">{t('rx.runSub', { game: names.game(run.gameId), mode: t(`mode.${run.mode}` as StringKey), day: fmtLong(run.day), n: run.players })}</p>
-        </div>
+    <ul className="list-none m-0 p-0 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label={t('rx.activities')}>
+      {runs.map((r) => {
+        const xs = answeredOf(r.log);
+        const first = firstTryPct(xs);
+        return (
+          <li key={r.key}>
+            <button type="button" onClick={() => setKey(r.key)} className="hover-pop w-full h-full text-left bg-surface border-bold border-border rounded-panel p-4 grid gap-2 content-start" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+              <span className="flex items-center gap-2 text-xs font-bold text-muted"><span className="px-2 min-h-6 inline-flex items-center rounded-pill bg-butter border-thin border-border text-text">{t(MODE_WORD[r.mode])}</span>{fmtLong(r.day)}</span>
+              <b className="font-heading text-lg leading-snug break-words">{names.set(r.setId)}</b>
+              <span className="text-sm font-semibold text-muted">{names.game(r.gameId)} · {t('rx.players', { count: r.players })} · {t('rx.answers', { count: xs.length })}</span>
+              <span className="flex items-center gap-2 text-sm font-bold"><PctBar pct={first} w="6rem" />{t('rx.firstShort')}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ActivityDetail({ run, names, sets, classId, example, onBack }: Omit<ViewInput, 'log'> & { run: ActivityRun; onBack: () => void }) {
+  const players = useMemo(() => [...new Set(run.log.map((e) => e.studentId).filter(Boolean) as string[])], [run]);
+  const [who, setWho] = useState<string[]>([]);
+  const [sort, setSort] = useState<QSort>('least');
+  const shown = who.length ? run.log.filter((e) => e.studentId && who.includes(e.studentId)) : run.log;
+  const done = answeredOf(shown);
+  const right = done.filter((e) => e.outcome === 'right').length;
+  const firstCount = done.filter(isFirstTry).length;
+  const secs = (xs: QuestionLogEntry[]) => (xs.length ? Math.round(xs.reduce((n, e) => n + e.ms, 0) / xs.length / 100) / 10 : 0);
+  const tries = (xs: QuestionLogEntry[]) => (xs.length ? Math.round((xs.reduce((n, e) => n + Math.max(1, e.tries.length), 0) / xs.length) * 10) / 10 : 0);
+  const set = sets.find((x) => x.id === run.setId);
+  const inSet = new Map((set?.questions ?? []).map((q, i) => [q.prompt, i]));
+  const qs = questionStats(shown).map((q) => ({ ...q, tries: tries(done.filter((e) => e.prompt === q.prompt)) }));
+  const sorted = [...qs].sort((a, b) => sort === 'least' ? a.first - b.first || a.right - b.right : sort === 'most' ? b.first - a.first : sort === 'slowest' ? b.avgSeconds - a.avgSeconds : (inSet.get(a.prompt) ?? 999) - (inSet.get(b.prompt) ?? 999));
+  const kids = studentStats(shown).map((k) => ({ ...k, secs: secs(answeredOf(shown).filter((e) => e.studentId === k.id)) }));
+  const hardest = [...qs].sort((a, b) => a.first - b.first)[0];
+  const realClass = example ? '' : classId || run.log.find((e) => e.classroomId)?.classroomId || '';
+  const whoLabel = who.length === 0 ? t('rx.who.all') : who.length === 1 ? names.student(who[0]) : t('rx.who.some', { count: who.length });
+  function print() {
+    document.body.classList.add('printing-activity');
+    const done = () => { document.body.classList.remove('printing-activity'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+  const tiles: [string, string, string?][] = [
+    [t('rx.t.raw'), t('rx.rightOf', { n: right, of: done.length })],
+    [t('rx.t.pct'), `${percent(right, done.length)}%`, t('rx.t.pctTip')],
+    [t('rx.t.first'), `${percent(firstCount, done.length)}%`, t('rx.t.firstTip')],
+    [t('rx.t.time'), `${secs(done)}s`, t('rx.t.timeTip')],
+    [t('rx.t.tries'), String(tries(done)), t('rx.t.triesTip')],
+  ];
+  return (
+    <div className="grid gap-4 activity-print">
+      <div className="flex flex-wrap items-center gap-3 no-print">
+        <button type="button" onClick={onBack} className={buttonClasses('secondary', '', 'sm')}><ArrowLeft weight="bold" size={16} />{t('rx.allActivities')}</button>
+        <span className="flex-1" />
         {run.setId && <ActionButton a={{ label: t('rx.playAgain'), icon: <ArrowCounterClockwise weight="bold" size={16} />, to: activityLink(realClass, run.setId) }} main={false} />}
+        <button type="button" onClick={print} className={buttonClasses('main', '', 'sm')}><Printer weight="bold" size={16} />{t('rp.print')}</button>
       </div>
-      <div className="grid xl:grid-cols-[minmax(0,1fr)_22rem] gap-3 items-start">
-        <div className="grid gap-3 min-w-0">
-          <ReportCard title={t('rx.perQuestion')} tip={t('rx.perQuestionTip')}>
-            <div className="overflow-x-auto -mx-1 px-1">
-              <table className="w-full text-sm border-collapse min-w-[30rem]">
-                <caption className="sr-only">{t('rx.perQuestion')}</caption>
-                <thead><tr className="text-left text-[0.8125rem] text-muted">{['#', t('rp.question'), t('reports.firstTryCount'), t('rx.afterRetry'), t('reports.topWrong'), t('rp.avg')].map((h) => <th key={h} scope="col" className="font-bold pb-1 pr-3 align-bottom">{h}</th>)}</tr></thead>
-                <tbody>
-                  {qs.map((q) => (
-                    <tr key={q.prompt} className={`border-t border-border-soft ${q === hardest && q.first < 80 ? 'bg-blush' : ''}`}>
-                      <td className="py-1.5 pl-1.5 pr-3 font-bold whitespace-nowrap">{num(q.prompt)}</td>
-                      <th scope="row" className="py-1.5 pr-3 text-left font-semibold">{q.prompt}{q === hardest && q.first < 80 && <span className="ml-2 text-xs font-bold whitespace-nowrap">({t('rx.hardest')})</span>}</th>
-                      <td className="pr-3"><PctBar pct={q.first} w="3.5rem" /></td>
-                      <td className="pr-3 font-bold tabular-nums">{q.right}%</td>
-                      <td className="pr-3 font-semibold">{q.topWrong ? `${q.topWrong} (${q.topWrongCount})` : '-'}</td>
-                      <td className="font-semibold tabular-nums whitespace-nowrap">{q.avgSeconds}s</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <Takeaway text={hardest.first >= 80 ? t('rx.q.allGood') : hardest.topWrong ? t('rx.q.text', { q: num(hardest.prompt), pct: hardest.first, n: hardest.topWrongCount, wrong: hardest.topWrong }) : t('rx.q.textNoWrong', { q: num(hardest.prompt), pct: hardest.first })}
-              action={run.setId ? { label: t('rx.q.action'), icon: <ArrowCounterClockwise weight="bold" size={16} />, to: activityLink(realClass, run.setId) } : undefined} />
-          </ReportCard>
-          <ReportCard title={t('rx.growth')} tip={t('rx.growthTip')}>
-            <ChartContainer label={t('rx.growthLabel', { q: best ? num(best.prompt) : '', from: best?.first ?? 0, to: best?.right ?? 0 })} height={190} config={{ first: { label: t('reports.firstTryCount'), color: GRAPE }, retry: { label: t('rx.afterRetry'), color: BAND.high } }}>
-              <BarChart data={growth} margin={{ top: 6, right: 8, left: -22, bottom: 0 }} barGap={2}>
-                <defs>
-                  <pattern id="rx-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                    <rect width="6" height="6" fill={BAND.high} /><line x1="0" y1="0" x2="0" y2="6" stroke={INK} strokeWidth="1.5" />
-                  </pattern>
-                </defs>
-                <XAxis dataKey="q" {...AXIS} /><YAxis domain={[0, 100]} ticks={[0, 50, 100]} {...AXIS} />
-                <ChartTooltip cursor={{ fill: 'rgba(29,26,51,0.06)' }} content={<ChartTooltipContent />} />
-                <Bar dataKey="first" fill="var(--color-first)" stroke={INK} strokeWidth={1.5} radius={[4, 4, 0, 0]} isAnimationActive={animate} />
-                <Bar dataKey="retry" fill="url(#rx-hatch)" stroke={INK} strokeWidth={1.5} radius={[4, 4, 0, 0]} isAnimationActive={animate} />
-              </BarChart>
-            </ChartContainer>
-            <div className="flex flex-wrap gap-4 text-[0.8125rem] font-bold" aria-hidden="true">
-              <span className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-border" style={{ background: GRAPE }} />{t('reports.firstTryCount')}</span>
-              <span className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-border" style={{ background: `repeating-linear-gradient(45deg, ${BAND.high} 0 3px, ${INK} 3px 4.5px)` }} />{t('rx.afterRetry')}</span>
-            </div>
-            <Takeaway text={bestGain > 0 ? t('rx.g.text', { q: num(best.prompt), n: bestGain }) : t('rx.g.none')} />
-          </ReportCard>
+      <header className="grid gap-0.5">
+        <h2 className="font-heading font-bold text-2xl m-0 break-words">{names.set(run.setId)}</h2>
+        <p className="m-0 font-semibold text-muted">{names.game(run.gameId)} · {t(MODE_WORD[run.mode])} · {fmtLong(run.day)} · {whoLabel}</p>
+      </header>
+      {players.length > 0 && (
+        <div role="group" aria-label={t('rx.who')} className="flex flex-wrap items-center gap-1.5 no-print">
+          <button type="button" aria-pressed={who.length === 0} onClick={() => setWho([])} className={`min-h-9 px-3 rounded-pill border-std text-sm font-bold ${who.length === 0 ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>{t('rx.who.all')}</button>
+          {players.map((id) => {
+            const on = who.includes(id);
+            return <button key={id} type="button" aria-pressed={on} onClick={() => setWho(on ? who.filter((x) => x !== id) : [...who, id])} className={`min-h-9 px-3 rounded-pill border-std text-sm font-bold inline-flex items-center gap-1 ${on ? 'bg-mint border-border' : 'bg-surface border-border-soft'}`}>{on && <CheckCircle weight="fill" size={14} aria-hidden="true" />}{names.student(id)}</button>;
+          })}
         </div>
-        <ReportCard title={t('rx.perStudent')} tip={t('rx.perStudentTip')}>
-          {kids.length === 0 ? <Empty text={t('rx.noStudents')} /> : (
-            <ul className="list-none m-0 p-0 grid">
-              {kids.map((k, i) => (
-                <li key={k.id} className={`grid grid-cols-[2rem_minmax(0,1fr)_auto_3.5rem] items-center gap-2 py-1.5 text-sm ${i ? 'border-t border-border-soft' : ''}`}>
-                  <Initial name={names.student(k.id)} i={i} /><b className="truncate">{names.student(k.id)}</b>
-                  <span className="inline-flex items-center gap-1.5 font-bold tabular-nums"><BandIcon pct={k.first} />{t('rx.rightOf', { n: k.firstCount, of: k.answered })}</span>
-                  <span className={`text-[0.8125rem] font-bold inline-flex items-center gap-0.5 ${k.retryGain > 0 ? 'text-success-ink' : 'text-muted'}`}>{k.retryGain > 0 && <><ArrowCounterClockwise weight="bold" size={13} aria-hidden="true" />+{k.retryGain}<span className="sr-only"> {t('rx.afterRetry')}</span></>}</span>
-                </li>
-              ))}
-              {absent.length > 0 && (
-                <li className="py-2 text-sm border-t border-border-soft"><b>{t('rx.didNotPlay')}: </b><span className="font-semibold">{absent.map((s) => s.name).join(', ')}</span></li>
-              )}
-            </ul>
-          )}
-          <p className="m-0 text-xs font-bold text-muted">{t('rx.firstTryKey')}</p>
-          {kids.length > 0 && <Takeaway text={need.length ? t('rx.s.text', { names: listNames(need.slice(0, 5).map((k) => names.student(k.id))) + (need.length > 5 ? t('rx.more', { n: need.length - 5 }) : '') }) : t('rx.s.allGood')} />}
-        </ReportCard>
+      )}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {tiles.map(([label, v, tip]) => <Stat key={label} label={label} value={v} tip={tip} />)}
       </div>
+      {hardest && hardest.first < 80 && (
+        <Takeaway text={hardest.topWrong ? t('rx.d.hardest', { q: hardest.prompt, pct: hardest.first, wrong: hardest.topWrong, n: hardest.topWrongCount }) : t('rx.d.hardestNoWrong', { q: hardest.prompt, pct: hardest.first })} />
+      )}
+      <ReportCard title={t('rx.d.questions')} tip={t('rx.perQuestionTip')} right={
+        <label className="flex items-center gap-2 text-sm font-bold no-print">{t('rx.d.sort')}
+          <select value={sort} onChange={(e) => setSort(e.target.value as QSort)} className={fieldClasses('sm')}>
+            {(['least', 'most', 'slowest', 'order'] as QSort[]).map((k) => <option key={k} value={k}>{t(`rx.d.sort.${k}` as StringKey)}</option>)}
+          </select>
+        </label>}>
+        <ol className="list-none m-0 p-0 grid">
+          {sorted.map((q, i) => (
+            <li key={q.prompt} className={`grid gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto] items-center ${i ? 'border-t border-border-soft' : ''}`}>
+              <div className="grid gap-0.5 min-w-0">
+                <b className="break-words">{q.prompt}</b>
+                <span className="text-sm font-semibold text-muted break-words">{t('rx.d.answer')}: {q.answer}{q.topWrong ? ` · ${t('rx.d.wrong', { wrong: q.topWrong, n: q.topWrongCount })}` : ''}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold tabular-nums">
+                <span className="inline-flex items-center gap-1.5" title={t('reports.firstTryCount')}><PctBar pct={q.first} w="4rem" /></span>
+                <span title={t('rx.afterRetry')}>{t('rx.d.right', { pct: q.right })}</span>
+                <span title={t('rp.avg')}>{q.avgSeconds}s</span>
+                <span title={t('rx.t.tries')}>{t('rx.d.tries', { n: q.tries })}</span>
+                <span className="text-muted">{t('rx.answers', { count: q.answered })}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </ReportCard>
+      {kids.length > 0 && (
+        <ReportCard title={t('rx.perStudent')} tip={t('rx.perStudentTip')}>
+          <table className="w-full text-sm border-collapse">
+            <caption className="sr-only">{t('rx.perStudent')}</caption>
+            <thead><tr className="text-left text-[0.8125rem] text-muted">{[t('rp.student'), t('rx.t.raw'), t('rx.t.pct'), t('rx.t.first'), t('rx.t.time'), t('rx.d.slip')].map((h) => <th key={h} scope="col" className="font-bold pb-1 pr-3 whitespace-nowrap">{h}</th>)}</tr></thead>
+            <tbody>
+              {kids.map((k) => (
+                <tr key={k.id} className="border-t border-border-soft">
+                  <th scope="row" className="py-1.5 pr-3 text-left font-bold">{names.student(k.id)}</th>
+                  <td className="pr-3 font-semibold tabular-nums whitespace-nowrap">{t('rx.rightOf', { n: k.right, of: k.answered })}</td>
+                  <td className="pr-3 font-bold tabular-nums">{percent(k.right, k.answered)}%</td>
+                  <td className="pr-3"><PctBar pct={k.first} w="3.5rem" /></td>
+                  <td className="pr-3 font-semibold tabular-nums">{k.secs}s</td>
+                  <td className="font-semibold break-words">{k.slip ? `${k.slip.answer} (${k.slip.prompt})` : '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ReportCard>
+      )}
     </div>
   );
 }

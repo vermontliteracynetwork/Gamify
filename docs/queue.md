@@ -638,3 +638,39 @@ want in the carosel and promotional otherwise."
     cover, no grade anywhere, round buttons, clickable tags only, question cards
     without numbers, image only when there is one, double-click flips to the
     answer. In progress.
+144. [ ] **Reports** (owner 2026-11-30): tabs Overview and Activities only.
+    Activities lists every activity played; each opens a detail view: who
+    (whole class, one or any students), raw score, percent right, first try,
+    average time, average tries, the hardest question with its most common
+    wrong answer, every question as a list sortable least to most accurate,
+    slowest, set order; each student's row; Print or save as PDF. Built; to
+    check. Next: assigned but not yet played activities and homework in the
+    list; research notes in docs/report-research.md.
+145. [ ] **Home dashboard**: four shortcut cards in brand colors (built); a
+    blog card that cycles articles; one row of game covers in different themes
+    (recently played, you may like); a Pro feature or two shown locked on Free
+    and Plus with Upgrade to Pro.
+146. [ ] **Games page buttons**: Play (quick start, Gamify yellow) and Create an
+    activity (built); less dark purple as the only accent, everywhere.
+147. [ ] **Developer menu**: no My plan; the owner always starts on the Pro view
+    (built).
+148. [ ] **After her final design and sound edits on each game**: update every
+    game's How to play guide with the new pictures (owner to-do; also in
+    src/owner/waiting.ts).
+149. [ ] **Googler setup glitch** (screen recording 2026-11-30): the Options
+    page flips between layouts and the step meter jumps; the Power-ups page
+    is cut off at the top and bottom. Fix the measuring loop and fit the cards.
+150. [ ] **Googler play**: type the number of the shape to place; shape
+    outlines are the darker shade of their color, never black; start with one
+    row at the bottom; googly eyes only come up in rows, never inside a
+    dropped shape; collecting eyes plays a pop, then the row clears; placement
+    suggestions always aim at clearing rows.
+151. [ ] **Question screen**: no double circle on icon buttons (the flag); the
+    question background is only the game's background, never the game board
+    (themes with a board drawn in use a part of the picture the board does not
+    cover); answer letters in Grow Year, black.
+152. [ ] **Classes optional**: never make a teacher feel they need a class (one
+    student, a few or anyone with a code is normal).
+153. [ ] **In-game top bar**: during play no white site bar; the Gamify logo
+    sits in the top-left corner of every game background and opens the
+    teacher Home dashboard (students: no link out).

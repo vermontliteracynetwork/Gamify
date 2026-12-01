@@ -103,7 +103,7 @@ export function weekUsage(log: QuestionLogEntry[], classroomId?: string, now = D
 // ---------- Report views (approved /brand Teacher portal 7a, 7b, 7d; 2026-11-25) ----------
 // Every number below comes from the question log; nothing is estimated.
 
-const answeredOf = (log: QuestionLogEntry[]) => log.filter((e) => e.outcome !== 'left');
+export const answeredOf = (log: QuestionLogEntry[]) => log.filter((e) => e.outcome !== 'left');
 export const isFirstTry = (e: QuestionLogEntry) => e.outcome === 'right' && e.tries.length <= 1;
 /** Right on first try, as a share of the answered questions (left early is left out). */
 export function firstTryPct(log: QuestionLogEntry[]): number {

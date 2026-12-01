@@ -39,6 +39,9 @@ export default function DevDock() {
   const drag = useRef<{ dx: number; dy: number; moved: boolean } | null>(null);
   const clamp = (p: { x: number; y: number }) => ({ x: Math.max(4, Math.min(window.innerWidth - 60, p.x)), y: Math.max(4, Math.min(window.innerHeight - 60, p.y)) });
   useEffect(() => { const f = () => setPlan(previewTier()); window.addEventListener('gamify-tier', f); return () => window.removeEventListener('gamify-tier', f); }, []);
+  // Her account is Pro, so the owner always starts on the Pro view (owner,
+  // 2026-11-30: "remove my plan and just default me on pro view").
+  useEffect(() => { if (owner && !previewTier()) setPreviewTier('pro'); }, [owner]);
   useEffect(() => () => running?.stop(), [running]);
   useEffect(() => { const f = () => setPos((p) => clamp(p)); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!owner) return null;
@@ -79,7 +82,6 @@ export default function DevDock() {
           <b className="text-sm flex items-center gap-1.5"><Eye weight="bold" size={16} aria-hidden="true" />See every page as</b>
           <div className="flex flex-wrap gap-1.5">
             {PLANS.map((p) => <button key={p} type="button" aria-pressed={plan === p} onClick={() => pick(p)} className={btn(plan === p)}>{p[0].toUpperCase() + p.slice(1)}</button>)}
-            <button type="button" aria-pressed={!plan} onClick={() => pick(null)} className={btn(!plan)}>My plan</button>
           </div>
         </section>
         <section className="grid gap-2">
