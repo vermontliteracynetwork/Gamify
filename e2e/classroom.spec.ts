@@ -87,8 +87,8 @@ test('Pro: upload a student picture; a game link asks students to tap their name
   // A hosted game code: Mia taps her name and picture.
   await page.goto('/teacher/sets');
   await page.getByRole('tab', { name: 'Public sets' }).click();
-  await page.getByLabel('Search titles and tags').fill('habitats');
-  await page.getByRole('button', { name: 'Play or share' }).click();
+  await page.getByLabel('Search titles').fill('habitats');
+  await page.getByRole('button', { name: 'Play or share' }).first().click();
   const host = page.getByRole('dialog');
   await host.getByRole('radio', { name: /Question Tracker/ }).click();
   await host.getByRole('button', { name: 'Make a game code' }).click();

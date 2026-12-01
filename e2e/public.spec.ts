@@ -81,8 +81,8 @@ test('teacher hosts one set with a game code; a student joins by link and plays 
   await signUpTeacher(page);
   await page.goto('/teacher/sets');
   await page.getByRole('tab', { name: 'Public sets' }).click();
-  await page.getByLabel('Search titles and tags').fill('habitats');
-  await page.getByRole('button', { name: 'Play or share' }).click();
+  await page.getByLabel('Search titles').fill('habitats');
+  await page.getByRole('button', { name: 'Play or share' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: /Question Tracker/ }).click();
   await dialog.getByRole('button', { name: 'Make a game code' }).click();

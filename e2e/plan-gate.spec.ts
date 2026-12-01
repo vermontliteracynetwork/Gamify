@@ -17,7 +17,7 @@ test('Teacher Games tab: every game, each starts an activity with it picked', as
   // Only Googler is for paid plans (owner, 2026-11-26).
   await expect(page.getByLabel(/is on paid plans/)).toHaveCount(1);
   await page.screenshot({ path: `test-results/teacher-games-${info.project.name}.png` });
-  await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Bubble Pop' }) }).getByRole('link', { name: 'Start an activity' }).click();
+  await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Bubble Pop' }) }).getByRole('link', { name: 'Create an activity' }).click();
   await expect(page).toHaveURL(/\/teacher\/activity\?game=bubble-pop/);
   // The game is fixed: the steps skip Game and start with When (owner, 2026-11-30).
   await expect(page.getByRole('heading', { level: 1, name: /Play Bubble Pop/i })).toBeVisible();

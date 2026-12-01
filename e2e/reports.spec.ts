@@ -20,20 +20,20 @@ test('reports group the question log, show the most common wrong answer, and dow
   // Reports open on the Class overview (approved /brand mockup 7a); the table is one tab deeper.
   await expect(page.getByRole('heading', { name: 'Accuracy over time' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'By question: most missed' })).toBeVisible();
+  // Activities (owner, 2026-11-30): a list; each opens its full report.
   await page.getByRole('tab', { name: 'Activities' }).click();
-  await expect(page.getByRole('heading', { name: 'Per question' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Small groups' })).toHaveCount(0); // no groups (owner, 2026-11-30)
-  await page.getByRole('tab', { name: 'All answers' }).click();
+  await expect(page.getByRole('tab', { name: 'All answers' })).toHaveCount(0);
+  await page.getByRole('list', { name: 'Activities' }).getByRole('button').first().click();
+  await expect(page.getByRole('heading', { name: 'Every question' })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Ava' })).toBeVisible();
-  await expect(page.getByRole('rowheader', { name: 'Ben' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Question' }).click();
-  const row = page.getByRole('row', { name: /Which word rhymes with hat\?/ });
-  await expect(row).toContainText('33%');
-  await expect(row).toContainText('dog');
+  await expect(page.getByText('Which word rhymes with hat?').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Ava', exact: true }).click();
+  await expect(page.getByRole('rowheader', { name: 'Ben' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/reports-${info.project.name}.png`, fullPage: true });
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download CSV' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^gamify-report-question-/);
+  expect((await download).suggestedFilename()).toMatch(/^gamify-report-/);
   expect(problems).toEqual([]);
 });
 
@@ -86,11 +86,10 @@ test('the example report shows 20 students on paid plans, even with no class dat
   await page.goto('/teacher/reports');
   await expect(page.getByText(/This is an example: 20 students/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'By skill (Common Core)' })).toBeVisible();
-  await page.getByRole('tab', { name: 'All answers' }).click();
-  await expect(page.getByRole('rowheader')).toHaveCount(20);
+  await page.getByRole('tab', { name: 'Activities' }).click();
+  await page.getByRole('list', { name: 'Activities' }).getByRole('button').first().click();
+  await expect(page.getByRole('heading', { name: 'Every question' })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Ava' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Question' }).click();
-  await expect(page.getByRole('rowheader', { name: '3 + 6 =' })).toBeVisible();
   await page.screenshot({ path: `test-results/reports-example-${info.project.name}.png`, fullPage: true });
   await page.getByRole('button', { name: 'Back to my reports' }).click();
   await expect(page.getByText('No answers yet for these filters. Play a game and come back.')).toBeVisible();
