@@ -1154,3 +1154,7 @@ body:has(.game-stage:not(.brand-menu)) .site-header { display: none; }
 .game-corner-logo { display: none; }
 body:has(.game-stage:not(.brand-menu)) .game-corner-logo { display: flex; }
 html:fullscreen .game-corner-logo { display: none !important; }
+/* Live: the lobby keeps the site bar; in play the class screen fills the
+   window, and the teacher's tools take the top-left corner (no corner logo). */
+body:has(.live-lobby) .site-header { display: flex; }
+body:has(.live-lobby) .game-corner-logo, body:has(.live-stage) .game-corner-logo { display: none; }

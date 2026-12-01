@@ -227,6 +227,8 @@ function Room({ game }: { game: GameCode }) {
 
   return (
     <ThemedPage theme={screen.theme}>
+      {/* The lobby and the end keep the site bar; play fills the screen (owner, 2026-11-30). */}
+      {(state.phase === 'lobby' || (state.phase === 'ended' && !skyGame)) && <span className="live-lobby" hidden />}
     <main className={`stage-text max-w-6xl mx-auto w-full px-4 sm:px-6 pt-4 pb-4 gap-4 ${state.phase === 'ended' && !skyGame ? 'grid' : 'flex flex-col overflow-hidden'}`} style={state.phase === 'ended' && !skyGame ? undefined : { height: 'calc(100dvh - 4rem)' }}>
       <div className={`flex flex-wrap items-center gap-2 ${state.phase === 'play' || state.phase === 'paused' || (skyGame && state.phase === 'ended') ? 'invisible' : ''}`}>
         <h1 className="font-display text-3xl flex-1 min-w-48"><Title text={t('live.hostTitle', { game: gameName })} /></h1>
@@ -293,7 +295,7 @@ function Room({ game }: { game: GameCode }) {
         // (or board) edge to edge, the goal small along the bottom, the
         // leaderboard in the top right, and the teacher's tools behind small
         // buttons, so nothing covers the stars.
-        <div ref={skyStage} className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-hidden" style={skyGame || territory ? undefined : { background: game.gameId === 'googler' ? 'var(--stage-bg, #f6f0e4)' : 'var(--stage-bg, var(--color-bg))' }}>
+        <div ref={skyStage} className="live-stage fixed inset-0 z-30 overflow-hidden" style={skyGame || territory ? undefined : { background: game.gameId === 'googler' ? 'var(--stage-bg, #f6f0e4)' : 'var(--stage-bg, var(--color-bg))' }}>
           {territory ? null : skyGame ? (
             <Sky theme={skyTheme} still={settings.motion === 'still'} height="100%" bleed
               hole={{ l: colPct?.l ?? 72, t: 0, r: 100, b: 100 }} keepOut={codePct ? [codePct] : undefined}
@@ -423,7 +425,7 @@ function Room({ game }: { game: GameCode }) {
       )}
 
       {territory && state.phase !== 'lobby' && (
-        <div className="fixed inset-x-0 bottom-0 top-16 z-[29] overflow-hidden">
+        <div className="live-stage fixed inset-0 z-[29] overflow-hidden">
           <TerritoryStage theme={roomTheme} players={state.players} mode={state.mode === 'together' ? 'together' : 'compete'} teams={state.teams ?? {}}
             pace={(state.options?.pace ?? 'slow') as 'slow' | 'normal' | 'fast'} rule={(state.options?.rule ?? 'both') as 'both' | 'add' | 'chase'} goal={goal} phase={state.phase}
             onSummary={(room) => update((s) => ({ ...s, room }))} onGoal={end} />
