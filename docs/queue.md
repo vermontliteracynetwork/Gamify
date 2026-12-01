@@ -660,7 +660,7 @@ want in the carosel and promotional otherwise."
 149. [x] **Googler setup glitch** (fixed 2026-11-30: the two-column test read the body, which two columns narrow; it now reads the card. Checked steady at 1920x1000, 1880x830, 1600x760, 1280x720 and 1190x540) (screen recording 2026-11-30): the Options
     page flips between layouts and the step meter jumps; the Power-ups page
     is cut off at the top and bottom. Fix the measuring loop and fit the cards.
-150. [ ] **Googler play**: type the number of the shape to place; shape
+150. [x] **Googler play** (built 2026-11-30, checked at 1440x820: one starting row, outlines in each shape's deep shade, number keys place a shape, eyes only in rows, eyes pop before the row clears, every suggested spot is one of the two best for clearing rows): type the number of the shape to place; shape
     outlines are the darker shade of their color, never black; start with one
     row at the bottom; googly eyes only come up in rows, never inside a
     dropped shape; collecting eyes plays a pop, then the row clears; placement

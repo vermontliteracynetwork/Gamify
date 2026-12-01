@@ -270,6 +270,11 @@ export default function Googler() {
       const res = clearRows(b, rows);
       const ids = new Set(rows.flatMap((r) => b[r].filter(Boolean).map((x) => x!.id)));
       setFlash(rows);
+      // The googly eyes pop first, then the rest of the row clears (owner, 2026-11-30).
+      if (res.eyes.length) {
+        setPopping(new Set(res.eyes.map((x) => x.id)));
+        await wait(still ? 60 : 420);
+      }
       setPopping(ids);
       if (!still) setSparks(rows.flatMap((r) => b[r].map((x, c) => ({ id: Date.now() + r * 100 + c + Math.random(), row: r, col: c, color: x ? SHAPES[x.shape].color : '#fabe37' }))));
       const mult = boosts.current.double ? 2 : 1;
@@ -431,6 +436,8 @@ export default function Googler() {
       const k = e.key.toLowerCase();
       if (k === 'arrowleft' || k === 'a') { e.preventDefault(); step(-1); }
       else if (k === 'arrowright' || k === 'd' || k === 'arrowup' || k === 'w') { e.preventDefault(); step(1); }
+      // Type a shape's number to place it (owner, 2026-11-30).
+      else if (/^[1-9]$/.test(k) && Number(k) <= options.length) { e.preventDefault(); setSel(Number(k) - 1); void drop(Number(k) - 1); }
       else if (k === 'arrowdown' || k === 's' || k === ' ' || k === 'enter') { if (k === 'enter' && (e.target as HTMLElement)?.tagName === 'BUTTON') return; e.preventDefault(); void drop(); }
     };
     window.addEventListener('keydown', on);
@@ -562,7 +569,7 @@ export default function Googler() {
                               const y0 = r - (has(r - 1, c) ? 0.5 : 0), y1 = r + 1 + (has(r + 1, c) ? 0.5 : 0);
                               const w = on ? 0.2 : 0.15;
                               return <rect key={`${stroke ? 's' : 'f'}${r}-${c}`} x={x0 + 0.05} y={y0 + 0.05} width={x1 - x0 - 0.1} height={y1 - y0 - 0.1} rx={0.24}
-                                fill={SHAPE_PASTEL[o.block.shape]} stroke={stroke ? (on ? INK : SHAPES[o.block.shape].color) : 'none'} strokeWidth={stroke ? w : 0} />;
+                                fill={SHAPE_PASTEL[o.block.shape]} stroke={stroke ? deeper(SHAPES[o.block.shape].color) : 'none'} strokeWidth={stroke ? w : 0} />;
                             }))}
                             <text x={has(Math.floor(cy), Math.floor(cx)) ? cx : mid[1] + 0.5} y={(has(Math.floor(cy), Math.floor(cx)) ? cy : mid[0] + 0.5) + 0.06} textAnchor="middle" dominantBaseline="middle" fontSize={0.72} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>{i + 1}</text>
                           </g>
@@ -580,7 +587,7 @@ export default function Googler() {
                       <motion.div key={x.id} aria-hidden="true" className="absolute z-[6]"
                         style={{ width: `${100 / COLS}%`, height: `${100 / ROWS}%` }}
                         initial={still ? false : { top: `${((r + 1) / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, opacity: 1 }}
-                        animate={pop ? { top: `${(r / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, scale: [1, 1.25, 0], rotate: [0, (c % 2 ? 1 : -1) * 12, 0], opacity: [1, 1, 0] } : { top: `${(r / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, scale: 1, rotate: 0, opacity: 1 }}
+                        animate={pop ? { top: `${(r / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, scale: x.eye !== undefined ? [1, 1.6, 1.3, 0] : [1, 1.25, 0], rotate: [0, (c % 2 ? 1 : -1) * 12, 0], opacity: [1, 1, 0] } : { top: `${(r / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, scale: 1, rotate: 0, opacity: 1 }}
                         transition={pop ? { duration: still ? 0.05 : 0.45 } : { type: 'spring', stiffness: 360, damping: 22, delay: still ? 0 : c * 0.012 }}>
                         {/* Eyes and power-ups sit alone in their unit, centered, with no block behind
                             (teacher, 2026-11-26); a power-up wiggles gently inside its square. */}
@@ -696,6 +703,10 @@ export default function Googler() {
 }
 
 // The pastel of each shape's color, for its preview (owner, 2026-11-30: "show solid").
+// The darker shade of a shape's own color, for its outline (owner,
+// 2026-11-30: "always have the outline of the shapes be just the darker shade
+// of the color and not black").
+const deeper = (hex: string) => { const n = parseInt(hex.slice(1), 16); const k = 0.62; const ch = (v: number) => Math.round(v * k).toString(16).padStart(2, '0'); return `#${ch(n >> 16)}${ch((n >> 8) & 255)}${ch(n & 255)}`; };
 const SHAPE_PASTEL = ['#bfdff3', '#fff1b8', '#ddd6ff', '#c8f0dc', '#ffd3e6', '#ffe0c7', '#bfeee8'];
 // Spot colors: one pastel and its bright per choice (New direction pairs).
 const SPOT_COLORS = [

@@ -595,3 +595,11 @@ line that fits, and add each new preference the same turn she says it.
 - 2026-11-30: Classes are optional on every plan. Never make a teacher feel
   they need a class: one student, a few, or anyone with a code is normal
   (interventionists, special educators, 1:1 paras).
+- 2026-11-30 (Googler): one starting row; shapes never carry googly eyes
+  (eyes only come up in rows); shape outlines are the deeper shade of their
+  color, never black; type a number to place a shape; eyes pop before a row
+  clears; every placement suggestion helps clear rows.
+- 2026-11-30: Question screens show only the game's background (never its
+  board); answer letters in Grow Year, black; no double ring on icon buttons.
+- 2026-11-30: In play there is no site bar; the Gamify logo sits top left and
+  opens the teacher Home dashboard.

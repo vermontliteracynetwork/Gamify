@@ -76,16 +76,11 @@ export function risingRow(cols: number, rng: () => number, eyeChance = 0.45, pow
 
 // The starting board: the bottom half filled (teacher: "start out with a
 // halfway filled board"), with more gaps higher up so it looks hand-stacked.
+// Owner, 2026-11-30: "start with only one row at the bottom": one rising row
+// (with its gaps and googly eyes), the rest empty.
 export function createBoard(rng: () => number, rows = ROWS, cols = COLS): Board {
   const board: Board = Array.from({ length: rows }, () => Array<Cell | null>(cols).fill(null));
-  const filled = Math.floor(rows / 2);
-  for (let k = 0; k < filled; k++) {
-    const r = rows - 1 - k;
-    const row = risingRow(cols, rng, 0.5, 0.2);
-    // Upper rows of the pile get a few more gaps, so its top is uneven.
-    if (k >= filled - 2) for (let c = 0; c < cols; c++) if (rng() < 0.35) row[c] = null;
-    board[r] = row;
-  }
+  board[rows - 1] = risingRow(cols, rng, 0.5, 0.2);
   return board;
 }
 
@@ -206,10 +201,17 @@ export function chooseOptions(board: Board, n: number, rng: () => number, eyeCha
     if (out.length >= n) break;
     const free = allSpots(board, shape).filter((sp) => sp.cells.every(([r, c]) => !taken.has(`${sp.row + r},${sp.col + c}`)));
     if (!free.length) continue;
-    const block: Block = rng() < eyeChance ? { shape, eyeAt: Math.floor(rng() * SHAPES[shape].cells.length), eye: Math.floor(rng() * 5) } : { shape };
-    const scored = free.map((sp) => ({ sp, v: rate(board, block, sp) + rng() * 2 })).sort((a, b) => b.v - a.v);
+    // Googly eyes only come up in rows, never inside a dropped shape (owner, 2026-11-30).
+    void eyeChance;
+    const block: Block = { shape };
+    // Every suggested spot works toward clearing rows (owner, 2026-11-30:
+    // "placement suggestions should always be within the goal of winning"):
+    // each shape gets one of its best two spots.
+    const scored = free.map((sp) => ({ sp, v: rate(board, block, sp) + rng() * 0.5 })).sort((a, b) => b.v - a.v);
     const spread = scored.filter((x) => !out.some((o) => Math.abs(o.spot.col - x.sp.col) < 2));
-    const pool = (out.length === 0 ? scored.slice(0, 1) : (spread.length ? spread : scored).slice(0, 4));
+    const best = scored[0].v;
+    const good = (spread.length ? spread : scored).filter((x) => x.v >= best - 4);
+    const pool = (good.length ? good : scored).slice(0, 2);
     const spot = pool[Math.floor(rng() * pool.length)].sp;
     spot.cells.forEach(([r, c]) => taken.add(`${spot.row + r},${spot.col + c}`));
     out.push({ block, spot });
@@ -223,10 +225,9 @@ export const ROW_XP = [0, 10, 25, 45, 70, 100];
 export const EYE_XP = 15;
 export const xpFor = (rows: number, eyes: number) => ROW_XP[Math.min(rows, ROW_XP.length - 1)] + eyes * EYE_XP;
 
-export function newBlock(rng: () => number, eyeChance = 0.15): Block {
-  const shape = pickShape(rng);
-  if (rng() >= eyeChance) return { shape };
-  return { shape, eyeAt: Math.floor(rng() * SHAPES[shape].cells.length), eye: Math.floor(rng() * 5) };
+export function newBlock(rng: () => number, eyeChance = 0): Block {
+  void eyeChance;
+  return { shape: pickShape(rng) };
 }
 
 export const countEyes = (board: Board) => board.reduce((n, row) => n + row.filter((x) => x?.eye !== undefined).length, 0);
