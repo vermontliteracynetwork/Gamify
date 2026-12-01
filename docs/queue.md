@@ -671,6 +671,16 @@ want in the carosel and promotional otherwise."
     cover); answer letters in Grow Year, black.
 152. [ ] **Classes optional**: never make a teacher feel they need a class (one
     student, a few or anyone with a code is normal).
-153. [ ] **In-game top bar**: during play no white site bar; the Gamify logo
+153. [x] **In-game top bar** (built 2026-11-30, checked on Googler and Game Show): during play no white site bar; the Gamify logo
     sits in the top-left corner of every game background and opens the
     teacher Home dashboard (students: no link out).
+154. [ ] **Territory and other games without a board** (Question Tracker too):
+    the game fills the whole screen (no purple border), no menus on the far
+    right; the caught tracker sits on top of the background; no mouse in a
+    circle icon; "12/20" on the left of the meter instead of "12 of 20
+    caught"; serious design, motion and layout work.
+155. [ ] **Game lengths**: every game's default settings aim at an 8 to 12
+    minute game ("normal" options picked; XP and other goals set to reach in
+    8 to 12 minutes); short 5 to 8, long 12 to 16.
+156. [ ] **Public pages, signed in**: picking a game on a public page opens its
+    quick start setup and play.

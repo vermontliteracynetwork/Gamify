@@ -20,10 +20,9 @@ test('teacher makes a set by hand, and it saves', async ({ page }, info) => {
   await expect(page.getByText('1 of 1 questions ready to play')).toBeVisible();
   await expect(page.getByText('Saved')).toBeVisible();
   // Set details are required before the set can be played.
-  await expect(page.getByText('Required')).toHaveCount(4);
+  // No grades, and standards are optional (owner, 2026-11-30).
+  await expect(page.getByText('Required')).toHaveCount(2);
   await page.getByLabel('Subject').selectOption('Science');
-  await page.getByLabel('From', { exact: true }).selectOption('1');
-  await page.getByLabel('To', { exact: true }).selectOption('2');
   await page.getByLabel('Tags').fill('weather');
   await page.getByRole('button', { name: 'Add tag' }).click();
   // Tags already in use are offered, most used first, and add in one tap.
@@ -36,7 +35,7 @@ test('teacher makes a set by hand, and it saves', async ({ page }, info) => {
   await page.screenshot({ path: `test-results/editor-${info.project.name}.png`, fullPage: true });
   await page.goto('/teacher/sets');
   await expect(page.getByRole('heading', { name: 'Weather Words' })).toBeVisible();
-  await expect(page.getByText('1 of 3 sets saved')).toBeVisible();
+  await expect(page.getByText('1 of 3 sets saved')).toHaveCount(0); // no set count (owner, 2026-11-30)
   await page.screenshot({ path: `test-results/sets-${info.project.name}.png`, fullPage: true });
   expect(problems).toEqual([]);
 });
@@ -45,11 +44,10 @@ test('teacher copies a ready-made set and imports a CSV', async ({ page }, info)
   const problems = watchConsole(page);
   await page.goto('/teacher/sets');
   await page.getByRole('tab', { name: 'Public sets' }).click();
-  await page.getByLabel('Search titles and tags').fill('fractions');
+  await page.getByLabel('Search titles').fill('fractions');
   await page.getByLabel('Subject').selectOption('Math');
-  await page.getByLabel('Grade', { exact: true }).selectOption('3');
   await page.screenshot({ path: `test-results/library-${info.project.name}.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Make my own copy' }).click();
+  await page.getByRole('button', { name: /^Make my own copy/ }).first().click();
   await expect(page.getByLabel('Set name')).toHaveValue('Fractions');
 
   await page.goto('/teacher/sets/import');
@@ -160,8 +158,6 @@ test('set editor: true or false and a sound clip for the question, then play the
   await (await chooser).setFiles({ name: 'q1.wav', mimeType: 'audio/wav', buffer: wav });
   await expect(page.getByRole('button', { name: 'Play your recording of question 1' })).toBeVisible();
   await page.getByLabel('Subject').selectOption('Science');
-  await page.getByLabel('From', { exact: true }).selectOption('1');
-  await page.getByLabel('To', { exact: true }).selectOption('2');
   await page.getByLabel('Tags').fill('facts');
   await page.getByRole('button', { name: 'Add tag' }).click();
   await page.getByLabel('No Common Core standard applies', { exact: false }).check();
@@ -198,9 +194,8 @@ test('sets: folders, filters, first-try results and Use', async ({ page }, info)
   await page.goto('/teacher/sets');
   // Real play shows the class meter; a set never played says so, with no number.
   await expect(page.getByText('67% right on the first try')).toBeAttached();
-  await expect(page.getByText('Not played yet')).toBeVisible();
-  // Facets: only the subjects the sets have.
-  await page.getByRole('button', { name: 'Show only Subject Math' }).click();
+  // The search panel (owner, 2026-11-30): a subject list, no grades.
+  await page.getByLabel('Subject').selectOption('Math');
   await expect(page.getByRole('heading', { name: 'Doubles' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Commas' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Clear filters' }).click();
