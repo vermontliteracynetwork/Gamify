@@ -124,8 +124,13 @@ export async function finishSetup(page: Page) {
 export async function tapAway(page: Page, card: Locator) {
   await expect(card).toBeVisible({ timeout: 15000 });
   await expect(card.getByRole('button', { name: /^(Close|OK)$/ })).toHaveCount(0);
-  await page.waitForTimeout(550);
-  await page.mouse.click(6, page.viewportSize()!.height - 6);
+  // Messages come one at a time (owner, 2026-12-04): a power-up card can be
+  // followed by the next message, so tap until every card is gone.
+  for (let n = 0; n < 6 && await card.isVisible(); n++) {
+    await page.waitForTimeout(550);
+    await page.mouse.click(6, page.viewportSize()!.height - 6);
+    await page.waitForTimeout(300);
+  }
   await expect(card).toBeHidden({ timeout: 4000 });
 }
 
