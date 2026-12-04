@@ -9,8 +9,8 @@ export const starQuizManifest: GameManifest = {
   modes: ['live', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
-    { id: 'background', label: 'Background', width: 1600, height: 1000, hint: 'The scene that fills up (a night sky, the ocean, the savanna)', covered: [{ x: 0.16, y: 0.19, w: 0.68, h: 0.62 }], safe: { x: 0.29, y: 0.14, w: 0.42, h: 0.72 } },
+    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
+    { id: 'background', label: 'Background', width: 1280, height: 800, hint: 'The scene that fills up (a night sky, the ocean, the savanna)', safe: { x: 0.283, y: 0.137, w: 0.434, h: 0.726 } },
     ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `item-${n}`, label: `Item ${n}`, width: 256, height: 256, hint: 'Something that appears for each right answer (a star, a fish, a giraffe)', ...(n === 1 ? { color: '#ffd166' } : {}) })),
     { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
   ],

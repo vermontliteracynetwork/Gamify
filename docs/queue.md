@@ -758,11 +758,26 @@ Public pages (owner 2026-12-04):
     list what school filters (Securly, GoGuardian, Lightspeed, Cisco Umbrella,
     Fortinet, iboss) commonly block and the exact allowlist entry or fallback,
     on the IT page.
-171. [ ] **Cut-off areas as a gray checkered pattern with a solid black
+171. [x] **Cut-off areas as a gray checkered pattern with a solid black
     outline** on every background template (owner: "include gray checkered
     area on all areas that will be cut off with solid black outline"):
     measure each game's real crop on 16:9, 4:3 and iPad portrait, and replace
-    the dashed safe line with the checkered cut-off area.
+    the dashed safe line with the checkered cut-off area. Built 2026-12-04:
+    crops measured in the running game at 1440x900, 1366x768, 1190x540,
+    1920x1080, 820x1180 and 1180x820 in every this-device way; checks with a
+    solid black outline on the printed page, the digital PDF, the guide, the
+    upload card and the drawing studio ("May be cut off" tag, never on the
+    black; on paper the note sits outside the art). With the owner's same-day
+    follow-up ("the game board ... is the only thing that should be blocked
+    out"), each background's black area is now one zone, the board's own
+    shape where it sits on every screen (no scoreboards, trackers, dice or
+    progress bars), and backgrounds are about 1280 px on the long side (Game
+    Show 1280x720, 4:3 games 1280x960, 16:10 1280x800, Lunch Rush 1260x840;
+    Bowling and Road Hop stay 1000x1300). The photo reader takes the checks
+    and outline back out (gray squares lightened under crayon, plain checks
+    back to paper); blank checked bands stay paper, since filling them from
+    the art left streaks on a colored test page. Game Show's board zone was
+    measured with the top progress bar still in; re-measure once it is gone.
 172. [ ] **Board rebuilds follow the new brand package** (owner: "do what is
     synonymous to the new brand package. game show is fine with pink"): the six
     mockup-vs-old-rule spots resolve to the Brand Kit; Game Show keeps pink.
