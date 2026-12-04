@@ -1141,3 +1141,20 @@ html[data-motion="still"] .code-caret { animation: none; }
 .dev-dash .dash-blank p { color: var(--text); max-width: 32rem; }
 /* A page with its own pattern (Sprinkles on Log in, checker on Join) hides the blob ground so the pattern shows. */
 html[data-pattern] .ambient-ground { display: none; }
+
+/* In play (owner, 2026-11-30: "when in actual games, remove the top white bar
+   and just put the gamify logo in the top left corner of every game
+   background that is clickable to home"): the site bar hides while a game is
+   played (its start menus keep it), the stage takes the whole screen like
+   full screen, and the logo sits in the top-left corner (teachers: it opens
+   the teacher Home dashboard). */
+body:has(.game-stage:not(.brand-menu)) .site-header { display: none; }
+:root:has(.game-stage:not(.brand-menu)) { --play-h: 100dvh; }
+.game-stage:not(.brand-menu) { --fs-save: 4rem; min-height: 100dvh; }
+.game-corner-logo { display: none; }
+body:has(.game-stage:not(.brand-menu)) .game-corner-logo { display: flex; }
+html:fullscreen .game-corner-logo { display: none !important; }
+/* Live: the lobby keeps the site bar; in play the class screen fills the
+   window, and the teacher's tools take the top-left corner (no corner logo). */
+body:has(.live-lobby) .site-header { display: flex; }
+body:has(.live-lobby) .game-corner-logo, body:has(.live-stage) .game-corner-logo { display: none; }

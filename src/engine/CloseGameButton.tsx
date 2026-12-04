@@ -5,8 +5,6 @@ import { SignOut, X } from '@phosphor-icons/react';
 import { useTeacher } from '../auth/session';
 import { useSession } from '../student/session';
 import { t } from '../i18n';
-import { useSettings } from '../settings/SettingsContext';
-import { playEffect } from './feedback';
 import Dialog from '../ui/Dialog';
 import { Button } from '../ui/kit';
 
@@ -18,14 +16,13 @@ export default function CloseGameButton() {
   const navigate = useNavigate();
   const teacher = useTeacher();
   const session = useSession();
-  const { settings } = useSettings();
   const leave = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     navigate(teacher && !session ? '/play' : '/join');
   };
   return (
     <>
-      <button type="button" onClick={() => { playEffect('open', settings); setAsk(true); }} aria-label={t('game.close')} title={t('game.close')}
+      <button type="button" onClick={() => setAsk(true)} aria-label={t('game.close')} title={t('game.close')}
         className="tool-round w-11 h-11 shrink-0 rounded-full border-border flex items-center justify-center active:scale-95 motion-safe:transition">
         <X weight="bold" size={20} />
       </button>

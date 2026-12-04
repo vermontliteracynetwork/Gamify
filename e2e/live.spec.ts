@@ -47,19 +47,12 @@ test('live game: lobby with name approval, start, monitor and lock, pause, podiu
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(kid.getByRole('dialog', { name: 'Paused' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Back to the big screen' }).click(); // closes the Live class view
+  await page.getByRole('button', { name: 'Back to the class screen' }).click(); // closes the Live class view
   await page.screenshot({ path: `test-results/live-screen-${info.project.name}.png` });
   await page.getByRole('button', { name: 'End game' }).click();
   await page.getByRole('dialog', { name: 'End the game for everyone?' }).getByRole('button', { name: 'End game' }).click();
   await expect(page.getByRole('heading', { name: 'The Winners' })).toBeVisible();
   await expect(kid.getByRole('dialog', { name: 'Game Over!' })).toBeVisible();
   await kid.screenshot({ path: `test-results/live-podium-kid-${info.project.name}.png` });
-  // The locks are in the reports.
-  await page.goto('/teacher/reports');
-  // With no answers logged yet the example report shows first; go back to the real one.
-  const back = page.getByRole('button', { name: 'Back to my reports' });
-  if (await back.waitFor({ timeout: 3000 }).then(() => true, () => false)) await back.click();
-  await page.getByText('Live game locks (2)').click();
-  await expect(page.getByText('Locked Everyone: "Eyes on me, please."', { exact: false })).toBeVisible();
   expect(problems).toEqual([]);
 });

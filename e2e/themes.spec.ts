@@ -20,17 +20,17 @@ async function png(page: Page, color: string): Promise<Buffer> {
 
 test('Classic first, plus Gamify\'s designed themes; a game with only Classic skips the theme step', async ({ page }, info) => {
   await page.goto('/games/four-in-a-row');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Pick a Theme' })).toBeVisible();
   await expect(page.getByRole('radio', { name: /Animal Friends/ })).toBeVisible();
   await page.screenshot({ path: `test-results/theme-screen-${info.project.name}.png` });
   // A game with only Classic still shows the theme step, with blank cards for themes to come (owner, 2026-11-30).
   await page.goto('/games/cast-catch');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Pick a Theme' })).toBeVisible();
   await expect(page.getByText('More themes soon').first()).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Set up and play' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
 test('Theme Builder: upload a piece, save, and play the game in it', async ({ page }, info) => {
@@ -54,7 +54,7 @@ test('Theme Builder: upload a piece, save, and play the game in it', async ({ pa
   await expect(page.getByText('Saved Ocean Party.', { exact: false })).toBeVisible();
 
   await page.goto('/games/game-show');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('radio', { name: 'Ocean Party' }).click();
   await expect(page.getByText('Made by Test Teacher')).toBeVisible();
   await expect(page).toHaveTitle('Game Show | Gamify');

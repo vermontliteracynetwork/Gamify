@@ -88,7 +88,7 @@ test('Pro choice board: the class code opens a board of the chosen games', async
   await expect(page.getByRole('heading', { name: 'Ask for a Code' })).toHaveCount(0);
   await page.goto('/choose');
   await page.getByRole('link', { name: 'Four in a Row' }).click();
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByRole('heading', { name: /^Step 1 of/ })).toBeVisible();
   // Alone on their device, the student plays the computer: the way step

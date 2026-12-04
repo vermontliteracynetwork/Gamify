@@ -16,11 +16,12 @@ import { bandColor } from './portalParts';
 import { TIERS } from '../config';
 import { useTier } from '../data/hooks';
 import { UpgradeButton } from '../billing/Upgrade';
+import { BlogCycler, ProPeek, ThemeRow } from './HomeExtras';
 
 // The teacher's home: the command space for the whole portal (owner,
 // 2026-11-30: "a dashboard of cards with simple spacing and layout, icons and
 // visual charts ... not overwhelming"). Four rows, read top to bottom:
-//   1 Start something (the one big button), and the get-started steps until done
+//   1 Four shortcut cards, and the get-started steps until done
 //   2 Four numbers: classes, students, question sets, right on first try
 //   3 This week's answers as a bar chart, and the question to reteach
 //   4 Every place in the portal as an icon tile
@@ -29,7 +30,9 @@ const card = 'bg-surface border-std border-border rounded-[1.125rem] p-5 shadow-
 
 export default function TeacherHome() {
   const start = useStartSteps();
-  const insights = TIERS[useTier()].questionReports;
+  const tierNow = useTier();
+  const insights = TIERS[tierNow].questionReports;
+  const pro = tierNow === 'pro';
   const animate = useChartAnimate();
   const { value: mineSets = [] } = useMySets();
   const { value: facts } = useAsync(async () => {
@@ -71,15 +74,22 @@ export default function TeacherHome() {
       <div className="grid gap-5">
         {/* Row 1: start something. */}
         <div className={`grid gap-5 items-start ${unfinished ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}>
-          <section aria-labelledby="th-start" className={`${card} grid gap-4 content-start bg-gamify`}>
-            <h2 id="th-start" className="font-heading font-bold text-xl m-0">{t('teacherHome.startTitle')}</h2>
-            <Link to="/teacher/activity" className={buttonClasses('main', 'justify-self-start hover-pop', 'lg')}><Plus weight="bold" size={20} />{t('teacherNav.create')}</Link>
-            <div className="flex flex-wrap gap-2">
-              <Link to="/teacher/games" className={buttonClasses('secondary', '', 'sm')}><Play weight="fill" size={16} />{t('teacherHome.playNow')}</Link>
-              <Link to="/teacher/sets" className={buttonClasses('secondary', '', 'sm')}><Stack weight="bold" size={16} />{t('teacherHome.q.sets')}</Link>
-              <Link to="/teacher/reports" className={buttonClasses('secondary', '', 'sm')}><CalendarCheck weight="bold" size={16} />{t('teacherHome.q.reports')}</Link>
-            </div>
-          </section>
+          {/* Four shortcut cards, each its own brand color (owner, 2026-11-30:
+              "remove start something ... card shortcut buttons with icons ...
+              stop relying so heavily on the dark purple"). */}
+          <nav aria-label={t('teacherHome.shortcuts')} className={`grid gap-4 content-start ${unfinished ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'}`}>
+            {([
+              ['/teacher/activity', Plus, t('teacherNav.create'), 'var(--lemon)'],
+              ['/teacher/games', Play, t('teacherHome.playNow'), 'var(--mint)'],
+              ['/teacher/sets', Stack, t('teacherHome.q.sets'), 'var(--blue-crystal)'],
+              ['/teacher/reports', CalendarCheck, t('teacherHome.q.reports'), 'var(--blush)'],
+            ] as [string, Icon, string, string][]).map(([to, I, label, bg]) => (
+              <Link key={to} to={to} className="hover-pop min-h-[7.5rem] p-4 rounded-panel border-bold border-border no-underline text-text grid content-between gap-3" style={{ background: bg, boxShadow: 'var(--shadow-sticker)' }}>
+                <span className="w-12 h-12 rounded-full bg-white border-std border-border grid place-items-center" aria-hidden="true"><I weight={I === Play ? 'fill' : 'bold'} size={24} /></span>
+                <b className="font-heading text-lg leading-tight">{label}</b>
+              </Link>
+            ))}
+          </nav>
           {start && unfinished && (
             <section aria-labelledby="th-steps" className={`${card} grid gap-3 content-start`}>
               <h2 id="th-steps" className="font-heading font-bold text-lg m-0">{t('teacherHome.progress', { done: start.count, total: start.steps.length })}</h2>
@@ -154,10 +164,15 @@ export default function TeacherHome() {
           </section>
         </div>
 
-        {/* Row 4: every place in the portal. */}
+        {/* Row 4: themes to try, one row that always fits (owner, 2026-11-30). */}
+        <ThemeRow log={log} />
+
+        {/* Row 5: an idea from the blog beside every place in the portal. */}
+        <div className="grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <BlogCycler />
         <section aria-labelledby="th-places" className={`${card} grid gap-3`}>
           <h2 id="th-places" className="font-heading font-bold text-lg m-0">{t('teacherHome.places')}</h2>
-          <ul className="grid grid-cols-3 sm:grid-cols-6 gap-3 list-none p-0 m-0">
+          <ul className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 2xl:grid-cols-6 gap-3 list-none p-0 m-0">
             {places.map(({ icon: I, label, to, bg }) => (
               <li key={label}>
                 <Link to={to} className="hover-pop grid justify-items-center gap-2 rounded-input p-3 no-underline text-text hover:bg-surface-2 text-center">
@@ -168,6 +183,10 @@ export default function TeacherHome() {
             ))}
           </ul>
         </section>
+        </div>
+
+        {/* Free and Plus: what Pro adds, locked but visible, one tap to upgrade. */}
+        {!pro && <ProPeek />}
       </div>
     </main>
   );

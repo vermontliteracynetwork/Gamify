@@ -64,7 +64,7 @@ const GROUPS: { title: string; jobs: Job[] }[] = [
     { name: 'Student', icon: Student, use: 'One student' },
     { name: 'Teacher', icon: ChalkboardTeacher, use: 'Teacher pages', not: 'GraduationCap' },
     { name: 'Class', icon: Chalkboard, use: 'A class list' },
-    { name: 'Share mode', icon: Television, use: 'One screen up front' },
+    { name: 'Share mode', icon: Television, use: 'One device, any size' },
     { name: 'Live mode', icon: Broadcast, use: 'Every student on a device' },
     { name: 'Solo mode', icon: User, use: 'One player', not: 'UserCircle' },
   ] },

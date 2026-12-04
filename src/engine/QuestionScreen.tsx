@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pace, POP_IN } from './pace';
 import { motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
@@ -79,6 +79,24 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
     window.setTimeout(() => onAnswer({ tapped: q.choices[i], tries, right, ms }), (right ? 900 : 1400) * pace(settings));
   }
 
+  // Only the game's background behind the question, never its board (owner,
+  // 2026-11-30: "ensure that all question backgrounds are not the game play
+  // but rather JUST the background"): the ground a game marks
+  // (data-game-ground), else the stage's own background. A whole-picture
+  // background that may have a board drawn in is zoomed to its top-left
+  // corner, a part the board does not cover.
+  const [ground, setGround] = useState<React.CSSProperties | null>(null);
+  useLayoutEffect(() => {
+    if (framed) return;
+    const el = document.querySelector<HTMLElement>('[data-game-ground]') ?? document.querySelector<HTMLElement>('.game-stage:not(.brand-menu)');
+    if (!el) return;
+    const cs = getComputedStyle(el);
+    const img = cs.backgroundImage !== 'none' ? cs.backgroundImage : '';
+    const color = cs.backgroundColor;
+    if (!img && (!color || color === 'rgba(0, 0, 0, 0)' || color === 'transparent')) return;
+    const cover = cs.backgroundSize === 'cover';
+    setGround({ backgroundColor: color, backgroundImage: img || undefined, backgroundRepeat: cs.backgroundRepeat, backgroundSize: cover ? '260%' : cs.backgroundSize, backgroundPosition: cover ? '0% 0%' : cs.backgroundPosition });
+  }, [framed]);
   const words = q.prompt.split(/(\s+)/);
   const ansK = answerScale(q.choices);
 
@@ -86,7 +104,7 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
     // One card over the game, the game still showing around it (teacher,
     // 2026-11-24: "the question card is a bit smaller so more theme background
     // shows around it"); `framed` games (their scene is the frame) skip the dim.
-    <div className={`fixed inset-0 z-50 flex items-center justify-center p-3 ${framed ? '' : 'bg-[rgba(29,26,51,0.28)]'}`} role="dialog" aria-modal="true" aria-label={q.prompt}>
+    <div className={`fixed inset-0 z-50 flex items-center justify-center p-3 ${framed || ground ? '' : 'bg-[rgba(29,26,51,0.28)]'}`} style={ground ?? undefined} role="dialog" aria-modal="true" aria-label={q.prompt}>
       <DialogFocus />
       <motion.div
         key={q.id}
@@ -153,7 +171,7 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
                 style={{ height: px('--q-tile'), gap: px('--q-gap'), padding: `0 ${px('--q-gap')}`, borderRadius: px('--q-tile-r'), fontSize: fpx('--q-tile-fs', ansK), boxShadow: '0 5px 0 var(--ink)' }}
               >
                 <span className={`shrink-0 rounded-full border-heavy border-border flex items-center justify-center font-display ${right ? 'bg-kelly' : BADGE_COLORS[i]}`}
-                  style={{ width: px('--q-badge'), height: px('--q-badge'), fontSize: fpx('--q-badge-fs') }}>
+                  style={{ width: px('--q-badge'), height: px('--q-badge'), fontSize: fpx('--q-badge-fs'), fontFamily: 'var(--font-display)', color: '#000' }}>
                   {right ? <Check weight="bold" size="0.8em" aria-label={t('q.rightMark')} /> : wrong || triedWrong ? <X weight="bold" size="0.8em" aria-label={t('q.notThisMark')} /> : LETTERS[i]}
                 </span>
                 {q.choiceImages?.[i] && <img src={q.choiceImages[i]!} alt={q.choiceAlts?.[i] ?? ''} className="shrink-0 object-cover rounded-input border-std border-border bg-surface" style={{ width: px('--q-badge'), height: px('--q-badge') }} />}

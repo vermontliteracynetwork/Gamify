@@ -62,7 +62,7 @@ export const percent = (n: number, of: number) => (of ? Math.round((n / of) * 10
 
 export function toCsv(rows: ReportRow[], groupLabel: string): string {
   const esc = (v: string | number) => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const head = [groupLabel, 'Questions', 'Right', 'Right %', 'Right on first try', 'Left early', 'Average seconds', 'Most common wrong answer'];
+  const head = [groupLabel, 'Questions', 'Right', 'Accuracy %', 'Accuracy on first try', 'Left early', 'Average seconds', 'Most common wrong answer'];
   return [head, ...rows.map((r) => [r.label, r.asked, r.right, percent(r.right, r.asked), r.firstTry, r.left, r.avgSeconds, r.topWrong ?? ''])].map((l) => l.map(esc).join(',')).join('\n');
 }
 
@@ -103,7 +103,7 @@ export function weekUsage(log: QuestionLogEntry[], classroomId?: string, now = D
 // ---------- Report views (approved /brand Teacher portal 7a, 7b, 7d; 2026-11-25) ----------
 // Every number below comes from the question log; nothing is estimated.
 
-const answeredOf = (log: QuestionLogEntry[]) => log.filter((e) => e.outcome !== 'left');
+export const answeredOf = (log: QuestionLogEntry[]) => log.filter((e) => e.outcome !== 'left');
 export const isFirstTry = (e: QuestionLogEntry) => e.outcome === 'right' && e.tries.length <= 1;
 /** Right on first try, as a share of the answered questions (left early is left out). */
 export function firstTryPct(log: QuestionLogEntry[]): number {

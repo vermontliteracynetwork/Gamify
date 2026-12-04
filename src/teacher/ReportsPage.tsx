@@ -1,24 +1,22 @@
 import { useMemo, useState } from 'react';
-import { CaretDown, DownloadSimple, Eye, MagnifyingGlass, Printer, SortAscending, SortDescending } from '@phosphor-icons/react';
+import { CaretDown, DownloadSimple, Eye, MagnifyingGlass, Printer } from '@phosphor-icons/react';
 import { TIERS } from '../config';
 import { data } from '../data';
 import { useAsync, useMySets, useTier } from '../data/hooks';
 import { LIBRARY } from '../data/library';
 import type { Student } from '../data/types';
-import { GAMES, getGame } from '../games/registry';
+import { GAMES } from '../games/registry';
 import { t } from '../i18n';
 import { PageHeader, Panel, Tabs } from '../ui/kit';
-import { listLiveEvents } from '../live/events';
 
 import TeacherNav from '../ui/TeacherNav';
-import { filterLog, groupLog, percent, studentScores, toCsv, type GroupBy, type ReportFilter, type ReportRow, retention } from './reports';
+import { filterLog, groupLog, percent, studentScores, toCsv, type GroupBy, type ReportFilter, type ReportRow } from './reports';
 import { UpgradeButton } from '../billing/Upgrade';
-import { supportsText } from './reportDoc';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '../ui/kit';
 import { EXAMPLE_CLASS, EXAMPLE_STUDENTS, exampleLog } from './exampleReport';
 import PlanPreview from './PlanPreview';
-import { ActivityView, ClassOverview, SmallGroupView } from './reportViews';
+import { ActivityView, ClassOverview } from './reportViews';
 
 // Teacher reports over the question log (development plan Stage 4). Since the
 // approved /brand Teacher portal (7a, 7b, 7d; teacher 2026-11-25) it opens on
@@ -27,7 +25,8 @@ import { ActivityView, ClassOverview, SmallGroupView } from './reportViews';
 // sortable table (group by student, question, set, game, day or team, the
 // most common wrong answer, CSV) stays one tab deeper, in All answers.
 type SortKey = 'label' | 'asked' | 'pct' | 'firstTry' | 'avgSeconds';
-type View = 'overview' | 'activities' | 'groups' | 'table';
+// Two tabs (owner, 2026-11-30): Overview and Activities; every answer lives inside an activity.
+type View = 'overview' | 'activities';
 const RANGES = ['all', 'week', 'weeks5', 'days90', 'custom'] as const;
 type Range = (typeof RANGES)[number];
 const pill = 'min-h-11 px-3.5 rounded-pill border-std border-border bg-surface font-bold text-sm text-text';
@@ -62,11 +61,10 @@ export default function ReportsPage() {
   const students = example ? EXAMPLE_STUDENTS : realStudents;
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
-  const [by, setBy] = useState<GroupBy>('student');
+  const [by] = useState<GroupBy>('student');
   const [filter, setFilter] = useState<ReportFilter>({});
-  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'asked', desc: true });
+  const [sort] = useState<{ key: SortKey; desc: boolean }>({ key: 'asked', desc: true });
   const [view, setView] = useState<View>('overview');
-  const [preset, setPreset] = useState<{ ids: string[]; setId?: string; at: number }>();
 
   const days = TIERS[tier].reportHistoryDays;
   const since = Number.isFinite(days) && !example ? new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) : undefined;
@@ -82,8 +80,6 @@ export default function ReportsPage() {
     return { kept, grouped: grouped.sort((a, b) => { const x = val(a), y = val(b); const c = typeof x === 'string' ? x.localeCompare(String(y)) : (x as number) - (y as number); return sort.desc ? -c : c; }) };
   }, [log, filter, by, sort, students, sets, since]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const total = rows.grouped.reduce((a, r) => ({ asked: a.asked + r.asked, right: a.right + r.right, firstTry: a.firstTry + r.firstTry }), { asked: 0, right: 0, firstTry: 0 });
-  const kept = useMemo(() => retention(rows.kept), [rows.kept]);
   // The date range is one pill (approved Reports mockup): All time, the last
   // week, the last 5 weeks, the last 90 days, or two dates of her own.
   const [range, setRange] = useState<Range>('all');
@@ -105,13 +101,6 @@ export default function ReportsPage() {
     a.click();
     URL.revokeObjectURL(a.href);
   }
-  const Head = ({ k, children }: { k: SortKey; children: string }) => (
-    <th scope="col" className="p-2.5 text-left">
-      <button type="button" onClick={() => setSort({ key: k, desc: sort.key === k ? !sort.desc : true })} className="font-bold inline-flex items-center gap-1 min-h-9" aria-label={t('reports.sortBy', { col: children })}>
-        {children}{sort.key === k && (sort.desc ? <SortDescending weight="bold" size={16} /> : <SortAscending weight="bold" size={16} />)}
-      </button>
-    </th>
-  );
 
   // Free (owner, 2026-11-26): nothing is saved, no question-by-question
   // reports; each student's accuracy and raw score for today's games only.
@@ -151,7 +140,7 @@ export default function ReportsPage() {
           className="min-h-11 px-4 rounded-pill border-std border-border bg-surface font-bold">{example ? t('reports.exampleHide') : t('reports.exampleShow')}</button>
       </Panel>
       <Tabs label={t('rx.views')} value={view} onChange={setView} panelIds className="mb-4"
-        options={([['overview', t('rx.overview')], ['activities', t('rx.activities')], ['groups', t('rx.groups')], ['table', t('rx.table')]] as [View, string][]).map(([id, label]) => ({ id, label }))} />
+        options={([['overview', t('rx.overview')], ['activities', t('rx.activities')]] as [View, string][]).map(([id, label]) => ({ id, label }))} />
       {/* The filters are pills in one row (approved /brand Reports, 7a,
           2026-11-25): each reads as its current choice (Room 12, Last 5
           weeks, All games), so the page says what it is showing at a glance
@@ -176,72 +165,9 @@ export default function ReportsPage() {
         </label>
       </div>
       <div role="tabpanel" id={`panel-${view}`} aria-labelledby={`tab-${view}`}>
-      {view === 'overview' && <ClassOverview {...viewInput} onSeeQuestion={(prompt) => { setBy('question'); setFilter({ ...filter, search: prompt }); setView('table'); }} />}
-      {view === 'activities' && <ActivityView {...viewInput} onGroup={(ids, setId) => { setPreset({ ids, setId, at: Date.now() }); setView('groups'); }} />}
-      {view === 'groups' && <SmallGroupView {...viewInput} preset={preset} />}
-      {view === 'table' && <>
-      <Tabs className="mb-4" label={t('reports.groupBy')} value={by} onChange={setBy} options={(['student', 'question', 'set', 'game', 'day', 'team'] as GroupBy[]).map((g) => ({ id: g, label: t(`reports.by.${g}`) }))} />
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
-        {[[t('reports.questions'), total.asked], [t('reports.right'), `${percent(total.right, total.asked)}%`], [t('reports.firstTry'), `${percent(total.firstTry, total.asked)}%`], [t('reports.kept'), kept.checked ? `${percent(kept.kept, kept.checked)}%` : '-'], [t('reports.rows'), rows.grouped.length]].map(([label, v]) => (
-          <Panel key={String(label)} className="!p-4"><p className="text-xs font-bold uppercase tracking-wider text-muted">{label}</p><p className="font-display text-3xl">{v}</p></Panel>
-        ))}
+      {view === 'overview' && <ClassOverview {...viewInput} onSeeQuestion={(prompt) => { setFilter({ ...filter, search: prompt }); setView('activities'); }} />}
+      {view === 'activities' && <ActivityView {...viewInput} />}
       </div>
-      {rows.grouped.length === 0 ? <Panel><p className="font-bold">{t('reports.empty')}</p></Panel> : (
-        <div className="overflow-x-auto bg-surface border-bold border-border rounded-panel">
-          <table className="w-full min-w-[720px]">
-            <caption className="sr-only">{t('reports.title')}</caption>
-            <thead className="border-b-[2px] border-border"><tr>
-              <Head k="label">{groupLabel}</Head><Head k="asked">{t('reports.questions')}</Head><Head k="pct">{t('reports.right')}</Head>
-              <Head k="firstTry">{t('reports.firstTryCount')}</Head><Head k="avgSeconds">{t('reports.avg')}</Head>
-              <th scope="col" className="p-2.5 text-left font-bold">{t('reports.topWrong')}</th>
-              {by === 'student' && <><th scope="col" className="p-2.5 text-left font-bold">{t('reports.lastPlayed')}</th><th scope="col" className="p-2.5 text-left font-bold">{t('reports.minutes')}</th><th scope="col" className="p-2.5 text-left font-bold">{t('reports.supports')}</th></>}
-            </tr></thead>
-            <tbody>
-              {rows.grouped.map((r) => {
-                const pct = percent(r.right, r.asked);
-                return (
-                  <tr key={r.key} className="border-b border-border-soft last:border-0">
-                    <th scope="row" className="p-2.5 text-left font-bold max-w-80">{r.label}</th>
-                    <td className="p-2.5 font-semibold tabular-nums">{r.asked}{r.left > 0 && <span className="text-muted text-sm"> ({t('reports.left', { n: r.left })})</span>}</td>
-                    <td className="p-2.5">
-                      <span className="inline-flex items-center gap-2 font-bold tabular-nums">
-                        <span className="w-20 h-3 rounded-pill border border-border bg-surface-2 overflow-hidden" aria-hidden="true"><span className="block h-full" style={{ width: `${pct}%`, background: pct >= 80 ? 'var(--kelly)' : pct >= 50 ? 'var(--lemon)' : 'var(--orange-paloma)' }} /></span>{pct}%
-                      </span>
-                    </td>
-                    <td className="p-2.5 font-semibold tabular-nums">{r.firstTry}</td>
-                    <td className="p-2.5 font-semibold tabular-nums">{r.avgSeconds}s</td>
-                    <td className="p-2.5 font-semibold">{r.topWrong ?? ''}</td>
-                    {by === 'student' && <>
-                      <td className="p-2.5 font-semibold tabular-nums whitespace-nowrap">{r.lastDay}</td>
-                      <td className="p-2.5 font-semibold tabular-nums">{r.minutes}</td>
-                      <td className="p-2.5 font-semibold text-sm">{supportsText(students.find((s) => s.id === r.key))}</td>
-                    </>}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-      </>}
-      </div>
-      {!example && <LiveLog />}
     </main>
-  );
-}
-
-// Locks from live games, newest first (Stage 6: Lock is logged in reports).
-function LiveLog() {
-  const { value: events = [] } = useAsync(() => listLiveEvents());
-  if (!events.length) return null;
-  return (
-    <details className="mt-4 bg-surface border-bold border-border rounded-panel p-4">
-      <summary className="font-display text-2xl cursor-pointer">{t('reports.liveLog', { count: events.length })}</summary>
-      <ul className="grid gap-1 list-none p-0 mt-3 mb-0">
-        {events.slice(0, 50).map((e) => (
-          <li key={e.at + e.who} className="font-semibold text-sm">{new Date(e.at).toLocaleString()} · {getGame(e.gameId)?.name ?? e.gameId} · {t(e.kind === 'lock' ? 'reports.locked' : 'reports.unlocked', { who: e.who })}{e.message ? `: "${e.message}"` : ''}</li>
-        ))}
-      </ul>
-    </details>
   );
 }

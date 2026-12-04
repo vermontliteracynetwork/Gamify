@@ -1,9 +1,11 @@
 import { Children, createContext, Fragment, isValidElement, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import JoinCodeCard from './JoinCodeCard';
 import { ArrowLeft, ArrowRight, Play } from '@phosphor-icons/react';
 import { t } from '../i18n';
 import Title from '../ui/Title';
 import { PowerUpCards } from '../engine/PowerUpSwitches';
+import { themeSkip } from './ThemeScreen';
 
 // Card-choice steps start unpicked (teacher, 2026-11-24: "dont select either
 // card option for game type at first. the user must click, then the setting on
@@ -44,7 +46,33 @@ function splitPowers(pages: SetupPage[]): SetupPage[] {
   });
 }
 
-export default function SetupWizard({ pages: given, onBack, onPlay, playLabel, share }: { pages: SetupPage[]; onBack: () => void; onPlay: () => void; playLabel?: string; share?: { gameId: string; setId?: string } }) {
+// Create an Activity is the main setup (owner, 2026-11-30: "think of it like
+// create an activity is the main set up ... the menu settings that appear
+// thereafter should only be what we could assume is a quick setting"). A game
+// opened with the activity's choices skips the steps already decided there:
+// the question set (?set=, also from a code or link) and the way to play
+// (?teams=, the big screen). If nothing is left to pick, the game just starts.
+// Opened on its own (Games, Play) it keeps every step as a quick start.
+export function decidedPages(search: string): string[] {
+  const q = new URLSearchParams(search);
+  return [...(q.has('set') ? ['questions'] : []), ...(q.has('teams') || q.has('way') ? ['way', 'class'] : [])];
+}
+
+export default function SetupWizard(props: { pages: SetupPage[]; onBack: () => void; onPlay: () => void; playLabel?: string; share?: { gameId: string; setId?: string } }) {
+  const decided = decidedPages(useLocation().search);
+  const pages = props.pages.filter((p) => !decided.includes(p.id));
+  // Playing ends the skip: the next start screen opens the steps afresh.
+  const onPlay = () => { themeSkip.back = false; props.onPlay(); };
+  useLayoutEffect(() => { if (!pages.length) onPlay(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // A way picked in Create an Activity (?way=solo) still sets the game up:
+  // the way step stays mounted out of sight, and its cards pick that way.
+  const hiddenWay = new URLSearchParams(window.location.search).has('way') ? props.pages.filter((p) => p.id === 'way') : [];
+  const hidden = hiddenWay.length ? <div hidden aria-hidden="true">{hiddenWay.map((p) => <div key={p.id}>{p.content}</div>)}</div> : null;
+  if (!pages.length) return hidden;
+  return <>{hidden}<Wizard {...props} pages={pages} onPlay={onPlay} /></>;
+}
+
+function Wizard({ pages: given, onBack, onPlay, playLabel, share }: { pages: SetupPage[]; onBack: () => void; onPlay: () => void; playLabel?: string; share?: { gameId: string; setId?: string } }) {
   const [wantCode, setWantCode] = useState(false);
   const withCode = (list: SetupPage[]): SetupPage[] => {
     if (!share || !wantCode) return list;
@@ -94,8 +122,11 @@ export default function SetupWizard({ pages: given, onBack, onPlay, playLabel, s
       const hs = items.map((_, k) => refs.current[k]?.offsetHeight ?? 0);
       // Option cards sit two side by side on wide screens (Universal views 5),
       // so a page holds rows of two.
-      setBw(box.clientWidth);
-      const per = cols(box.clientWidth);
+      // The card's width, not the body's: two columns cap the body at 64rem,
+      // which could drop it under the two-column width and flip the layout
+      // back and forth (owner's screen recording, 2026-11-30).
+      setBw(card.clientWidth);
+      const per = cols(card.clientWidth);
       const groups: number[][] = [];
       let cur: number[] = [], used = 0, rowH = 0;
       hs.forEach((h, k) => {

@@ -362,11 +362,17 @@ want in the carosel and promotional otherwise."
     the board and info on white). Built; to check.
 76. [ ] **Crayon power-ups on an orange tile** in Every Game ("show my power up
     icons ... the classic crayon style should be applied everywhere"). Done on
-    Features; other places with pack art (Game Lab) still to sweep.
+    Features. Game Lab swept (2026-11-30, src/lab/crayon.tsx): a Lab power-up
+    that does a kit job (Magnet, Shield, Extra Time, Slow-mo, Hint, One More,
+    Freeze, Lightning, Prize Chest, Second Chance, Double Dice, Key, Double
+    Points) wears the crayon kit picture on its card, the setup switches and
+    the held list; game-only and silly ones keep their own art. Built; to
+    check in a browser.
 77. [ ] **Features Plus and Pro as short icon tiles** (different words from
     Pricing). Built.
-78. [ ] **Pro: "All games, and early access"** in the chart (owner's call;
-    there is no early-access setting in the code yet, to build).
+78. [x] **Pro: "All games, and early access"** in the chart: built
+    (EARLY_ACCESS_GAMES in src/config.ts opens a listed game to Pro first);
+    the first game is a Waiting on you decision.
 79. [ ] **Themes page challenge as an award frame** ("seriously improve"):
     Lemon card with turning rays, real looks cycling in a gold frame, "Your
     class here?" ribbon and a medal. Built; to check.
@@ -584,3 +590,142 @@ want in the carosel and promotional otherwise."
     guide); the Try a Theme / Class Themes section is removed; caret lists
     start with the first one open.
 
+133. [ ] **Googler Cooperative eye pit** (owner 2026-11-30: "show googly eyes
+    earned similar to this website layout [bouncyballs.org], bouncing not
+    effected by sound but bouncing animation/movement when new google eyes are
+    dropped in from the top ... not obstructing the counter on the bottom.
+    change the counter to just the total count in grow year font '11/100'"):
+    src/live/GooglyPit.tsx, her Kenney eyes rolling and bouncing on a canvas
+    above the counter; each drop makes the pile hop; Still settles at once.
+    Built; to check in a browser.
+134. [ ] **Googler Competitive eye columns** ("student names should show on
+    the bottom of the screen (top 10) and the googly eyes theyve earned should
+    appear almost like bar graph columns above their names. two eyeballs to a
+    row"): src/live/GooglyColumns.tsx, eyes drop and spring into place,
+    columns slide when the ranking changes. Built; to check.
+135. [ ] **Googler live screen ground** ("same color as the background color
+    of the googler game (not the eyes, but the main color)"): #f6f0e4, a
+    teacher's stage color still wins. Built; to check.
+136. [ ] **Developer menu live progress** ("actually shows the progress of a
+    live mode. let me set a setting for time and match the percentage
+    accuracy"): pace and play-time sliders, every bot held at the set
+    accuracy, Googler bots earn googly eyes (they sent none before, so the
+    goal stayed at 0), live totals in the menu, the code fills itself in on a
+    host screen. Built; to check.
+137. [ ] **UI click much quieter** ("decrease the volume of the main ui click
+    dramatically"): the tap sound plays at a fifth of its old volume. Built;
+    to check by ear.
+138. [ ] **Create an Activity is the main setup** (owner 2026-11-30): a game's
+    button says Play; a game opened from an activity, code or link skips the
+    steps already decided (questions, way to play, theme) and just starts when
+    nothing is left; Games and Play open a game with its quick start steps
+    (Quick play on each Games card). Built; to check.
+139. [ ] **This device**: Share is "This device" everywhere (any computer, iPad
+    or board, a group or one student with you); Live's shared view is "the
+    class screen"; Create an Activity has Who: This device and How: Solo on
+    this device. Built; to check.
+140. [ ] **No click or going-back sound** on the public site, teacher portal
+    and developer portal. Built; to check.
+141. [ ] **Class page**: Students and Assignments only (no Groups, Report,
+    Progress report, Assigned sets, assigned themes, Ways to play); support
+    chips one per tool with a +N chip, nothing cut off; Reports lose Small
+    groups. Assignments lists everything made for the class in Create an
+    Activity (homework, assigned games, a game for each student, choice boards)
+    with game, questions, theme, dates, code and Copy link. Built; to check.
+142. [ ] **Quality Reviewer** agent on staff (.claude/agents/quality-reviewer.md):
+    PASS at every size before main.
+143. [ ] **Question set preview** (owner 2026-11-30): smaller left panel, no
+    cover, no grade anywhere, round buttons, clickable tags only, question cards
+    without numbers, image only when there is one, double-click flips to the
+    answer. In progress.
+144. [ ] **Reports** (owner 2026-11-30): tabs Overview and Activities only.
+    Activities lists every activity played; each opens a detail view: who
+    (whole class, one or any students), raw score, percent right, first try,
+    average time, average tries, the hardest question with its most common
+    wrong answer, every question as a list sortable least to most accurate,
+    slowest, set order; each student's row; Print or save as PDF. Built; to
+    check. Next: assigned but not yet played activities and homework in the
+    list; research notes in docs/report-research.md.
+145. [x] **Home dashboard** (built 2026-11-30, checked at 1440x900 Plus, 1190x540 Pro, 820x1180 Free: Themes to try row of six, an idea from the blog cycling beside the portal places, With Pro locked features with Upgrade to Pro on Free and Plus): four shortcut cards in brand colors (built); a
+    blog card that cycles articles; one row of game covers in different themes
+    (recently played, you may like); a Pro feature or two shown locked on Free
+    and Plus with Upgrade to Pro.
+146. [ ] **Games page buttons**: Play (quick start, Gamify yellow) and Create an
+    activity (built); less dark purple as the only accent, everywhere.
+147. [ ] **Developer menu**: no My plan; the owner always starts on the Pro view
+    (built).
+148. [ ] **After her final design and sound edits on each game**: update every
+    game's How to play guide with the new pictures (owner to-do; also in
+    src/owner/waiting.ts).
+149. [x] **Googler setup glitch** (fixed 2026-11-30: the two-column test read the body, which two columns narrow; it now reads the card. Checked steady at 1920x1000, 1880x830, 1600x760, 1280x720 and 1190x540) (screen recording 2026-11-30): the Options
+    page flips between layouts and the step meter jumps; the Power-ups page
+    is cut off at the top and bottom. Fix the measuring loop and fit the cards.
+150. [x] **Googler play** (built 2026-11-30, checked at 1440x820: one starting row, outlines in each shape's deep shade, number keys place a shape, eyes only in rows, eyes pop before the row clears, every suggested spot is one of the two best for clearing rows): type the number of the shape to place; shape
+    outlines are the darker shade of their color, never black; start with one
+    row at the bottom; googly eyes only come up in rows, never inside a
+    dropped shape; collecting eyes plays a pop, then the row clears; placement
+    suggestions always aim at clearing rows.
+151. [x] **Question screen** (built 2026-11-30: dialogs open with focus on the box, so no ring on the flag; letters in Grow Year, black; the question sits on the game's own ground, never its board; checked on Googler. Games that paint their ground in a child element mark it data-game-ground, Googler done, others to sweep): no double circle on icon buttons (the flag); the
+    question background is only the game's background, never the game board
+    (themes with a board drawn in use a part of the picture the board does not
+    cover); answer letters in Grow Year, black.
+152. [ ] **Classes optional**: never make a teacher feel they need a class (one
+    student, a few or anyone with a code is normal).
+153. [x] **In-game top bar** (built 2026-11-30, checked on Googler and Game Show): during play no white site bar; the Gamify logo
+    sits in the top-left corner of every game background and opens the
+    teacher Home dashboard (students: no link out).
+154. [~] **Territory and other games without a board** (layout done 2026-11-30: live play fills the window with no site bar, the room edge to edge with no purple or right-hand cards, the goal strip on top with "1/20" left of the meter and no badge icons; checked at 1440x900. Still to do: the deeper design, animation and motion pass) (Question Tracker too):
+    the game fills the whole screen (no purple border), no menus on the far
+    right; the caught tracker sits on top of the background; no mouse in a
+    circle icon; "12/20" on the left of the meter instead of "12 of 20
+    caught"; serious design, motion and layout work.
+155. [ ] **Game lengths**: every game's default settings aim at an 8 to 12
+    minute game ("normal" options picked; XP and other goals set to reach in
+    8 to 12 minutes); short 5 to 8, long 12 to 16.
+156. [x] **Public pages, signed in** (built: Home game cards, the Features game card and every How to play guide open the game's quick start): picking a game on a public page opens its
+    quick start setup and play.
+157. [x] **Teacher portal edits** (owner 2026-12-04, built and pushed the same day on
+    claude/teacher-portal-ui-edits-fg6ijx): "Write/import a question set";
+    Recommended themes as a slider, 5 at a time, arrows inside the card;
+    info eyes work on tap; "Accuracy" and "Accuracy on first try" for Right;
+    no Remembered a week later, Played at least 3 days, Time on task or live
+    game locks; "Frequently missed questions"; By skill full width; the
+    sticker spotlight on Achievements; no "You" title; no teacher PIN anywhere.
+    Account item 3 was cut off: ask her for it.
+
+Public pages (owner 2026-12-04):
+
+158. [ ] **Home hero paragraph** (under "every question becomes a game"): "much
+    shorter. I want it to be something like Gamify turns every worksheet into an
+    engaging, interactive activity." Then a punchy, almost-a-list last line:
+    multiplayer on one screen, live from student devices, homework.
+159. [ ] **Home: no line under Start free.** "Remove the line underneath the
+    start free button that says free forever for one class of 30, no card
+    needed. Just remove that entirely."
+160. [ ] **Home game card descriptions**: keep the size, make each "just kind of
+    like a one-liner of what the thing is". Never theme-specific (games are
+    always rethemed): Question Tracker says "every right answer adds an item to
+    the screen", never "adds a star". Sweep every game description for this.
+161. [ ] **Features: no sheen on the game cards.** "Remove the sheen from the
+    games that are the cards. Keep everything else about them. Just remove the
+    kind of like opaque glow that's on the cover of them."
+162. [ ] **Features: a full hero section above the games**, researched from
+    strong hero sections (Figma and other product sites).
+163. [ ] **Features, Your question sets: a short plain comparison** before the
+    collapsible lists, so "what's a question set?" has an easy answer: a
+    question set is like a worksheet or any assignment, turned into a list of
+    questions.
+164. [ ] **Features, Every game: Power-ups kids cheer for** on one line; the
+    white backgrounds are true squares with the icon centered both ways to the
+    pixel; drop one power-up if there are too many to fit.
+165. [ ] **Pricing: an info icon beside "Question sets"** in the open plan
+    list, with a short hover text on what question sets are.
+166. [ ] **Pricing bottom: a bigger Start free button** in a bright color
+    different from the theme; "No card needed" stays right under it; even
+    spacing between the Good to know menu and the Player One sale, with more
+    room above the sale.
+167. [x] **No UI sounds anywhere** (owner 2026-12-04, built the same day): "universally
+    remove the UI sound effect on, click, and like back from everything ...
+    Don't touch any of the game sound effects yet." The global tap/back/close/
+    swipe/blip sounds and the pop-up open sound are gone from every page and
+    game menu (hint, close-game and turn-card buttons too); in-game sounds stay.

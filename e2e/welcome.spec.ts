@@ -37,7 +37,7 @@ test('sign-up opens the welcome screen once; Start Free keeps the 7 days of Plus
   await expect(page.getByText('Plus trial: 7 days left')).toBeVisible();
   // The trial is real Plus: a Plus game opens.
   await page.goto('/games/bubble-pop');
-  await expect(page.getByRole('button', { name: 'Set up and play' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   // Shown once: Home does not send her back.
   await page.goto('/teacher');
   await expect(page).toHaveURL(/\/teacher$/);
@@ -84,7 +84,7 @@ test('day 8: one card says what Free leaves out; Stay on Free keeps every game',
   await expect(page.getByRole('heading', { name: 'Your Plus Trial Has Ended' })).toHaveCount(0);
   // Free plays every game (owner, 2026-11-26).
   await page.goto('/games/bubble-pop');
-  await expect(page.getByRole('button', { name: 'Set up and play' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
 test('3 days left: the reminder shows once, on teacher pages only', async ({ page }) => {

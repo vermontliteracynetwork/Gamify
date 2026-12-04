@@ -81,8 +81,8 @@ test('teacher hosts one set with a game code; a student joins by link and plays 
   await signUpTeacher(page);
   await page.goto('/teacher/sets');
   await page.getByRole('tab', { name: 'Public sets' }).click();
-  await page.getByLabel('Search titles and tags').fill('habitats');
-  await page.getByRole('button', { name: 'Play or share' }).click();
+  await page.getByLabel('Search titles').fill('habitats');
+  await page.getByRole('button', { name: 'Play or share' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: /Question Tracker/ }).click();
   await dialog.getByRole('button', { name: 'Make a game code' }).click();
@@ -96,7 +96,7 @@ test('teacher hosts one set with a game code; a student joins by link and plays 
   await expect(page.getByRole('heading', { name: /pick your game name/i })).toBeVisible();
   await page.getByRole('button', { name: 'Roll a new name' }).click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   // Free plays every library theme (owner, 2026-11-24), so the theme step comes first.
   await page.getByRole('heading', { name: 'Pick a Theme' }).or(page.getByRole('heading', { name: /^Step 1 of 1:/ })).first().waitFor();
   if (await page.getByRole('heading', { name: 'Pick a Theme' }).isVisible()) await page.getByRole('button', { name: 'Next', exact: true }).click();

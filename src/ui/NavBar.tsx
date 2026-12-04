@@ -51,7 +51,15 @@ export default function NavBar() {
       <Flag weight="bold" size={18} />
     </button>
   );
+  // The corner logo in play (owner, 2026-11-30): teachers go to their Home
+  // dashboard; students see the logo only, with no way out of the game.
+  const cornerImg = <img src="/brand/gamify-wordmark.png" alt="Gamify" className="h-7 w-auto" draggable="false" />;
+  const corner = inGame && (teacher && !student
+    ? <Link to="/teacher" aria-label={t('nav.teacherHome')} className="game-corner-logo no-print fixed top-3 left-4 z-[45] items-center min-h-11 px-3 rounded-pill bg-white/90 border-std border-border active:scale-95 motion-safe:transition-transform">{cornerImg}</Link>
+    : <span className="game-corner-logo no-print fixed top-3 left-4 z-[45] items-center min-h-11 px-3 rounded-pill bg-white/90 border-std border-border pointer-events-none" aria-hidden="true">{cornerImg}</span>);
   return (
+    <>
+    {corner}
     <header className={`site-header no-print sticky top-0 z-50 ${inGame ? 'h-12' : 'h-14'} flex items-center gap-2 px-4 sm:px-6 bg-white border-b-[2.5px] border-border`}>
       {/* The logo always opens the Gamify home page (owner, 2026-11-26); student pages still show nothing else. */}
       <Link to="/" className="flex items-center min-h-11 shrink-0 active:scale-95 motion-safe:transition-transform mr-auto" aria-label={t('nav.home')}>
@@ -94,6 +102,7 @@ export default function NavBar() {
       {/* On the body, so it opens even where the top bar is hidden (the teacher side menu's Report button). */}
       {createPortal(<TellDialog open={tellOpen} role={role} onClose={() => setTellOpen(false)} />, document.body)}
     </header>
+    </>
   );
 }
 

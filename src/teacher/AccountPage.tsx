@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Crown, DownloadSimple, Receipt, SignOut, Trash } from '@phosphor-icons/react';
 import { supabase } from '../data/supabase';
-import { PIN_KEY } from '../settings/pin';
 import { PlanCards } from '../billing/Upgrade';
 import { setTeacher, useTeacher } from '../auth/session';
 import { AFFILIATE, cleanCode, validCode } from '../affiliate/program';
@@ -42,10 +41,9 @@ export default function AccountPage() {
 
   // The You card (approved /brand Account): only what Gamify really holds.
   const { value: you } = useAsync(async () => {
-    const pin = await data.getSetting<string>(PIN_KEY);
     let email: string | undefined;
     try { email = supabase ? (await supabase.auth.getUser()).data.user?.email ?? undefined : undefined; } catch { email = undefined; }
-    return { pin: !!pin, email };
+    return { email };
   });
   const [billing, setBilling] = useState(false);
 
@@ -85,12 +83,10 @@ export default function AccountPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] items-start">
         <div className="grid gap-4 min-w-0">
           <Panel className="grid gap-3">
-            <h2 className="font-heading font-bold text-xl">{t('account.you')}</h2>
             <dl className="m-0 grid gap-4 sm:grid-cols-2">
               <YouField label={t('account.you.name')} value={teacher?.name ?? ''} />
               {you?.email && <YouField label={t('account.you.email')} value={you.email} />}
               <YouField label={t('account.you.username')} value={teacher?.username ?? teacher?.name ?? ''} hint={t('account.you.usernameHint')} />
-              <YouField label={t('account.you.pin')} value={you ? (you.pin ? '\u2022\u2022\u2022\u2022' : t('account.you.pinNone')) : ''} hint={t('account.you.pinHint')} />
             </dl>
           </Panel>
           <ReferFriend username={teacher?.username ?? teacher?.name ?? ''} />

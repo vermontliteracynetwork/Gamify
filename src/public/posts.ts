@@ -106,7 +106,7 @@ export const POSTS: Post[] = [
       'Teaching several ages at once is the everyday puzzle of homeschooling. Game night is a good place to solve it, because everyone wants to play anyway.',
       'Give each child their own set: letter sounds for the younger one, multiplication for the older one. Each child signs in with their own name and picture, so the game asks each of them their own questions.',
       'Supports are free and set per child: read-aloud, a few extra seconds to read first, more tries per question, and calm mode. A younger sibling can play right alongside an older one without anyone waiting or feeling rushed.',
-      'For a whole-family round, put Game Show on the big screen with one shared set and play as a team against the computer.',
+      'For a whole-family round, put Game Show on one device with one shared set and play as a team against the computer.',
     ],
     tryIt: [
       'Add each child on the Students page.',
@@ -139,8 +139,8 @@ export const POSTS: Post[] = [
   },
   {
     slug: 'co-op-game-day',
-    title: 'Run a Co-op Game Day on One Big Screen',
-    summary: 'Turn a co-op class into a friendly tournament: teams, one shared set and one big screen.',
+    title: 'Run a Co-op Game Day on One Device',
+    summary: 'Turn a co-op class into a friendly tournament: teams, one shared set and one device.',
     cover: 'bowling',
     grades: 'K-12',
     minutes: 45,
@@ -152,7 +152,7 @@ export const POSTS: Post[] = [
     ],
     tryIt: [
       'Pick one set for the group.',
-      'Open a Share game on the big screen and make teams.',
+      'Open a Share game on one device (a laptop, an iPad or the board) and make teams.',
       'Let teams take turns answering together.',
       'Look at Reports after to plan the next co-op day.',
     ],

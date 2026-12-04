@@ -77,7 +77,10 @@ export function playEffect(name: Effect, s: PlayerSettings, with_: SoundPack = p
   if (name === 'tap' || name === 'cancel' || name === 'swipe') { const now = Date.now(); if (now - lastTap < 90) return; lastTap = now; }
   const p = PACKS[with_];
   // Effects dip while the read-aloud talks, so the words come through.
-  const gain = volume(s, 'effects') * 0.25 * p.gain * (isSpeaking() ? 0.3 : 1);
+  // The main UI click is much quieter than every other sound (owner,
+  // 2026-11-30: "decrease the volume of the main ui click dramatically").
+  const quiet = name === 'tap' ? 0.2 : 1;
+  const gain = volume(s, 'effects') * 0.25 * p.gain * quiet * (isSpeaking() ? 0.3 : 1);
   if (gain <= 0) return;
   const ac = audio();
   if (!ac) return;

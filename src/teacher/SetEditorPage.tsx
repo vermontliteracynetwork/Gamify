@@ -58,7 +58,7 @@ export default function SetEditorPage({ library: isLibrary = false }: { library?
     return <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-10"><Panel><p className="font-bold">{t('editor.notFound')}</p></Panel></main>;
   }
   // Ready-made sets open as a picture-card preview (owner, 2026-11-27).
-  if (isLibrary) return <SetPreview set={set} atLimit={atLimit} note={t('editor.readOnly')} />;
+  if (isLibrary) return <SetPreview set={set} atLimit={atLimit} />;
 
   function update(next: QuestionSet) {
     setSet(next);
@@ -105,7 +105,7 @@ export default function SetEditorPage({ library: isLibrary = false }: { library?
 
       {library && (
         <Panel className="mb-4 flex flex-wrap items-center gap-3 bg-surface-2">
-          <p className="font-bold flex-1">{overLimit ? t('editor.overLimit') : t('editor.readOnly')}</p>
+          <p className="font-bold flex-1">{overLimit ? t('editor.overLimit') : ''}</p>
           <Button
             variant="main"
             disabled={atLimit}

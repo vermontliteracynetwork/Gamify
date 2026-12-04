@@ -8,12 +8,10 @@ import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
 import { ArrowCounterClockwise, ChartBar, Check, Crown, Star as StarIcon, LockSimple, LockSimpleOpen, Pause, PencilSimple, Play, Stop, SquaresFour, Trash, UsersThree, GearSix, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { TIERS } from '../config';
-import { GAMES } from '../games/registry';
 import { LIBRARY } from '../data/library';
 import { useMySets } from '../data/hooks';
 import type { QuestionSet } from '../data/types';
 import { UpgradeButton } from '../billing/Upgrade';
-import { Plus as PlusIcon } from '@phosphor-icons/react';
 import { findGameCode, type GameCode } from '../data/gameCodes';
 import { useTier } from '../data/hooks';
 import { holdPlanForGame } from '../billing/trial';
@@ -28,6 +26,8 @@ import Dialog from '../ui/Dialog';
 import { logLiveEvent } from './events';
 import { emptyLog, foldAnswer, openLink, pointsOf, ranked, reduceHost, SCORE_GAMES, starColor, type AnswerLog, type LiveLink, type LivePlayer, type LiveState } from './protocol';
 import ClassView, { RevealCard } from './ClassView';
+import GooglyPit from './GooglyPit';
+import GooglyColumns from './GooglyColumns';
 import Sky from '../games/practice/Sky';
 import { PAPER, RESULT_BTN, SkyBurst, SkyCode, SkyGoalCard, SkyPlaying, SkyResults, skyStar, useBoxPct } from '../games/practice/SkyHud';
 import HintButton from '../engine/HintButton';
@@ -148,9 +148,6 @@ function Room({ game }: { game: GameCode }) {
   const revealed = reveal ? setsInUse.flatMap((x) => x.questions).find((q) => q.id === reveal) : undefined;
   // Groups, a game per group and a set per student: Plus, Homeschool and Pro.
   const paid = tier !== 'free';
-  const groups = state.groups ?? [{ gameId: state.gameId }];
-  // Games a student plays on their own device: solo, live, or a versus game made for two devices (a Share game's Versus is one screen).
-  const playable = GAMES.filter((g) => g.modes.some((m) => m === 'solo' || m === 'live' || (m === 'versus' && !g.modes.includes('share'))));
   const assignOf = (pid: string) => state.assign?.[pid] ?? {};
   const setAssign = (pid: string, patch: { group?: number; setId?: string }) => update((s) => ({ ...s, assign: { ...s.assign, [pid]: { ...s.assign?.[pid], ...patch } } }));
 
@@ -230,6 +227,8 @@ function Room({ game }: { game: GameCode }) {
 
   return (
     <ThemedPage theme={screen.theme}>
+      {/* The lobby and the end keep the site bar; play fills the screen (owner, 2026-11-30). */}
+      {(state.phase === 'lobby' || (state.phase === 'ended' && !skyGame)) && <span className="live-lobby" hidden />}
     <main className={`stage-text max-w-6xl mx-auto w-full px-4 sm:px-6 pt-4 pb-4 gap-4 ${state.phase === 'ended' && !skyGame ? 'grid' : 'flex flex-col overflow-hidden'}`} style={state.phase === 'ended' && !skyGame ? undefined : { height: 'calc(100dvh - 4rem)' }}>
       <div className={`flex flex-wrap items-center gap-2 ${state.phase === 'play' || state.phase === 'paused' || (skyGame && state.phase === 'ended') ? 'invisible' : ''}`}>
         <h1 className="font-display text-3xl flex-1 min-w-48"><Title text={t('live.hostTitle', { game: gameName })} /></h1>
@@ -275,11 +274,6 @@ function Room({ game }: { game: GameCode }) {
                         <SideBadge side={state.teams[p.pid]} size="2rem" />{t(state.teams[p.pid] === 'defender' ? 'territory.cats' : 'territory.mice')}
                       </button>
                     )}
-                    {paid && p.status === 'in' && groups.length > 1 && (
-                      <select value={assignOf(p.pid).group ?? 0} aria-label={t('live.groupFor', { name: p.name })} onChange={(e) => setAssign(p.pid, { group: Number(e.target.value) })} className="min-h-10 px-2 rounded-input border-std border-border font-bold bg-surface text-sm">
-                        {groups.map((_, i) => <option key={i} value={i}>{t('live.groupN', { n: i + 1 })}</option>)}
-                      </select>
-                    )}
                     {paid && p.status === 'in' && (
                       <SetSelect value={assignOf(p.pid).setId ?? state.setId} label={t('live.setFor', { name: p.name })} onChange={(v) => setAssign(p.pid, { setId: v })} />
                     )}
@@ -301,7 +295,7 @@ function Room({ game }: { game: GameCode }) {
         // (or board) edge to edge, the goal small along the bottom, the
         // leaderboard in the top right, and the teacher's tools behind small
         // buttons, so nothing covers the stars.
-        <div ref={skyStage} className="fixed inset-x-0 bottom-0 top-16 z-30 overflow-hidden" style={skyGame || territory ? undefined : { background: 'var(--stage-bg, var(--color-bg))' }}>
+        <div ref={skyStage} className="live-stage fixed inset-0 z-30 overflow-hidden" style={skyGame || territory ? undefined : { background: game.gameId === 'googler' ? 'var(--stage-bg, #f6f0e4)' : 'var(--stage-bg, var(--color-bg))' }}>
           {territory ? null : skyGame ? (
             <Sky theme={skyTheme} still={settings.motion === 'still'} height="100%" bleed
               hole={{ l: colPct?.l ?? 72, t: 0, r: 100, b: 100 }} keepOut={codePct ? [codePct] : undefined}
@@ -309,6 +303,16 @@ function Room({ game }: { game: GameCode }) {
               total={state.mode === 'together' ? goal : Math.max(skyOrder.length, (state.endAt?.right ?? 10) * Math.max(1, inRoom.length))}
               colors={state.mode === 'together' ? undefined : skyOrder.map((pid) => starColor(state.players, pid))}
               label={state.mode === 'together' ? t(W('live.goalText'), { right: classRight, goal }) : t('live.skyLabel', { count: skyOrder.length })} />
+          ) : state.mode === 'together' && game.gameId === 'googler' ? (
+            // Googler Cooperative (teacher, 2026-11-30): every googly eye the
+            // class earns drops in and piles up, above the counter.
+            <div className="absolute inset-x-0 top-0 bottom-[5.5rem]"><GooglyPit count={Math.min(classRight, goal)} goal={goal} still={settings.motion === 'still' || !!reduce} /></div>
+          ) : game.gameId === 'googler' ? (
+            // Googler Competitive (teacher, 2026-11-30): the top 10 names along
+            // the bottom, each with a column of the googly eyes they earned.
+            <div className="absolute inset-x-0 top-20 bottom-[5.5rem] px-4 sm:px-8">
+              <GooglyColumns columns={leaders.slice(0, 10).map((p) => ({ pid: p.pid, name: p.name, eyes: pts(p) }))} still={settings.motion === 'still' || !!reduce} />
+            </div>
           ) : state.mode !== 'together' && (
             <ol className="absolute inset-x-0 top-20 bottom-24 mx-auto max-w-4xl px-6 grid gap-3 content-center list-none m-0" aria-label={t('live.board.leaders')}>
               {leaders.slice(0, 10).map((p, i) => (
@@ -402,8 +406,11 @@ function Room({ game }: { game: GameCode }) {
           </AnimatePresence>
 
           {/* The goal, small and centered along the bottom. */}
-          {!territory && !skyGame && <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(36rem,calc(100%-2rem))] grid gap-1 justify-items-center px-4 py-2 rounded-panel bg-surface/90 border-std border-border">
-            {state.mode === 'together' ? (
+          {!territory && !skyGame && <div className={`absolute bottom-3 left-1/2 -translate-x-1/2 z-10 ${state.mode === 'together' && game.gameId === 'googler' ? 'w-auto px-8' : 'w-[min(36rem,calc(100%-2rem))]'} grid gap-1 justify-items-center px-4 py-2 rounded-panel bg-surface/90 border-std border-border`}>
+            {state.mode === 'together' && game.gameId === 'googler' ? (
+              // Just the count, in Grow Year (teacher, 2026-11-30: "11/100").
+              <p className="m-0 text-4xl leading-none tabular-nums" style={{ fontFamily: 'var(--font-display)' }} role="status" aria-label={t(W('live.goalText'), { right: Math.min(classRight, goal), goal })}>{Math.min(classRight, goal)}/{goal}</p>
+            ) : state.mode === 'together' ? (
               <>
                 <p className="font-display text-lg">{t(W('live.goalText'), { right: classRight, goal })}</p>
                 <div className="w-full h-3 rounded-pill bg-surface-2 border-std border-border overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(classRight, goal)} aria-label={t('live.board.goal')}>
@@ -418,7 +425,7 @@ function Room({ game }: { game: GameCode }) {
       )}
 
       {territory && state.phase !== 'lobby' && (
-        <div className="fixed inset-x-0 bottom-0 top-16 z-[29] overflow-hidden">
+        <div className="live-stage fixed inset-0 z-[29] overflow-hidden">
           <TerritoryStage theme={roomTheme} players={state.players} mode={state.mode === 'together' ? 'together' : 'compete'} teams={state.teams ?? {}}
             pace={(state.options?.pace ?? 'slow') as 'slow' | 'normal' | 'fast'} rule={(state.options?.rule ?? 'both') as 'both' | 'add' | 'chase'} goal={goal} phase={state.phase}
             onSummary={(room) => update((s) => ({ ...s, room }))} onGoal={end} />
@@ -540,19 +547,7 @@ function Room({ game }: { game: GameCode }) {
                 ))}
               </div>
             )}
-            <h3 className="font-bold text-lg">{t('live.groups')}</h3>
-            {!paid && <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold">{t('live.groupsPlan')}</p><UpgradeButton className="min-h-10 px-3 text-sm" /></div>}
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {groups.map((g, i) => (
-                <label key={i} className="grid gap-1 font-bold text-sm rounded-input border-std border-border-soft p-2">{t('live.groupN', { n: i + 1 })}
-                  <select value={g.gameId} disabled={!paid} aria-label={t('live.groupGame', { n: i + 1 })} onChange={(e) => update((s) => ({ ...s, groups: groups.map((x, j) => (j === i ? { gameId: e.target.value } : x)) }))} className="min-h-11 px-2 rounded-input border-std border-border font-bold bg-surface">
-                    {playable.map((x) => <option key={x.id} value={x.id}>{x.name}{x.id === 'four-in-a-row' ? ` (${t('live.pairs')})` : ''}</option>)}
-                  </select>
-                </label>
-              ))}
-            </div>
-            {paid && <Button className="justify-self-start" disabled={groups.length >= 8} onClick={() => update((s) => ({ ...s, groups: [...groups, { gameId: s.gameId }] }))}><PlusIcon weight="bold" size={18} />{t('live.addGroup')}</Button>}
-            <p className="text-sm font-semibold text-muted">{t('live.groupsHint')}</p>
+            {/* No lobby groups (owner, 2026-11-30: "the only grouping should be ... assigning teams for games"). */}
             <label className="inline-flex items-center gap-2 font-bold min-h-11"><input type="checkbox" checked={approve} onChange={(e) => setApprove(e.target.checked)} className="w-5 h-5" />{t('live.approveNames')}</label>
           </div>
         </div>

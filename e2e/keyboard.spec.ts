@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }, info) => {
 
 test('keyboard: set up Game Show, pick a card and answer', async ({ page }) => {
   await page.goto('/games/game-show');
-  await tabTo(page, /^Set up and play$/);
+  await tabTo(page, /^Play$/);
   expect(await focusRing(page)).toBe(true);
   await page.keyboard.press('Enter');
   // The theme screen (when there is one), then the setup pages.
@@ -60,7 +60,7 @@ test('keyboard: Bubble Pop aims with arrows and shoots with Space', async ({ pag
   // A random Bubble Bundle power-up would add bubbles; this test counts them.
   await noPowerUps(page, 'bubble-pop');
   await page.goto('/games/bubble-pop');
-  await tabTo(page, /^Set up and play$/); await page.keyboard.press('Enter');
+  await tabTo(page, /^Play$/); await page.keyboard.press('Enter');
   for (let i = 0; i < 6; i++) {
     if (await page.getByRole('button', { name: 'Play', exact: true }).isVisible()) break;
     await tabTo(page, /^Next$/); await page.keyboard.press('Enter');
@@ -91,7 +91,7 @@ test('keyboard: a teacher makes a class', async ({ page }) => {
 
 test('keyboard: Match Three swaps two pieces with Enter', async ({ page }) => {
   await page.goto('/games/match-three');
-  await tabTo(page, /^Set up and play$/); await page.keyboard.press('Enter');
+  await tabTo(page, /^Play$/); await page.keyboard.press('Enter');
   for (let i = 0; i < 4; i++) {
     if (await page.getByRole('button', { name: 'Play', exact: true }).isVisible()) break;
     await tabTo(page, /^Next$/); await page.keyboard.press('Enter');

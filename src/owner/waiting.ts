@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'game-guides-refresh', kind: 'decide', added: '2026-11-30', title: 'Tell Claudia when each game is final, so its How to play guide gets the new pictures',
+    why: 'You asked (2026-11-30) that after your final design, sound and other edits on each game, every How to play guide is updated with the new images.',
+    how: 'When a game is final, say "Game X is final". Its guide in the Blog (/blog/how-to-play/:game) is then redone with fresh screenshots, steps and settings.' },
   { id: 'brief-connector', kind: 'setup', added: '2026-12-04', urgent: false, title: 'Morning Brief: give the 7 am scheduled task the artifacts connector',
     why: 'The scheduled task "Gamify Morning Brief" emails you the brief every day at about 7 am Eastern (first one Saturday, Dec 5). It was created from a session that could not pass connectors on, so it may not be able to update the brief page; the email still comes with the whole brief in it.',
     how: 'On claude.ai, open the scheduled task "Gamify Morning Brief" and add the Claude artifacts connector (and Claude Docs, so it can read the dev plan). Or tell Claude in a session that has them to recreate it.' },

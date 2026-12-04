@@ -8,7 +8,6 @@ import { t } from '../i18n';
 import type { StringKey } from '../i18n/en';
 import { TellGamify } from '../ui/TellGamify';
 import ReportButton from '../ui/ReportButton';
-import PinGate from './PinGate';
 import { ChoiceRow, Slider, Toggle } from '../ui/fields';
 import { applyCalm, PRESETS, type Level, type PlayerSettings, type PresetId } from './settings';
 import { useSettings } from './SettingsContext';
@@ -103,7 +102,7 @@ const TABS: { id: TabId; icon: Icon; label: StringKey }[] = [
   { id: 'calm', icon: Leaf, label: 'settings.tab.calm' },
   { id: 'reading', icon: TextAa, label: 'settings.tab.reading' },
   { id: 'play', icon: GameController, label: 'settings.tab.play' },
-  { id: 'teacher', icon: ChalkboardTeacher, label: 'settings.tab.teacher' }, // behind the teacher PIN
+  { id: 'teacher', icon: ChalkboardTeacher, label: 'settings.tab.teacher' }, // supports for the class
   { id: 'tell', icon: ChatCircleDots, label: 'settings.tab.tell' },
 ];
 
@@ -111,13 +110,11 @@ export function SettingsPanel({ open, onClose, context }: { open: boolean; onClo
   const { settings: s, update } = useSettings();
   const ref = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<TabId>('quick');
-  const [unlocked, setUnlocked] = useState(false);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
-    if (!open) setUnlocked(false); // the Teacher tab locks again when settings close
   }, [open]);
 
   const set = <K extends keyof PlayerSettings>(k: K, v: PlayerSettings[K]) => update({ ...s, [k]: v });
@@ -225,8 +222,8 @@ export function SettingsPanel({ open, onClose, context }: { open: boolean; onClo
           </>
         )}
 
-        {tab === 'teacher' && !unlocked && <PinGate onUnlock={() => setUnlocked(true)} />}
-        {tab === 'teacher' && unlocked && (
+        {/* No teacher PIN (teacher, 2026-12-04). */}
+        {tab === 'teacher' && (
           <>
             <p className="text-sm font-bold">{t('settings.accommodationsNote')}</p>
             <Slider label={t('settings.readFirst')} min={0} max={10} value={s.readFirstSeconds}

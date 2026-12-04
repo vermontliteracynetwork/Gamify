@@ -26,18 +26,17 @@ test('lobby: play together toward a goal, a second group with its own game, a se
   await page.getByRole('button', { name: 'Game settings' }).click();
   await page.getByRole('radio', { name: /^Cooperative/ }).click();
   await page.getByLabel('Class goal (right answers together)').fill('25');
-  await page.getByRole('button', { name: 'Add a group' }).click();
-  await page.getByLabel('Game for group 2').selectOption({ label: 'Match Three' });
+  // No lobby groups (owner, 2026-11-30): a set for each student only.
+  await expect(page.getByRole('button', { name: 'Add a group' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Done' }).click();
   const name = (await page.getByLabel(/^Question set for /).getAttribute('aria-label'))!.replace('Question set for ', '');
-  await page.getByLabel(`Group for ${name}`).selectOption({ label: 'Group 2' });
   const sets = page.getByLabel(`Question set for ${name}`);
   const other = (await sets.locator('option').nth(2).getAttribute('value'))!;
   await sets.selectOption(other);
   await page.screenshot({ path: `test-results/lobby-${info.project.name}.png`, fullPage: true });
   await page.getByRole('button', { name: /Start the game/ }).click();
-  // The student lands in their group's game with their own set.
-  await expect(kid).toHaveURL(new RegExp(`/games/match-three\\?set=${other}`));
+  // The student lands in the game with their own set.
+  await expect(kid).toHaveURL(new RegExp(`/games/star-quiz\\?set=${other}`));
   await expect(page.getByText('Class goal: 0 of 25 right answers')).toBeVisible();
   expect(problems).toEqual([]);
 });

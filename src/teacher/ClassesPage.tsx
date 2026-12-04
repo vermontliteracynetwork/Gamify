@@ -114,11 +114,11 @@ export default function ClassesPage() {
 }
 
 // A class card (owner, 2026-11-30): the class name, how many students and
-// Open class, nothing else; the whole card opens the class page, where the
+// Open class, nothing else; no colored top edge (owner, 2026-11-30); the whole card opens the class page, where the
 // names, meters and reports live.
 function ClassCard({ c, edge, students }: { c: Classroom; edge: string; students?: Student[] }) {
   return (
-    <Link to={`/teacher/classes/${c.id}`} className="hover-pop min-w-0 min-h-[11rem] flex flex-col gap-2 bg-surface border-std border-border rounded-[1.125rem] p-5 shadow-[0_3px_0_var(--color-border)] no-underline text-text" style={{ borderTop: `0.5rem solid ${edge}` }}>
+    <Link to={`/teacher/classes/${c.id}`} className="hover-pop min-w-0 min-h-[11rem] flex flex-col gap-2 bg-surface border-std border-border rounded-[1.125rem] p-5 shadow-[0_3px_0_var(--color-border)] no-underline text-text">
       <span className="flex items-center gap-3">
         <span className="w-12 h-12 rounded-full grid place-items-center border-std border-border shrink-0" style={{ background: edge }}><UsersThree weight="bold" size={22} aria-hidden="true" /></span>
         <span className="grid min-w-0">

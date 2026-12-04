@@ -37,9 +37,8 @@ export function missingDetails(set: QuestionSet): string[] {
   const missing: string[] = [];
   if (!set.name.trim()) missing.push('name');
   if (!set.subject) missing.push('subject');
-  if (!set.grades) missing.push('grades');
+  // No grades on question sets, and standards are optional (owner, 2026-11-30).
   if (!set.tags?.length) missing.push('tags');
-  if (!set.standards?.length && !set.noStandard) missing.push('standards');
   return missing;
 }
 

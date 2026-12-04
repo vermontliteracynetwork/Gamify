@@ -558,6 +558,67 @@ line that fits, and add each new preference the same turn she says it.
 - 2026-11-28 (owner): Caret lists start with the first item open.
 - 2026-11-28 (owner): No "UDL" wording; benefit cards use well-known keyword
   titles with one short, enticing line.
+
+- 2026-11-30: Googler live screens show the googly eyes themselves: a
+  bouncing pile (Cooperative) or columns over the top 10 names (Competitive),
+  dropping in from the top with weight; the count is just "11/100" in Grow
+  Year; the ground is the game's own main color. Motion reacts to new drops,
+  never to sound.
+- 2026-11-30: The main UI click must be quiet (far below the game sounds).
+- 2026-11-30: The developer menu's pretend students must make the live screen
+  really move (score games included), at the accuracy and pace she sets, with
+  the progress shown in the menu.
+- 2026-11-30: Create an Activity is the main setup. A game's own button says
+  "Play" and its menus show only quick settings; what the activity already
+  decided (questions, way to play, theme) is skipped, and if nothing is left
+  the game just starts. A game opened from Games or Play gets quick start
+  settings in the game-menu format.
+- 2026-11-30: It must be easy to play right now on the device you set up on:
+  "This device" for Share (any computer, iPad or board, also 1:1 with one
+  student) and Solo on this device.
+- 2026-11-30: Share is never "the big screen" only. Say "This device".
+- 2026-11-30: No click or going-back sound on the public site, the teacher
+  portal or the developer portal.
+- 2026-11-30: Text is never cut off and buttons never hidden; a Quality
+  Reviewer must PASS every page before main.
+- 2026-11-30: No Groups, no class progress report, no Assigned sets, no
+  assigned themes, no Ways to play tab. A class has Students and Assignments
+  (homework, assigned games, a game for each student, choice boards, each
+  with its link), all made in Create an Activity.
+- 2026-11-30: No student side beyond the games and their few start menus.
+- 2026-11-30: Never a "show on the big screen" button (teachers cast or share
+  their screen). No colored top edge on class cards.
+- 2026-11-30: No grades on question sets anywhere; standards are optional.
+  Tags show only as links to Public sets with that tag picked.
+- 2026-11-30: No groups or small groups anywhere; the only grouping is teams
+  inside a game.
+- 2026-11-30: Classes are optional on every plan. Never make a teacher feel
+  they need a class: one student, a few, or anyone with a code is normal
+  (interventionists, special educators, 1:1 paras).
+- 2026-11-30 (Googler): one starting row; shapes never carry googly eyes
+  (eyes only come up in rows); shape outlines are the deeper shade of their
+  color, never black; type a number to place a shape; eyes pop before a row
+  clears; every placement suggestion helps clear rows.
+- 2026-11-30: Question screens show only the game's background (never its
+  board); answer letters in Grow Year, black; no double ring on icon buttons.
+- 2026-11-30: In play there is no site bar; the Gamify logo sits top left and
+  opens the teacher Home dashboard.
+- 2026-12-04: Say "Accuracy" and "Accuracy on first try", never "Right" or
+  "Right on first try", in reports and teacher pages.
+- 2026-12-04: No "Remembered a week later", "Played at least 3 days", "Time
+  on task and who played" or live game locks in Reports. "Frequently missed
+  questions", not "most missed".
+- 2026-12-04: No teacher PIN anywhere. Student supports open straight away.
+- 2026-12-04: Galleries on Home are sliders with left and right arrows inside
+  the card (Recommended themes shows 5 at a time on a laptop).
+- 2026-12-04: Info eyes must work on hover, focus and tap.
+- 2026-12-04: Tapping an achievement sticker opens it big: quick clockwise
+  spins on the vertical axis, a stomp facing the viewer, a circling sparkle
+  halo, its description bouncing in letter by letter in Grow Year, a small
+  close X far right, and a foggy cream wash over the page behind it.
+- 2026-12-04: No UI sounds anywhere: no click, back, cancel, close, tab swipe,
+  "can't tap" blip or pop-up open sound on the public site, teacher portal,
+  developer portal or game menus. Game sound effects stay (not touched yet).
 - 2026-12-04 (owner): A Morning Brief every morning, "presented to me as if we
   were in a short meeting", professional, one summary per department (sales
   and finance, admin and paperwork, anything pressing, themes to review,

@@ -14,7 +14,7 @@ test('Territory: the class screen opens the lobby, a student answers, a mouse is
   page.on('pageerror', (e) => problems.push(e.message));
 
   await page.goto('/games/territory');
-  await page.getByRole('button', { name: 'Set up and play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   if (await page.getByRole('heading', { name: 'Pick a Theme' }).isVisible()) await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByRole('heading', { name: /^Step 1 of \d+:/ })).toBeVisible();
   // How the class plays starts unpicked (2026-11-24): tap Cooperative first.

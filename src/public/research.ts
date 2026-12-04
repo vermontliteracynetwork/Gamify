@@ -153,6 +153,6 @@ export const WONT_CLAIM = [
 export const BETA_DOING = [
   { step: 'Building with teachers', text: 'Gamify is brand new. We are building it alongside classroom teachers, and every game, setting and report gets better from what they tell us.' },
   { step: 'Piloting in classrooms', text: 'A small group of beta classrooms plays Gamify every week. Teachers fill out short surveys, and students give anonymous picture check-ins after games.' },
-  { step: 'Measuring what matters', text: 'Reports already show how each question went and how much students remembered a week later. In the pilot, teachers compare quiz results on content practiced in Gamify with content taught the usual way.' },
+  { step: 'Measuring what matters', text: 'Reports already show how each question went and each student\'s accuracy on first try. In the pilot, teachers compare quiz results on content practiced in Gamify with content taught the usual way.' },
   { step: 'Sharing what we learn', text: 'We will publish what the pilot shows, good and bad, and later work with a university partner on a full comparison study.' },
 ];

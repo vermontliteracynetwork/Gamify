@@ -9,7 +9,7 @@ import type { MultipleChoiceQuestion } from '../data/types';
 import { t } from '../i18n';
 import Gif from '../ui/Gif';
 import { useSettings } from '../settings/SettingsContext';
-import { playEffect, speakQuestion } from './feedback';
+import { speakQuestion } from './feedback';
 import { setAnswerer } from './answerer';
 import { shuffleChoices } from './questions';
 import { TeamBadge } from './TeamBadge';
@@ -169,7 +169,7 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
                 ${isRight ? 'bg-mint' : TILE_COLORS[i]} ${shown && !isRight && !isWrong ? 'opacity-40' : ''} ${isRight ? 'ring-[5px] ring-success' : ''} ${isWrong ? 'ring-[5px] ring-danger' : ''} ${magnet && i === q.correctIndex && !shown ? 'ring-[5px] ring-accent' : ''}`}
                 style={{ height: qpx('--q-tile'), gap: qpx('--q-gap'), padding: `0 ${qpx('--q-gap')}`, borderRadius: qpx('--q-tile-r'), fontSize: qfpx('--q-tile-fs', ansK), boxShadow: '0 5px 0 var(--ink)' }}>
                 <span className={`shrink-0 rounded-full border-heavy border-border flex items-center justify-center font-display ${isRight ? 'bg-kelly' : BADGE_COLORS[i]}`}
-                  style={{ width: qpx('--q-badge'), height: qpx('--q-badge'), fontSize: qfpx('--q-badge-fs') }}>
+                  style={{ width: qpx('--q-badge'), height: qpx('--q-badge'), fontSize: qfpx('--q-badge-fs'), fontFamily: 'var(--font-display)', color: '#000' }}>
                   {isRight ? <Check weight="bold" size="0.8em" aria-label={t('q.rightMark')} /> : isWrong ? <X weight="bold" size="0.8em" aria-label={t('q.notThisMark')} /> : LETTERS[i]}
                 </span>
                 {q.choiceImages?.[i] && <img src={q.choiceImages[i]!} alt={q.choiceAlts?.[i] ?? ''} className="shrink-0 object-cover rounded-input border-std border-border bg-surface" style={{ width: qpx('--q-badge'), height: qpx('--q-badge') }} />}
@@ -212,7 +212,7 @@ export function TurnCard({ player, avatar, answerer, onStart }: { player: TurnPl
   const { settings } = useSettings();
   const still = settings.motion === 'still';
   // Every turn card, the computer's too, waits for a tap (teacher, 2026-11-24).
-  const start = () => { playEffect('tap', settings); onStart(); };
+  const start = () => onStart();
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45" role="dialog" aria-modal="true" aria-label={t('share.turnCard', { name: player.name })}>
       <DialogFocus />

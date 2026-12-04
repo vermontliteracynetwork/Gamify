@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUDownRight, Check, CheckCircle } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { useSettings } from '../settings/SettingsContext';
-import { gradeLabel, matchesFilter, missingDetails, type SetFilter } from '../data/setDetails';
+import { matchesFilter, missingDetails, type SetFilter } from '../data/setDetails';
 import type { QuestionSet } from '../data/types';
 import { isPlayable } from '../engine/questions';
 import { t } from '../i18n';
@@ -106,7 +106,7 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
                 <div className="grid">
                 <motion.button key={back ? 'back' : 'front'} type="button" role={max > 1 ? 'checkbox' : 'radio'} aria-checked={on}
                   initial={still ? false : { rotateY: back ? -90 : 90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.28, ease: 'easeOut' }}
-                  aria-label={`${s.name || t('sets.untitled')}, ${s.subject ?? t('sets.otherSubject')}, ${t('filter.gradesShort', { grades: gradeLabel(s.grades!) })}, ${t('setup.count', { count: s.questions.filter(isPlayable).length })}`}
+                  aria-label={`${s.name || t('sets.untitled')}, ${s.subject ?? t('sets.otherSubject')}, ${t('setup.count', { count: s.questions.filter(isPlayable).length })}`}
                   aria-description={t('sets.flipHint')} title={t('sets.flipHint')}
                   onClick={() => tap(s, on)}
                   className={`group relative w-full h-full rounded-[1.25rem] border-[3px] border-border text-left grid content-start overflow-hidden bg-white motion-safe:transition-[translate,box-shadow] motion-safe:duration-200 motion-safe:hover:-translate-y-1 ${on ? '-translate-y-1' : ''} ${back ? 'gap-2.5 p-4' : ''}`}

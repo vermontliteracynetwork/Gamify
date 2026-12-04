@@ -55,6 +55,10 @@ media. Run a Design Chair brand check on every new part, theme or feature, and t
 The **Classic Art Director** (`.claude/agents/classic-art-director.md`, teacher
 2026-11-24) must PASS every Classic theme asset and scene on real screenshots
 before it is called done; whoever drew it never grades it.
+The **Quality Reviewer** (`.claude/agents/quality-reviewer.md`, owner 2026-11-30)
+must PASS every changed page in a real browser at every device size before
+anything is pushed to main: nothing cut off, every control working, no
+overflow or dead ends. Whoever built it never grades it.
 The **Theme Reviewer** (`.claude/agents/theme-reviewer.md`, owner 2026-11-26)
 reviews every teacher-published community theme against
 `docs/community-theme-guidelines.md` before it goes public and recommends
@@ -161,6 +165,13 @@ teacher no control or educational value is not done.
   2026-10-24; game modules are rebuilt from scratch on the shared engine
   in `docs/question-engine.md` (logic from the Independent Work Dashboard).
 - Question sets are teacher-authored/imported, never a fixed bank.
+- No student side (owner, 2026-11-30): students see only the games and the
+  few start menus before them (join, name pick, lobby, theme or way when a
+  code leaves it open). No student pages, settings or modes to show or hide.
+- Share means one device (owner, 2026-11-30): this computer, an iPad or a
+  board, for a whole class, a small group or one student with the teacher;
+  say "This device", never only "the big screen". Solo can start right on the
+  teacher's device too.
 - Students reach games only through a code or a link from their teacher
   (teacher, 2026-10-31): no open student Arcade, no fixed class join codes,
   nowhere for a student to wander. A code opens one game (the Theme Builder

@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { menuEnter } from '../ui/motion';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight, Broadcast, CaretDown, GameController, House, Infinity as InfinityIcon, SquaresFour, UsersThree, ChalkboardTeacher, ChartBar, Check, FileText, Leaf, Lock, PaintBrush, SortAscending, SpeakerHigh, Star, TextAa, X, type Icon } from '@phosphor-icons/react';
+import { ArrowRight, Broadcast, CaretDown, GameController, House, Infinity as InfinityIcon, SquaresFour, UsersThree, ChalkboardTeacher, ChartBar, Check, FileText, Leaf, Lock, PaintBrush, Play, SortAscending, SpeakerHigh, Star, TextAa, X, type Icon } from '@phosphor-icons/react';
 import type { PlayMode } from '../data/types';
 import { speak } from '../engine/feedback';
 import { GameCover } from '../games/covers';
@@ -21,6 +21,7 @@ import ThemeGallery from './ThemeGallery';
 import FeatureBento from './FeatureBento';
 import SaleNudge from './SaleNudge';
 import { useScrapbookGround } from './scrapbook/Shell';
+import { useTeacher } from '../auth/session';
 
 // The Features page, rebuilt as the main selling page (owner, 2026-11-26:
 // "features=improve page entirely. this should be a main selling point page
@@ -215,6 +216,7 @@ function GameIcon({ g, i, on, side, onPick }: { g: (typeof GAMES)[number]; i: nu
 }
 
 function GamesShowcase() {
+  const teacher = useTeacher();
   const { themes: made } = useMadeThemes();
   const [id, setId] = useState(GAMES[0].id);
   const game = GAMES.find((g) => g.id === id) ?? GAMES[0];
@@ -240,7 +242,9 @@ function GamesShowcase() {
             <p className="font-heading font-bold text-lg sm:text-xl m-0"><Title text={game.name} /></p>
             <div className="flex flex-wrap justify-center gap-2">{shownModes(game.modes).map((m) => <ModeBadge key={m} mode={m} />)}</div>
             <p className="text-sm sm:text-base font-semibold m-0 max-w-md">{game.tagline}</p>
-            <p className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-bold m-0">
+            <p className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2 font-bold m-0">
+              {/* Signed in: a game picked here opens its quick start and play (owner, 2026-11-30). */}
+              {teacher && <Link to={`/games/${game.id}`} className={buttonClasses('go', 'min-h-11 px-5')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
               <Link to={`/blog/how-to-play/${game.id}`} className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('features.games.howTo')}<ArrowRight weight="bold" size={16} /></Link>
               <Link to="/themes" className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('themes.seeAll')}<ArrowRight weight="bold" size={16} /></Link>
             </p>

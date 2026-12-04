@@ -9,7 +9,7 @@ import { pieceImage } from '../../theme/library';
 import { pieceFor } from './looks';
 import type { LivePlayer } from '../../live/protocol';
 import Title from '../../ui/Title';
-import { CatArt, INK, MouseArt, PoofArt, RoomArt, SIDE_COLOR, SIDE_PASTEL, SideBadge, useRoomFit, type RoomFit } from './art';
+import { CatArt, INK, MouseArt, PoofArt, RoomArt, SIDE_COLOR, SIDE_PASTEL, useRoomFit, type RoomFit } from './art';
 import { LEAVE_MS, SPOTS, add, competeRight, stagePieces, count, newRights, newRoom, sweep, tick, togetherDone, togetherRight, winner, type CompeteRule, type Pace, type Piece, type Room, type Side } from './logic';
 
 // Territory's class screen (teacher, 2026-11-24): the living room on the
@@ -131,23 +131,25 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
     for (const p of room.pieces) if (p.leaving?.by != null && now - p.leaving.at < LEAVE_MS) m.set(p.leaving.by, p);
     return m;
   }, [room.pieces, now]);
-  const teamSize = (s: Side) => inRoom.filter((p) => (teams[p.pid] ?? 'defender') === s).length;
 
   return (
-    <div className="absolute inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto] portrait:grid-cols-1 landscape:grid-cols-[minmax(0,1fr)_15rem] gap-2 p-2 bg-[#ddd6ff]">
-      {/* A: top strip, the goal that builds */}
-      <div className="landscape:col-span-2 justify-self-center w-[min(44rem,calc(100%-24rem))] min-h-[3.25rem] flex items-center gap-3 px-4 py-2 rounded-pill bg-[#fffaf0] border-[3px] border-[#1d1a33]" style={{ boxShadow: `0 4px 0 ${INK}` }}>
+    // The room fills the whole screen (owner, 2026-11-30: "remove all the menus
+    // on the far right and make sure the actual game ... fill the actual
+    // screen-no purple. the mice caught tracker should be top layer on
+    // background ... replace '12 of 20 caught' to '12/20' and put that text on
+    // the left side of the meter").
+    <div className="absolute inset-0">
+      {/* A: the goal that builds, on top of the room */}
+      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[3100] w-[min(40rem,calc(100%-22rem))] min-w-[16rem] min-h-[3.25rem] flex items-center gap-3 px-5 py-2 rounded-pill bg-[#fffaf0] border-[3px] border-[#1d1a33]" style={{ boxShadow: `0 4px 0 ${INK}` }}>
         {mode === 'together' ? (
           <>
-            <SideBadge side="invader" size="2.5rem" />
-            <span className="font-display text-xl uppercase whitespace-nowrap"><Title text={t('territory.goal', { n: Math.min(room.caught, goal), goal })} /></span>
+            <span className="font-display text-2xl tabular-nums whitespace-nowrap" aria-label={t('territory.goal', { n: Math.min(room.caught, goal), goal })}>{Math.min(room.caught, goal)}/{goal}</span>
             <span className="flex-1 h-[22px] rounded-pill bg-[#bfdff3] border-[2.5px] border-[#1d1a33] overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(room.caught, goal)} aria-label={t('territory.goalBar')}>
               <motion.span className="block h-full bg-[#22b04a]" initial={false} animate={{ width: `${Math.min(100, (room.caught / goal) * 100)}%` }} transition={{ duration: still ? 0 : 0.6, ease: 'easeOut' }} />
             </span>
           </>
         ) : (
           <>
-            <SideBadge side="defender" size="2.5rem" />
             <span className="font-display text-2xl tabular-nums" aria-label={t('territory.catsIn', { n: summary.defenders })}>{summary.defenders}</span>
             {/* Tug of war: each side's share of the room. */}
             <span className="flex-1 h-[22px] rounded-pill border-[2.5px] border-[#1d1a33] overflow-hidden flex" aria-hidden="true">
@@ -155,13 +157,12 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
               <span className="block h-full flex-1" style={{ background: SIDE_COLOR.invader }} />
             </span>
             <span className="font-display text-2xl tabular-nums" aria-label={t('territory.miceIn', { n: summary.invaders })}>{summary.invaders}</span>
-            <SideBadge side="invader" size="2.5rem" />
           </>
         )}
       </div>
 
       {/* The board: the living room */}
-      <RoomArt background={pieceImage(theme, 'background')} entrance={pieceImage(theme, 'entrance')} className="min-h-0 rounded-panel border-[3px] border-[#1d1a33]">
+      <RoomArt background={pieceImage(theme, 'background')} entrance={pieceImage(theme, 'entrance')} className="!absolute inset-0">
         <div className="absolute inset-0" role="img" aria-label={mode === 'together' ? t('territory.roomTogether', { cats: summary.defenders, mice: summary.invaders }) : t('territory.roomCompete', { cats: summary.defenders, mice: summary.invaders })}>
           {shown.map((p) => <Animal key={p.id} piece={p} crowd={crowd} theme={theme} still={still} gentle={settings.motion !== 'full'} chase={chases.get(p.id)} chased={p.leaving?.by != null && byId.has(p.leaving.by)} />)}
           {!still && shown.filter((p) => p.leaving && p.side === 'invader').map((p) => <Poof key={`poof-${p.id}`} piece={p} crowd={crowd} theme={theme} chased={p.leaving!.by != null} />)}
@@ -174,7 +175,7 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
           )}
         </AnimatePresence>
         {/* C: the feedback line, until the next thing happens */}
-        <div className="absolute inset-x-0 top-[4%] z-[3000] flex justify-center pointer-events-none px-4">
+        <div className="absolute inset-x-0 top-[5.5rem] z-[3000] flex justify-center pointer-events-none px-4">
           <AnimatePresence mode="wait">
             {note && phase !== 'ended' && (
               <motion.p key={note.id} role="status" className="max-w-[86%] text-center font-display uppercase text-[clamp(1rem,min(2.2vw,3.4vh),1.9rem)] leading-tight px-5 py-1.5 rounded-pill border-[3px] border-[#1d1a33] flex items-center gap-2"
@@ -187,23 +188,6 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
         </div>
       </RoomArt>
 
-      {/* B: the right rail (a row under the room on a tall screen) */}
-      <aside className="grid portrait:grid-flow-col portrait:auto-cols-fr landscape:content-start gap-2 min-h-0" aria-label={t('territory.rail')}>
-        {(['defender', 'invader'] as const).map((s) => (
-          <div key={s} className="rounded-panel border-[3px] border-[#1d1a33] p-2.5 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-0.5" style={{ background: SIDE_PASTEL[s], boxShadow: `0 4px 0 ${INK}` }}>
-            <SideBadge side={s} look={s === 'defender' ? 0 : 1} size="3.25rem" />
-            <span className="font-display uppercase text-lg leading-tight"><Title text={t(s === 'defender' ? 'territory.cats' : 'territory.mice')} /></span>
-            <span className="col-start-2 font-display text-4xl tabular-nums leading-none">{s === 'defender' ? summary.defenders : summary.invaders}</span>
-            <span className="col-span-2 font-bold text-sm">{mode === 'compete' ? t('territory.players', { count: teamSize(s) }) : t(s === 'defender' ? 'territory.classCats' : 'territory.inRoom')}</span>
-          </div>
-        ))}
-        {mode === 'together' && (
-          <div className="rounded-panel border-[3px] border-[#1d1a33] p-2.5 bg-[#c8f0dc] text-center" style={{ boxShadow: `0 4px 0 ${INK}` }}>
-            <span className="block font-display text-4xl tabular-nums leading-none">{room.caught}</span>
-            <span className="font-bold text-sm">{t('territory.caughtCount')}</span>
-          </div>
-        )}
-      </aside>
     </div>
   );
 }

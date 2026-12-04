@@ -101,7 +101,19 @@ export interface SetAssignment {
   endsOn?: string;
   // Themes students pick from when they play this set (up to 10; missing = any).
   themeIds?: string[];
+  // An assignment made in Create an Activity (owner, 2026-11-30: "Assignments
+  // ... shows the create an activity style assignments. homework links should
+  // have a home within assignments"): what kind, the game(s) and its code.
+  kind?: AssignmentKind;
+  gameId?: string;
+  gameIds?: string[];
+  code?: string;
+  createdAt?: string;
 }
+// homework: a link played alone by a due date; code: a game students play on
+// their own with a code; each: a class lobby with a game for each student;
+// board: a choice board of games (in class or as homework).
+export type AssignmentKind = 'homework' | 'code' | 'each' | 'board';
 
 // A "Tell Gamify" report to the developer: bugs, game problems, ideas.
 // Student reports never carry a name.

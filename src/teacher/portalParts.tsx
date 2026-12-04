@@ -18,7 +18,7 @@ export const SOFT = ['var(--color-gamify)', 'var(--blue-crystal)', 'var(--blush)
 export const EDGE = ['var(--grape)', 'var(--sky)', 'var(--pink-punch)', 'var(--kelly)', 'var(--lemon)'];
 
 export function Tip({ text }: { text: string }) {
-  return <span data-tip={text} aria-label={text} role="img" tabIndex={0} className="inline-grid place-items-center text-muted rounded-full"><Info weight="bold" size={15} /></span>;
+  return <span data-tip={text} data-tip-tap="" aria-label={text} role="img" tabIndex={0} className="inline-grid place-items-center text-muted rounded-full"><Info weight="bold" size={15} /></span>;
 }
 
 export function PortalCard({ title, tip, right, children, className = '', labelledBy }: { title?: ReactNode; tip?: string; right?: ReactNode; children: ReactNode; className?: string; labelledBy?: string }) {

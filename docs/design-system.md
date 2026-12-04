@@ -69,7 +69,7 @@ Motion (`motion/react`) for UI, anime.js (`useAnime`) for timelines, presets in 
 
 | Variant | Use when |
 |---|---|
-| `primary` (alias `go`) | yellow #FDFD94, ink text: only go actions (Start, Next, Play, Set up and play, Join, Keep playing, Play again, Start free, Log in) |
+| `primary` (alias `go`) | yellow #FDFD94, ink text: only go actions (Start, Next, Play, Join, Keep playing, Play again, Start free, Log in) |
 | `main` | Grape, white text: every other main action (Save, Create, Add, Make, Import, Print, Download, Assign, Use, Send, Get a quote, Upgrade) |
 | `secondary` | white: Back, Cancel and every other button |
 | `ghost` | quiet actions (Delete this class) |
@@ -85,7 +85,7 @@ pages, Mint with an ink ring and a Kelly check in game menus.
 |---|---|---|
 | `sm` | 36px on a laptop, 44px on touch screens (`.tap`) | compact bars, the Theme Builder |
 | `md` | 44px (default) | almost everything; the touch minimum |
-| `lg` | 56px | a screen's one big action (Start free, Set up and play) |
+| `lg` | 56px | a screen's one big action (Start free, Play) |
 
 States: hover (color), active (shrinks a little), keyboard focus (thick black ring with a white halo, global), disabled (40%, no clicks).
 

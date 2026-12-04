@@ -7,7 +7,6 @@ import type { StringKey } from '../i18n/en';
 import { useSettings } from '../settings/SettingsContext';
 import DialogFocus from '../ui/DialogFocus';
 import Title from '../ui/Title';
-import { playEffect } from './feedback';
 import { POP_IN } from './pace';
 import TapOk from './TapOk';
 
@@ -40,10 +39,10 @@ export default function HintButton({ gameId, tips, small = true }: { gameId?: st
   const [open, setOpen] = useState(false);
   const list = tips ?? (gameId ? gameTips(gameId) : []);
   if (!list.length) return null;
-  const close = () => { playEffect('close', settings); setOpen(false); };
+  const close = () => setOpen(false);
   return (
     <>
-      <button type="button" onClick={() => { playEffect('open', settings); setOpen(true); }} aria-label={t('hint.open')} title={t('hint.open')}
+      <button type="button" onClick={() => setOpen(true)} aria-label={t('hint.open')} title={t('hint.open')}
         className={`hint-btn ${small ? 'tool-round w-11 h-11' : 'w-14 h-14 border-bold bg-surface'} shrink-0 rounded-full border-border flex items-center justify-center active:scale-95 motion-safe:transition`}
         style={small ? undefined : { boxShadow: 'var(--shadow-sticker)' }}>
         <Lightbulb weight="bold" size={small ? 22 : 30} />

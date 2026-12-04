@@ -1,10 +1,11 @@
 import ClassModeIcon from '../live/ClassModeIcon';
 import { useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Broadcast, CalendarCheck, CaretDown, Check, Clock, GameController, Lightbulb, LockSimple, PaintBrush, Play, QrCode, SquaresFour, Stack, Target, Television, User, UsersThree } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Broadcast, CalendarCheck, CaretDown, Check, Clock, Desktop, GameController, Lightbulb, LockSimple, PaintBrush, Play, QrCode, SquaresFour, Stack, Target, Television, User, UsersThree } from '@phosphor-icons/react';
 import { canPlayGame, TIERS } from '../config';
 import { data, newId } from '../data';
 import { makeGameCode, makeLobbyCode, type GameCode, type LobbyPick } from '../data/gameCodes';
+import type { AssignmentKind, SetAssignment } from '../data/types';
 import { useAsync, useMySets, useTier } from '../data/hooks';
 import { LIBRARY } from '../data/library';
 import { GameCover } from '../games/covers';
@@ -37,9 +38,11 @@ import type { GameTheme } from '../theme/types';
 //             without a class when no class was picked; locked plan ways show a lock
 //   7 Start - a list of everything picked, then the button or the code
 type When = 'now' | 'homework';
-type How = 'screen' | 'lobby' | 'code' | 'each';
+type How = 'screen' | 'here' | 'lobby' | 'code' | 'each';
 const HOWS: { id: How; icon: typeof Play; mode: 'share' | 'live' | 'solo' }[] = [
   { id: 'screen', icon: Television, mode: 'share' },
+  // Solo right here, on the device the activity is made on (owner, 2026-11-30).
+  { id: 'here', icon: User, mode: 'solo' },
   { id: 'lobby', icon: Broadcast, mode: 'live' },
   { id: 'code', icon: User, mode: 'solo' },
   { id: 'each', icon: UsersThree, mode: 'solo' },
@@ -63,6 +66,8 @@ export default function ActivityPage() {
   const step = steps[at];
   const [when, setWhen] = useState<When | ''>('');
   const [classId, setClassId] = useState(() => query.get('class') ?? '');
+  // Right here (owner, 2026-11-30: "easy to set up a game for immediate play on the device you are set up on"): no code, no class.
+  const [here, setHere] = useState(false);
   const [gameId, setGameId] = useState(fixed?.id ?? '');
   const [boardOn, setBoardOn] = useState(false);
   const [board, setBoard] = useState<string[]>([]);
@@ -98,7 +103,7 @@ export default function ActivityPage() {
   const needsClassNow = isBoard || (homework && (themeFor[gameId]?.length ?? 0) > 1);
   // How: only the ways this game plays, and never a class-only way without a class.
   const planFor = (id: How): string | null => (id === 'lobby' && !lim.liveMode ? 'Plus' : id === 'each' && !lim.setPerStudent ? 'Plus' : null);
-  const hows = HOWS.filter((h) => !!game && (h.id === 'each' ? ownDevice(game) : game.modes.includes(h.mode)) && (h.id !== 'each' || !!classId));
+  const hows = HOWS.filter((h) => !!game && (h.id === 'each' || h.id === 'here' ? ownDevice(game) : game.modes.includes(h.mode)) && (h.id !== 'each' || !!classId) && (!here || h.id === 'screen' || h.id === 'here'));
   const themeIdsFor = (id: string) => themeFor[id] ?? [];
   const themeName = (id: string) => themesFor(id, made).find((th) => th.id === themeIdsFor(id)[0])?.name ?? 'Classic';
 
@@ -117,9 +122,15 @@ export default function ActivityPage() {
     const shared = how === 'each' || isBoard;
     const limits = { ...(minutes ? (shared ? { endAt: Date.now() + minutes * 60000 } : { minutes }) : {}), ...(goal ? { goal } : {}) };
     const themes = Object.fromEntries(gameIds.map((id) => [id, themeIdsFor(id)[0]]).filter(([, v]) => v)) as Record<string, string>;
+    // Everything a class plays later is kept in the class's Assignments tab
+    // (owner, 2026-11-30), with its code, so the link always has a home.
+    const keep = (kind: AssignmentKind, made: GameCode, extra: Partial<SetAssignment> = {}) => classId
+      ? data.saveAssignment({ id: newId('asg'), classroomId: classId, setId: set.id, starred: false, kind, code: made.code, createdAt: new Date().toISOString(), ...(homework ? { endsOn: due } : {}), ...extra })
+      : Promise.resolve();
     if (isBoard) {
-      setCode(await makeLobbyCode({ classId, plan: {}, board: { gameIds: board, setId: set.id, ...(Object.keys(themes).length ? { themes } : {}) } }, { ...limits, ...(homework ? { due } : {}) }));
-      if (homework) await data.saveAssignment({ id: newId('asg'), classroomId: classId, setId: set.id, starred: false, endsOn: due });
+      const made = await makeLobbyCode({ classId, plan: {}, board: { gameIds: board, setId: set.id, ...(Object.keys(themes).length ? { themes } : {}) } }, { ...limits, ...(homework ? { due } : {}) });
+      await keep(homework ? 'homework' : 'board', made, { gameIds: board, themeIds: Object.values(themes).length ? Object.values(themes) : undefined });
+      setCode(made);
       return;
     }
     if (!game) return;
@@ -127,14 +138,17 @@ export default function ActivityPage() {
     if (homework) {
       const offered = themeIdsFor(game.id);
       const made2 = await makeGameCode(game.id, set.id, 'play', due, { ...limits, ...(offered.length === 1 ? { themeId } : {}) });
-      if (classId) await data.saveAssignment({ id: newId('asg'), classroomId: classId, setId: set.id, starred: false, endsOn: due, ...(offered.length > 1 ? { themeIds: offered } : {}) });
+      await keep('homework', made2, { gameId: game.id, ...(offered.length ? { themeIds: offered } : {}) });
       setCode(made2);
       return;
     }
+    if (how === 'here') { navigate(`/games/${game.id}?set=${set.id}&way=${game.modes.includes('solo') ? 'solo' : 'versus'}${themeId ? `&theme=${themeId}` : ''}`); return; }
     if (how === 'screen') { navigate(`/games/${game.id}?set=${set.id}&teams=${teams}${themeId ? `&theme=${themeId}` : ''}`); return; }
-    if (how === 'each') { setCode(await makeLobbyCode({ classId, all: { gameId: game.id, setId: set.id }, plan }, limits)); return; }
+    if (how === 'each') { const made = await makeLobbyCode({ classId, all: { gameId: game.id, setId: set.id }, plan }, limits); await keep('each', made, { gameId: game.id, ...(themeId ? { themeIds: [themeId] } : {}) }); setCode(made); return; }
     if (how === 'lobby') { navigate(`/teacher/live/${(await makeGameCode(game.id, set.id, 'live', undefined, themeId ? { themeId } : {})).code}?mode=${together}${themeId ? `&theme=${themeId}` : ''}`); return; }
-    setCode(await makeGameCode(game.id, set.id, 'play', undefined, { ...limits, ...(themeId ? { themeId } : {}) }));
+    const made = await makeGameCode(game.id, set.id, 'play', undefined, { ...limits, ...(themeId ? { themeId } : {}) });
+    await keep('code', made, { gameId: game.id, ...(themeId ? { themeIds: [themeId] } : {}) });
+    setCode(made);
   }
 
   const card = (on: boolean) => `rounded-input border-bold text-left bg-surface ${on ? 'border-border ring-4 ring-border ring-offset-4 ring-offset-paper' : 'border-border-soft'}`;
@@ -145,12 +159,12 @@ export default function ActivityPage() {
     game: isBoard ? board.map((id) => GAMES.find((g) => g.id === id)?.name).join(', ') : game?.name ?? '',
     theme: gameIds.length ? gameIds.map((id) => (themeIdsFor(id).length > 1 ? t('activity.theme.count', { n: themeIdsFor(id).length }) : themeName(id))).join(', ') : '',
     set: set ? `${(set.name || t('sets.untitled')).replace(/^Example:\s*/i, '')}, ${t('activity.questions', { count: set.questions.length })}` : '',
-    who: className ?? t('activity.anyone'),
+    who: here && !homework ? t('activity.here') : className ?? t('activity.anyone'),
     how: howLabel,
     go: '',
   };
   const goTo = (i: number) => { setAt(i); setCode(null); };
-  const GoIcon = homework ? CalendarCheck : how === 'screen' ? Play : how === 'lobby' ? Broadcast : QrCode;
+  const GoIcon = homework ? CalendarCheck : how === 'screen' || how === 'here' ? Play : how === 'lobby' ? Broadcast : QrCode;
   const goKey = homework ? 'homework' : isBoard ? 'board' : how || 'code';
   const showTimer = homework || isBoard || how === 'code' || how === 'each';
 
@@ -278,12 +292,17 @@ export default function ActivityPage() {
             {step === 'who' && (
               <div role="radiogroup" aria-label={t('activity.q.who')} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {!needsClassNow && (
-                  <button type="button" role="radio" aria-checked={classId === ''} onClick={() => { setClassId(''); if (how === 'each') setHow(''); }} className={`${card(classId === '')} p-4 grid gap-1`}>
+                  <button type="button" role="radio" aria-checked={!here && classId === ''} onClick={() => { setHere(false); setClassId(''); if (how === 'each') setHow(''); }} className={`${card(!here && classId === '')} p-4 grid gap-1`}>
                     <span className="font-bold text-lg flex items-center gap-2"><QrCode weight="bold" size={20} />{t('activity.anyone')}</span><span className="text-sm font-semibold text-muted">{t('activity.anyoneHint')}</span>
                   </button>
                 )}
+                {!needsClassNow && !homework && (
+                  <button type="button" role="radio" aria-checked={here} onClick={() => { setHere(true); setClassId(''); if (how && how !== 'screen' && how !== 'here') setHow(''); }} className={`${card(here)} p-4 grid gap-1`}>
+                    <span className="font-bold text-lg flex items-center gap-2"><Desktop weight="bold" size={20} />{t('activity.here')}</span><span className="text-sm font-semibold text-muted">{t('activity.hereHint')}</span>
+                  </button>
+                )}
                 {hasClasses && classes.map((c) => (
-                  <button key={c.id} type="button" role="radio" aria-checked={classId === c.id} onClick={() => setClassId(c.id)} className={`${card(classId === c.id)} p-4 grid gap-1`}>
+                  <button key={c.id} type="button" role="radio" aria-checked={classId === c.id} onClick={() => { setHere(false); setClassId(c.id); }} className={`${card(classId === c.id)} p-4 grid gap-1`}>
                     <span className="font-bold text-lg flex items-center gap-2"><UsersThree weight="bold" size={20} />{c.name}</span><span className="text-sm font-semibold text-muted">{t('activity.classHint')}</span>
                   </button>
                 ))}
@@ -385,8 +404,8 @@ export default function ActivityPage() {
                   </div>
                 )}
                 <div className="rounded-panel p-5 grid justify-items-start gap-3 bg-gamify border-std border-border">
-                  {code ? <CodeBox big code={code} setName={set.name} onCopied={() => setStatus(t('host.copied'))} onShow={!homework && how === 'code' ? () => navigate(`/show/${code.code}`) : undefined} />
-                    : <Button variant={!homework && (how === 'screen' || how === 'lobby') ? 'go' : 'main'} size="lg" onClick={() => void finish()}><GoIcon weight={how === 'screen' ? 'fill' : 'bold'} size={20} />{t(`activity.go.${goKey}` as StringKey)}</Button>}
+                  {code ? <CodeBox big code={code} setName={set.name} onCopied={() => setStatus(t('host.copied'))} />
+                    : <Button variant={!homework && (how === 'screen' || how === 'here' || how === 'lobby') ? 'go' : 'main'} size="lg" onClick={() => void finish()}><GoIcon weight={how === 'screen' || how === 'here' ? 'fill' : 'bold'} size={20} />{t(`activity.go.${goKey}` as StringKey)}</Button>}
                 </div>
                 <Tips items={tips} />
                 <p role="status" aria-live="polite" className="font-bold min-h-6 m-0">{status}</p>
