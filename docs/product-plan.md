@@ -1235,6 +1235,7 @@ claim beyond what `docs/gamified-learning-research.md` supports.
 | 125 | **"One set, three ways."** Live for the whole group (with one screen everyone can see), Share for small groups, one device and video calls, Solo for homework and WIN time (owner, 2026-11-30). Carousel: the same question set on a whiteboard, at the teacher table and at home. | Teachers buy what fits their week; one set reused three ways is the value story. |
 | 126 | **"Teach over a video call."** Number the spots puts a number on every choice (Bowling zones, Game Show cards) so a remote student says "zone 3" and the tutor or SLP makes the move (owner, 2026-11-30). Short clip: a tutor's shared screen with a child calling out moves. | Opens tutors, interventionists, SLPs and special educators as buyers, not just classroom teachers. |
 | 127 | **"For every educator."** Tutors, interventionists, SLPs, special educators, EL teachers, librarians, counselors and homeschool co-ops (owner, 2026-11-30). One post per role. | Wider audience for ads and Pinterest boards by role. |
+| 128 | **"Your IT team says yes in one email."** The For school IT page lists every address as an exact host and every likely school-network block with what kids see, the cause and the fix (owner, 2026-12-04, queue 170). Sales line for school buyers: no extensions, no third-party cookies, no trackers, one page to forward. | Answers the "will it get through our filter?" objection before a pilot; lowers the IT step that stalls school deals. |
 
 ### 10A. Blog post ideas (website "Ways to use Gamify")
 

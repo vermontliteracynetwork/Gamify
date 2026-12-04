@@ -15,14 +15,16 @@ import { gameSlug } from '../games/slug';
 
 
 // Plain information pages for schools: the IT allow-list and help.
-function InfoPage({ title, sub, sections, extra }: { title: string; sub: string; sections: { h: StringKey; items: StringKey[] }[]; extra?: React.ReactNode }) {
+const infoCard = 'hover-lift bg-surface border-bold border-border rounded-panel p-5 grid gap-2';
+function InfoPage({ title, sub, sections, before, extra }: { title: string; sub: string; sections: { h: StringKey; items: StringKey[] }[]; before?: React.ReactNode; extra?: React.ReactNode }) {
   return (
     <>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 grid gap-5">
         <h1 className="title-bubble text-5xl"><Title text={title} /></h1>
         <p className="text-lg font-bold">{sub}</p>
+        {before}
         {sections.map((s) => (
-          <section key={s.h} className="hover-lift bg-surface border-bold border-border rounded-panel p-5 grid gap-2" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+          <section key={s.h} className={infoCard} style={{ boxShadow: 'var(--shadow-sticker)' }}>
             <h2 className="font-display text-3xl"><Title text={t(s.h)} /></h2>
             <ul className="grid gap-2 list-disc pl-5 m-0">{s.items.map((k) => <li key={k} className="font-semibold">{t(k, { host: window.location.host, cloud: CLOUD_HOST })}</li>)}</ul>
           </section>
@@ -37,9 +39,54 @@ function InfoPage({ title, sub, sections, extra }: { title: string; sub: string;
 // The cloud address IT needs to allow (saved work and live games).
 const CLOUD_HOST = (() => { try { return new URL(import.meta.env.VITE_SUPABASE_URL as string).host; } catch { return 'the Gamify cloud address'; } })();
 
+// Every school network block with its fix (owner 2026-12-04, queue 170: "Every
+// school network block should have a reccomended fix based on the games we
+// reference"). Each row: what the teacher or student sees (the title), the
+// likely cause, the exact fix, and Gamify's own backup when there is one.
+// Filter products are described by their setting, never by brand (legal
+// rules, product plan 6.2); the named table for IT emails and its sources
+// are in docs/school-networks.md.
+const BLOCKS = ['site', 'parts', 'codes', 'live', 'pictures', 'sound', 'saving', 'students', 'ipad', 'uploads', 'copy', 'full'] as const;
+const PICTURE_HOSTS = ['media.giphy.com', 'media0.giphy.com', 'media1.giphy.com', 'media2.giphy.com', 'media3.giphy.com', 'media4.giphy.com', 'i.giphy.com', 'images.unsplash.com'];
+
+function ItAllowAndFix() {
+  const vars = { host: window.location.host, cloud: CLOUD_HOST };
+  const hosts = [window.location.host, ...(CLOUD_HOST.includes(' ') ? [] : [CLOUD_HOST]), ...PICTURE_HOSTS];
+  const shadow = { boxShadow: 'var(--shadow-sticker)' };
+  return (
+    <>
+      <section className={infoCard} style={shadow}>
+        <h2 className="font-display text-3xl"><Title text={t('it.allow')} /></h2>
+        <p className="font-semibold m-0">{t('it.allow.lead')}</p>
+        <ul aria-label={t('it.allow.list')} className="flex flex-wrap gap-2 list-none p-0 m-0">
+          {hosts.map((h) => <li key={h}><code className="inline-block bg-white border-std border-border rounded-pill px-3 py-1 font-bold break-all">{h}</code></li>)}
+        </ul>
+        <ul className="grid gap-2 list-disc pl-5 m-0">
+          {(['it.allow.1', 'it.allow.2', 'it.allow.4', 'it.allow.cat', 'it.allow.3'] as const).map((k) => <li key={k} className="font-semibold">{t(k, vars)}</li>)}
+        </ul>
+      </section>
+      <section className={infoCard} style={shadow} aria-labelledby="it-fix">
+        <h2 id="it-fix" className="font-display text-3xl"><Title text={t('it.fix')} /></h2>
+        <p className="font-semibold m-0">{t('it.fix.lead', vars)}</p>
+        <Accordion items={BLOCKS.map((b) => ({
+          id: b,
+          title: t(`it.fix.${b}` as StringKey),
+          body: (
+            <dl className="grid gap-2 m-0">
+              {(['cause', 'do', 'backup'] as const).map((part) => {
+                const text = t(`it.fix.${b}.${part}` as StringKey, vars);
+                return text ? <div key={part}><dt className="font-heading font-bold">{t(`it.fix.${part}` as StringKey)}</dt><dd className="m-0">{text}</dd></div> : null;
+              })}
+            </dl>
+          ),
+        }))} />
+      </section>
+    </>
+  );
+}
+
 export function ItPage() {
-  return <InfoPage title={t('it.title')} sub={t('it.sub')} sections={[
-    { h: 'it.allow', items: ['it.allow.1', 'it.allow.2', 'it.allow.4', 'it.allow.3'] },
+  return <InfoPage title={t('it.title')} sub={t('it.sub')} before={<ItAllowAndFix />} sections={[
     { h: 'it.devices', items: ['it.devices.1', 'it.devices.2', 'it.devices.3', 'it.devices.4'] },
     { h: 'it.privacy', items: ['it.privacy.1', 'it.privacy.2', 'it.privacy.3', 'it.privacy.4'] },
     { h: 'it.rollout', items: ['it.rollout.1', 'it.rollout.2', 'it.rollout.3', 'it.rollout.4'] },
