@@ -140,12 +140,12 @@ export const LAUNCH_OFFER = {
 } as const;
 
 // The reverse trial (owner, 2026-11-26: "plus should have 7 day reverse
-// trial"). Every new account plays on Plus for this many days from sign-up,
+// trial"; 2026-12-04: "free for 14 days no card"). Every new account plays on Plus for this many days from sign-up,
 // no card, then moves to its real plan (Free unless she paid). Nothing ever
 // bills on its own. Never locks mid-game: a game hosted before the trial ends
 // keeps Plus until it ends; homework links made in the trial work until their
 // due date (src/billing/trial.ts).
-export const TRIAL = { tier: 'plus', days: 7 } as const satisfies { tier: Exclude<Tier, 'free'>; days: number };
+export const TRIAL = { tier: 'plus', days: 14 } as const satisfies { tier: Exclude<Tier, 'free'>; days: number };
 
 // The beta choice shows on the welcome screen from launch until the end of
 // this day, Eastern time (owner, 2026-11-26: the beta ends Feb 28, 2027), and
@@ -195,7 +195,8 @@ export const CHALLENGE_OPEN = false;
 // access"): a new game listed here opens to Pro first; every other plan sees
 // it locked until it is taken off this list. Empty until the owner names the
 // first early-access game (Waiting on you).
-export const EARLY_ACCESS_GAMES: string[] = [];
+// Territory first (owner, 2026-12-04).
+export const EARLY_ACCESS_GAMES: string[] = ['territory'];
 export const isEarlyAccess = (gameId: string) => EARLY_ACCESS_GAMES.includes(gameId);
 export function canPlayGame(tier: Tier, gameId: string): boolean {
   if (isEarlyAccess(gameId)) return tier === 'pro';

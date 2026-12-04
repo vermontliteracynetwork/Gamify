@@ -15,12 +15,12 @@ async function signUp(page: Page, username = 'ms.rivera') {
   await expect(page.getByRole('heading', { level: 1, name: 'How Do You Want to Start?' })).toBeVisible();
 }
 
-test('sign-up opens the welcome screen once; Start Free keeps the 7 days of Plus', async ({ page }, info) => {
+test('sign-up opens the welcome screen once; Start Free keeps the 14 days of Plus', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await signUp(page);
   // Plus, Pro, and Free as one clear tap. No label picks for her, no timer.
-  await expect(page.getByText('Your 7 days of Plus start now')).toBeVisible();
+  await expect(page.getByText('Your 14 days of Plus start now')).toBeVisible();
   await expect(page.getByText('$76.80 a year. Renews every year until you cancel.')).toBeVisible();
   await expect(page.getByText('$144 a year. Renews every year until you cancel.')).toBeVisible();
   await expect(page.getByText(/Best fit|Recommended/)).toHaveCount(0);
@@ -34,7 +34,7 @@ test('sign-up opens the welcome screen once; Start Free keeps the 7 days of Plus
   await page.screenshot({ path: `test-results/welcome-${info.project.name}.png` });
   await free.click();
   await expect(page).toHaveURL(/\/teacher$/);
-  await expect(page.getByText('Plus trial: 7 days left')).toBeVisible();
+  await expect(page.getByText('Plus trial: 14 days left')).toBeVisible();
   // The trial is real Plus: a Plus game opens.
   await page.goto('/games/bubble-pop');
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
@@ -49,7 +49,7 @@ test('Get Plus on the welcome screen opens the plan box with Plus ready', async 
   await page.getByRole('button', { name: 'Get Plus' }).click();
   await expect(page).toHaveURL(/\/teacher$/);
   const dialog = page.getByRole('dialog');
-  // During the trial Get Plus still works (it keeps Plus after the 7 days).
+  // During the trial Get Plus still works (it keeps Plus after the 14 days).
   await expect(dialog.getByRole('heading', { name: 'Pick Your Plan' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Get Plus now' })).toBeEnabled();
   await expect(dialog.getByText('Billing starts when your free days end.').first()).toBeVisible();
@@ -61,7 +61,7 @@ test('Get Plus on the welcome screen opens the plan box with Plus ready', async 
   await expect(page.getByText(/Plus trial:/)).toHaveCount(0);
 });
 
-test('day 8: one card says what Free leaves out; Stay on Free keeps every game', async ({ page }) => {
+test('day 15: one card says what Free leaves out; Stay on Free keeps every game', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');

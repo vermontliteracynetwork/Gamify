@@ -8,26 +8,26 @@ const start = '2026-12-01T15:00:00.000Z';
 const t0 = Date.parse(start);
 
 describe('Plus reverse trial', () => {
-  it('is Plus for 7 days', () => {
-    expect(TRIAL).toEqual({ tier: 'plus', days: 7 });
-    expect(trialEndsAt(start)).toBe(t0 + 7 * D);
+  it('is Plus for 14 days', () => {
+    expect(TRIAL).toEqual({ tier: 'plus', days: 14 });
+    expect(trialEndsAt(start)).toBe(t0 + 14 * D);
   });
 
   it('counts days left, today included', () => {
-    expect(trialState(start, t0)?.daysLeft).toBe(7);
-    expect(trialState(start, t0 + 4 * D + H)?.daysLeft).toBe(3);
-    expect(trialState(start, t0 + 7 * D - 1)?.daysLeft).toBe(1);
-    expect(trialState(start, t0 + 7 * D)).toMatchObject({ daysLeft: 0, active: false });
+    expect(trialState(start, t0)?.daysLeft).toBe(14);
+    expect(trialState(start, t0 + 11 * D + H)?.daysLeft).toBe(3);
+    expect(trialState(start, t0 + 14 * D - 1)?.daysLeft).toBe(1);
+    expect(trialState(start, t0 + 14 * D)).toMatchObject({ daysLeft: 0, active: false });
     expect(trialState(null, t0)).toBeNull();
     expect(trialState('not a date', t0)).toBeNull();
   });
 
-  it('lifts Free to Plus during the trial, then back to Free on day 8', () => {
+  it('lifts Free to Plus during the trial, then back to Free on day 15', () => {
     expect(effectiveTier('free', start, t0 + D)).toBe('plus');
     expect(effectiveTier(undefined, start, t0 + D)).toBe('plus');
-    expect(effectiveTier('free', start, t0 + 7 * D - 1)).toBe('plus');
-    expect(effectiveTier('free', start, t0 + 7 * D)).toBe('free');
-    expect(effectiveTier(undefined, start, t0 + 8 * D)).toBeUndefined();
+    expect(effectiveTier('free', start, t0 + 14 * D - 1)).toBe('plus');
+    expect(effectiveTier('free', start, t0 + 14 * D)).toBe('free');
+    expect(effectiveTier(undefined, start, t0 + 15 * D)).toBeUndefined();
   });
 
   it('never touches a paid plan or an account without a trial', () => {
@@ -39,7 +39,7 @@ describe('Plus reverse trial', () => {
   });
 
   it('a game hosted before the trial ends keeps Plus until that game ends', () => {
-    const end = t0 + 7 * D;
+    const end = t0 + 14 * D;
     // Started 20 minutes before the end, still playing 30 minutes after it.
     expect(effectiveTier('free', start, end + 30 * 60_000, end - 20 * 60_000)).toBe('plus');
     // A game started after the end gets no hold.
@@ -50,9 +50,9 @@ describe('Plus reverse trial', () => {
 
   it('reminds at 3 days and at 1 day left', () => {
     expect(trialReminder(trialState(start, t0 + D))).toBeNull();
-    expect(trialReminder(trialState(start, t0 + 4 * D + 1))).toBe(3);
-    expect(trialReminder(trialState(start, t0 + 6 * D + 1))).toBe(1);
-    expect(trialReminder(trialState(start, t0 + 8 * D))).toBeNull();
+    expect(trialReminder(trialState(start, t0 + 11 * D + 1))).toBe(3);
+    expect(trialReminder(trialState(start, t0 + 13 * D + 1))).toBe(1);
+    expect(trialReminder(trialState(start, t0 + 15 * D))).toBeNull();
   });
 
   it('a paid plan always beats the trial', () => {

@@ -5003,7 +5003,7 @@ export const en = {
   'newPw.match': 'The two passwords are not the same.',
   'newPw.same': 'Choose a password different from the starting one.',
   'newPw.offline': 'That did not save. Check your connection and try again.',
-  // The welcome screen after sign-up and the 7-day Plus reverse trial
+  // The welcome screen after sign-up and the 14-day Plus reverse trial
   // (owner, 2026-11-26). Teacher pages only; students never see any of it.
   'welcome.kicker': 'Your account is ready',
   'welcome.title': 'How Do You Want to Start?',

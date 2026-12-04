@@ -16,7 +16,7 @@ import Title from '../ui/Title';
 
 // The welcome screen, shown once right after a teacher makes her account
 // (owner, 2026-11-26; docs/upgrade-strategy.md section 2). One screen, one
-// decision: Plus (the bright Grape card, where her 7-day trial already
+// decision: Plus (the bright Grape card, where her 14-day trial already
 // runs), Pro beside it, and Start Free as the full yellow go button that is
 // always in view. Below the plans, until the beta ends and while spots
 // remain, the beta strip: what it asks first, then what it gives. Never a

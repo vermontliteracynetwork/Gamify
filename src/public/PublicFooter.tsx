@@ -5,8 +5,8 @@ import type { StringKey } from '../i18n/en';
 // The public footer (approved /brand "Top bar and footer", 2026-11-25): the
 // logo and the tagline, then three grouped columns (Gamify, For you, Trust)
 // and the copyright line. Grouping cuts the scan from 17 loose links to three
-// labeled sets (Gestalt common region; Miller-style chunking). The Vermont line
-// is waiting on her new words (Waiting on you, footer-tag), so it stays out.
+// labeled sets (Gestalt common region; Miller-style chunking). No Vermont line,
+// ever (owner, 2026-12-04).
 // Attributions (Common Core notice, fonts, software) live on /credits.
 const COLS: [StringKey, [string, StringKey][]][] = [
   ['footer.col.gamify', [['/features', 'public.nav.features'], ['/pricing', 'public.nav.pricing'], ['/research', 'research.title'], ['/themes', 'public.nav.themes'], ['/blog', 'public.nav.ideas'], ['/status', 'footer.status']]],

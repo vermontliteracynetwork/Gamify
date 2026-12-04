@@ -90,17 +90,7 @@ export function SiteNav({ w, student, on }: W & { student?: boolean; on?: string
 function Pill({ children, bg, w }: W & { children: ReactNode; bg: string }) {
   return <span className="rounded-full font-bold whitespace-nowrap inline-flex items-center" style={{ minHeight: 44, padding: '0 18px', fontSize: isPhone(w) ? 16 : 18, background: bg, border: '2.5px solid #000' }}>{children}</span>;
 }
-// The footer tag line is changing (teacher, 2026-11-24); her new words are not
-// in yet, so a marked slot shows the current line until she sends them.
-const FOOTER_TAG = 'Made in Vermont by the Vermont Literacy Network.';
-function FooterTagSlot() {
-  return (
-    <span className="inline-flex flex-wrap items-center gap-2 justify-self-start rounded-[12px] px-3 py-1.5" style={{ border: `2px dashed ${I}`, background: 'rgba(253,253,148,0.45)' }}>
-      <b className="text-[13px] uppercase tracking-wider px-2 py-0.5 rounded-full" style={{ background: PP.butter, border: `1.5px solid ${I}` }}>Placeholder: new line coming</b>
-      <span className="font-semibold text-[15px]" style={{ color: PP.quiet }}>{FOOTER_TAG}</span>
-    </span>
-  );
-}
+// No Vermont line in the footer, ever (owner, 2026-12-04: "never say in vt it should go").
 export function SiteFooter({ w, student }: W & { student?: boolean }) {
   const ph = isPhone(w);
   const cols: [string, string[]][] = student
@@ -115,7 +105,6 @@ export function SiteFooter({ w, student }: W & { student?: boolean }) {
         </div>
         {cols.map(([h, ls]) => <div key={h} className="grid gap-2 content-start"><b className="font-heading text-[18px]">{h}</b>{ls.map((l) => <span key={l} className="font-semibold text-[17px]">{l}</span>)}</div>)}
       </div>
-      <FooterTagSlot />
     </footer>
   );
 }

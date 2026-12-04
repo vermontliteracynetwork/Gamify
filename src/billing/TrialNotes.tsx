@@ -12,9 +12,9 @@ import Dialog from '../ui/Dialog';
 import { openUpgrade } from './Upgrade';
 import { gameSince, trialReminder, TRIAL_SEEN, WELCOME_SEEN, type TrialState } from './trial';
 
-// The 7-day Plus trial on her teacher pages (owner, 2026-11-26): a quiet
+// The 14-day Plus trial on her teacher pages (owner, 2026-11-26): a quiet
 // banner with the days left and what she keeps and loses, a fuller reminder
-// once at 3 days and once at 1 day left (in-app only), and on day 8 one card:
+// once at 3 days and once at 1 day left (in-app only), and on day 15 one card:
 // what Free leaves out, Get Plus or Stay on Free. Never on a student page, a
 // live game or a screen the class can see (Design Chair, 2026-11-26: not on
 // Create an Activity, a live host, a check-in or a print view), and the day-8
