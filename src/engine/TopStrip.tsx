@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { motion } from 'motion/react';
+import TickNumber from './TickNumber';
 import { t } from '../i18n';
-import { useSettings } from '../settings/SettingsContext';
 import Meter from '../ui/Meter';
 
 // The one strip across the top of a solo game's board (design system,
@@ -12,7 +11,6 @@ import Meter from '../ui/Meter';
 export default function TopStrip({ score, player, round, rounds, perRound, left, label, leftLabel, right }: {
   score: number; player?: string; round: number; rounds: number; perRound: number; left: number; label: string; leftLabel: string; right?: ReactNode;
 }) {
-  const still = useSettings().settings.motion === 'still';
   const done = (Math.min(round, rounds) - 1) * perRound + (perRound - left);
   return (
     <div className="w-full flex items-center justify-center gap-2 min-w-0" role="group" aria-label={label}>
@@ -20,7 +18,7 @@ export default function TopStrip({ score, player, round, rounds, perRound, left,
       {player && <img src={player} alt="" aria-hidden="true" className="w-9 h-9 rounded-full border-std border-border bg-surface object-contain shrink-0" />}
       {/* A steady live region, so screen readers hear each new score; only the inner number pops. */}
       <span className="font-score text-4xl leading-none tabular-nums min-w-[3ch]" role="status" aria-label={t('share.points', { count: score })}>
-        <motion.span key={score} className="inline-block" initial={still ? false : { scale: 1.25 }} animate={{ scale: 1 }}>{score}</motion.span>
+        <TickNumber value={score} className="inline-block" />
       </span>
       {/* THE meter (Brand Kit game components, 2026-11-24): one segment per turn
           when they fit, else one per round with the current round part-filled. */}

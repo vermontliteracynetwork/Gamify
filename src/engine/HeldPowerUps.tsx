@@ -37,7 +37,8 @@ export function roleOf(manifest: GameManifest, it: ThemeItem) {
 // Held power-ups wait in a tray until the player taps one (teacher,
 // 2026-11-24: "power ups should wait for tap"). Each is a square card with its
 // picture and its name always showing (no hover-only label). A tap opens a
-// card that says what it does, with Use it / Not now. The computer still uses
+// card that says what it does, with Use it / Not now (a tap anywhere else is
+// Not now). The computer still uses
 // its own by itself (`auto`), but each one is announced on a card that waits
 // for a tap from the class.
 export function PowerUpTray({ manifest, items, onUse, disabled = false, auto = false, who }: { manifest: GameManifest; items: ThemeItem[]; onUse: (index: number) => void; disabled?: boolean; auto?: boolean; who?: string }) {
@@ -78,7 +79,7 @@ export function PowerUpTray({ manifest, items, onUse, disabled = false, auto = f
       {tray}
       <AnimatePresence>
         {ask && (ask.cpu
-          ? <PowerUpCard key={ask.id} id={ask.id} item={ask.item} title={who ? t('pu.cpuUses', { name: who, item: ask.item.name }) : t('pu.on', { name: ask.item.name })} text={roleOf(manifest, ask.item)} onClose={use} />
+          ? <PowerUpCard key={ask.id} id={ask.id} item={ask.item} title={who ? t('pu.cpuUses', { name: who, item: ask.item.name }) : t('pu.on', { name: ask.item.name })} text={roleOf(manifest, ask.item)} onClose={use} sound />
           : <PowerUpCard key={ask.id} id={ask.id} item={ask.item} title={ask.item.name} text={roleOf(manifest, ask.item)} onClose={() => setAsk(null)}
               actions={<><TapOk onTap={use} label={t('pu.useIt')} /><button type="button" onClick={() => setAsk(null)} className="min-h-[3.5rem] px-5 rounded-pill border-bold border-border bg-white font-bold text-lg">{t('pu.notNow')}</button></>} />)}
       </AnimatePresence>

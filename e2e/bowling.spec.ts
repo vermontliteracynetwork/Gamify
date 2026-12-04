@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerShare, finishSetup, openSetup, noPowerUps, startTurn } from './setup';
+import { answerShare, finishSetup, openSetup, noPowerUps, startTurn, tapAway } from './setup';
 
 
 test.beforeEach(async ({ page }) => {
@@ -22,10 +22,12 @@ test('Bowling: a right answer earns a roll; point to aim, tap to throw, and the 
   await page.screenshot({ path: `test-results/bowling-aim-${info.project.name}.png` });
   await lane.click({ position: { x: box.width * 0.6, y: box.height * 0.6 } });
   if (info.project.name === 'ipad-portrait') for (let f = 0; f < 12; f++) { await page.screenshot({ path: `test-results/bowling-frame-${f}.png` }); await page.waitForTimeout(160); }
-  await expect(page.getByRole('status').filter({ hasText: /Strike!|Spare!|Gutter ball!|Split!|So close!|pins?!/ })).toBeVisible({ timeout: 9000 });
+  // The result is THE game message: the word only, never a "+10" (owner,
+  // 2026-12-04), and it waits for a tap anywhere (no OK or Continue button).
+  const result = page.getByRole('dialog', { name: /^(Strike!|Spare!|Gutter ball!|Split!|So close!|Double!.*|Turkey!.*|\d+ pins?!)$/ });
+  await expect(result).toBeVisible({ timeout: 9000 });
   await page.screenshot({ path: `test-results/bowling-result-${info.project.name}.png` });
-  // The result waits for a tap (teacher, 2026-11-24).
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await tapAway(page, result);
   // Then the same team's second roll, or the next team's turn: a new question either way.
   await startTurn(page);
   await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 6000 });
@@ -45,5 +47,5 @@ test('Bowling with calm motion: sliders aim and spin, then Throw', async ({ page
   await expect(page.getByLabel('Aim')).toBeVisible();
   await expect(page.getByLabel('Spin')).toBeVisible();
   await page.getByRole('button', { name: 'Throw', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: /Strike!|Spare!|Gutter ball!|Split!|So close!|pins?!/ })).toBeVisible({ timeout: 9000 });
+  await expect(page.getByRole('dialog', { name: /^(Strike!|Spare!|Gutter ball!|Split!|So close!|Double!.*|Turkey!.*|\d+ pins?!)$/ })).toBeVisible({ timeout: 9000 });
 });

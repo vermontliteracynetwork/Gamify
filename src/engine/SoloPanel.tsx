@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react';
+import TickNumber from './TickNumber';
 import { t } from '../i18n';
 import { RoundMeter } from './ScoreBoard';
 import { TeamBadge } from './TeamBadge';
-import { useSettings } from '../settings/SettingsContext';
 
 // The score panel beside every solo game, the same in each (teacher,
 // 2026-10-31: one cohesive look across games). Big score, a round line, dots
@@ -20,15 +20,13 @@ export default function SoloPanel({ score, line, round, dots, status, note, play
   note?: string;
   className?: string;
 }) {
-  const { settings } = useSettings();
-  const still = settings.motion === 'still';
   return (
     <aside className={`grid gap-2 lg:gap-3 content-start min-w-0 ${className}`} aria-label={t('bm.score')}>
       <div className="score-card overflow-hidden">
         <div className="px-4 py-2 lg:p-4 flex lg:grid items-center gap-x-5 gap-y-2 flex-wrap">
         <div className="flex items-center gap-3">
           {player ? <img src={player} alt="" aria-hidden="true" className="w-12 h-12 lg:w-16 lg:h-16 rounded-full border-bold border-border bg-surface object-contain" /> : <TeamBadge colorIndex={0} size={56} />}
-          <motion.p key={score} initial={still ? false : { scale: 1.3 }} animate={{ scale: 1 }} className="font-score text-4xl lg:text-6xl tabular-nums leading-none">{score}</motion.p>
+          <p className="font-score text-4xl lg:text-6xl tabular-nums leading-none"><TickNumber value={score} /></p>
         </div>
         <p className={`font-bold whitespace-nowrap ${round ? 'lg:hidden' : ''}`}>{line}</p>
         {dots && (

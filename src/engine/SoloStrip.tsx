@@ -52,11 +52,13 @@ export function SoloScore({ children }: { score?: number; children?: ReactNode }
 // The stage: tools in the top right corner, the meter and held power-ups in
 // the top row, the board centered under them with nothing at its sides
 // (owner, 2026-12-04). `ground` is the stage's own background layer.
-export default function SoloLayout({ tools, meter, score, board, ground, style }: {
-  tools: ReactNode; meter: ReactNode; score: ReactNode; board: ReactNode; ground?: ReactNode; style?: CSSProperties;
+// `aspect`: the board's width over its height (1 is square, Match Three;
+// Bubble Pop's tall board is narrower), so every solo board fills the screen.
+export default function SoloLayout({ tools, meter, score, board, ground, style, aspect = 1 }: {
+  tools: ReactNode; meter: ReactNode; score: ReactNode; board: ReactNode; ground?: ReactNode; style?: CSSProperties; aspect?: number;
 }) {
   return (
-    <div className="solo-layout relative play-fill overflow-hidden" style={style}>
+    <div className="solo-layout relative play-fill overflow-hidden" style={{ ...style, ['--solo-aspect' as string]: aspect }}>
       {ground}
       <div className="absolute top-3 right-3 flex items-center gap-2 z-30">{tools}</div>
       <div className="solo-grid relative h-full">

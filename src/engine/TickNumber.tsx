@@ -27,7 +27,7 @@ export function useTicking(value: number, ms = 600): number {
   return shown;
 }
 
-export default function TickNumber({ value, className, style }: { value: number; className?: string; style?: React.CSSProperties }) {
+export default function TickNumber({ value, className, style, label }: { value: number; className?: string; style?: React.CSSProperties; label?: string }) {
   const shown = useTicking(value);
-  return <span className={`tabular-nums ${className ?? ''}`} style={style}>{shown}</span>;
+  return <span className={`tabular-nums ${className ?? ''}`} style={style} aria-label={label}>{shown}</span>;
 }

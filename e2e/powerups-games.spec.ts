@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerSolo, finishSetup, openSetup, showSetting, startTurn } from './setup';
+import { answerSolo, finishSetup, openSetup, showSetting, startTurn, tapAway } from './setup';
 
 // With luck forced on (every roll low), a right answer brings a power-up
 // and it pops up with its picture, name and what it does, until closed.
@@ -23,13 +23,12 @@ for (const g of [
     await startTurn(page);
     // The answer waits for Continue before the game goes on (owner, 2026-12-04).
     await answerSolo(page);
-    // The power-up card stays until it is closed (2026-11-13), as a dialog
-    // named for the power-up.
+    // The power-up card stays until it is tapped, anywhere, with no X or OK
+    // (owner, 2026-12-04), as a dialog named for the power-up.
     const card = page.getByRole('dialog', { name: g.name });
     await expect(card).toBeVisible({ timeout: 8000 });
     await page.screenshot({ path: `test-results/powerup-${g.id}-${info.project.name}.png` });
-    await card.getByRole('button', { name: 'Close' }).click();
-    await expect(card).toBeHidden();
+    await tapAway(page, card);
     expect(problems).toEqual([]);
   });
 }

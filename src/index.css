@@ -467,25 +467,9 @@ html[data-motion="still"] :is(.cc-splash, .cc-tense) { animation: none; }
 @keyframes bp-in { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes bp-spark { 0% { transform: scale(0.2) rotate(0deg); opacity: 0; } 30% { transform: scale(1.25) rotate(25deg); opacity: 1; } 100% { transform: scale(0.6) rotate(70deg) translateY(-6px); opacity: 0; } }
 html[data-motion="still"] :is(.bp-fx) { animation: none !important; }
-/* Bubble Pop's in-play layout (approved mockup, owner 2026-11-24; the solo
-   board-game standard): the meter pill across the top, the tall board in the
-   middle, the score at the top right with the held power-ups under it,
-   centered on the score. Portrait puts the score above the board, right. */
-.bp-play { --bp-top: 4.75rem; --bp-bw: min(calc(100vw - 22rem), calc((var(--play-h) - 5.5rem) / 1.3)); }
-.bp-board { top: var(--bp-top); width: var(--bp-bw); }
-.bp-side { top: calc(var(--bp-top) + 0.5rem); left: calc(50% + var(--bp-bw) / 2); right: 0; }
-.bp-meter { left: 50%; transform: translateX(-50%); }
-.bp-meter-bar { width: clamp(6rem, calc(100vw - 32rem), 16rem); }
+/* Bubble Pop's score font (Grow Year). Its in-play layout is THE solo
+   layout (.solo-grid, owner 2026-12-04). */
 .bp-gy { font-family: var(--font-display); font-weight: 400; line-height: 1; text-transform: uppercase; }
-@media (orientation: portrait) {
-  .bp-play { --bp-top: 16rem; --bp-bw: min(calc(100vw - 2.5rem), calc((var(--play-h) - 16.75rem) / 1.3)); }
-  .bp-side { top: 4.5rem; left: auto; right: calc(50% - var(--bp-bw) / 2); }
-  .bp-meter-bar { width: clamp(6rem, calc(100vw - 30rem), 14rem); }
-}
-@media (orientation: portrait) and (max-width: 40rem) {
-  .bp-meter { left: 0.75rem; transform: none; }
-  .bp-meter-bar { width: clamp(4rem, calc(100vw - 22rem), 10rem); }
-}
 /* Bowling: knocked pins tip over and fade. */
 
 /* Promotional site hover motion (teacher, 2026-10-25): cards lift and tilt a
@@ -576,18 +560,25 @@ html:fullscreen .play-fill { height: 100dvh; }
 @media (max-width: 1000px) { .gg-bar { margin-top: 4.25rem; } }
 .solo-grid {
   display: grid; justify-content: center; align-content: center; gap: 0.75rem; padding: 0.75rem 1rem 1.75rem;
-  --solo-board: min(calc(var(--play-h) - 9rem), calc(100vw - 2rem), 58rem);
+  /* The board's height, then its width from its shape (--solo-aspect, set by SoloLayout). */
+  --solo-board-h: min(calc(var(--play-h) - 9rem), calc((100vw - 2rem) / var(--solo-aspect, 1)), calc(58rem / var(--solo-aspect, 1)));
+  --solo-board: calc(var(--solo-board-h) * var(--solo-aspect, 1));
   grid-template-columns: var(--solo-board);
-  grid-template-rows: auto var(--solo-board);
+  grid-template-rows: auto var(--solo-board-h);
   grid-template-areas: "meter" "board";
 }
 .solo-meter-cell { grid-area: meter; }
-.solo-board-cell { grid-area: board; width: var(--solo-board); height: var(--solo-board); }
+.solo-board-cell { grid-area: board; width: var(--solo-board); height: var(--solo-board-h); }
 .solo-meter-track { width: min(18rem, 24vw); flex: 0 1 auto; }
 .solo-score [role="group"] { flex-wrap: nowrap; }
 .solo-score [role="group"] > button { width: 5.5rem; }
+/* The held card's art and name size with the screen too (rem), so they never
+   overlap on a short laptop or a phone. */
+.solo-score [role="group"] > button > span:nth-last-of-type(2) > span { width: 2.6rem !important; height: 2.6rem !important; }
+.solo-score [role="group"] > button > span:nth-last-of-type(2) svg { width: 100%; height: 100%; }
+.solo-score [role="group"] > button > span:last-of-type { font-size: 0.8rem; }
 @media (orientation: portrait) {
-  .solo-grid { padding-top: 4.25rem; --solo-board: min(calc(100vw - 2rem), calc(var(--play-h) - 13rem), 58rem); }
+  .solo-grid { padding-top: 4.25rem; --solo-board-h: min(calc((100vw - 2rem) / var(--solo-aspect, 1)), calc(var(--play-h) - 12.5rem), calc(58rem / var(--solo-aspect, 1))); }
 }
 @media (max-width: 700px) {
   .solo-meter-cell { flex-wrap: wrap; }

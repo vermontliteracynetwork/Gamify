@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import HintButton from '../../engine/HintButton';
 import { impact } from '../../engine/impact';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { Crosshair, Question, Star } from '@phosphor-icons/react';
 import { Doodle } from '../../brand/CrayonKit';
 import { useMySets } from '../../data/hooks';
 import { LIBRARY } from '../../data/library';
 import { buzz, playEffect } from '../../engine/feedback';
-import Meter from '../../ui/Meter';
+import SoloLayout, { SoloMeter, SoloScore } from '../../engine/SoloStrip';
+import { useGameMessages } from '../../ui/GameMessage';
 import { PowerUpTray, useHeldPowerUps } from '../../engine/HeldPowerUps';
 import ResultsModal from '../../engine/ResultsModal';
 import { usePlayClock } from '../../engine/playClock';
@@ -67,9 +68,11 @@ export default function BubblePop() {
   const [board, setBoard] = useState<Board>(() => makeBoard(0));
   const [level, setLevel] = useState(0);
   const [shooter, setShooter] = useState<{ now: Shot; next: Shot }>({ now: 0, next: 1 });
-  // Combo: shots in a row that pop; a callout over the board (Golden Rule pass, 2026-10-31).
+  // Combo: shots in a row that pop (Golden Rule pass, 2026-10-31). Its
+  // callout, special shots and board news are game messages, one at a time,
+  // each until tapped (owner, 2026-12-04); they wait while a question is up.
   const combo = useRef(0);
-  const [callout, setCallout] = useState<{ id: number; text: string } | null>(null);
+  const msgs = useGameMessages(asking);
   const [blast, setBlast] = useState<{ id: number; x: number; y: number; kind: 'rainbow' | 'burst' } | null>(null);
   const [angle, setAngle] = useState(-Math.PI / 2);
   const [shots, setShots] = useState(0);
@@ -78,7 +81,6 @@ export default function BubblePop() {
   const [noPop, setNoPop] = useState(0);
   const [note, setNote] = useState('');
   const [fx, setFx] = useState<Fx[]>([]);
-  const [gain, setGain] = useState<{ id: number; n: number; x: number; y: number } | null>(null);
   const plan = useRef({ rounds: 10, shots: 3, perBreak: 1 });
   // Power-ups after a question break: more bubbles, bonus points, or a doubled pop.
   const powers = usePowerUps(bubblePopManifest, theme, setup.powerUps, setup.powerOff ?? []);
@@ -94,13 +96,13 @@ export default function BubblePop() {
     if (it) applyNow(it);
   }
   function applyNow(it: ThemeItem) {
+    // The power-up card already showed it; the meter and the XP show what it did.
     playEffect('win', settings);
-    setCallout({ id: Date.now(), text: `${it.name}!` });
     if (it.ability === 'shots') setShots((n) => n + powers.amount(it));
     if (it.ability === 'bonus') setScore((sc) => sc + powers.amount(it));
     if (it.ability === 'mystery') setScore((sc) => sc + 10 * (1 + Math.floor(Math.random() * 10)));
     if (it.ability === 'double') doubleNext.current = true;
-    // Instant points need no "on for these shots" line; the score jumps instead.
+    // Instant points need no "on for these shots" line; the XP ticks up instead.
     if (it.ability === 'shots' || it.ability === 'double') setNote(t('bp.powerOn', { name: it.name }));
   }
   const svg = useRef<SVGSVGElement>(null);
@@ -113,7 +115,7 @@ export default function BubblePop() {
   function start() {
     plan.current = { rounds: setup.roundCount, shots: setup.shotsPerRound, perBreak: setup.perBreak };
     const b = makeBoard(0);
-    setBoard(b); setLevel(0); setScore(0); setBreaks(0); setShots(0); setNoPop(0); setNote(''); setFx([]); setGain(null); combo.current = 0;
+    setBoard(b); setLevel(0); setScore(0); setBreaks(0); setShots(0); setNoPop(0); setNote(''); setFx([]); msgs.clear(); combo.current = 0;
     doubleNext.current = false;
     held.reset();
     setShooter({ now: nextColor(b), next: nextShot(b) });
@@ -183,7 +185,7 @@ export default function BubblePop() {
     const res = placeShot(board, r, c, shooter.now);
     let b = res.board;
     let points = shotPoints(res);
-    let message = '';
+    const said: string[] = [];
     let misses = noPop;
     const at = center(board, r, c);
     const special = typeof shooter.now !== 'number' ? shooter.now : null;
@@ -208,42 +210,42 @@ export default function BubblePop() {
       if (combo.current >= 2) points += Math.min(5, combo.current) * 10;
       const name = special ? t(special === 'burst' ? 'bp.burst' : 'bp.rainbow') : '';
       const comboText = combo.current >= 2 ? t('bp.combo', { n: combo.current }) : '';
-      if (name || comboText) setCallout({ id: Date.now(), text: [name, comboText].filter(Boolean).join(' ') });
+      if (name || comboText) said.push([name, comboText].filter(Boolean).join(' '));
     } else {
       combo.current = 0;
       playEffect('tap', settings);
       misses += 1;
     }
     if (filled(b) === 0) {
-      points += 100; message = t('bp.cleared');
+      points += 100; said.push(t('bp.cleared'));
       playEffect('win', settings);
       impact(settings);
       if (settings.celebrations !== 'off' && !still) void confetti({ particleCount: 60, spread: 70, origin: { y: 0.4 }, disableForReducedMotion: true });
       b = makeBoard(level + 1); setLevel((l) => l + 1); misses = 0;
     } else if (misses >= NO_POP_PUSH) {
-      b = pushRow(b, [...new Set(b.rows.flat().filter((x): x is number => x !== null))]); misses = 0; message = t('bp.newRow');
+      b = pushRow(b, [...new Set(b.rows.flat().filter((x): x is number => x !== null))]); misses = 0; said.push(t('bp.newRow'));
     }
     if (lowestRow(b) >= DANGER_ROW) {
-      const saved = rescue(b); addFx(saved.removed, 'pop', b); b = saved.board; message = t('bp.rescue');
+      const saved = rescue(b); addFx(saved.removed, 'pop', b); b = saved.board; said.push(t('bp.rescue'));
     }
     if (points && doubleNext.current && res.popped.length) { points *= 2; doubleNext.current = false; }
-    if (points) {
-      const p = center(board, r, c);
-      setGain({ id: shotCount.current + 1000, n: points, x: p.x, y: p.y });
-      setScore((s) => s + points);
-    }
-    setBoard(b); setNoPop(misses); setNote(message);
+    // The XP in the meter ticks up; never a "+40" pop-up (owner, 2026-12-04).
+    if (points) setScore((s) => s + points);
+    setBoard(b); setNoPop(misses); setNote('');
     // The next shot stays one that can pop: a color still on the board, or a special.
     const left0 = colorsLeft(b);
     const now = typeof shooter.next === 'number' && !left0.includes(shooter.next) ? nextColor(b) : shooter.next;
     setShooter({ now, next: nextShot(b, Math.random, now) });
     const left = shots - 1;
     setShots(left);
-    if (left > 0) { setStep('aim'); return; }
+    // The messages show one at a time; the round goes on once the last is tapped.
+    const tell = (then?: () => void) => said.forEach((text, i) => msgs.say(text, i === said.length - 1 && then ? { then } : {}));
+    if (left > 0) { setStep('aim'); tell(); return; }
     const done = breaks + 1;
     setBreaks(done);
-    if (done >= plan.current.rounds) { window.setTimeout(finish, still ? 200 : 800); return; }
-    window.setTimeout(() => void load(done), still ? 200 : 700);
+    const go = done >= plan.current.rounds ? finish : () => void load(done);
+    if (said.length) tell(() => window.setTimeout(go, still ? 100 : 300));
+    else window.setTimeout(go, still ? 200 : done >= plan.current.rounds ? 800 : 700);
   }
 
   // Pointer: move (or drag) to aim, let go to shoot.
@@ -260,7 +262,7 @@ export default function BubblePop() {
   useEffect(() => {
     if (!canAim) return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement | null)?.closest('input, textarea, select, [role=dialog]')) return;
+      if (msgs.busy || (e.target as HTMLElement | null)?.closest('input, textarea, select, [role=dialog]')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); setAngle((a) => clampAngle(a - 0.06)); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); setAngle((a) => clampAngle(a + 0.06)); }
       else if (e.key === ' ' || e.key === 'Enter') { if ((e.target as HTMLElement | null)?.tagName === 'BUTTON') return; e.preventDefault(); shoot(); }
@@ -304,7 +306,7 @@ export default function BubblePop() {
       {phase === 'play' || phase === 'end' ? <h1 className="sr-only">{bubblePopManifest.name}</h1> : <GameTopRow hint="bubble-pop" onSettings={() => setSettingsOpen(true)} />}
 
       {phase === 'welcome' && (
-        <GameWelcome game={bubblePopManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={bubblePopManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <Question weight="bold" size={22} />, text: t('bp.how1') },
           { icon: <Crosshair weight="bold" size={22} />, text: t('bp.how2') },
           { icon: <Star weight="fill" size={22} />, text: t('bp.how3') },
@@ -326,50 +328,30 @@ export default function BubblePop() {
       )}
 
       {(phase === 'play' || phase === 'end') && (
-        // The approved mockup (owner, 2026-11-24; the solo board-game standard,
-        // her words for Match Three: "put meter on top, adding in the moves ...
-        // xp as a number on the top of the rigth followed by power ups that are
-        // center aligned to the xp text"): the meter pill with the bubbles left
-        // across the top, the tall Blue crystal board in the middle, the score
-        // at the top right with the held power-ups under it. Tap or click the
-        // board to shoot; no Shoot button (teacher, 2026-11-16).
-        <div className="bp-play relative play-fill overflow-hidden">
-          <div className="absolute top-3 right-3 flex items-center gap-1.5 z-30 [&_button]:!w-11 [&_button]:!h-11">
+        // THE solo board-game layout, exactly as Match Three (owner, 2026-12-04;
+        // teacher 2026-11-24: "put meter on top, adding in the moves ... xp as a
+        // number"): one paper pill on top with the score as "30 XP" ticking up,
+        // the meter of the game so far and one star per bubble before the next
+        // question, filling in as each is shot; the held power-ups beside it; the
+        // tall board centered under it with nothing at its sides. Tap or click
+        // the board to shoot; no Shoot button (teacher, 2026-11-16).
+        <SoloLayout
+          aspect={W / H}
+          tools={<span className="flex items-center gap-2 [&_button]:!w-11 [&_button]:!h-11">
             {/* One order everywhere (Brand Kit, 2026-11-24): Hint, Settings, Full screen, Close. */}
             <HintButton gameId="bubble-pop" />
             <GearButton small onClick={() => setSettingsOpen(true)} />
             <FullScreenButton small />
             <CloseGameButton />
-          </div>
-
-          {/* THE meter with the bubbles left, in one paper pill (no "Round n of N" text). */}
-          <div className="bp-meter absolute top-3 z-20 inline-flex items-center gap-3 h-[3.25rem] px-4 sm:px-5 rounded-pill bg-[var(--paper)]"
-            style={{ border: `3px solid ${INK}`, boxShadow: `0 3px 0 ${INK}` }}
-            role="group" aria-label={t('bp.roundOf', { n: round, total: plan.current.rounds })}>
-            <b className="whitespace-nowrap text-base sm:text-lg">{t('bp.shots', { count: shots })}</b>
-            <span className="bp-meter-bar flex">
-              {plan.current.rounds * plan.current.shots <= 20
-                ? <Meter segments={plan.current.rounds * plan.current.shots} done={(round - 1) * plan.current.shots + (plan.current.shots - Math.min(shots, plan.current.shots))} part={0.5} label={t('bp.shots', { count: shots })} />
-                : <Meter segments={plan.current.rounds} done={round - 1} part={(plan.current.shots - Math.min(shots, plan.current.shots)) / plan.current.shots || 0.12} label={t('bp.shots', { count: shots })} />}
-            </span>
-          </div>
-
-          {/* The score as a big number on a Paper pill (Classic Art Director,
-              2026-11-26: never straight on a pattern blob), the held power-ups
-              under it, centered on it. */}
-          <div className="bp-side absolute z-20 grid justify-items-center content-start gap-3 pointer-events-none">
-            <span className="bp-gy tabular-nums text-[3.5rem] sm:text-[4.25rem] text-[var(--ink)] rounded-pill bg-[var(--paper)] px-[0.4em] pt-[0.08em] pb-[0.02em] min-w-[1.4em] text-center" style={{ border: `3px solid ${INK}`, boxShadow: `0 3px 0 ${INK}` }} role="status" aria-label={t('share.points', { count: score })}>
-              <motion.span key={score} className="inline-block" initial={still ? false : { scale: 1.3 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }}>{score}</motion.span>
-            </span>
-            <div className="pointer-events-auto max-w-[7rem] portrait:max-w-none">
-              <PowerUpTray manifest={bubblePopManifest} items={held.held} onUse={useHeld} disabled={phase !== 'play' || step !== 'aim'} />
-            </div>
-          </div>
-
-          <section className="bp-board absolute left-1/2 -translate-x-1/2 min-w-0">
-            <div className="relative w-full rounded-[1.5rem] overflow-hidden select-none touch-none p-[0.5rem]"
-              style={{ ...pieceFill(theme, 'board', BOARD_COLOR), border: `0.25rem solid ${INK}`, boxShadow: `0 0.375rem 0 ${INK}` }}>
-              <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
+          </span>}
+          meter={<SoloMeter score={score} label={t('bp.roundOf', { n: round, total: plan.current.rounds })} meterLabel={t('bp.shots', { count: shots })}
+            starsLabel={t('bp.shotsMade', { done: plan.current.shots - Math.min(shots, plan.current.shots), count: plan.current.shots })}
+            round={round} rounds={plan.current.rounds} perRound={plan.current.shots} left={Math.min(shots, plan.current.shots)} />}
+          score={<SoloScore><PowerUpTray manifest={bubblePopManifest} items={held.held} onUse={useHeld} disabled={phase !== 'play' || step !== 'aim'} /></SoloScore>}
+          board={
+          <section className="relative h-full w-fit max-w-full rounded-[1.5rem] overflow-hidden select-none touch-none p-[0.5rem]"
+            style={{ ...pieceFill(theme, 'board', BOARD_COLOR), border: `0.25rem solid ${INK}`, boxShadow: `0 0.375rem 0 ${INK}` }}>
+              <div className="relative h-full max-w-full" style={{ aspectRatio: `${W} / ${H}` }}>
                 <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full overflow-visible" role="img" aria-label={t('bp.boardLabel')}
                   style={{ cursor: canAim ? 'crosshair' : 'default' }}
                   onPointerMove={(e) => { if (canAim && (e.pointerType === 'mouse' || pressed.current)) setAngle(toAngle(e)); }}
@@ -377,8 +359,8 @@ export default function BubblePop() {
                   onPointerUp={(e) => { if (!pressed.current) return; pressed.current = false; const a = toAngle(e); setAngle(a); shoot(a); }}
                   onPointerLeave={() => { pressed.current = false; }}>
                   <defs><BubblePatternDefs patterns={patterns} /></defs>
-                  {/* The danger line: dashed Pink punch. */}
-                  <line x1={0.2} x2={W - 0.2} y1={dangerY} y2={dangerY} stroke="#f055a5" strokeWidth={0.2} strokeDasharray="0.55 0.45" strokeLinecap="round" />
+                  {/* The danger line: a fixed black dashed outline, in every theme (owner, 2026-12-04). */}
+                  <line x1={0.2} x2={W - 0.2} y1={dangerY} y2={dangerY} stroke="#1d1a33" strokeWidth={0.2} strokeDasharray="0.55 0.45" strokeLinecap="round" />
                   {board.rows.slice(0, MAX_ROWS).map((row, r) => row.slice(0, rowLen(board, r)).map((k, c) => {
                     if (k === null) return null;
                     const p = center(board, r, c);
@@ -410,37 +392,16 @@ export default function BubblePop() {
                       initial={{ r: 0.5, opacity: 1 }} animate={{ r: blast.kind === 'burst' ? 5.5 : 3.5, opacity: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }} onAnimationComplete={() => setBlast(null)} />
                   )}
                 </svg>
-                {/* The points: a Lemon "POP! +40" pill that springs up where the shot landed. */}
-                <AnimatePresence>
-                  {gain && (
-                    <motion.span key={gain.id} className="absolute z-10 pointer-events-none" style={{ left: `${(Math.min(Math.max(gain.x, 6), W - 6) / W) * 100}%`, top: `${((gain.y + 2.4) / H) * 100}%`, x: '-50%' }}
-                      initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.3, y: 0 }} animate={still ? { opacity: [0, 1, 1, 0] } : { opacity: [0, 1, 1, 0], scale: [0.3, 1.18, 1, 1], y: [0, -6, -14, -30] }}
-                      transition={{ duration: still ? 0.9 : 1.5, times: [0, 0.22, 0.7, 1] }} onAnimationComplete={() => setGain(null)}>
-                      <span className="bp-gy inline-flex items-center whitespace-nowrap px-4 py-1.5 rounded-pill text-2xl sm:text-3xl bg-[var(--lemon)] text-[var(--ink)]"
-                        style={{ border: `3px solid ${INK}`, boxShadow: `0 4px 0 ${INK}, 0 0 1.25rem 0.25rem rgba(250,190,55,0.55)` }}>{t('bp.popGain', { n: gain.n })}</span>
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-                {/* Special shots and combos call out over the board, in a Pink punch pill. */}
-                <AnimatePresence>
-                  {callout && (
-                    <motion.p key={callout.id} className="absolute inset-x-0 top-[46%] flex justify-center pointer-events-none"
-                      initial={still ? { opacity: 0 } : { scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0, y: -16 }} transition={still ? { duration: 0.01 } : { type: 'spring', stiffness: 320, damping: 14 }}
-                      onAnimationComplete={() => { const id = callout.id; window.setTimeout(() => setCallout((c) => (c?.id === id ? null : c)), 700); }}>
-                      <span className="bp-gy inline-flex px-5 py-2 rounded-pill text-3xl sm:text-4xl bg-[var(--pink-punch)] text-[var(--ink)]" style={{ border: `3px solid ${INK}`, boxShadow: `0 4px 0 ${INK}` }}>{callout.text}</span>
-                    </motion.p>
-                  )}
-                </AnimatePresence>
                 {/* Short messages sit low on the board, clear of the bubbles. */}
                 {(() => { const msg = note || (step === 'aim' ? (shooter.now === 'rainbow' ? t('bp.rainbowReady') : shooter.now === 'burst' ? t('bp.burstReady') : undefined) : undefined); return msg ? <p className="absolute left-1/2 bottom-[13%] -translate-x-1/2 max-w-[90%] text-center rounded-pill bg-[var(--paper)] px-3 py-0.5 text-sm font-bold pointer-events-none" style={{ border: `2.5px solid ${INK}`, boxShadow: `0 2px 0 ${INK}` }} role="status">{msg}</p> : null; })()}
               </div>
-            </div>
           </section>
-        </div>
+          } />
       )}
 
       {phase === 'end' && <ResultsModal winners={pieceImage(theme, 'player') ? [{ name: t('mm.you'), colorIndex: 0, art: pieceImage(theme, 'player') }] : undefined} title={t('bp.done', { count: score })} missed={missed} againLabel={t('share.again')} onAgain={() => setPhase('welcome')} />}
       {powers.element}
+      {msgs.element}
       {element}
     </main>
     </ThemedPage>

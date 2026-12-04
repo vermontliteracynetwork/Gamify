@@ -27,6 +27,9 @@ import { useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { PowerUpTray, roleOf, useHeldPowerUps } from '../../engine/HeldPowerUps';
+import { PowerUpCard } from '../../engine/PowerUpPop';
+import TickNumber from '../../engine/TickNumber';
+import { useGameMessages } from '../../ui/GameMessage';
 import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
 import { useStageColor } from '../../theme/stageColor';
 import ItemArt from '../../theme/ItemArt';
@@ -79,6 +82,8 @@ export default function Googler() {
   const chosen = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
   const game = useGamePool(chosen);
   const { ask, cancel, asking, element, missed } = useAsk({ gameId: 'googler', mode: 'solo', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
+  // Every message is THE game message, one at a time, until tapped (owner, 2026-12-04).
+  const msgs = useGameMessages(asking);
   const [way, setWay] = useState<PlayMode>('solo');
   const [classPlay, setClassPlay] = useState<ClassPlay>({ ...DEFAULT_CLASS_PLAY, goal: 40 });
   // The teacher's game settings ride along to every student (Claudia, 2026-11-26).
@@ -117,10 +122,9 @@ export default function Googler() {
   const [popping, setPopping] = useState<Set<number>>(new Set());
   const [flash, setFlash] = useState<number[]>([]);
   const [sparks, setSparks] = useState<{ id: number; row: number; col: number; color: string }[]>([]);
-  const [callout, setCallout] = useState<{ id: number; text: string; y: number } | null>(null);
   type Pt = { x: number; y: number };
   const [flights, setFlights] = useState<{ id: number; eye: number; from: Pt; mid: Pt; to: Pt; size: number }[]>([]);
-  const [announce, setAnnounce] = useState<{ id: number; item: ThemeItem } | null>(null);
+  const [announce, setAnnounce] = useState<{ id: number; item: ThemeItem; done: () => void } | null>(null);
   const [note, setNote] = useState('');
   const [shake, setShake] = useState(0);
   const boosts = useRef({ choices: 0, freeze: 0, double: false });
@@ -165,7 +169,7 @@ export default function Googler() {
       // No room for the block: squish the top away (funny, never game over).
       b = squish(b);
       setBoard(b);
-      say(t('gg.squish'), 0.3);
+      say(t('gg.squish'));
       setShake((k) => k + 1);
       playClip(`${SND}wind.mp3`, settings, 0.5);
       s = setOptions(b);
@@ -222,7 +226,7 @@ export default function Googler() {
     setXp(xpNow.current);
     if (end === 'xp' && xpNow.current >= plan.current.xpGoal) finish();
   }
-  function say(text: string, y = 0.4) { setCallout({ id: Date.now() + Math.random(), text, y }); }
+  function say(text: string) { msgs.say(text); }
 
   // An eye leaves its block and flies in an arc into the next empty circle
   // on the counter; it counts (and the circle pops) when it lands.
@@ -281,7 +285,8 @@ export default function Googler() {
       if (boosts.current.double) { boosts.current.double = false; syncBoosts(); }
       const gained = xpFor(rows.length, res.eyes.length) * mult;
       const word = res.eyes.length ? t('gg.eyeWord') : t(CLEAR_WORDS[Math.min(rows.length, 4) - 1]);
-      say(`${word} +${gained} XP`, Math.min(...rows) / ROWS);
+      // The word only; the XP ticks up in the bar, never a "+30" (owner, 2026-12-04).
+      say(word);
       playEffect(rows.length >= 2 || res.eyes.length ? 'win' : 'right', settings, undefined, 1 + Math.min(rows.length - 1, 3) * 0.1);
       if (rows.length >= 2) impact(settings, rows.length >= 3);
       buzz(rows.length >= 2 ? 45 : 25, settings);
@@ -305,13 +310,11 @@ export default function Googler() {
 
   // What each power-up does (its Classic role; themes dress it up).
   async function firePower(it: ThemeItem, b: Board, fromStack: boolean): Promise<Board> {
-    setAnnounce({ id: Date.now(), item: it });
-    playEffect('win', settings);
-    if (it.ability === 'magnet') playClip(`${SND}magnet.mp3`, settings, 0.6);
-    if (it.ability === 'shuffle') playClip(`${SND}wind.mp3`, settings, 0.6);
+    // A stack power-up going off shows THE power-up card (its own sound) and
+    // waits for a tap; a held one was already shown on its Use it card.
+    if (fromStack) await new Promise<void>((done) => setAnnounce({ id: Date.now(), item: it, done }));
+    else playEffect('win', settings);
     if (it.ability === 'blast') impact(settings, true);
-    await wait(1300);
-    setAnnounce(null);
     switch (it.ability) {
       case 'choices': {
         boosts.current.choices += amount(it); syncBoosts();
@@ -383,7 +386,7 @@ export default function Googler() {
     // A new row rises from the bottom, unless Freeze holds it back.
     if (boosts.current.freeze > 0) {
       boosts.current.freeze -= 1; syncBoosts();
-      say(t('gg.frozen'), 0.85);
+      say(t('gg.frozen'));
       await wait(400);
     } else {
       const pushed = pushRow(b, risingRow(COLS, Math.random));
@@ -394,7 +397,7 @@ export default function Googler() {
       if (pushed.spilled) {
         b = squish(b);
         setShake((k) => k + 1);
-        say(t('gg.squish'), 0.3);
+        say(t('gg.squish'));
         playClip(`${SND}wind.mp3`, settings, 0.5);
         setBoard(b);
         await wait(500);
@@ -432,7 +435,8 @@ export default function Googler() {
   useEffect(() => {
     if (phase !== 'play') return;
     const on = (e: KeyboardEvent) => {
-      if (asking || settingsOpen || e.target instanceof HTMLInputElement) return;
+      // A message or power-up card on top takes the keys (Enter or Space closes it).
+      if (asking || settingsOpen || msgs.busy || announce || e.target instanceof HTMLInputElement || (e.target as HTMLElement | null)?.closest?.('[role=dialog]')) return;
       const k = e.key.toLowerCase();
       if (k === 'arrowleft' || k === 'a') { e.preventDefault(); step(-1); }
       else if (k === 'arrowright' || k === 'd' || k === 'arrowup' || k === 'w') { e.preventDefault(); step(1); }
@@ -639,15 +643,6 @@ export default function Googler() {
                       <Doodle kind={SPARK_KINDS[k % 4]} color={s.color} size={18} />
                     </motion.span>;
                   })}
-                  <AnimatePresence>
-                    {callout && (
-                      <motion.p key={callout.id} className="absolute left-1/2 z-20 m-0 pointer-events-none" style={{ top: `${Math.min(85, Math.max(12, callout.y * 100))}%`, x: '-50%', y: '-50%' }}
-                        initial={still ? { opacity: 0 } : { scale: 0.3, opacity: 0, rotate: -6 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} exit={{ opacity: 0, y: '-140%' }} transition={still ? { duration: 0.01 } : { type: 'spring', stiffness: 380, damping: 14 }}
-                        onAnimationComplete={() => { const id = callout.id; window.setTimeout(() => setCallout((c) => (c?.id === id ? null : c)), 700); }}>
-                        <span className="inline-flex items-center px-[0.8em] py-[0.25em] rounded-full whitespace-nowrap uppercase leading-none bg-[var(--lemon)] text-[var(--ink)] border-[3px] border-border" style={{ fontFamily: 'var(--font-display)', fontSize: `${cellPx * 0.55}px`, boxShadow: '0 4px 0 var(--color-border)' }}>{callout.text}</span>
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
                 </div>
               </div>
             </motion.div>
@@ -674,19 +669,12 @@ export default function Googler() {
           })}
         </div>, document.body)}
 
-      {/* A power-up going off: big and centered on the top layer, then it does its job. */}
+      {/* A power-up going off: THE power-up card, then it does its job once tapped. */}
       <AnimatePresence>
-        {announce && (
-          <motion.div key={announce.id} className="fixed inset-0 z-[70] grid place-items-center pointer-events-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <motion.div className="grid justify-items-center gap-2 rounded-[1.5rem] border-[3px] border-border bg-[var(--paper,#fffaf0)] px-8 py-5 text-center max-w-[22rem]" style={{ boxShadow: '0 8px 0 var(--color-border)' }}
-              initial={still ? false : { scale: 0.4, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0.8 }} transition={{ type: 'spring', stiffness: 360, damping: 14 }} role="status">
-              <ItemArt item={announce.item} size={110} still={still} />
-              <p className="m-0 font-display text-3xl leading-tight">{t('pu.on', { name: announce.item.name })}</p>
-              <p className="m-0 font-semibold">{roleOf(googlerManifest, announce.item)}</p>
-            </motion.div>
-          </motion.div>
-        )}
+        {announce && <PowerUpCard key={announce.id} id={announce.id} item={announce.item} title={t('pu.on', { name: announce.item.name })} text={roleOf(googlerManifest, announce.item)} sound
+          onClose={() => { const go = announce.done; setAnnounce(null); go(); }} />}
       </AnimatePresence>
+      {msgs.element}
 
       {phase === 'end' && (
         <ResultsModal title={t('gg.done', { eyes, xp })} missed={missed} againLabel={t('share.again')} onAgain={() => setPhase('welcome')}>
@@ -750,7 +738,8 @@ function EyeBar({ slots, filled, sheets, eyes, xp, end, plan, timeLeft, still, s
       {end !== 'eyes' && sheets > 0 && <motion.span key={sheets} className="font-display text-lg tabular-nums shrink-0" initial={still ? false : { scale: 1.8 }} animate={{ scale: 1 }}>{eyes}</motion.span>}
       {end === 'time' && <span className="font-display text-xl tabular-nums shrink-0" role="timer" aria-label={t('gg.goal.time', { time: clock(timeLeft ?? 0) })}>{clock(timeLeft ?? 0)}</span>}
       <span className="flex items-baseline gap-1 shrink-0 tabular-nums leading-none" role="status" aria-label={end === 'xp' ? t('gg.goal.xp', { n: xp, goal: plan.xpGoal }) : t('share.points', { count: xp })}>
-        <motion.span key={xp} className="inline-block text-[2.4rem]" style={{ fontFamily: 'var(--font-display)' }} initial={still ? false : { scale: 1.35, rotate: -4 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 14 }}>{xp}</motion.span>
+        {/* XP ticks up fast, never a "+30" pop-up (owner, 2026-12-04). */}
+        <TickNumber value={xp} className="inline-block text-[2.4rem]" style={{ fontFamily: 'var(--font-display)' }} />
         <span className="text-sm font-bold">{end === 'xp' ? `/ ${plan.xpGoal} XP` : 'XP'}</span>
       </span>
     </div>

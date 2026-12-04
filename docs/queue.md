@@ -841,13 +841,13 @@ Public pages (owner 2026-12-04):
 
 ## M. Audit 2026-12-04 fix list (docs/audit-2026-12-04.md), top priority
 
-- [ ] 182 XP ticks up with the shared TickNumber in every game; remove every "+N" pop-up (audit A1)
-- [ ] 183 Power-up pop-up closes on a tap anywhere, no X, no OK, one shared card (A2)
-- [ ] 184 One shared game message pop-up in every game (A3)
+- [x] 182 XP ticks up with the shared TickNumber in every game; remove every "+N" pop-up (audit A1)
+- [x] 183 Power-up pop-up closes on a tap anywhere, no X, no OK, one shared card (A2)
+- [x] 184 One shared game message pop-up in every game (A3)
 - [x] 185 One question screen for solo and share, the same header with the player's piece (A4)
 - [x] 186 Question Tracker question background: no night sky, no hint bulb over it (A5)
 - [x] 187 One shared scoreboard shell (Four in a Row, Bowling) (A6)
-- [ ] 188 Bubble Pop (and Googler, to confirm) on the solo standard: XP in the meter, move stars, centered board (A7)
+- [x] 188 Bubble Pop (and Googler, to confirm) on the solo standard: XP in the meter, move stars, centered board (A7)
 - [x] 189 Territory uses the shared meter (A8)
 - [x] 190 Power-up setup card text never cut off (Bowling at 1190x540) (A9)
 - [x] 191 Theme Builder says "question background"; it shows as an upload card with a question box preview, every game (A10, A11)
@@ -858,3 +858,4 @@ Public pages (owner 2026-12-04):
 - [x] 196 Retire the read-first copy in the blog and reports (A16)
 - [x] 197 Board Game: circle Classic pieces, no mat behind the squares, flat background; Game Show: no grid square piece, card back "Pattern only"; spinner arrows, timer and finish line fixed black outline (single-game list in the audit)
   - Done 2026-12-04 (branch fix-themes). Still open: the Bubble Pop and Googler previews and Bubble Pop's pink dashed danger line (finish line rule) wait for the work that owns those games. The Board Game Finish square stays themable (owner decision, 2026-12-04: the fixed black outline is for finish lines, spinner arrows and the timer, not the Finish square piece).
+  - 182-184, 188 done 2026-12-04 (branch fix-juice): Bubble Pop's danger line is now a fixed black dashed outline in every theme. Still open: the Bubble Pop and Googler Theme Builder previews.

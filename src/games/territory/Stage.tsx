@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import TickNumber from '../../engine/TickNumber';
 import { AnimatePresence, motion, type TargetAndTransition, type Transition } from 'motion/react';
 import { t } from '../../i18n';
 import { useSettings } from '../../settings/SettingsContext';
@@ -144,17 +145,17 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
       <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[3100] w-[min(40rem,calc(100%-22rem))] min-w-[16rem] min-h-[3.25rem] flex items-center gap-3 px-5 py-2 rounded-pill bg-[#fffaf0] border-[3px] border-[#1d1a33]" style={{ boxShadow: `0 4px 0 ${INK}` }}>
         {mode === 'together' ? (
           <>
-            <span className="font-display text-2xl tabular-nums whitespace-nowrap" aria-label={t('territory.goal', { n: Math.min(room.caught, goal), goal })}>{Math.min(room.caught, goal)}/{goal}</span>
+            <span className="font-display text-2xl tabular-nums whitespace-nowrap" aria-label={t('territory.goal', { n: Math.min(room.caught, goal), goal })}><TickNumber value={Math.min(room.caught, goal)} />/{goal}</span>
             {/* THE shared meter (Brand Kit, teacher 2026-11-24: one meter design for every tracker). */}
             <span className="flex-1 min-w-0 flex" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(room.caught, goal)} aria-label={t('territory.goalBar')}><Meter segments={1} done={room.caught >= goal ? 1 : 0} part={Math.min(1, room.caught / goal)} label={t('territory.goalBar')} /></span>
           </>
         ) : (
           <>
-            <span className="font-display text-2xl tabular-nums" aria-label={t('territory.catsIn', { n: summary.defenders })}>{summary.defenders}</span>
+            <span className="font-display text-2xl tabular-nums" aria-label={t('territory.catsIn', { n: summary.defenders })}><TickNumber value={summary.defenders} /></span>
             {/* Tug of war: each side's share of the room, on the shared meter. */}
             <span className="flex-1 min-w-0 flex"><Meter label={t('territory.roomCompete', { cats: summary.defenders, mice: summary.invaders })} still={still}
               tug={{ share: summary.defenders + summary.invaders ? summary.defenders / (summary.defenders + summary.invaders) : 0.5, left: SIDE_COLOR.defender, right: SIDE_COLOR.invader }} /></span>
-            <span className="font-display text-2xl tabular-nums" aria-label={t('territory.miceIn', { n: summary.invaders })}>{summary.invaders}</span>
+            <span className="font-display text-2xl tabular-nums" aria-label={t('territory.miceIn', { n: summary.invaders })}><TickNumber value={summary.invaders} /></span>
           </>
         )}
       </div>

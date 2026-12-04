@@ -118,6 +118,17 @@ export async function finishSetup(page: Page) {
   await page.getByRole('button', { name: 'Play', exact: true }).click();
 }
 
+// THE pop card (power-ups, prizes, game messages) has no X and no OK: a tap
+// anywhere closes it (owner, 2026-12-04). A tap in its first moment does not,
+// so the show is seen; this waits that moment out, then taps a corner.
+export async function tapAway(page: Page, card: Locator) {
+  await expect(card).toBeVisible({ timeout: 15000 });
+  await expect(card.getByRole('button', { name: /^(Close|OK)$/ })).toHaveCount(0);
+  await page.waitForTimeout(550);
+  await page.mouse.click(6, page.viewportSize()!.height - 6);
+  await expect(card).toBeHidden({ timeout: 4000 });
+}
+
 // Power-ups come at random after right answers; tests that count moves,
 // shots or points switch them off (e2e/powerups-games.spec.ts covers them).
 export async function noPowerUps(page: Page, gameId: string) {

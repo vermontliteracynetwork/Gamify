@@ -3,8 +3,8 @@ import { NO_STEAL_ABILITIES } from '../../engine/powerUps';
 import { impact } from '../../engine/impact';
 import { playClip, POWER_SOUNDS } from '../../engine/music';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CPU_THINK_MS, pace, POP_IN } from '../../engine/pace';
-import TapOk from '../../engine/TapOk';
+import { CPU_THINK_MS, pace } from '../../engine/pace';
+import GameMessage from '../../ui/GameMessage';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { ArrowsClockwise, CheckCircle, DiceFive, FlagCheckered, HourglassHigh, Trophy } from '@phosphor-icons/react';
@@ -33,7 +33,6 @@ import type { GameTheme, ThemeItem } from '../../theme/types';
 import ItemArt from '../../theme/ItemArt';
 import { ChoiceRow, Toggle } from '../../ui/fields';
 import Title from '../../ui/Title';
-import PopText from '../../ui/PopText';
 import GameWelcome from '../GameWelcome';
 import SetPicker from '../SetPicker';
 import SetupWizard from '../SetupWizard';
@@ -465,13 +464,6 @@ export default function CastleQuest() {
                 </motion.span>
               )}
               {swirl && !still && <Twister key={swirl.id} item={itemFor('tornado')} w={box.w} h={box.h} />}
-              {banner && (
-                <motion.div key={banner.id} className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-max max-w-[90%] grid justify-items-center gap-4 text-3xl sm:text-4xl text-center border-heavy border-border rounded-panel px-7 py-5 z-40 ${banner.bad ? 'bg-[var(--blush)]' : 'bg-surface'}`} style={{ ...CHICLE, boxShadow: 'var(--shadow-sticker-lg)' }}
-                  initial={still ? { opacity: 0 } : { y: 30, opacity: 0, scale: 0.7 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ opacity: 0, y: 10 }} transition={still ? { duration: 0.01 } : POP_IN} role="dialog" aria-label={banner.text}>
-                  <span className="flex items-center gap-2">{banner.icon === 'lose' && <HourglassHigh weight="fill" size={34} />}{banner.icon === 'again' && <ArrowsClockwise weight="bold" size={34} />}{banner.icon === 'shield' && <ItemArt item={itemFor('shield')} size={48} still={still} />}<PopText text={banner.text} /></span>
-                  <TapOk onTap={() => goRef.current?.()} />
-                </motion.div>
-              )}
               {thinking && player && !banner && (
                 <motion.p key="thinking" className="absolute left-1/2 bottom-[6%] -translate-x-1/2 w-max max-w-[86%] text-2xl sm:text-3xl border-heavy border-border rounded-pill bg-surface px-5 py-1.5 pointer-events-none z-40" style={{ ...CHICLE, boxShadow: 'var(--shadow-sticker)' }}
                   initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0.01 : 0.5 }} role="status">
@@ -498,6 +490,10 @@ export default function CastleQuest() {
           <p className="font-display text-xl font-bold flex items-center gap-2 justify-center"><Trophy weight="fill" size={24} />{t('cq.built')}</p>
         </ResultsModal>
       )}
+      {/* Every message is THE game message (owner, 2026-12-04): centered on the
+          top layer, a tap anywhere goes on; a setback gets the blush card. */}
+      {banner && <GameMessage key={banner.id} text={banner.text} tone={banner.bad ? 'bad' : undefined} onClose={() => goRef.current?.()}
+        icon={banner.icon === 'lose' ? <HourglassHigh weight="fill" size={44} /> : banner.icon === 'again' ? <ArrowsClockwise weight="bold" size={44} /> : banner.icon === 'shield' ? <ItemArt item={itemFor('shield')} size={64} still={still} /> : undefined} />}
       <PowerUpPop pop={pop} onDone={() => { if (goRef.current) goRef.current(); else setPop(null); }} />
     </main>
     </ThemedPage>

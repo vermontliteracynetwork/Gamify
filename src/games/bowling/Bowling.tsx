@@ -2,7 +2,7 @@ import { playClip, POWER_SOUNDS } from '../../engine/music';
 import HintButton from '../../engine/HintButton';
 import Title from '../../ui/Title';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
-import TapOk from '../../engine/TapOk';
+import GameMessage from '../../ui/GameMessage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
@@ -45,7 +45,7 @@ import { PowerUpTray, useHeldPowerUps } from '../../engine/HeldPowerUps';
 import { bowlingManifest } from './manifest';
 import { PIN_OUTLINE } from '../../theme/builder/shapes';
 import { cpuPlan, fullRack, PIN_SPOTS, PIN_XY, rollPoints, shakePins, simulateRoll, toView, type SimResult } from './lane';
-import { alley, BALL_COLORS, ballUrl, BowlCards, C, ClassicPin, FlatBall, GY, INK, AlleyDefs, PinDeck, ZONES, type FrameMark } from './alley';
+import { alley, BALL_COLORS, ballUrl, BowlCards, C, ClassicPin, FlatBall, INK, AlleyDefs, PinDeck, ZONES, type FrameMark } from './alley';
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
 type Step = 'question' | 'aim' | 'spin' | 'roll' | 'result';
@@ -161,7 +161,7 @@ export default function Bowling() {
       setStanding((st) => st.map((up, i) => up && !fall.includes(i)));
       const state = turnsNow.current;
       if (!alive.current || !state) return;
-      if (fall.length) { setT(addPoints(state, current(state).id, fall.length)); afterBanner.current = null; setBanner({ id: Date.now(), text: `${t('sb.twister', { count: fall.length })} +${fall.length}`, kind: null }); }
+      if (fall.length) { setT(addPoints(state, current(state).id, fall.length)); afterBanner.current = null; setBanner({ id: Date.now(), text: t('sb.twister', { count: fall.length }), kind: null }); }
     }, 1100);
   }
   const player = turns ? current(turns) : null;
@@ -296,7 +296,8 @@ export default function Bowling() {
     if (roll === 0) streak.current[me] = kind === 'strike' ? (streak.current[me] ?? 0) + 1 : 0;
     const run = streak.current[me] ?? 0;
     const label = kind === 'strike' && run >= 3 ? t('sb.turkey') : kind === 'strike' && run === 2 ? t('sb.double') : text;
-    setBanner({ id: Date.now(), text: points ? `${label} +${points}` : label, kind: kind ?? (res.gutter || down.length === 0 ? 'miss' : split ? 'split' : null) });
+    // The word only; the score ticks up on the scoreboard, never a "+10" (owner, 2026-12-04).
+    setBanner({ id: Date.now(), text: label, kind: kind ?? (res.gutter || down.length === 0 ? 'miss' : split ? 'split' : null) });
     if (kind) {
       playEffect('win', settings);
       if (settings.celebrations !== 'off' && !still) {
@@ -408,7 +409,6 @@ export default function Bowling() {
   // The pin deck arch stays clear of the meter strip on top.
   const deckH = Math.max(24, Math.min(A.top - (box.w < 640 ? 112 : 70), hN * 0.5));
   const zoneOn = Math.max(0, Math.min(4, Math.floor(((aim * 1.12) / 1.25 + 1) / 0.4)));
-  const bannerTop = portrait ? A.top + (A.near - A.top) * 0.32 : box.h * 0.4;
 
   return (
     <ThemedPage theme={theme} menu={phase !== 'play' && phase !== 'end'}>
@@ -569,15 +569,6 @@ export default function Bowling() {
           )}
           <AnimatePresence>
             {twisting && <motion.span key="tw" aria-hidden="true" className="absolute left-1/2 pointer-events-none z-20" style={{ top: A.top - hN * 0.5, width: hN * 0.9, marginLeft: -hN * 0.45 }} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, rotate: still ? 0 : [0, -15, 15, -10, 0] }} exit={{ opacity: 0, scale: 0.4 }} transition={{ duration: 0.9 }} ><CrayonPowerUp id="tornado" size={Math.round(hN * 0.9)} /></motion.span>}
-            {banner && (
-              // Every result pops up in the center on the top layer (teacher, 2026-11-06): a flat Grow Year pill.
-              <motion.p key={banner.id} className="absolute inset-x-0 z-30 flex justify-center pointer-events-none px-4" style={{ top: bannerTop }}
-                initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0, scale: 1.15 }} transition={still ? { duration: 0.01 } : { type: 'spring', stiffness: 320, damping: 14 }} role="status">
-                <span className={`inline-flex items-center text-center px-6 py-2.5 rounded-full leading-none ${banner.kind === 'strike' ? 'text-5xl sm:text-6xl' : 'text-4xl sm:text-5xl'}`}
-                  style={{ ...GY, background: banner.kind === 'strike' ? C.lemon : banner.kind === 'spare' ? 'var(--blue-crystal)' : banner.kind === 'miss' ? C.paper : 'var(--butter)', border: `3px solid ${INK}`, boxShadow: `0 5px 0 ${INK}` }}>{banner.text}</span>
-              </motion.p>
-            )}
-            {banner && <motion.div key={`ok-${banner.id}`} className="absolute inset-x-0 z-30 flex justify-center" style={{ top: `calc(${bannerTop}px + 6.5rem)` }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0.01 : 0.4, delay: still ? 0 : 0.4 }}><TapOk onTap={closeBanner} label={t('tap.goOn')} /></motion.div>}
             {cpuAim && player && <motion.p key="think" className="absolute inset-x-0 z-30 text-center pointer-events-none" style={{ top: box.h * 0.42 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="status"><span className="font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-5 py-1.5">{t('cpu.thinking', { name: player.name })}</span></motion.p>}
           </AnimatePresence>
         </div>
@@ -586,6 +577,9 @@ export default function Bowling() {
       {phase === 'end' && turns && (
         <ResultsModal winners={turns.players.length > 1 ? leaders(turns) : undefined} title={turns.players.length > 1 ? (leaders(turns).length > 1 ? t('share.tie') : t('share.winner', { name: leaders(turns)[0].name })) : t('pb.done', { count: turns.players[0].score })} missed={solo ? soloMissed : missed} againLabel={t('share.again')} onAgain={() => setPhase('welcome')} />
       )}
+      {/* Every result is THE game message: centered on the top layer, a tap
+          anywhere goes on (owner, 2026-12-04); a strike gets the gold card. */}
+      {banner && <GameMessage key={banner.id} text={banner.text} tone={banner.kind === 'strike' ? 'gold' : undefined} onClose={closeBanner} />}
       {powers.element}
       {element}
     </main>

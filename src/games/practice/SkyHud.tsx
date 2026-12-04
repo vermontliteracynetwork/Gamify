@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import TickNumber from '../../engine/TickNumber';
 import { motion } from 'motion/react';
 import { Star, UsersThree } from '@phosphor-icons/react';
 import Meter from '../../ui/Meter';
@@ -52,7 +53,7 @@ export function SkyGoalCard({ theme, got, goal, label }: { theme: GameTheme; got
       <p className="sr-only">{label}</p>
       <span className="flex items-center justify-center gap-2" aria-hidden="true">
         {star ? <img src={star} alt="" className="w-10 h-10 object-contain" draggable={false} /> : <Star weight="fill" size={40} color="var(--lemon)" />}
-        <motion.span key={got} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="font-display text-5xl leading-none tabular-nums">{got}<span className="text-2xl"> {t('sky.of', { goal })}</span></motion.span>
+        <span className="font-display text-5xl leading-none tabular-nums"><TickNumber value={got} /><span className="text-2xl"> {t('sky.of', { goal })}</span></span>
       </span>
       <Meter segments={1} done={0} part={goal ? Math.min(1, got / goal) : 0} width="100%" label={label} />
     </div>
