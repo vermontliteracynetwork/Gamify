@@ -107,7 +107,7 @@ export default function QuestionCard({ q, who, extra, note, onListen, speaking =
                 : who.colorIndex !== undefined && <span className="q-piece shrink-0 grid place-items-center" style={iconBox}><TeamBadge colorIndex={who.colorIndex} size={40} /></span>)}
             {who && (
               <span className="grid min-w-0">
-                <b className="font-heading leading-tight line-clamp-2" style={{ fontSize: qfpx('--q-name') }}>{t('q.turn', { name: who.name })}</b>
+                <b className="font-heading leading-tight line-clamp-2 [word-break:keep-all] [overflow-wrap:normal]" style={{ fontSize: qfpx('--q-name') }}>{t('q.turn', { name: who.name })}</b>
                 {who.sub}
               </span>
             )}

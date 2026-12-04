@@ -717,6 +717,8 @@ html[data-motion="still"] :is(.m3-spin, .m3-glow, .m3-pulse, .pb-blink, .pb-chas
 .brand-menu .menu-panel { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
 @keyframes pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .brand-menu .game-top > button { width: 2.75rem; height: 2.75rem; }
+/* Phones: the corner buttons get their own row above the step title and meter (Quality Reviewer, 2026-12-04). */
+@media (max-width: 639px) { .brand-menu .setup-head { padding-top: 3.5rem; } }
 .brand-menu .game-top > button svg { width: 1.25rem; height: 1.25rem; }
 /* The tips lightbulb is for play; start menus keep their three buttons (2026-11-24). */
 .brand-menu .game-top > .hint-btn { display: none; }

@@ -15,8 +15,8 @@ export const QUESTION_BACKGROUND_ID = 'question-background';
 export const questionBackgroundPiece: ThemePieceSpec = {
   id: QUESTION_BACKGROUND_ID,
   label: 'Question background',
-  width: 1920,
-  height: 1080,
+  width: 1280,
+  height: 720,
   hint: 'Behind the question card in every question',
   safe: { x: 0.305, y: 0.097, w: 0.39, h: 0.806 },
 };

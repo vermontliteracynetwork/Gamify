@@ -14,7 +14,7 @@ export function useTicking(value: number, ms = 600): number {
     const start = from.current, t0 = performance.now();
     let raf = 0;
     const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / ms);
+      const k = Math.max(0, Math.min(1, (now - t0) / ms));
       const eased = 1 - (1 - k) ** 3;
       const n = Math.round(start + (value - start) * eased);
       from.current = n;
