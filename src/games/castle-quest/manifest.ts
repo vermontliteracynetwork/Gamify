@@ -13,7 +13,8 @@ export const castleQuestManifest: GameManifest = {
   // Everything is designable (teacher, 2026-11-08): each kind of square, all
   // six sides of the die on one page, the background and every power-up.
   themePieces: [
-    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the board' },
+    // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
+    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the board', covered: [{ x: 0, y: 0.12, w: 0.8, h: 0.76 }, { x: 0.79, y: 0.08, w: 0.21, h: 0.28 }], safe: { x: 0.24, y: 0.2, w: 0.52, h: 0.6 } },
     // Four regular squares that take turns along the board, like Classic's
     // four colors (teacher, 2026-11-16).
     { id: 'space', label: 'Regular square 1', width: 256, height: 256, hint: 'Regular squares take turns 1, 2, 3, 4 along the board. Square, 1 to 1.' },

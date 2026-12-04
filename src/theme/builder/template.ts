@@ -1,5 +1,5 @@
 import { t } from '../../i18n';
-import type { ItemSlotsSpec, ThemePieceSpec } from '../types';
+import type { ItemSlotsSpec, PieceZone, ThemePieceSpec } from '../types';
 
 // The printable theme template (one page per designable piece) and where
 // everything sits on it, in px on a 1700 x 2200 page (US Letter at 200 dpi).
@@ -33,6 +33,27 @@ export function outlineBox(piece: Pick<ThemePieceSpec, 'width' | 'height'>) {
   let width = AREA.width, height = width / ratio;
   if (height > AREA.height) { height = AREA.height; width = height * ratio; }
   return { x: AREA.x + (AREA.width - width) / 2, y: AREA.y + (AREA.height - height) / 2, width, height };
+}
+
+// The part of the page a photo reader cuts out for a piece: just inside the
+// outline, trimmed evenly to the piece's own proportions, so the art comes
+// out at exactly the piece's size (teacher, 2026-11-01).
+export function cutBox(piece: Pick<ThemePieceSpec, 'width' | 'height'>) {
+  const box = outlineBox(piece);
+  const inset = OUTLINE_STROKE * 1.5 + 8;
+  const ratio = piece.width / piece.height;
+  let width = box.width - inset * 2, height = box.height - inset * 2;
+  if (width / height > ratio) width = height * ratio; else height = width / ratio;
+  return { x: box.x + (box.width - width) / 2, y: box.y + (box.height - height) / 2, width, height };
+}
+
+// Where the game board sits on a background (teacher, 2026-12-04: so nobody's
+// drawing is "covered entirely and cannot be seen"): the covered parts and
+// the part every screen shows, in px inside a box of this size.
+export function boardZones(piece: Pick<ThemePieceSpec, 'covered' | 'safe'>, box: { x: number; y: number; width: number; height: number }) {
+  const at = (z: PieceZone) => ({ x: box.x + z.x * box.width, y: box.y + z.y * box.height, width: z.w * box.width, height: z.h * box.height, round: !!z.round });
+  const safe = piece.safe && (piece.safe.x > 0.015 || piece.safe.y > 0.015 || piece.safe.w < 0.97 || piece.safe.h < 0.97) ? at(piece.safe) : undefined;
+  return { covered: (piece.covered ?? []).map(at), safe };
 }
 
 // Pieces that fill their whole shape: never see-through (a cover with a

@@ -23,6 +23,7 @@ import { themeProblems } from '../validate';
 import { cutPhotoForPiece } from './scan';
 import { loadDraft, loadOriginal, saveDraft, saveOriginal } from './draftStore';
 import { isRound, isSolid } from './template';
+import { ZonesOverlay } from './BoardZones';
 import ThemePreview, { previewViews, type PreviewView } from './ThemePreview';
 import TagPicker from './TagPicker';
 import { ThemeGallery } from '../../public/ThemesPage';
@@ -528,8 +529,12 @@ function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear }: 
       onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
       onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]); }}>
       <button type="button" onClick={() => ref.current?.click()} aria-label={t('builder.uploadPiece', { piece: piece.label })}
-        className={`shrink-0 w-12 h-12 border-std border-dashed border-border-soft flex items-center justify-center overflow-hidden ${isRound(piece) ? 'rounded-full' : 'rounded-input'}`}>
-        {image ? <img src={image} alt="" className={`w-full h-full ${clear ? 'object-contain' : 'object-cover'}`} style={clear ? CHECKER : undefined} /> : <UploadSimple weight="bold" size={22} className="text-muted" />}
+        className={`relative shrink-0 w-12 h-12 border-std border-dashed border-border-soft flex items-center justify-center overflow-hidden ${isRound(piece) ? 'rounded-full' : 'rounded-input'}`}>
+        {image ? <img src={image} alt="" className={`w-full h-full ${clear ? 'object-contain' : 'object-cover'}`} style={clear ? CHECKER : undefined} /> : !piece.covered?.length && <UploadSimple weight="bold" size={22} className="text-muted" />}
+        {/* A background shows where the game board will cover it, before and
+            after an upload (teacher, 2026-12-04). */}
+        {!clear && <ZonesOverlay piece={piece} note={false} labels={false} slice opacity={image ? 0.8 : 0.55} />}
+        {!image && !!piece.covered?.length && <UploadSimple weight="bold" size={20} className="relative text-white drop-shadow" />}
       </button>
       <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
       {/* Only the title shows; what the piece is and its size are hover

@@ -52,7 +52,16 @@ export interface ThemePieceSpec {
   hint: string;
   // The Classic color a theme can change (pieces without one are art only).
   color?: string;
+  // Backgrounds only (teacher, 2026-12-04): the parts the game board and
+  // its panels sit on top of, measured in the real game on laptop and iPad
+  // screens, in fractions (0 to 1) of the piece. Every template fills them
+  // solid black so nobody's drawing hides under the board.
+  covered?: PieceZone[];
+  // Backgrounds only: the part that shows on every screen. Outside it, a
+  // wide or tall screen may crop the picture (it is drawn to cover).
+  safe?: PieceZone;
 }
+export interface PieceZone { x: number; y: number; w: number; h: number; round?: boolean }
 
 // Power-up items (teacher, 2026-10-26): things a game can make happen, like a
 // boot that takes away 100 points or a rainbow fish worth 1000. Each game

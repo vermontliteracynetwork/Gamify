@@ -1,6 +1,6 @@
 import type { ThemePieceSpec } from '../types';
 import { clipToShape, hasShape } from './shapes';
-import { MARKER, markerCenters, OUTLINE_STROKE, outlineBox, PAGE } from './template';
+import { cutBox, MARKER, markerCenters, PAGE } from './template';
 
 // Reads photos (or scans) of printed theme template pages and cuts out the
 // art inside each piece's outline. Steps: find the four corner squares,
@@ -178,16 +178,14 @@ function paperShare(d: Uint8ClampedArray) {
 }
 
 function cutPiece(page: HTMLCanvasElement, piece: ThemePieceSpec, round: boolean): string | null {
-  const box = outlineBox(piece);
-  const inset = OUTLINE_STROKE * 1.5 + 8;
-  // Just inside the outline, trimmed evenly to the piece's own proportions,
-  // so the art comes out at exactly the piece's size (teacher, 2026-11-01).
-  const ratio = piece.width / piece.height;
-  let w = box.width - inset * 2, h = box.height - inset * 2;
-  if (w / h > ratio) w = h * ratio; else h = w / ratio;
-  const x = box.x + (box.width - w) / 2, y = box.y + (box.height - h) / 2;
+  // Just inside the outline, at exactly the piece's proportions.
+  const { x, y, width: w, height: h } = cutBox(piece);
   const crop = canvas(Math.round(w), Math.round(h)), cctx = ctx2d(crop);
   cctx.drawImage(page, x, y, w, h, 0, 0, crop.width, crop.height);
+  // The printed black board area is painted over from the art around it
+  // first, so it never shows round the board and an empty page stays empty.
+  fillCovered(cctx, crop.width, crop.height, piece);
+  clearSafeLine(cctx, crop.width, crop.height, piece);
   if (paperShare(cctx.getImageData(0, 0, crop.width, crop.height).data) > 0.97) return null; // left empty
   // A shaped piece (a bowling pin) is cut right down to the student's own
   // outline: paper and pencil smudges around it turn see-through
@@ -199,6 +197,100 @@ function cutPiece(page: HTMLCanvasElement, piece: ThemePieceSpec, round: boolean
   if (!clipToShape(octx, piece.id, out.width, out.height) && round) { octx.beginPath(); octx.ellipse(out.width / 2, out.height / 2, out.width / 2, out.height / 2, 0, 0, Math.PI * 2); octx.clip(); }
   octx.drawImage(crop, 0, 0, out.width, out.height);
   return round || hasShape(piece.id) || piece.width <= 400 ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.86);
+}
+
+// The printed gray dashed line round the part every screen shows: where the
+// paper still shows it (no art drawn over it), it is painted over from the
+// art on both sides, so it never shows in the game.
+function clearSafeLine(ctx: CanvasRenderingContext2D, w: number, h: number, piece: Pick<ThemePieceSpec, 'safe'>) {
+  const z = piece.safe;
+  if (!z || (z.x <= 0.015 && z.y <= 0.015 && z.w >= 0.97 && z.h >= 0.97)) return;
+  const id = ctx.getImageData(0, 0, w, h), d = id.data, src = new Uint8ClampedArray(d);
+  const band = Math.max(4, Math.round(Math.min(w, h) * 0.008)), reach = band + 3;
+  // A pixel is the line (or its soft edge) when the art on both sides of the
+  // line matches and this pixel does not.
+  const diff = (a: number, b: number) => Math.abs(src[a * 4] - src[b * 4]) + Math.abs(src[a * 4 + 1] - src[b * 4 + 1]) + Math.abs(src[a * 4 + 2] - src[b * 4 + 2]);
+  const mix = (p: number, a: number, b: number) => {
+    if (diff(a, b) > 70) return;
+    let off = 0;
+    for (let c = 0; c < 3; c++) off += Math.abs(src[p * 4 + c] - (src[a * 4 + c] + src[b * 4 + c]) / 2);
+    if (off > 24) for (let c = 0; c < 3; c++) d[p * 4 + c] = (src[a * 4 + c] + src[b * 4 + c]) / 2;
+  };
+  const X0 = Math.round(z.x * w), X1 = Math.round((z.x + z.w) * w), Y0 = Math.round(z.y * h), Y1 = Math.round((z.y + z.h) * h);
+  // Across the top and bottom lines, then down the two sides.
+  for (const Y of [Y0, Y1]) for (let x = Math.max(0, X0 - band); x <= Math.min(w - 1, X1 + band); x++) {
+    if (Y - reach < 0 || Y + reach >= h) continue;
+    for (let y = Y - band; y <= Y + band; y++) mix(y * w + x, (Y - reach) * w + x, (Y + reach) * w + x);
+  }
+  for (const X of [X0, X1]) for (let y = Math.max(0, Y0 - band); y <= Math.min(h - 1, Y1 + band); y++) {
+    if (X - reach < 0 || X + reach >= w) continue;
+    for (let x = X - band; x <= X + band; x++) mix(y * w + x, y * w + X - reach, y * w + X + reach);
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+// A background's black board areas (the printed template, or the digital
+// template exported with them left in) are painted over by blending the art
+// on each side of them, so a strip that shows round the board on some
+// screens matches the picture instead of being a black bar. Areas a student
+// drew over are kept as they are. The pad takes the printed edge and the
+// photo's soft edge with it.
+export function fillCovered(ctx: CanvasRenderingContext2D, w: number, h: number, piece: Pick<ThemePieceSpec, 'covered'>) {
+  if (!piece.covered?.length) return;
+  const id = ctx.getImageData(0, 0, w, h), d = id.data, src = new Uint8ClampedArray(d);
+  const lum = (p: number) => 0.3 * src[p * 4] + 0.59 * src[p * 4 + 1] + 0.11 * src[p * 4 + 2];
+  // One mask for every black area still mostly black (touching areas make
+  // one shape), grown a little past the printed edge.
+  const pad = Math.max(4, Math.round(Math.min(w, h) * 0.012));
+  const mask = new Uint8Array(w * h);
+  for (const z of piece.covered) {
+    const x0 = Math.max(0, Math.floor(z.x * w)), y0 = Math.max(0, Math.floor(z.y * h));
+    const x1 = Math.min(w - 1, Math.ceil((z.x + z.w) * w)), y1 = Math.min(h - 1, Math.ceil((z.y + z.h) * h));
+    if (x1 <= x0 || y1 <= y0) continue;
+    let dark = 0, n = 0;
+    for (let y = y0; y <= y1; y += 3) for (let x = x0; x <= x1; x += 3) { n++; if (lum(y * w + x) < 80) dark++; }
+    if (!n || dark / n < 0.6) continue;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + pad, ry = (y1 - y0) / 2 + pad;
+    for (let y = Math.max(0, y0 - pad); y <= Math.min(h - 1, y1 + pad); y++) for (let x = Math.max(0, x0 - pad); x <= Math.min(w - 1, x1 + pad); x++) {
+      if (z.round && ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1) continue;
+      mask[y * w + x] = 1;
+    }
+  }
+  let any = false;
+  for (let p = 0; p < w * h && !any; p++) if (mask[p]) any = true;
+  if (!any) return;
+  // The picture's average color, for a spot with no art on any side.
+  let mr = 0, mg = 0, mb = 0, mn = 0;
+  for (let p = 0; p < w * h; p += 7) if (!mask[p]) { mr += src[p * 4]; mg += src[p * 4 + 1]; mb += src[p * 4 + 2]; mn++; }
+  if (!mn) { mr = mg = mb = 255; mn = 1; }
+  // The first art pixel past the mask along each row and column, for every
+  // pixel: blended by nearness, so the art on all sides runs in.
+  const left = new Int32Array(w * h).fill(-1), right = new Int32Array(w * h).fill(-1), up = new Int32Array(w * h).fill(-1), down = new Int32Array(w * h).fill(-1);
+  for (let y = 0; y < h; y++) {
+    let last = -1;
+    for (let x = 0; x < w; x++) { const p = y * w + x; if (!mask[p]) last = x; else left[p] = last; }
+    last = -1;
+    for (let x = w - 1; x >= 0; x--) { const p = y * w + x; if (!mask[p]) last = x; else right[p] = last; }
+  }
+  for (let x = 0; x < w; x++) {
+    let last = -1;
+    for (let y = 0; y < h; y++) { const p = y * w + x; if (!mask[p]) last = y; else up[p] = last; }
+    last = -1;
+    for (let y = h - 1; y >= 0; y--) { const p = y * w + x; if (!mask[p]) last = y; else down[p] = last; }
+  }
+  for (let p = 0; p < w * h; p++) {
+    if (!mask[p]) continue;
+    const x = p % w, y = (p / w) | 0;
+    let r = 0, g = 0, b = 0, ws = 0;
+    const add = (q: number, dist: number) => { const k = 1 / Math.max(1, dist) ** 2; r += src[q * 4] * k; g += src[q * 4 + 1] * k; b += src[q * 4 + 2] * k; ws += k; };
+    if (left[p] >= 0) add(y * w + left[p], x - left[p]);
+    if (right[p] >= 0) add(y * w + right[p], right[p] - x);
+    if (up[p] >= 0) add(up[p] * w + x, y - up[p]);
+    if (down[p] >= 0) add(down[p] * w + x, down[p] - y);
+    if (ws) { d[p * 4] = r / ws; d[p * 4 + 1] = g / ws; d[p * 4 + 2] = b / ws; } else { d[p * 4] = mr / mn; d[p * 4 + 1] = mg / mn; d[p * 4 + 2] = mb / mn; }
+    d[p * 4 + 3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
 }
 
 export const MARKER_SIZE = MARKER.size;
@@ -279,6 +371,7 @@ function cutDrawing(img: ImageBitmap, piece: ThemePieceSpec, round: boolean, sol
     octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, ow, oh);
     const s = Math.max(ow / bw, oh / bh);
     octx.drawImage(src, x0 + (bw - ow / s) / 2, y0 + (bh - oh / s) / 2, ow / s, oh / s, 0, 0, ow, oh);
+    fillCovered(octx, ow, oh, piece);
     return piece.width <= 400 ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.86);
   }
   if (round) { octx.beginPath(); octx.ellipse(ow / 2, oh / 2, ow / 2, oh / 2, 0, 0, Math.PI * 2); octx.clip(); }

@@ -1,6 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { codeBits, outlineBox, PAGE } from './template';
+import { boardZones, codeBits, outlineBox, PAGE } from './template';
 import { homography, project } from './scan';
+
+describe('board zones on backgrounds (teacher, 2026-12-04)', () => {
+  it('every measured background zone sits inside its picture', async () => {
+    const { ALL_GAMES } = await import('../../games/registry');
+    for (const g of ALL_GAMES) {
+      const bg = g.themePieces.find((p) => p.id === 'background');
+      for (const z of [...(bg?.covered ?? []), ...(bg?.safe ? [bg.safe] : [])]) {
+        expect(z.x).toBeGreaterThanOrEqual(0); expect(z.y).toBeGreaterThanOrEqual(0);
+        expect(z.x + z.w).toBeLessThanOrEqual(1.0001); expect(z.y + z.h).toBeLessThanOrEqual(1.0001);
+        expect(z.w * z.h).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('maps zones onto the page box and leaves a full safe area undrawn', () => {
+    const box = { x: 100, y: 200, width: 1000, height: 500 };
+    const z = boardZones({ covered: [{ x: 0.1, y: 0.2, w: 0.5, h: 0.4 }], safe: { x: 0, y: 0, w: 1, h: 1 } }, box);
+    expect(z.covered[0]).toEqual({ x: 200, y: 300, width: 500, height: 200, round: false });
+    expect(z.safe).toBeUndefined();
+    expect(boardZones({ safe: { x: 0.2, y: 0, w: 0.6, h: 1 } }, box).safe).toMatchObject({ x: 300, width: 600 });
+  });
+
+  it('prints the board area black with its label in the digital PDF', async () => {
+    const { templatePdf } = await import('./templatePdf');
+    const pdf = new TextDecoder().decode(templatePdf([{ id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the board', covered: [{ x: 0.2, y: 0.2, w: 0.6, h: 0.6 }], safe: { x: 0.25, y: 0.1, w: 0.5, h: 0.8 } }]));
+    expect(pdf).toContain('re f');
+    expect(pdf).toMatch(/\(Game board( goes here)?\) Tj/);
+    expect(pdf).toContain('(May be cut off on some screens) Tj');
+  });
+});
 
 describe('theme template', () => {
   it('fits each piece outline inside the page at its own shape', () => {

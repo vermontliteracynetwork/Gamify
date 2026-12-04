@@ -15,7 +15,8 @@ export const bubblePopManifest: GameManifest = {
   modes: ['solo'],
   questionKinds: ['mc'],
   themePieces: [
-    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the board' },
+    // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
+    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the board', covered: [{ x: 0.25, y: 0.09, w: 0.5, h: 0.91 }, { x: 0.39, y: 0, w: 0.26, h: 0.12 }], safe: { x: 0.24, y: 0.2, w: 0.52, h: 0.6 } },
     { id: 'board', label: 'Board', width: 1000, height: 1300, hint: 'Behind the bubbles', color: BOARD_COLOR },
     ...BUBBLE_COLORS.map((color, i) => ({ id: `bubble-${i}`, label: `Bubble ${i + 1}`, width: 128, height: 128, hint: 'One of the six bubbles you match', color })),
     { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },

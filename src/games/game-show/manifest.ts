@@ -9,7 +9,8 @@ export const gameShowManifest: GameManifest = {
   modes: ['share', 'versus'],
   questionKinds: ['mc'],
   themePieces: [
-    { id: 'background', label: 'Background', width: 1920, height: 1080, hint: 'Behind the whole board' },
+    // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
+    { id: 'background', label: 'Background', width: 1920, height: 1080, hint: 'Behind the whole board', covered: [{ x: 0.02, y: 0.22, w: 0.69, h: 0.78 }, { x: 0.69, y: 0.43, w: 0.31, h: 0.28 }, { x: 0.23, y: 0.11, w: 0.36, h: 0.14 }, { x: 0.89, y: 0.11, w: 0.11, h: 0.35 }], safe: { x: 0.3, y: 0.13, w: 0.4, h: 0.74 } },
     { id: 'card-back', label: 'Card back', width: 300, height: 220, hint: 'The front of each surprise card before it flips', color: '#fdfd94' },
     { id: 'square', label: 'Grid square', width: 300, height: 180, hint: 'One square of the category grid', color: '#fdfd94' },
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),

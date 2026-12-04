@@ -6,6 +6,7 @@ import { GAMES } from '../games/registry';
 import type { GameManifest } from '../games/types';
 import { t } from '../i18n';
 import { ClassicPiece, ROUND_LOOK } from '../theme/builder/classicArt';
+import { ZonesOverlay } from '../theme/builder/BoardZones';
 import { isRound, isSolid, templatePieces } from '../theme/builder/template';
 import { ClassicItemSvg } from '../theme/classicItems';
 import type { ThemePieceSpec } from '../theme/types';
@@ -36,6 +37,7 @@ export function pieceTips(p: ThemePieceSpec): string[] {
   const tips = [t(`guide.tip.${kind}`)];
   if (kind === 'object') tips.push(t('guide.tip.transparent'));
   if (kind === 'surface' || kind === 'background') tips.push(t('guide.tip.contrast'));
+  if (p.covered?.length) tips.push(t('guide.tip.boardZone'));
   if (p.color) tips.push(t('guide.tip.color'));
   return tips;
 }
@@ -56,6 +58,8 @@ function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string 
       <svg width={piece.width * k} height={piece.height * k} viewBox={`0 0 ${piece.width} ${piece.height}`} className="pointer-events-none" style={isRound(piece) ? { clipPath: 'circle(50%)' } : undefined}>
         <ClassicPiece piece={piece} gameId={gameId} />
       </svg>
+      {/* Where the game board goes on a background (teacher, 2026-12-04). */}
+      <ZonesOverlay piece={piece} note={false} />
       <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
     </span>
   );
