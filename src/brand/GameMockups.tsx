@@ -402,9 +402,10 @@ export function MatchThreeLaptop({ back }: { back?: ReactNode }) {
     <PatternStage id="cutpaper-pastel" back={back}>
       <Corner />
       {/* The meter sits over the board, clear of the tool buttons. */}
-      <div className="absolute left-[300px] -translate-x-1/2 top-4 z-10"><SoloMeter label="2 moves left" segments={10} done={8} width={240} goal={<StarGoal got={2} />} /></div>
-      <div className="absolute left-[60px] top-[96px]"><M3Board s={64} /></div>
-      <div className="absolute right-[60px] top-[110px] w-[300px]"><SoloScore score={260} items={M3_HELD} size={84} /></div>
+      {/* Owner, 2026-12-04: "260 XP" and the move stars in the meter, the held
+          power-ups beside it, the board centered with nothing at its sides. */}
+      <div className="absolute inset-x-0 top-4 z-10 flex justify-center items-center gap-3"><SoloMeter label="260 XP" segments={10} done={8} width={200} goal={<StarGoal got={2} />} /><HeldTray items={M3_HELD} row size={60} /></div>
+      <div className="absolute w-max left-1/2 -translate-x-1/2 top-[96px]"><M3Board s={64} /></div>
     </PatternStage>
   );
 }
@@ -413,9 +414,8 @@ function MatchThreeTablet() {
   return (
     <PatternStage id="cutpaper-pastel">
       <Corner />
-      <div className="absolute inset-x-8 top-[84px] grid justify-items-center"><SoloMeter label="2 moves left" segments={10} done={8} width={420} goal={<StarGoal got={2} />} /></div>
-      <div className="absolute right-10 top-[170px]"><SoloScore score={260} items={M3_HELD} row size={84} big={72} /></div>
-      <div className="absolute w-max left-1/2 -translate-x-1/2 top-[380px]"><M3Board s={100} /></div>
+      <div className="absolute inset-x-8 top-[84px] flex justify-center items-center gap-3"><SoloMeter label="260 XP" segments={10} done={8} width={300} goal={<StarGoal got={2} />} /><HeldTray items={M3_HELD} row size={72} /></div>
+      <div className="absolute w-max left-1/2 -translate-x-1/2 top-[200px]"><M3Board s={100} /></div>
     </PatternStage>
   );
 }
@@ -424,8 +424,8 @@ function MatchThreePhone() {
     <PatternStage id="cutpaper-pastel">
       <PTop />
       <PStack top={68}>
-        <SoloMeter compact label="2 moves" segments={10} done={8} width={150} goal={<StarGoal got={2} size={22} />} />
-        <div className="self-end pr-2"><SoloScore score={260} items={M3_HELD} row size={60} big={46} /></div>
+        <SoloMeter compact label="260 XP" segments={10} done={8} width={110} goal={<StarGoal got={2} size={22} />} />
+        <HeldTray items={M3_HELD} row size={56} />
         <M3Board s={47} />
       </PStack>
     </PatternStage>
