@@ -558,4 +558,9 @@ line that fits, and add each new preference the same turn she says it.
 - 2026-11-28 (owner): Caret lists start with the first item open.
 - 2026-11-28 (owner): No "UDL" wording; benefit cards use well-known keyword
   titles with one short, enticing line.
-
+- 2026-12-04 (owner): A Morning Brief every morning, "presented to me as if we
+  were in a short meeting", professional, one summary per department (sales
+  and finance, admin and paperwork, anything pressing, themes to review,
+  social results and trends, sales forecast), and on Sunday mornings "a full
+  comprehensive report of the prior week, Sunday to Saturday". To be
+  automated. Spec: docs/morning-brief.md.
