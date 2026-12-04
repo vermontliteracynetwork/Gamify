@@ -492,7 +492,7 @@ export default function CastleQuest() {
           </AnimatePresence>
         </div>
       )}
-      {question && player && phase === 'play' && <ShareQuestion key={question.q.id} question={question.q} player={player} cpuLevel={team.level} onResult={onResult} />}
+      {question && player && phase === 'play' && <ShareQuestion key={question.q.id} question={question.q} player={player} piece={<Piece player={player} size={64} />} cpuLevel={team.level} onResult={onResult} />}
       {phase === 'end' && turns && (
         <ResultsModal winners={winner ? [winner] : undefined} title={winner ? t('cq.won', { name: winner.name }) : t('share.tie')} missed={missed} againLabel={t('share.again')} onAgain={() => setPhase('welcome')}>
           <p className="font-display text-xl font-bold flex items-center gap-2 justify-center"><Trophy weight="fill" size={24} />{t('cq.built')}</p>

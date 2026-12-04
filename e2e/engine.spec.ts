@@ -34,7 +34,10 @@ test('Star Quiz plays start to finish through the shared engine', async ({ page 
     const labels = await buttons.allInnerTexts();
     const rightIdx = labels.findIndex((l) => l.trim().endsWith(answers.get(prompt)!));
     await buttons.nth(rightIdx === 0 ? 1 : 0).click();
-    const miss = dialog.getByText('Not this one. Here comes a new question.');
+    // The message on screen (the screen reader line keeps its own copy in the status).
+    const miss = dialog.getByLabel('Not this one. Here comes a new question.');
+    // A small bobbing hand under it shows a pre-reader to tap (no words).
+    await expect(dialog.getByTestId('tap-cue')).toBeVisible();
     await expect(miss).toBeVisible();
     await page.screenshot({ path: `test-results/question-miss-${info.project.name}.png` });
     // It stays until tapped: no timer moves the game on.
@@ -42,6 +45,7 @@ test('Star Quiz plays start to finish through the shared engine', async ({ page 
     await expect(miss).toBeVisible();
     await miss.click();
     await expect(miss).toHaveCount(0);
+    await expect(dialog.getByTestId('tap-cue')).toHaveCount(0);
     await expect(go).toBeVisible();
     await expect(dialog.getByRole('heading', { level: 2, name: prompt, exact: true })).toBeVisible();
     await go.click();
@@ -54,9 +58,11 @@ test('Star Quiz plays start to finish through the shared engine', async ({ page 
     const buttons = dialog.getByRole('button', { name: /^[A-D] / });
     const labels = await buttons.allInnerTexts();
     await buttons.nth(labels.findIndex((l) => l.trim().endsWith(answers.get(prompt)!))).click();
-    await expect(dialog.getByText('You got it!')).toBeVisible();
+    await expect(dialog.getByLabel('You got it!')).toBeVisible();
+    // A right answer's message needs no tap: no hand under it.
+    await expect(dialog.getByTestId('tap-cue')).toHaveCount(0);
     await expect(go).toBeVisible({ timeout: 4000 });
-    await expect(dialog.getByText('You got it!')).toHaveCount(0);
+    await expect(dialog.getByLabel('You got it!')).toHaveCount(0);
     if (rights === 1) {
       // Continue waits for the tap.
       await page.waitForTimeout(1500);
@@ -117,7 +123,10 @@ test('settings panel opens from the gear and changes text size', async ({ page }
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'larger');
 });
 
-test('Question Tracker: every star stays in view around the question box', async ({ page }, info) => {
+// The question background is the theme's solid color or simple pattern, never
+// the game (owner, 2026-12-04): the night sky and the hint lightbulb never show
+// behind or over the question card, and the stars are still all in the sky.
+test('Question Tracker: the question sits on its own background, never the sky or the hint', async ({ page }, info) => {
   test.setTimeout(120_000);
   await openSetup(page, '/games/star-quiz');
   await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
@@ -128,16 +137,15 @@ test('Question Tracker: every star stays in view around the question box', async
   const dialog = page.getByRole('dialog');
   for (let n = 0; n < 11; n++) await answerSolo(page);
   await expect(dialog.getByRole('heading', { level: 2 })).toBeVisible();
-  // The newest star flies in big before it settles in the sky: measure after it lands.
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(1200);
   await page.screenshot({ path: `test-results/sky-${info.project.name}.png` });
-  const box = (await dialog.locator('> div').first().boundingBox())!;
-  const stars = await page.locator('[role=img] > span svg, [role=img] > span img').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
-  expect(stars.length).toBe(11);
-  for (const s of stars) {
-    // 2px slack: the sky's items slowly turn, so a star's box wobbles by a pixel.
-    const e = 2;
-    const overlap = s.x + e < box.x + box.width && s.x + s.w - e > box.x && s.y + e < box.y + box.height && s.y + s.h - e > box.y;
-    expect(overlap, JSON.stringify({ s, box })).toBe(false);
-  }
+  // A solid question background fills the screen behind the card.
+  const ground = await dialog.first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(ground).not.toMatch(/rgba\(\d+, \d+, \d+, 0(\.\d+)?\)|transparent/);
+  // The lightbulb is under the question background, never over it.
+  const hint = page.getByRole('button', { name: 'Tips' });
+  const covered = await hint.evaluate((el) => { const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !el.contains(top); });
+  expect(covered).toBe(true);
+  // Every star caught is still in the sky behind it.
+  expect(await page.locator('[role=img] > span svg, [role=img] > span img').count()).toBe(11);
 });

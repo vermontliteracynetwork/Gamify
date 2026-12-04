@@ -14,6 +14,7 @@
 // drifts from the game.
 
 import type { GameManifest } from '../games/types';
+import { allowedItem } from '../engine/powerUps';
 
 // The ways a guide can describe: the three a game card shows (Versus is
 // part of Share and Solo there) and homework, for games a student plays alone.
@@ -43,15 +44,18 @@ export const SHARED_RULES = [
 ];
 
 // The power-ups a guide lists: each Classic power-up by name with what it
-// does, then any power a theme can add that Classic does not use.
+// does, then any power a theme can add that Classic does not use. Only the
+// ones that really come up in play (owner, 2026-12-04): the same shared
+// allowedItem filter as the setup cards, play and the Theme Builder.
 export function guidePowerUps(game: GameManifest): { name: string; what: string }[] {
   const items = game.items;
   if (!items) return [];
   const hint = (ability: string) => items.abilities.find((a) => a.id === ability)?.hint ?? '';
-  const used = new Set(items.classic.map((c) => c.ability));
+  const classic = items.classic.filter(allowedItem);
+  const used = new Set(classic.map((c) => c.ability));
   return [
-    ...items.classic.map((c) => ({ name: c.name, what: hint(c.ability) })),
-    ...items.abilities.filter((a) => !used.has(a.id) && !['steal', 'swap', 'swipe', 'lose'].includes(a.id)).map((a) => ({ name: a.label, what: `${a.hint} (a theme can add this one)` })),
+    ...classic.map((c) => ({ name: c.name, what: hint(c.ability) })),
+    ...items.abilities.filter((a) => !used.has(a.id) && allowedItem({ ability: a.id }) && a.id !== 'lose').map((a) => ({ name: a.label, what: `${a.hint} (a theme can add this one)` })),
   ];
 }
 
