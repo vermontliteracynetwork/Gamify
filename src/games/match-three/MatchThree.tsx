@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import HintButton from '../../engine/HintButton';
 import { impact } from '../../engine/impact';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { ArrowsLeftRight, Cookie, Diamond, Question, Sparkle } from '@phosphor-icons/react';
 import { PUZZLE_PACK_CLEARED } from '../../config';
@@ -49,8 +49,6 @@ const pattern = (id: string, calm: boolean) => PATTERNS.find((p) => p.id === id)
 const STAR_WON = '#fabe37', STAR_EMPTY = '#ddd6ff';
 const SPARK_KINDS: DoodleKind[] = ['sparkle', 'star', 'dot', 'sparkle'];
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
-// Combo words grow with the chain (Golden Rule pass, 2026-10-31).
-const CALLOUTS = ['m3.nice', 'm3.great', 'm3.amazing', 'm3.incredible'] as const;
 // The star goal: points for 1, 2 and 3 stars, from the moves in the game
 // and the board size (bigger boards chain more). Tuned so a careful player
 // earns 3 and most players earn 1 or 2 (Claudia's simulation, 2026-10-31).
@@ -88,7 +86,7 @@ export default function MatchThree() {
   // and a combo word over the board.
   const [fx, setFx] = useState<{ id: number; special: Special; row: number; col: number }[]>([]);
   const [sparks, setSparks] = useState<{ id: number; seed: number; row: number; col: number; color: string }[]>([]);
-  const [callout, setCallout] = useState<{ id: number; text: string; x: number; y: number } | null>(null);
+  const [outlines, setOutlines] = useState<{ id: string; r0: number; c0: number; r1: number; c1: number }[]>([]);
   // Classic draws its own board (paper with the checker); a theme's board wins.
   const classicBoard = !theme.pieces.board;
   const goals = starGoals(plan.current.rounds * plan.current.moves, plan.current.size);
@@ -167,14 +165,8 @@ export default function MatchThree() {
         setSparks([...res.cleared].slice(0, 40).map((k, n) => { const [row, col] = k.split(',').map(Number); const kind = g[row][col].kind; return { id: id + n / 1000, seed: n * 1.7 + cascade, row, col, color: kind < 0 || kind > 5 ? '#fabe37' : PIECE_COLORS[kind] }; }));
       }
       const pts = (pointsFor(res.cleared.size, cascade) + res.fired.length * 20) * mult;
-      // The points burst sits just above the middle of what popped (mockup:
-      // "MATCH! +30"); its word grows with the chain or names the special.
-      const cells = [...res.cleared].map((k) => k.split(',').map(Number));
-      const cx = cells.reduce((n, [, c]) => n + c, 0) / cells.length, top = Math.min(...cells.map(([r]) => r)), low = Math.max(...cells.map(([r]) => r));
-      // Above the match, or under it when the match is on the top row.
-      const cy = top >= 1 ? top - 0.35 : low + 1.35;
-      const word = res.fired.length ? t(SPECIAL_KEY[res.fired[0].special]) : cascade >= 2 ? t(CALLOUTS[Math.min(CALLOUTS.length, cascade - 1) - 1]) : t('m3.match');
-      setCallout({ id, text: `${word} +${pts}`, x: Math.min(78, Math.max(22, ((cx + 0.5) / COLS) * 100)), y: Math.min(93, (cy / ROWS) * 100) });
+      // One outline around each run of 3 or more (no "+30" pop-up: the XP ticks up).
+      setOutlines(matchRuns(g, res.cleared).map((o, k) => ({ id: `${id}-${k}`, ...o })));
       playEffect(res.fired.length || cascade >= 3 ? 'win' : 'right', settings, undefined, 1 + Math.min(cascade - 1, 6) * 0.09);
       if (cascade >= 3) impact(settings, cascade >= 4);
       buzz(res.fired.length ? 40 : 20, settings);
@@ -183,6 +175,7 @@ export default function MatchThree() {
       addScore(pts);
       g = clearAndRefill(g, res.cleared, Math.random, res.made);
       setPopping(new Set());
+      setOutlines([]);
       setGrid(g);
       if (res.made.length) playEffect('tap', settings);
       await wait(340);
@@ -202,8 +195,9 @@ export default function MatchThree() {
     if (busy || !isAdjacent(a, b)) return;
     setSelected(null);
     if (!wouldMatch(grid, a, b)) {
+      // A swap that makes no match just does not happen (owner, 2026-12-04):
+      // a small shake, no message.
       setShake(`${b.row},${b.col}`);
-      setNote(t('bm.noMove'));
       playEffect('miss', settings);
       window.setTimeout(() => setShake(null), 400);
       return;
@@ -315,9 +309,8 @@ export default function MatchThree() {
             <FullScreenButton small />
             <CloseGameButton />
           </span>}
-          meter={<SoloMeter text={t('m3.movesLeft', { count: moves })} label={t('bm.round', { n: round, total: plan.current.rounds })} meterLabel={t('bm.moves', { count: moves })} round={round} rounds={plan.current.rounds} perRound={MOVES_PER_ROUND} left={moves}
-            goal={<StarGoal score={score} stars={stars} goals={goals} still={still} />} />}
-          score={<SoloScore score={score}><PowerUpTray manifest={matchThreeManifest} items={held.held} onUse={(i) => void applyItem(i)} disabled={busy || phase !== 'play'} /></SoloScore>}
+          meter={<SoloMeter score={score} label={t('bm.round', { n: round, total: plan.current.rounds })} meterLabel={t('bm.moves', { count: moves })} starsLabel={t('m3.movesMade', { done: MOVES_PER_ROUND - Math.min(moves, MOVES_PER_ROUND), count: MOVES_PER_ROUND })} round={round} rounds={plan.current.rounds} perRound={MOVES_PER_ROUND} left={Math.min(moves, MOVES_PER_ROUND)} />}
+          score={<SoloScore><PowerUpTray manifest={matchThreeManifest} items={held.held} onUse={(i) => void applyItem(i)} disabled={busy || phase !== 'play'} /></SoloScore>}
           board={
           <div className="relative w-full h-full p-[2.2%] rounded-[1.5rem] border-[4px] border-border" style={{ ...(classicBoard ? { background: 'var(--paper)' } : pieceFill(theme, 'board', '#ffffff')), boxShadow: '0 6px 0 var(--color-border)' }}>
             {note && <p className="absolute left-1/2 -top-4 -translate-x-1/2 z-10 max-w-[90%] text-center rounded-pill border-std border-border bg-surface px-3 py-0.5 text-sm font-bold" role="status">{note}</p>}
@@ -357,7 +350,7 @@ export default function MatchThree() {
                     className={`relative aspect-square rounded-full flex items-center justify-center ${isSel ? 'z-10' : ''}`}
                   >
                     {/* Picked: a Lemon ring around the piece. Popping: a Butter glow behind it. */}
-                    {(isSel || pop) && <span aria-hidden="true" className="absolute inset-[4%] rounded-full border-[3px] pointer-events-none" style={{ background: pop ? 'var(--butter)' : 'transparent', borderColor: pop ? 'var(--lemon)' : 'var(--color-border)', boxShadow: '0 0 0 3px var(--lemon)' }} />}
+                    {isSel && <span aria-hidden="true" className="absolute inset-[4%] rounded-full border-[3px] pointer-events-none" style={{ borderColor: 'var(--color-border)', boxShadow: '0 0 0 3px var(--lemon)' }} />}
                     {(() => {
                       // A piece made by a combo is its own design (teacher, 2026-11-18:
                       // like a wrapped candy): a theme's picture for it, else Classic's.
@@ -388,16 +381,11 @@ export default function MatchThree() {
                   <Doodle kind={SPARK_KINDS[k]} color={k === 3 ? '#fffaf0' : sp.color} size={18} />
                 </motion.span>;
               }))}
-              <AnimatePresence>
-                {callout && (
-                  // The points burst (mockup: "MATCH! +30"): a flat Lemon pill over the match.
-                  <motion.p key={callout.id} className="absolute z-20 m-0" style={{ left: `${callout.x}%`, top: `${callout.y}%`, x: '-50%', y: '-50%' }}
-                    initial={still ? { opacity: 0 } : { scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0, y: '-120%' }} transition={still ? { duration: 0.01 } : { type: 'spring', stiffness: 380, damping: 15 }}
-                    onAnimationComplete={() => { const id = callout.id; window.setTimeout(() => setCallout((c) => (c?.id === id ? null : c)), 650); }}>
-                    <span className="inline-flex items-center px-[0.9em] py-[0.25em] rounded-full whitespace-nowrap uppercase leading-none bg-[var(--lemon)] text-[var(--ink)] border-[3px] border-border" style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: 'calc(var(--solo-board) * 0.05)', boxShadow: '0 4px 0 var(--color-border)' }}>{callout.text}</span>
-                  </motion.p>
-                )}
-              </AnimatePresence>
+              {/* One outline around each whole match (3, 4, 5 or more in a row; owner, 2026-12-04). */}
+              {outlines.map((o) => (
+                <motion.span key={o.id} className="absolute rounded-full border-[4px] border-border" style={{ left: `calc(${(o.c0 / COLS) * 100}% + 2px)`, top: `calc(${(o.r0 / ROWS) * 100}% + 2px)`, width: `calc(${((o.c1 - o.c0 + 1) / COLS) * 100}% - 4px)`, height: `calc(${((o.r1 - o.r0 + 1) / ROWS) * 100}% - 4px)`, background: 'rgba(255, 241, 184, 0.55)', boxShadow: '0 0 0 4px var(--lemon)' }}
+                  initial={still ? false : { scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }} />
+              ))}
             </div>
             </div>
           </div>
@@ -433,18 +421,22 @@ export function ResultStars({ stars }: { stars: number }) {
   return <p className="flex items-center justify-center gap-1" aria-label={t('m3.goal', { stars })}>{[0, 1, 2].map((i) => <Doodle key={i} kind="star" color={stars > i ? STAR_WON : STAR_EMPTY} size={40} />)}</p>;
 }
 
-// The three stars of the goal, at the right end of the meter pill: Lemon
-// doodle stars when earned, Lavender ones still to win; each pops as it lands.
-function StarGoal({ score, stars, goals, still }: { score: number; stars: number; goals: number[]; still: boolean }) {
-  return (
-    <span className="flex gap-1 shrink-0" role="meter" aria-label={t('m3.goal', { stars })} aria-valuenow={Math.min(score, goals[2])} aria-valuemin={0} aria-valuemax={goals[2]}>
-      {goals.map((g, i) => (
-        <motion.span key={g} className="grid" animate={stars > i && !still ? { scale: [1, 1.6, 1], rotate: [0, 25, 0] } : { scale: 1 }} transition={{ duration: 0.5 }}>
-          <Doodle kind="star" color={stars > i ? STAR_WON : STAR_EMPTY} size={30} />
-        </motion.span>
-      ))}
-    </span>
-  );
+// The runs of 3 or more of one kind inside what was cleared, each as one box.
+function matchRuns(g: Grid, cleared: Set<string>) {
+  const out: { r0: number; c0: number; r1: number; c1: number }[] = [];
+  const R = g.length, C = g[0]?.length ?? 0;
+  const same = (r: number, c: number, k: number) => cleared.has(`${r},${c}`) && g[r][c].kind === k;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C;) {
+    let e = c; while (e + 1 < C && same(r, e + 1, g[r][c].kind) && same(r, c, g[r][c].kind)) e++;
+    if (e - c >= 2) out.push({ r0: r, c0: c, r1: r, c1: e });
+    c = e + 1;
+  }
+  for (let c = 0; c < C; c++) for (let r = 0; r < R;) {
+    let e = r; while (e + 1 < R && same(e + 1, c, g[r][c].kind) && same(r, c, g[r][c].kind)) e++;
+    if (e - r >= 2) out.push({ r0: r, c0: c, r1: e, c1: c });
+    r = e + 1;
+  }
+  return out;
 }
 
 // The stage ground. Classic: the pastel cut-paper desk (calm: the softer

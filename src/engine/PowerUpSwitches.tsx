@@ -24,7 +24,7 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
     if (!el) return;
     const body = el.closest<HTMLElement>('[data-setup-body]');
     const measure = () => {
-      const h = body ? body.clientHeight - 40 : window.innerHeight * 0.6;
+      const h = body ? body.clientHeight - 32 : window.innerHeight * 0.6;
       setRoom((r) => (r.w === el.clientWidth && r.h === h ? r : { w: el.clientWidth, h }));
     };
     measure();
@@ -33,24 +33,35 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
     if (body) ro.observe(body);
     return () => ro.disconnect();
   }, []);
+  // Smaller cards, always all in view (teacher, 2026-12-04: "They should
+  // always be visible, make them smaller. If we have more power-ups for the
+  // game, the cards themselves should just be smaller ... size by pixel, but
+  // then also by site"). The card is the biggest that fits the room on the
+  // page in pixels, never past 12rem (the site size), with a little room to
+  // spare, and more power-ups make every card smaller.
   const n = Math.max(1, cards.length);
+  const rem = typeof document === 'undefined' ? 16 : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const narrow = room.w < 500;
-  const GAP = narrow ? 14 : 24;
-  // Phones get squarer cards so the picture, name and line all fit (mockup: 160 x 156).
-  const ratio = narrow ? 0.9 : 0.62;
-  // The biggest card (4:3 wide, 10.5 to 20rem) that fits: try each column count.
+  const GAP = Math.round(rem * (narrow ? 0.75 : 1.1));
+  const ratio = narrow ? 0.95 : 0.86;
+  const maxW = rem * (n <= 4 ? 12 : n <= 6 ? 11 : n <= 8 ? 10 : 9), minW = rem * 6;
   const fits = Array.from({ length: n }, (_, k) => {
     const cols = k + 1, rows = Math.ceil(n / cols);
     const byW = (room.w - GAP * (cols - 1)) / cols;
-    const byH = ((room.h - GAP * (rows - 1)) / rows) / ratio;
-    return { cols, w: Math.min(byW, byH, 320) };
+    const byH = ((room.h * 0.92 - GAP * (rows - 1)) / rows) / ratio;
+    return { cols, w: Math.min(byW, byH, maxW) };
   });
-  // Fewer rows win when the cards stay nearly as big (the mockup's three across).
+  // The biggest fit wins; a tie goes to more across (fewer rows).
   const top = Math.max(...fits.map((f) => f.w));
-  const best = [...fits].reverse().find((f) => f.w >= top * 0.9) ?? fits[0];
-  const w = Math.max(120, Math.floor(best.w));
+  const most = [...fits].reverse().find((f) => f.w >= top * 0.97) ?? fits[0];
+  // Even rows (3 and 3, never 5 and 1): the fewest columns that keep that many rows.
+  const rows = Math.ceil(n / most.cols);
+  const best = fits[Math.ceil(n / rows) - 1] ?? most;
+  const w = Math.max(minW, Math.floor(best.w));
   const h = Math.round(w * ratio);
-  const art = Math.round(h * (narrow ? 0.32 : 0.36));
+  const art = Math.round(h * 0.3);
+  const nameSize = Math.max(12, Math.min(rem * 1.2, w / 10.5));
+  const hintSize = Math.max(10, Math.min(rem * 0.85, w / 16.5));
   return (
     <div ref={box} className="grid min-w-0 w-full">
       {/* No heading or line of help: the step title says Power-ups and
@@ -59,17 +70,17 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
         {cards.map((c) => (
           <button key={c.id} type="button" role="switch" aria-checked={c.on} onClick={() => onChange(c.id, !c.on)}
             aria-label={c.hint ? `${c.name}: ${c.hint}` : c.name}
-            className={`relative rounded-[1.25rem] border-[3px] border-border tile-wiggle px-2 grid justify-items-center content-center gap-1 text-center motion-safe:transition-all motion-safe:active:scale-95 shrink-0 ${c.on ? 'bg-surface' : 'border-dashed bg-[#f6f0e4]'}`}
+            className={`relative rounded-[1.25rem] border-[3px] border-border tile-wiggle px-2 py-1.5 overflow-hidden grid justify-items-center content-center gap-0.5 text-center motion-safe:transition-all motion-safe:active:scale-95 shrink-0 ${c.on ? 'bg-surface' : 'border-dashed bg-[#f6f0e4]'}`}
             style={{ width: w, height: h, ...(c.on ? { boxShadow: '0 5px 0 var(--ink)' } : {}) }}>
             <span className={`grid place-items-center ${c.on ? 'pu-bob' : 'grayscale opacity-50'}`} style={{ width: art, height: art }}>
-              <span className="grid place-items-center [&_img]:!w-full [&_img]:!h-full [&_svg]:!w-full [&_svg]:!h-full w-full h-full">{c.art}</span>
+              <span className="grid place-items-center overflow-hidden [&>*]:!w-full [&>*]:!h-full [&_img]:!w-full [&_img]:!h-full [&_img]:object-contain [&_svg]:!w-full [&_svg]:!h-full w-full h-full">{c.art}</span>
             </span>
-            <span className="font-bold leading-tight text-balance" style={{ fontSize: Math.max(15, Math.min(22, w / 14)) }}>{c.name}</span>
+            <span className="font-bold leading-tight text-balance" style={{ fontSize: nameSize }}>{c.name}</span>
             {/* What it does, small and quiet (teacher, 2026-11-13). */}
-            {c.hint && <span className="font-semibold leading-snug text-muted text-balance line-clamp-2" style={{ fontSize: Math.max(11, Math.min(16, w / 20)) }}>{c.hint}</span>}
+            {c.hint && <span className="font-semibold leading-snug text-muted text-balance line-clamp-3" style={{ fontSize: hintSize }}>{c.hint}</span>}
             {/* On: a Kelly check in the corner. Off: an x. */}
-            <span className={`absolute -top-3 -right-3 w-9 h-9 rounded-full border-[3px] border-border flex items-center justify-center ${c.on ? 'bg-kelly' : 'bg-surface'}`} aria-hidden="true">
-              {c.on ? <Check weight="bold" size={18} /> : <X weight="bold" size={16} />}
+            <span className={`absolute top-1 right-1 w-7 h-7 rounded-full border-[3px] border-border flex items-center justify-center ${c.on ? 'bg-kelly' : 'bg-surface'}`} aria-hidden="true">
+              {c.on ? <Check weight="bold" size={14} /> : <X weight="bold" size={12} />}
             </span>
           </button>
         ))}

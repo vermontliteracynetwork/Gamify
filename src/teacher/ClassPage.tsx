@@ -284,7 +284,6 @@ export function SupportsDialog({ student, onClose }: { student: Student; onClose
   }
   return (
     <Dialog title={t('class.supportsFor', { name: student.name })} onClose={onClose}>
-      <Slider label={t('settings.readFirst')} min={0} max={10} value={a.readFirstSeconds} show={(v) => (v === 0 ? t('settings.off') : `${v}s`)} onChange={(v) => setA({ ...a, readFirstSeconds: v })} />
       <Slider label={t('settings.tries')} min={1} max={4} value={a.triesPerQuestion} onChange={(v) => setA({ ...a, triesPerQuestion: v as 1 | 2 | 3 | 4 })} />
       <Toggle label={t('settings.shuffle')} value={a.shuffleAnswers} onChange={(v) => setA({ ...a, shuffleAnswers: v })} />
       <p className="font-bold">{t('class.tools')}</p>

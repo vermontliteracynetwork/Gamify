@@ -226,8 +226,6 @@ export function SettingsPanel({ open, onClose, context }: { open: boolean; onClo
         {tab === 'teacher' && (
           <>
             <p className="text-sm font-bold">{t('settings.accommodationsNote')}</p>
-            <Slider label={t('settings.readFirst')} min={0} max={10} value={s.readFirstSeconds}
-              show={(v) => (v === 0 ? t('opt.0s') : t('settings.seconds', { count: v }))} onChange={(v) => set('readFirstSeconds', v)} />
             <Toggle label={t('settings.shuffle')} value={s.shuffleAnswers} onChange={(v) => set('shuffleAnswers', v)} />
             <Slider label={t('settings.tries')} min={1} max={4} value={s.triesPerQuestion} show={(v) => String(v)} onChange={(v) => set('triesPerQuestion', v as 1 | 2 | 3 | 4)} />
             <span className="font-bold">{t('settings.toolsAllowed')}</span>

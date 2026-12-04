@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pace, POP_IN } from './pace';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import TapOk from './TapOk';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { Check, SpeakerHigh, SpeakerSlash, X } from '@phosphor-icons/react';
 import type { MultipleChoiceQuestion } from '../data/types';
@@ -37,7 +38,13 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
   const reduce = useReducedMotion() || settings.motion === 'still';
   const q = useMemo(() => (settings.shuffleAnswers ? shuffleChoices(question) : question), [question, settings.shuffleAnswers]);
   const shownAt = useRef(Date.now());
-  const [locked, setLocked] = useState(settings.readFirstSeconds > 0);
+  // No countdown before any question, in any game (owner, 2026-12-04).
+  const locked = false;
+  // After an answer, its message plays, then Continue (owner, 2026-12-04:
+  // the same as Game Show, every game). A miss's message waits for a tap.
+  const [result, setResult] = useState<AnswerResult | null>(null);
+  const [said, setSaid] = useState(false);
+  const [sent, setSent] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [wrongTries, setWrongTries] = useState<number[]>([]);
   const [marked, setMarked] = useState<Set<number>>(new Set());
@@ -49,12 +56,11 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
     setPicked(null);
     setWrongTries([]);
     setMarked(new Set());
-    setLocked(settings.readFirstSeconds > 0);
-    const timer = window.setTimeout(() => setLocked(false), settings.readFirstSeconds * 1000);
+    setResult(null); setSaid(false); setSent(false);
     // Little readers hear every question and its answers on their own.
     const say = settings.autoRead ? window.setTimeout(() => speakQuestion(q, settings), 350) : 0;
-    return () => { window.clearTimeout(timer); window.clearTimeout(say); stopSpeaking(); };
-  }, [q, settings.readFirstSeconds]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { window.clearTimeout(say); stopSpeaking(); };
+  }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function listen() {
     if (speaking) { stopSpeaking(); setSpeaking(false); return; }
@@ -78,8 +84,14 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
     }
     setPicked(i);
     const ms = Date.now() - shownAt.current;
-    window.setTimeout(() => onAnswer({ tapped: q.choices[i], tries, right, ms }), (right ? 900 : 1400) * pace(settings));
+    setResult({ tapped: q.choices[i], tries, right, ms });
   }
+  useEffect(() => {
+    if (!result || !result.right) return;
+    const id = window.setTimeout(() => setSaid(true), (reduce ? 900 : 1600) * pace(settings));
+    return () => window.clearTimeout(id);
+  }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
+  const goOn = () => { if (!result || sent) return; setSent(true); onAnswer(result); };
 
   // Only the game's background behind the question, never its board (owner,
   // 2026-11-30: "ensure that all question backgrounds are not the game play
@@ -145,16 +157,6 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
           </h2>
         </div>
 
-        {locked && (
-          <div className="grid gap-1 -my-1" aria-live="polite">
-            <span className="font-bold text-sm">{t('q.readFirst')}</span>
-            <div className="h-2.5 rounded-pill bg-surface-2 overflow-hidden border border-border-soft">
-              <motion.div className="h-full bg-orange" initial={{ width: '100%' }} animate={{ width: '0%' }}
-                transition={{ duration: settings.readFirstSeconds, ease: 'linear' }} />
-            </div>
-          </div>
-        )}
-
         <div className="grid" style={{ gridTemplateColumns: 'repeat(var(--q-cols), minmax(0, 1fr))', gap: px('--q-gap') }}>
           {q.choices.map((c, i) => {
             const triedWrong = wrongTries.includes(i);
@@ -191,8 +193,23 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
         <p className="min-h-7 -mb-1 font-display text-xl font-bold text-center" role="status" aria-live="polite">
           {picked === null
             ? wrongTries.length ? `${t('q.tryAgain')} ${t('q.triesLeft', { count: settings.triesPerQuestion - wrongTries.length })}` : ''
-            : <PopText key={picked} text={picked === q.correctIndex ? t('q.right') : t('q.miss')} gold={picked === q.correctIndex} />}
+            : null}
         </p>
+        <div className="grid place-items-center min-h-0 -mt-2">
+          <AnimatePresence mode="wait">
+            {result && !said ? (
+              <motion.p key="said" className={`m-0 font-display text-3xl font-bold text-center ${result.right ? '' : 'cursor-pointer'}`} onClick={result.right ? undefined : () => setSaid(true)}
+                exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.7, y: -10, transition: { duration: 0.25 } }}>
+                <PopText text={result.right ? t('q.right') : t('q.miss')} gold={result.right} />
+                {!result.right && <button type="button" className="sr-only" onClick={() => setSaid(true)}>{t('tap.goOn')}</button>}
+              </motion.p>
+            ) : result && said && !sent ? (
+              <motion.span key="go" initial={reduce ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={POP_IN}>
+                <TapOk onTap={goOn} label={t('tap.goOn')} />
+              </motion.span>
+            ) : null}
+          </AnimatePresence>
+        </div>
       </motion.div>
     </div>
   );

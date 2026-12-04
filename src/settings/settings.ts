@@ -33,7 +33,7 @@ export interface PlayerSettings {
   gameSpeed: Speed;
   // Question screen accommodations (teacher sets them per student; the
   // teacher side and locks arrive with classrooms in Stage 4).
-  readFirstSeconds: number; // 0-10, default 3
+  readFirstSeconds: number; // retired 2026-12-04: no countdown before questions in any game; always 0
   shuffleAnswers: boolean;
   triesPerQuestion: 1 | 2 | 3 | 4;
   tools: { listen: boolean; calculator: boolean; scratchpad: boolean; highlighter: boolean; timesTable: boolean };
@@ -68,7 +68,7 @@ export const DEFAULT_SETTINGS: PlayerSettings = {
   colorSafe: false,
   timers: 'relaxed',
   gameSpeed: 'normal',
-  readFirstSeconds: 3,
+  readFirstSeconds: 0,
   shuffleAnswers: true,
   triesPerQuestion: 1,
   tools: { listen: true, calculator: true, scratchpad: true, highlighter: true, timesTable: false },

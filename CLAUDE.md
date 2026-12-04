@@ -24,6 +24,26 @@ Never make her repeat herself (teacher, 2026-10-31): read
 `docs/teacher-preferences.md` before building and apply her past preferences
 unasked; add every new preference to it the same turn.
 
+## Address (owner, 2026-12-04)
+
+Every reply to the owner starts with "Miss Kayden," (her words: "So I know
+that you have done everything to make sure that we are building from the same
+engine"). The working agreement (`docs/working-agreement.md`) holds the
+mission, the defined language, her expectations, procedures, definition of
+done and consequences; read it at the start of every session.
+
+## Universal means universal (owner, 2026-12-04)
+
+"If they're universal components, they need to be universal changes. This
+needs to be defined as a rule." Any edit she asks for on a shared part (the
+question screen and its feedback, power-up cards, the XP counter, the move
+stars, results, theme cards, setup menus, scoreboards, timers) is made in the
+shared code and checked in EVERY game that uses it before it is called done,
+even when she shows it in one game. A game-only copy of a shared part is a
+bug: fold it into the shared one. Each request becomes numbered queue items in
+her words; nothing is ticked until it is browser-checked in every game it
+touches, and no push is called green without reading the failed count.
+
 ## Helper agents and skills
 
 `.claude/agents/` (accessibility-specialist, economy-designer, sound-designer,

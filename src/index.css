@@ -575,26 +575,22 @@ html:fullscreen .play-fill { height: 100dvh; }
 .gg-board { height: min(100%, calc((100vw - 16rem) * 1.5)); }
 @media (max-width: 1000px) { .gg-bar { margin-top: 4.25rem; } }
 .solo-grid {
-  display: grid; justify-content: center; align-content: center; gap: 0.75rem 2.5rem; padding: 0.75rem 1rem 1.75rem;
-  --solo-board: min(calc(var(--play-h) - 7rem), calc(100vw - 19rem), 58rem);
-  grid-template-columns: var(--solo-board) 11rem;
+  display: grid; justify-content: center; align-content: center; gap: 0.75rem; padding: 0.75rem 1rem 1.75rem;
+  --solo-board: min(calc(var(--play-h) - 9rem), calc(100vw - 2rem), 58rem);
+  grid-template-columns: var(--solo-board);
   grid-template-rows: auto var(--solo-board);
-  grid-template-areas: "meter ." "board score";
+  grid-template-areas: "meter" "board";
 }
 .solo-meter-cell { grid-area: meter; }
-.solo-score-cell { grid-area: score; align-self: start; padding-top: 0.5rem; }
 .solo-board-cell { grid-area: board; width: var(--solo-board); height: var(--solo-board); }
-.solo-meter-track { width: min(24rem, 30vw); flex: 0 1 auto; }
+.solo-meter-track { width: min(18rem, 24vw); flex: 0 1 auto; }
+.solo-score [role="group"] { flex-wrap: nowrap; }
+.solo-score [role="group"] > button { width: 5.5rem; }
 @media (orientation: portrait) {
-  .solo-grid {
-    padding-top: 4rem;
-    --solo-board: min(calc(100vw - 2rem), calc(var(--play-h) - 24rem), 58rem);
-    grid-template-columns: var(--solo-board);
-    grid-template-rows: auto 11rem var(--solo-board);
-    grid-template-areas: "meter" "score" "board";
-  }
-  .solo-score-cell { justify-self: end; padding: 0 0.5rem 0 0; }
-  .solo-score-cell .solo-score [role="group"] { flex-wrap: nowrap; }
+  .solo-grid { padding-top: 4.25rem; --solo-board: min(calc(100vw - 2rem), calc(var(--play-h) - 13rem), 58rem); }
+}
+@media (max-width: 700px) {
+  .solo-meter-cell { flex-wrap: wrap; }
 }
 
 /* Pinball (2026-10-31): pockets pop in each round, the landed pocket glows,
