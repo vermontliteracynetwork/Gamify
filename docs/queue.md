@@ -695,32 +695,32 @@ want in the carosel and promotional otherwise."
 
 Public pages (owner 2026-12-04):
 
-158. [ ] **Home hero paragraph** (under "every question becomes a game"): "much
+158. [x] **Home hero paragraph** (under "every question becomes a game"): "much
     shorter. I want it to be something like Gamify turns every worksheet into an
     engaging, interactive activity." Then a punchy, almost-a-list last line:
     multiplayer on one screen, live from student devices, homework.
-159. [ ] **Home: no line under Start free.** "Remove the line underneath the
+159. [x] **Home: no line under Start free.** "Remove the line underneath the
     start free button that says free forever for one class of 30, no card
     needed. Just remove that entirely."
-160. [ ] **Home game card descriptions**: keep the size, make each "just kind of
+160. [x] **Home game card descriptions**: keep the size, make each "just kind of
     like a one-liner of what the thing is". Never theme-specific (games are
     always rethemed): Question Tracker says "every right answer adds an item to
     the screen", never "adds a star". Sweep every game description for this.
-161. [ ] **Features: no sheen on the game cards.** "Remove the sheen from the
+161. [x] **Features: no sheen on the game cards.** "Remove the sheen from the
     games that are the cards. Keep everything else about them. Just remove the
     kind of like opaque glow that's on the cover of them."
-162. [ ] **Features: a full hero section above the games**, researched from
+162. [x] **Features: a full hero section above the games**, researched from
     strong hero sections (Figma and other product sites).
-163. [ ] **Features, Your question sets: a short plain comparison** before the
+163. [x] **Features, Your question sets: a short plain comparison** before the
     collapsible lists, so "what's a question set?" has an easy answer: a
     question set is like a worksheet or any assignment, turned into a list of
     questions.
-164. [ ] **Features, Every game: Power-ups kids cheer for** on one line; the
+164. [x] **Features, Every game: Power-ups kids cheer for** on one line; the
     white backgrounds are true squares with the icon centered both ways to the
     pixel; drop one power-up if there are too many to fit.
-165. [ ] **Pricing: an info icon beside "Question sets"** in the open plan
+165. [x] **Pricing: an info icon beside "Question sets"** in the open plan
     list, with a short hover text on what question sets are.
-166. [ ] **Pricing bottom: a bigger Start free button** in a bright color
+166. [x] **Pricing bottom: a bigger Start free button** in a bright color (built 2026-12-04: Home hero, game one-liners, no sheen, Features hero with fanned covers, question set line, six square power-ups, Pricing info icon and big pink Start free)
     different from the theme; "No card needed" stays right under it; even
     spacing between the Good to know menu and the Player One sale, with more
     room above the sale.

@@ -78,12 +78,11 @@ export default function PublicHome() {
           <motion.div {...menuEnter(0, reduce)} className="grid gap-6 content-center">
             {/* Two lines on a laptop, as on the mockup: "Every question / becomes a game". */}
             <h1 className="hero-title title-bubble text-[2.6rem] sm:text-6xl lg:text-[3.3rem] xl:text-[3.7rem] leading-none">{heroLines().map((line, i) => <span key={i} className="sm:block sm:whitespace-nowrap">{i ? ' ' : ''}<Title text={line} /></span>)}</h1>
-            <p className="text-lg sm:text-xl font-semibold leading-snug max-w-xl">{t('public.heroSub')}</p>
+            <p className="text-lg sm:text-xl font-semibold leading-snug max-w-xl">{t('public.heroSub')}<strong className="block mt-2 font-heading">{t('public.heroWays')}</strong></p>
             <div className="flex flex-wrap gap-3 max-sm:grid max-sm:[&>a]:w-full">
               <Link to="/login?mode=signup" className={buttonClasses('go', 'hover-pop', 'lg')}><ChalkboardTeacher weight="bold" size={22} />{t('public.startFree')}</Link>
               <Link to="/join" className={buttonClasses('secondary', 'hover-pop', 'lg')}>{t('public.joinCode')}<ArrowRight weight="bold" size={20} /></Link>
             </div>
-            <p className="font-bold text-muted">{t('public.freeNote')}</p>
           </motion.div>
           <HomeCollage />
         </section>

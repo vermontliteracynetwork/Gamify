@@ -111,10 +111,11 @@ export default function PricingPage() {
           <Accordion items={[1, 2, 3, 4, 5, 6].map((n) => ({ id: String(n), title: t(`pricing.faq.${n}.q` as StringKey), body: <p>{t(`pricing.faq.${n}.a` as StringKey)}</p> }))} />
         </section>
 
-        <div className="grid justify-items-center gap-3 text-center">
-          <Link to="/login?mode=signup" className={buttonClasses('go', 'hover-pop max-sm:w-full', 'lg')}>{t('public.startFree')}</Link>
-          <p className="font-bold text-muted m-0">{t('pricing.closing')}</p>
-          <SaleNudge />
+        {/* A big bright Start free in coral, not the page's yellow; "No card needed" right under it; more room above the sale (owner, 2026-12-04). */}
+        <div className="grid justify-items-center text-center">
+          <Link to="/login?mode=signup" className="hover-pop inline-flex items-center justify-center gap-2 min-h-16 px-12 max-sm:w-full rounded-pill border-[3px] border-border bg-[var(--color-pink)] text-text font-score text-3xl no-underline" style={{ boxShadow: '0 6px 0 var(--border)' }}>{t('public.startFree')}</Link>
+          <p className="font-bold text-muted mt-3 mb-0">{t('pricing.closing')}</p>
+          <div className="mt-10 w-full grid justify-items-center"><SaleNudge /></div>
         </div>
       </main>
     </ScrapbookPage>

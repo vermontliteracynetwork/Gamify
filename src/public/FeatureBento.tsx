@@ -15,7 +15,8 @@ import { useReducedMotion } from '../ui/useReducedMotion';
 // fair-play promises as icon badges with short titles (no paragraphs).
 const INK = '#1d1a33';
 // Her Classic crayon power-ups (owner, 2026-11-27: "show my power up icons for these, the classic crayon style should be applied everywhere").
-const POWERS: PowerId[] = ['shield', 'magnet', 'mystery-box', 'lightning', 'double-points', 'extra-time', 'treasure-chest', 'spin-wheel'];
+// Six, so each white square has room to stay a true square with its icon dead center (owner, 2026-12-04).
+const POWERS: PowerId[] = ['shield', 'magnet', 'mystery-box', 'lightning', 'double-points', 'treasure-chest'];
 const PIECES: [Icon, StringKey, string][] = [
   [Lightbulb, 'features.loaded.piece.hint', 'var(--color-butter)'],
   [ChartBar, 'features.loaded.piece.meter', 'var(--color-mint)'],
@@ -40,15 +41,16 @@ export default function FeatureBento() {
       <div className="grid gap-5 md:grid-cols-3 md:auto-rows-[minmax(15rem,auto)]">
         {/* Power-ups: the big Orange tile (owner, 2026-11-27: "maybe an orange box instead of the purple"), pictures bobbing at their own pace. */}
         <div className={`${tile} md:col-span-2 bg-orange text-text p-6 sm:p-8 grid gap-5 content-between`} style={lift}>
-          <div className="grid gap-2 max-w-md">
-            <h3 className="font-display text-3xl sm:text-4xl leading-none uppercase m-0">{t('features.loaded.powers')}</h3>
-            <p className="text-lg font-semibold m-0">{t('features.loaded.powersText')}</p>
+          <div className="grid gap-2">
+            {/* One line (owner, 2026-12-04). */}
+            <h3 className="font-display text-[clamp(1.3rem,4.2vw,2.25rem)] leading-none uppercase m-0 whitespace-nowrap">{t('features.loaded.powers')}</h3>
+            <p className="text-lg font-semibold m-0 max-w-md">{t('features.loaded.powersText')}</p>
           </div>
-          <ul className="list-none m-0 p-0 grid grid-cols-4 sm:grid-cols-8 gap-3 items-end" aria-hidden="true">
+          <ul className="list-none m-0 p-0 grid grid-cols-3 sm:grid-cols-6 gap-3 items-end" aria-hidden="true">
             {POWERS.map((p, i) => (
-              <motion.li key={p} className="aspect-square rounded-[1rem] bg-paper border-std border-border grid place-items-center p-1" style={{ boxShadow: `0 4px 0 ${INK}`, rotate: (i % 2 ? 4 : -4) }}
+              <motion.li key={p} className="aspect-square w-full rounded-[1rem] bg-paper border-std border-border grid place-items-center overflow-hidden" style={{ boxShadow: `0 4px 0 ${INK}`, rotate: (i % 2 ? 4 : -4) }}
                 animate={reduce ? undefined : { y: [0, -8, 0] }} transition={{ duration: 2.2 + (i % 3) * 0.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.18 }}>
-                <CrayonPowerUp id={p} size={72} />
+                <span className="w-[78%] aspect-square grid place-items-center [&>svg]:block [&>svg]:w-full [&>svg]:h-full"><CrayonPowerUp id={p} size={72} /></span>
               </motion.li>
             ))}
           </ul>

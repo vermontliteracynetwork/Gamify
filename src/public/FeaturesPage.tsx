@@ -54,13 +54,17 @@ export default function FeaturesPage() {
   return (
     <div>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-4 grid gap-20 sm:gap-24">
-        {/* Title and the two buttons only, close to the games (owner, 2026-11-27: "remove the highlighted text and most default subtext ... remove the tabs ... shift the next section menu higher"). */}
-        <section className="grid gap-5 -mb-12 sm:-mb-14" aria-labelledby="features-title">
-          <h1 id="features-title" className="title-bubble text-5xl sm:text-6xl"><Title text={t('features.title')} /></h1>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <Link to="/login?mode=signup" className={buttonClasses('primary', 'hover-pop', 'lg')}><ChalkboardTeacher weight="bold" size={22} />{t('public.startFree')}</Link>
-            <Link to="/pricing" className={buttonClasses('secondary', 'hover-pop', 'lg')}>{t('public.seePlans')}<ArrowRight weight="bold" size={20} /></Link>
-          </div>
+        {/* A full hero above the games (owner, 2026-12-04), built on what strong product heroes share: one value line, one main button, and the product itself on the right. No extra subtext (owner, 2026-11-27). */}
+        <section className="grid lg:grid-cols-[1fr_1.1fr] gap-10 items-center lg:-mb-6" aria-labelledby="features-title">
+          <motion.div {...menuEnter(0, reduce)} className="grid gap-5 content-center">
+            <h1 id="features-title" className="title-bubble text-5xl sm:text-6xl"><Title text={t('features.title')} /></h1>
+            <p className="font-display text-3xl sm:text-4xl leading-tight m-0 max-w-xl">{t('features.hero.line')}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <Link to="/login?mode=signup" className={buttonClasses('primary', 'hover-pop', 'lg')}><ChalkboardTeacher weight="bold" size={22} />{t('public.startFree')}</Link>
+              <Link to="/pricing" className={buttonClasses('secondary', 'hover-pop', 'lg')}>{t('public.seePlans')}<ArrowRight weight="bold" size={20} /></Link>
+            </div>
+          </motion.div>
+          <HeroFan />
         </section>
 
         <GamesShowcase />
@@ -68,6 +72,8 @@ export default function FeaturesPage() {
         <motion.section id="learning" {...enter} aria-labelledby="learning-title" className="grid lg:grid-cols-2 gap-8 items-center scroll-mt-24">
           <div className="grid gap-4">
             <h2 id="learning-title" className="title-bubble text-4xl sm:text-5xl leading-tight"><Title text={t('features.learn.title')} /></h2>
+            {/* The easy answer to "what's a question set?" first (owner, 2026-12-04). */}
+            <p className="text-lg sm:text-xl font-semibold leading-snug m-0 max-w-lg">{t('features.learn.what')}</p>
             <Points prefix="features.learn" n={4} />
           </div>
           <QuestionDemo />
@@ -193,9 +199,27 @@ function Points({ prefix, n }: { prefix: string; n: number }) {
 // background around the game board and the section to the right, as if you
 // just kind of dragged the white background away from the games". The covers
 // sit in two arches beside the card (top and bottom closest, the middle bowing
-// out), each tilted its own way and gently wiggling with a soft light; hover
+// out), each tilted its own way and gently wiggling (no sheen, owner 2026-12-04); hover
 // freezes one, a tap picks it, and the picked cover glows. No labels: the
 // cover is the button (its name is read to screen readers).
+// Three game covers fanned like cards in a hand, each bobbing on its own beat.
+function HeroFan() {
+  const reduce = useReducedMotion();
+  const picks = GAMES.slice(0, 3);
+  const spots = [{ left: 28, r: -9, z: 1 }, { left: 50, r: 2, z: 3 }, { left: 72, r: 10, z: 2 }];
+  return (
+    <div className="relative h-[16rem] sm:h-[20rem] lg:h-[24rem] max-lg:hidden" aria-hidden="true">
+      {picks.map((g, i) => (
+        <motion.div key={g.id} className="absolute top-1/2 w-[52%] rounded-[1.4rem] border-[3px] border-border overflow-hidden bg-white"
+          style={{ left: `${spots[i].left}%`, zIndex: spots[i].z, boxShadow: '0 8px 0 var(--ink), 0 14px 26px rgba(29,26,51,0.22)', x: '-50%', y: '-50%', rotate: spots[i].r }}
+          animate={reduce ? undefined : { y: ['-50%', '-53%', '-50%'] }} transition={{ duration: 3 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 }}>
+          <GameCover gameId={g.id} className="aspect-[4/3]" />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 const TILTS = [-7, 5, -4, 8, 6, -6, 4, -8];
 const BOW = [0, 1, 1, 0];
 function GameIcon({ g, i, on, side, onPick }: { g: (typeof GAMES)[number]; i: number; on: boolean; side: -1 | 1; onPick: () => void }) {
@@ -210,8 +234,6 @@ function GameIcon({ g, i, on, side, onPick }: { g: (typeof GAMES)[number]; i: nu
       whileHover={reduce ? undefined : { rotate: tilt, y: -6, scale: 1.08, transition: { duration: 0.2 } }}>
       <GameCover gameId={g.id} className="aspect-[4/3]" />
       <span className="sr-only">{g.name}</span>
-      {/* A soft light sweeping across the cover as it wiggles. */}
-      <span aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[linear-gradient(115deg,rgba(255,255,255,0)_30%,rgba(255,255,255,0.45)_50%,rgba(255,255,255,0)_70%)] mix-blend-screen" />
     </motion.button>
   );
 }

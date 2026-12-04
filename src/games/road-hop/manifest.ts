@@ -4,7 +4,7 @@ import type { GameManifest } from '../types';
 export const roadHopManifest: GameManifest = {
   id: 'road-hop',
   name: 'Road Hop',
-  description: 'Answer right to earn hops, then hop the hopper across busy roads.',
+  description: 'Answer right to hop across busy roads.',
   modes: ['share', 'solo'],
   questionKinds: ['mc'],
   themePieces: [

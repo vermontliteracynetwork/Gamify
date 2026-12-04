@@ -684,3 +684,7 @@ line that fits, and add each new preference the same turn she says it.
   column for the question, laid out like a simple table (a Question row, then
   one row per answer with the letter cell marking the right one); Set Details
   at the bottom, the same width as that column.
+
+- 2026-12-04 (owner): game descriptions are one-liners of what the game is and never name a theme's pieces (games are always rethemed): "adds an item", never "adds a star".
+- 2026-12-04 (owner): Home hero paragraph is short ("Gamify turns every worksheet into an engaging, interactive activity") with a punchy list line; nothing under Start free.
+- 2026-12-04 (owner): no sheen or glow sweep on game cover cards; power-up tiles are true squares with the icon centered, fewer icons if they don't fit; explain "question set" as "like a worksheet or any assignment, turned into a list of questions".

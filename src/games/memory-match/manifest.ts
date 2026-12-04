@@ -4,7 +4,7 @@ import type { GameManifest } from '../types';
 export const memoryMatchManifest: GameManifest = {
   id: 'memory-match',
   name: 'Memory Match',
-  description: 'Flip two cards to find each question and its answer. Remember where they hide!',
+  description: 'Flip two cards to match a question with its answer.',
   modes: ['solo', 'versus'],
   questionKinds: ['mc'],
   themePieces: [

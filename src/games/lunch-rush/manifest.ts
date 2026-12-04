@@ -4,7 +4,7 @@ import type { GameManifest } from '../types';
 export const lunchRushManifest: GameManifest = {
   id: 'lunch-rush',
   name: 'Lunch Rush',
-  description: 'Answer right to earn serves, then bring each hungry guest the food they want.',
+  description: 'Answer right to serve each guest what they want.',
   modes: ['share', 'solo'],
   questionKinds: ['mc'],
   themePieces: [

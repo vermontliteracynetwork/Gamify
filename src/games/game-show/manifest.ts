@@ -4,7 +4,7 @@ import type { GameManifest } from '../types';
 export const gameShowManifest: GameManifest = {
   id: 'game-show',
   name: 'Game Show',
-  description: 'Take turns answering. Get it right to pick a surprise card or a square; some hold power-ups.',
+  description: 'Take turns answering to pick a surprise card.',
   tagline: 'Answer to pick a surprise card. Most points wins.',
   modes: ['share', 'versus'],
   questionKinds: ['mc'],

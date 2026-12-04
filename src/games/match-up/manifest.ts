@@ -4,7 +4,7 @@ import type { GameManifest } from '../types';
 export const matchUpManifest: GameManifest = {
   id: 'match-up',
   name: 'Match Up',
-  description: 'Tap a question, then tap its answer. Match them all as fast as you can!',
+  description: 'Tap a question, then tap its answer.',
   modes: ['solo'],
   questionKinds: ['mc'],
   themePieces: [

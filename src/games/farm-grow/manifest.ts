@@ -4,7 +4,7 @@ import type { GameManifest } from '../types';
 export const farmGrowManifest: GameManifest = {
   id: 'farm-grow',
   name: 'Farm Grow',
-  description: 'Answer questions to earn farm jobs, then plant, water and pick crops. Every night the watered ones grow.',
+  description: 'Answer right to plant, water and grow a crop.',
   modes: ['solo'],
   questionKinds: ['mc'],
   themePieces: [

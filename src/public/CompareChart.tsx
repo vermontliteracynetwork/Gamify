@@ -16,7 +16,7 @@ import Title from '../ui/Title';
 type Plan = Exclude<Tier, 'homeschool'>;
 type Value = boolean | string;
 interface Row { label: string; what: string; value: (x: Plan) => Value }
-interface Group { id: string; title: string; note?: string; rows: Row[] }
+interface Group { id: string; title: string; note?: string; tip?: string; rows: Row[] }
 
 const PLANS: Plan[] = ['free', 'plus', 'pro'];
 const fmt = (n: number) => (Number.isFinite(n) ? String(n) : t('pricing.unlimited'));
@@ -45,7 +45,7 @@ export function compareGroups(): Group[] {
       row('pricing.row.students', 'cmp.students.what', perClass),
       row('cmp.signin', 'cmp.signin.what', (x) => (!TIERS[x].studentList ? t('cmp.signin.free') : TIERS[x].customPictures ? t('cmp.signin.own') : t('cmp.signin.list'))),
     ] },
-    { id: 'sets', title: t('cmp.s.sets'), rows: [
+    { id: 'sets', title: t('cmp.s.sets'), tip: t('cmp.s.setsTip'), rows: [
       row('pricing.row.sets', 'cmp.sets.what', (x) => fmt(TIERS[x].savedQuestionSets)),
       row('cmp.library', 'cmp.library.what', all),
       row('pricing.row.assigned', 'cmp.assigned.what', (x) => (TIERS[x].assignedSetsPerStudent ? fmt(TIERS[x].assignedSetsPerStudent) : false)),
@@ -97,7 +97,7 @@ function Tip({ text }: { text: string }) {
 function Fold({ g, open, onToggle, id }: { g: Group; open: boolean; onToggle: () => void; id: string }) {
   return (
     <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="w-full flex items-center gap-3 text-left min-h-12 cursor-pointer">
-      <span className="font-display text-xl leading-tight flex-1">{g.title}{g.note && <span className="sr-only">. </span>}{g.note && <span className="ml-3 font-body text-base font-bold text-muted normal-case">{g.note}</span>}</span>
+      <span className="font-display text-xl leading-tight flex-1">{g.title}{g.tip && <><span data-tip={g.tip} aria-hidden="true" className="inline-flex text-muted cursor-help align-middle ml-2"><Info weight="bold" size={18} /></span><span className="sr-only">. {g.tip}</span></>}{g.note && <span className="sr-only">. </span>}{g.note && <span className="ml-3 font-body text-base font-bold text-muted normal-case">{g.note}</span>}</span>
       <CaretDown weight="bold" size={22} className={`shrink-0 motion-safe:transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
     </button>
   );

@@ -8,7 +8,7 @@ import { SHAPES } from './googler';
 export const googlerManifest: GameManifest = {
   id: 'googler',
   name: 'Googler',
-  description: 'Drop blocks on one of three spots, clear rows and collect the googly eyes. Answer questions for power-ups.',
+  description: 'Drop blocks, clear rows and collect the eyes.',
   tagline: 'Drop blocks, clear rows, collect googly eyes.',
   modes: ['solo', 'live'],
   questionKinds: ['mc'],

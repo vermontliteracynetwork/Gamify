@@ -4,7 +4,7 @@ import type { GameManifest } from '../types';
 export const castCatchManifest: GameManifest = {
   id: 'cast-catch',
   name: 'Cast and Catch',
-  description: 'Cast your line, answer while the bobber floats, then reel in a fish. Rarer fish for better casts!',
+  description: 'Answer while the line is out, then reel in a catch.',
   modes: ['live', 'solo'],
   questionKinds: ['mc'],
   themePieces: [

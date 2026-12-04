@@ -4,7 +4,7 @@ import type { GameManifest } from '../types';
 export const flashcardsManifest: GameManifest = {
   id: 'flashcards',
   name: 'Flashcards',
-  description: 'Study at your own pace: flip a card, then say if you knew it. Cards you miss come back.',
+  description: 'Flip a card, say if you knew it, and missed cards come back.',
   modes: ['solo'],
   questionKinds: ['mc'],
   themePieces: [
