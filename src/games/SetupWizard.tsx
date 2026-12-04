@@ -103,6 +103,7 @@ function Wizard({ pages: given, onBack, onPlay, playLabel, share }: { pages: Set
   // The question sets scroll inside their own gallery, so that page never
   // shows a second scroll bar (teacher, 2026-11-16).
   const [tall, setTall] = useState(false);
+  const [fullRows, setFull] = useState<Record<string, number[]>>({});
   const [bw, setBw] = useState(0);
   const page = pages[i];
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
@@ -138,14 +139,25 @@ function Wizard({ pages: given, onBack, onPlay, playLabel, share }: { pages: Set
       setBw(card.clientWidth);
       const per = cols(card.clientWidth);
       const groups: number[][] = [];
-      let cur: number[] = [], used = 0, rowH = 0;
+      // A setting with pictured choices (data-wide) gets a whole row, and a
+      // setting left alone in a row stretches across it, so the cards line
+      // up edge to edge instead of one short card beside a tall one (owner,
+      // 2026-12-04: "improve layout universally").
+      const wide = items.map((_, k) => per === 1 || !!refs.current[k]?.querySelector('[data-wide]'));
+      const full: number[] = [];
+      let cur: number[] = [], used = 0, rowH = 0, open = -1; // open: an item alone in its row so far
+      const closeRow = () => { if (open >= 0) full.push(open); open = -1; };
       hs.forEach((h, k) => {
-        const newRow = cur.length % per === 0;
+        const newRow = wide[k] || open < 0;
         const need = newRow ? (cur.length ? GAP : 0) + h : Math.max(0, h - rowH);
+        if (newRow) closeRow();
         if (cur.length && newRow && used + need > room) { groups.push(cur); cur = [k]; used = h; rowH = h; }
         else { cur.push(k); used += need; rowH = newRow ? h : Math.max(rowH, h); }
+        if (wide[k]) full.push(k); else if (newRow) open = k; else open = -1;
       });
+      closeRow();
       if (cur.length) groups.push(cur);
+      setFull((f) => (JSON.stringify(f[page.id]) === JSON.stringify(full) ? f : { ...f, [page.id]: full }));
       setTall((v) => (v === hs.some((h) => h > room) ? v : !v));
       setSplits((s) => (JSON.stringify(s[page.id]) === JSON.stringify(groups) ? s : { ...s, [page.id]: groups }));
     };
@@ -204,7 +216,7 @@ function Wizard({ pages: given, onBack, onPlay, playLabel, share }: { pages: Set
         {items.map((it, k) => (
           // Settings on other parts stay mounted (so nothing resets) but out of sight.
           // Centered with wide side margins, like a game-show settings page (teacher, 2026-11-06).
-          <div key={k} ref={(el) => { refs.current[k] = el; }} className={showing.has(k) ? `grid grid-cols-[minmax(0,1fr)] gap-6 min-w-0 w-full max-w-5xl mx-auto ${page.id === 'questions' || cardsOnly ? '' : 'setup-item'}` : `grid grid-cols-[minmax(0,1fr)] gap-6 min-w-0 w-auto max-w-5xl mx-auto absolute left-6 right-6 sm:left-8 sm:right-8 top-0 invisible pointer-events-none ${page.id === 'questions' || cardsOnly ? '' : 'setup-item'}`} aria-hidden={showing.has(k) ? undefined : true}>{it}</div>
+          <div key={k} ref={(el) => { refs.current[k] = el; }} className={showing.has(k) ? `grid grid-cols-[minmax(0,1fr)] gap-6 min-w-0 w-full max-w-5xl mx-auto ${page.id === 'questions' || cardsOnly ? '' : 'setup-item'}` : `grid grid-cols-[minmax(0,1fr)] gap-6 min-w-0 w-auto max-w-5xl mx-auto absolute left-6 right-6 sm:left-8 sm:right-8 top-0 invisible pointer-events-none ${page.id === 'questions' || cardsOnly ? '' : 'setup-item'}`} aria-hidden={showing.has(k) ? undefined : true} style={cols(bw) === 2 && fullRows[page.id]?.includes(k) ? { gridColumn: '1 / -1' } : undefined}>{it}</div>
         ))}
       </div>
       </ChoicePicked.Provider>

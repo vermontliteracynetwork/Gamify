@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { GAMES } from '../src/games/registry';
 import { HOW_TO_PLAY } from '../src/public/howToPlay';
+import { gameSlug } from '../src/games/slugs';
 
 // How to Play help in the Blog (teacher, 2026-10-31): every game gets an
 // article with real screenshots and its features, pieces and rules.
@@ -10,7 +11,7 @@ test('Blog How to Play: every game has an article with screenshots, pieces and r
   page.on('pageerror', (e) => problems.push(e.message));
   await page.goto('/blog?tag=howto');
   // Only listed games have a guide in the blog (hidden ones keep theirs for later).
-  for (const h of HOW_TO_PLAY.filter((x) => GAMES.some((g) => g.id === x.gameId))) await expect(page.locator(`a[href="/blog/how-to-play/${h.gameId}"]`).first()).toBeVisible();
+  for (const h of HOW_TO_PLAY.filter((x) => GAMES.some((g) => g.id === x.gameId))) await expect(page.locator(`a[href="/blog/how-to-play/${gameSlug(h.gameId)}"]`).first()).toBeVisible();
 
   await page.goto('/blog/how-to-play/game-show');
   await expect(page.getByRole('heading', { level: 1, name: /How to Play Game Show/i })).toBeVisible();

@@ -20,6 +20,7 @@ import { setLive } from '../live/session';
 import { t } from '../i18n';
 import Title from '../ui/Title';
 import { ScrapbookPage } from './scrapbook/Shell';
+import { gameSlug } from '../games/slug';
 
 // The one join page (product plan): students type a code (letters only).
 // A class code goes to class sign-in. A game code (a link, QR code or hosted
@@ -92,7 +93,7 @@ export default function JoinPage() {
       }
       if (pick && pick !== 'board') {
         setSession({ classroomId: student?.classroomId ?? '', studentId, name: who, gameId: pick.gameId, ...limits });
-        navigate(`/games/${pick.gameId}?set=${pick.setId}`); return;
+        navigate(`/games/${gameSlug(pick.gameId)}?set=${pick.setId}`); return;
       }
     }
     setSession({ classroomId: student?.classroomId ?? '', studentId, name: who, gameId: game.design ? 'design' : game.gameId, ...limits, ...(game.plan && { plan: game.plan }) });
@@ -100,8 +101,8 @@ export default function JoinPage() {
     if (game.design) { navigate(STUDENT_THEME_BUILDER ? '/arcade/design' : '/join'); return; }
     if (game.live) { setLive({ code: game.code, pid: studentId, name: who }); navigate(`/live/${game.code}`); return; }
     const look = game.themeId ? `&theme=${game.themeId}` : '';
-    if (game.versus) { navigate(`/games/${game.gameId}?set=${game.setId}&versus=${game.code}${look}`); return; }
-    navigate(`/games/${game.gameId}?set=${game.setId}${look}`);
+    if (game.versus) { navigate(`/games/${gameSlug(game.gameId)}?set=${game.setId}&versus=${game.code}${look}`); return; }
+    navigate(`/games/${gameSlug(game.gameId)}?set=${game.setId}${look}`);
   }
 
   if (game && rosters.length > 0 && !guest) {

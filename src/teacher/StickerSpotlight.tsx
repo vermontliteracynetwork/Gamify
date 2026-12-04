@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
-import { X } from '@phosphor-icons/react';
+import { DeviceMobile, ImageSquare, Export, Square, VideoCamera, X } from '@phosphor-icons/react';
+import { makePicture, makeVideo, saveFile, videoType, type Ratio } from './stickerShare';
 import type { ComponentProps } from 'react';
 import { StickerArt } from '../brand/Stickers';
 import { t } from '../i18n';
@@ -12,7 +13,8 @@ import { useReducedMotion } from '../ui/useReducedMotion';
 // then stomps down facing the viewer; a sparkle glow halo circles it like a
 // piece about to be picked on the board games; its description bounces in
 // letter by letter in Grow Year; a small close X sits in the far right
-// corner. Behind it, a foggy see-through wash of the menu's cream.
+// corner of the screen, with a Share menu beside it (download a picture or a
+// video, square or phone size; teacher, 2026-12-04). Behind it, a foggy see-through wash of the menu's cream.
 type Sticker = ComponentProps<typeof StickerArt>['s'];
 
 const SPIN = 1.05; // seconds of spinning before the stomp
@@ -21,6 +23,23 @@ const LAND = 1.45; // the stomp lands
 export default function StickerSpotlight({ s, locked, onClose }: { s: Sticker; locked: boolean; onClose: () => void }) {
   const reduce = useReducedMotion();
   const close = useRef<HTMLButtonElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const canVideo = !!videoType();
+  const make = async (kind: 'picture' | 'video', ratio: Ratio) => {
+    const svg = art.current?.querySelector('svg');
+    if (!svg || busy) return;
+    setBusy(`${kind}-${ratio}`); setFailed(false);
+    try { const r = await (kind === 'picture' ? makePicture : makeVideo)(svg, s.earn, ratio); saveFile(r.blob, r.file); setMenu(false); }
+    catch { setFailed(true); }
+    finally { setBusy(null); }
+  };
+  const options: { kind: 'picture' | 'video'; ratio: Ratio }[] = [
+    { kind: 'picture', ratio: 'square' }, { kind: 'picture', ratio: 'phone' },
+    ...(canVideo ? [{ kind: 'video' as const, ratio: 'square' as const }, { kind: 'video' as const, ratio: 'phone' as const }] : []),
+  ];
   useEffect(() => {
     close.current?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -37,11 +56,39 @@ export default function StickerSpotlight({ s, locked, onClose }: { s: Sticker; l
       style={{ background: 'color-mix(in srgb, var(--color-surface) 70%, transparent)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}
       onClick={onClose}>
-      <div className="relative grid justify-items-center gap-6 w-[min(92vw,34rem)] pt-12" onClick={(e) => e.stopPropagation()}>
+      {/* Share and close sit in the far top right of the screen, away from the sticker. */}
+      <div className="fixed top-3 right-3 sm:top-4 sm:right-4 z-10 flex items-start gap-2" onClick={(e) => e.stopPropagation()}>
+        {!locked && (
+          <div className="relative">
+            <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" aria-label={t('ach.share')} data-tip={menu ? undefined : t('ach.share')}
+              className="w-11 h-11 rounded-full bg-white border-std border-border grid place-items-center hover-pop shadow-[0_0.15rem_0_var(--color-border)]">
+              <Export weight="bold" size={20} />
+            </button>
+            {menu && (
+              <motion.div role="menu" aria-label={t('ach.share')} initial={{ opacity: 0, y: -6, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+                className="absolute right-0 top-[calc(100%+0.5rem)] w-[min(17rem,calc(100vw-1.5rem))] rounded-[1.25rem] bg-surface border-std border-border p-2 grid gap-1 shadow-[0_0.25rem_0_var(--color-border)] origin-top-right">
+                {options.map((o) => {
+                  const id = `${o.kind}-${o.ratio}`;
+                  return (
+                    <button key={id} type="button" role="menuitem" disabled={!!busy} onClick={() => void make(o.kind, o.ratio)}
+                      className="min-h-11 px-3 rounded-pill flex items-center gap-2.5 font-bold text-left hover:bg-surface-2 disabled:opacity-60 disabled:cursor-wait">
+                      {o.kind === 'picture' ? <ImageSquare weight="bold" size={20} /> : <VideoCamera weight="bold" size={20} />}
+                      <span className="flex-1">{busy === id ? t(o.kind === 'video' ? 'ach.makingVideo' : 'ach.making') : t(o.kind === 'picture' ? 'ach.picture' : 'ach.video')}</span>
+                      <span className="inline-flex items-center gap-1 text-xs text-muted">{o.ratio === 'square' ? <Square weight="bold" size={14} /> : <DeviceMobile weight="bold" size={14} />}{t(o.ratio === 'square' ? 'ach.square' : 'ach.phone')}</span>
+                    </button>
+                  );
+                })}
+                {failed && <p role="alert" className="m-0 px-3 py-1 text-sm font-bold">{t('ach.shareFailed')}</p>}
+              </motion.div>
+            )}
+          </div>
+        )}
         <button ref={close} type="button" onClick={onClose} aria-label={t('ach.close')} data-tip={t('ach.close')}
-          className="absolute top-0 right-0 w-10 h-10 rounded-full bg-white border-std border-border grid place-items-center hover-pop shadow-[0_0.15rem_0_var(--color-border)]">
-          <X weight="bold" size={18} />
+          className="w-11 h-11 rounded-full bg-white border-std border-border grid place-items-center hover-pop shadow-[0_0.15rem_0_var(--color-border)]">
+          <X weight="bold" size={20} />
         </button>
+      </div>
+      <div className="relative grid justify-items-center gap-6 w-[min(92vw,34rem)]" onClick={(e) => e.stopPropagation()}>
 
         <div className="relative grid place-items-center w-[min(70vw,52vh,22rem)] aspect-square" style={{ perspective: '60rem' }}>
           {/* The glow and the circling sparkles arrive with the stomp. */}
@@ -66,7 +113,7 @@ export default function StickerSpotlight({ s, locked, onClose }: { s: Sticker; l
             })}
           </motion.div>
 
-          <motion.div className="relative w-full h-full" style={{ transformStyle: 'preserve-3d' }}
+          <motion.div ref={art} className="relative w-full h-full" style={{ transformStyle: 'preserve-3d' }}
             initial={reduce ? { opacity: 0 } : { rotateY: 0, scale: 0.35, y: 0, opacity: 0 }}
             animate={reduce ? { opacity: 1 } : { rotateY: [0, 1080, 1080, 1080, 1080], scale: [0.35, 0.9, 1.22, 0.9, 1], y: [0, 0, -36, 10, 0], opacity: [0, 1, 1, 1, 1] }}
             transition={reduce ? { duration: 0.2 } : { duration: LAND, times: [0, SPIN / LAND, (SPIN + 0.14) / LAND, (SPIN + 0.3) / LAND, 1], ease: ['easeIn', 'easeOut', 'easeIn', 'easeOut'] }}>

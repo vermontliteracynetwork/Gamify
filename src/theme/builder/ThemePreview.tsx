@@ -6,7 +6,7 @@ import { backdropStyle, pieceColor, pieceFill, pieceImage } from '../library';
 import { PICTURES } from '../../student/pictures';
 import PictureBadge from '../../student/PictureBadge';
 import { TeamBadge, TeamArt } from '../../engine/TeamBadge';
-import { THEME_FONTS, type GameTheme, type ThemeItem } from '../types';
+import { type GameTheme, type ThemeItem } from '../types';
 import ItemArt from '../ItemArt';
 import { PIN_OUTLINE } from './shapes';
 import { GAMES } from '../../games/registry';
@@ -47,9 +47,8 @@ export function previewViews(gameId: string, hasItems: boolean): { id: PreviewVi
 // `bare` drops the title row (the game name and Play pill) so the preview is a
 // picture of the game only, like a cover (owner, 2026-11-26: never a game-name
 // label on the images); the Features page game pictures use it.
-export default function ThemePreview({ theme: own, gameName, view = 'game', corner, bare }: { theme: GameTheme; gameName: string; view?: PreviewView; corner?: ReactNode; bare?: boolean }) {
+export default function ThemePreview({ theme: own, view = 'game', corner, bare }: { theme: GameTheme; gameName: string; view?: PreviewView; corner?: ReactNode; bare?: boolean }) {
   const theme = withClassicArt(own);
-  const c = theme.colors;
   const sky = theme.gameId === 'star-quiz' ? pieceImage(theme, 'background') : undefined;
   // Start menus wear the standard Gamify look, never a theme's (teacher, 2026-10-31).
   if (view === 'pick') return <PickView theme={theme} />;
@@ -59,11 +58,9 @@ export default function ThemePreview({ theme: own, gameName, view = 'game', corn
   const Own = view === 'game' ? GAME_PREVIEWS[theme.gameId] : undefined;
   if (Own) return <Own theme={theme} />;
   return (
-    <div className={`rounded-panel border-bold border-border overflow-hidden aspect-[4/3] p-3 grid gap-2 ${bare ? 'grid-rows-1' : 'grid-rows-[auto_1fr]'}`} style={sky ? { background: `center / cover url("${sky}")` } : backdropStyle(theme, false)} aria-label={`Preview of ${theme.name || 'this theme'}`} role="img">
-      {!bare && <div className="flex items-center justify-between gap-2">
-        <span className="font-display text-xl font-extrabold truncate" style={{ color: c.backgroundText, fontFamily: THEME_FONTS[theme.fonts.display] }}>{gameName}</span>
-        {corner ?? <span className="px-3 py-1 rounded-pill border-std border-border font-bold text-xs" style={{ background: c.accent, color: c.accentText }}>Play</span>}
-      </div>}
+    // Never the game name or a Play pill inside a preview (owner, 2026-12-04, every Theme Builder view).
+    <div className={`rounded-panel border-bold border-border overflow-hidden aspect-[4/3] p-3 grid gap-2 ${bare || !corner ? 'grid-rows-1' : 'grid-rows-[auto_1fr]'}`} style={sky ? { background: `center / cover url("${sky}")` } : backdropStyle(theme, false)} aria-label={`Preview of ${theme.name || 'this theme'}`} role="img">
+      {!bare && corner && <div className="flex items-center justify-end gap-2">{corner}</div>}
       <div className="min-h-0 min-w-0 flex items-center justify-center">{view === 'powers' ? <PowersView theme={theme} /> : board(theme, size)}</div>
     </div>
   );
@@ -78,34 +75,17 @@ const teamArt = (theme: GameTheme) => Array.from({ length: 10 }, (_, k) => theme
 // Tap a ball to see it big on white in the preview; tap again to go back
 // (teacher, 2026-11-02).
 function PickView({ theme }: { theme: GameTheme }) {
-  const names = ['Glowing Pickle', 'Magic Falcon'];
   const art = teamArt(theme);
-  const [big, setBig] = useState<number | null>(null);
-  const label = theme.gameId === 'bowling' ? 'Preview: each team picks its ball' : 'Preview: each team picks its icon';
+  const label = theme.gameId === 'bowling' ? 'Preview: each team picks its ball' : 'Preview: every team icon';
+  // All ten team icons on white, as big as fits (owner, 2026-12-04: "just show
+  // team icons in a format so all 10 are shown against the white background").
   return (
-    <div className="relative brand-menu rounded-panel border-bold border-border overflow-hidden aspect-[4/3] p-3 grid content-start gap-2 bg-[#c8d2fb]" role="group" aria-label={label}>
+    <div className="relative rounded-panel border-bold border-border overflow-hidden aspect-[4/3] bg-white grid grid-cols-5 grid-rows-2 place-items-center gap-[4%] p-[6%] @container" role="group" aria-label={label}>
       <TeamArt.Provider value={art}>
-        <div className="bg-surface border-bold border-border rounded-panel p-3 grid gap-2" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-          <span className="font-bold text-lg">Teams</span>
-          {names.map((n, i) => (
-            <span key={n} className="flex items-center gap-2 rounded-input border-std border-border-soft p-1.5"><TeamBadge colorIndex={i} size={30} /><span className="font-bold text-sm truncate">{n}</span></span>
-          ))}
-          <div className="grid grid-cols-5 gap-1.5 rounded-input border-std border-border p-2 bg-[#e6ebff] justify-items-center">
-            {Array.from({ length: 10 }, (_, k) => (
-              <button key={k} type="button" onClick={() => setBig(k)} aria-label={`See picture ${k + 1} big`} className={`rounded-full motion-safe:hover:scale-110 motion-safe:transition-transform ${k === 0 ? 'ring-4 ring-border ring-offset-4 ring-offset-paper' : ''}`}>
-                <TeamBadge colorIndex={k} size={34} />
-              </button>
-            ))}
-          </div>
-        </div>
+        {Array.from({ length: 10 }, (_, k) => (
+          <span key={k} className="w-full aspect-square grid place-items-center [&>*]:!w-full [&>*]:!h-full"><TeamBadge colorIndex={k} size={120} /></span>
+        ))}
       </TeamArt.Provider>
-      {big !== null && (
-        <button type="button" onClick={() => setBig(null)} aria-label="Back to the list" className="absolute inset-0 z-10 bg-white grid place-items-center p-6">
-          {art[big]
-            ? <img src={art[big]} alt={`Picture ${big + 1}`} className="max-w-full max-h-full aspect-square object-contain rounded-full" />
-            : <TeamArt.Provider value={art}><TeamBadge colorIndex={big} size={220} /></TeamArt.Provider>}
-        </button>
-      )}
     </div>
   );
 }

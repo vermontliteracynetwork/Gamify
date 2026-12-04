@@ -11,13 +11,14 @@ import Title from '../ui/Title';
 import { HOW_TO_PLAY, SHARED_RULES, SHOTS } from './howToPlay';
 import PublicFooter from './PublicFooter';
 import { BlogCard, BlogCrumb, GameHeader, Steps } from './BlogCard';
+import { gameIdFromSlug, gameSlug } from '../games/slug';
 
 // How to Play articles in the Blog (teacher, 2026-10-31): every listed game,
 // with screenshots of the real game and every feature, piece and rule.
 export const howToGames = (): GameManifest[] => GAMES.filter((g) => HOW_TO_PLAY.some((h) => h.gameId === g.id));
 
 export function HowToPlayCard({ game }: { game: GameManifest }) {
-  return <BlogCard to={`/blog/how-to-play/${game.id}`} header={<GameHeader gameId={game.id} />} title={t('howto.cardTitle', { game: game.name })} sub={game.description}
+  return <BlogCard to={`/blog/how-to-play/${gameSlug(game.id)}`} header={<GameHeader gameId={game.id} />} title={t('howto.cardTitle', { game: game.name })} sub={game.description}
     meta={<span className="inline-flex items-center gap-1 text-xs font-bold text-muted"><BookOpen weight="bold" size={16} aria-hidden="true" />{t('howto.tag')}</span>} />;
 }
 
@@ -32,7 +33,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function HowToPlayPage() {
   const teacher = useTeacher();
-  const { gameId } = useParams();
+  const gameId = gameIdFromSlug(useParams().gameId);
   const game = howToGames().find((g) => g.id === gameId);
   const h = HOW_TO_PLAY.find((x) => x.gameId === gameId);
   if (!game || !h) return <main className="max-w-6xl mx-auto px-4 sm:px-6 p-6"><Link to="/blog?tag=howto" className={buttonClasses('secondary')}>{t('howto.all')}</Link></main>;
@@ -48,7 +49,7 @@ export default function HowToPlayPage() {
             <div className="flex flex-wrap gap-2">{shownModes(game.modes).map((m) => <ModeBadge key={m} mode={m} withHint />)}</div>
           </div>
           <GameCover gameId={game.id} className="aspect-[16/9] w-full rounded-panel border-bold border-border" />
-          {teacher && <Link to={`/games/${game.id}`} className={buttonClasses('go', 'justify-self-start min-h-12 px-6')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
+          {teacher && <Link to={`/games/${gameSlug(game.id)}`} className={buttonClasses('go', 'justify-self-start min-h-12 px-6')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
 
           <div className="grid sm:grid-cols-2 gap-4">
             {SHOTS.map((s) => (
@@ -72,7 +73,7 @@ export default function HowToPlayPage() {
           </section>
           <div className="flex flex-wrap gap-3">
             <Link to="/login?mode=signup" className={buttonClasses('primary', 'hover-pop', 'lg')}>{t('ways.start')}<ArrowRight weight="bold" size={20} /></Link>
-            <Link to={`/blog/themes/${game.id}`} className={buttonClasses('secondary', 'hover-pop', 'lg')}><PaintBrush weight="bold" size={18} />{t('howto.themeGuide')}</Link>
+            <Link to={`/blog/themes/${gameSlug(game.id)}`} className={buttonClasses('secondary', 'hover-pop', 'lg')}><PaintBrush weight="bold" size={18} />{t('howto.themeGuide')}</Link>
           </div>
         </article>
       </main>

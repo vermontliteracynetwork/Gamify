@@ -19,6 +19,7 @@ import { useSettings } from '../settings/SettingsContext';
 import { speak } from './feedback';
 import { TeamBadge } from './TeamBadge';
 import { TellGamify } from '../ui/TellGamify';
+import { gameIdFromSlug } from '../games/slug';
 import Title from '../ui/Title';
 import DialogFocus from '../ui/DialogFocus';
 
@@ -33,7 +34,7 @@ function GameReview({ onDone }: { onDone: () => void }) {
   const [feel, setFeel] = useState<number | null>(null);
   const [comment, setComment] = useState('');
   const [done, setDone] = useState(false);
-  const gameId = useLocation().pathname.split('/')[2];
+  const gameId = gameIdFromSlug(useLocation().pathname.split('/')[2]) ?? '';
   if (done) return <p className="font-bold text-center" role="status">{t('review.thanks')}</p>;
   function pick(i: number) {
     const oneHot = (n: number) => [0, 1, 2].map((k) => (k === n ? 1 : 0)) as [number, number, number];
@@ -178,7 +179,7 @@ export default function ResultsModal({ title, children, missed, againLabel, onAg
   const { student } = useSignedIn();
   const [view, setView] = useState<'main' | 'rate' | 'beta' | 'report'>('main');
   const betaTester = useBetaTester();
-  const gameId = useLocation().pathname.split('/')[2];
+  const gameId = gameIdFromSlug(useLocation().pathname.split('/')[2]) ?? '';
   const [reviewing, setReviewing] = useState(false);
   const btn = 'min-h-12 px-3 rounded-pill border-bold border-border font-display text-base font-bold inline-flex items-center justify-center gap-1.5 no-underline text-text disabled:opacity-40 motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.03] motion-safe:transition-transform min-h-14 text-lg';
   return (
@@ -211,16 +212,15 @@ export default function ResultsModal({ title, children, missed, againLabel, onAg
             <button type="button" onClick={() => setView('rate')} className={`${btn} bg-white`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
               <Smiley weight="bold" size={24} />{t('rv.rate')}
             </button>
+            {/* Feedback is the fourth white button, inline (owner, 2026-12-04); no line under them. */}
+            <button type="button" onClick={() => setView('report')} className={`${btn} bg-white`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
+              <Flag weight="bold" size={20} />{t('results.feedback')}
+            </button>
             {betaTester && !student && (
               <button type="button" onClick={() => setView('beta')} className={`${btn} bg-white col-span-2`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
                 <Flask weight="bold" size={20} />{t('bform.open')}
               </button>
             )}
-            {missed.length === 0 && <p className="col-span-2 text-sm font-bold text-center text-muted">{t('rv.none')}</p>}
-            {/* Report, for everyone (owner, 2026-11-24). */}
-            <button type="button" onClick={() => setView('report')} className="col-span-2 justify-self-center min-h-11 px-4 rounded-pill border-std border-border bg-white font-bold inline-flex items-center gap-1.5">
-              <Flag weight="bold" size={18} />{t('report.open')}
-            </button>
           </div>
         ) : (
           <div className="grid gap-2 px-5 pb-5">

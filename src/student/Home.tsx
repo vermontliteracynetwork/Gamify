@@ -14,6 +14,7 @@ import { useTeacher } from '../auth/session';
 import { useSession } from './session';
 import { t } from '../i18n';
 import Title from '../ui/Title';
+import { gameSlug } from '../games/slug';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -81,7 +82,7 @@ export default function Home() {
                 2026-11-30: "if a game is selected not from create an activity,
                 lets have quick start settings"). */}
             <Link
-              to={`/games/${game.id}`}
+              to={`/games/${gameSlug(game.id)}`}
               className="group relative flex flex-col rounded-panel bg-surface border-bold border-border no-underline overflow-hidden h-full
                          hover:bg-surface-hover active:scale-[0.98] motion-safe:transition-transform"
               style={{ boxShadow: 'var(--shadow-sticker-lg)' }}

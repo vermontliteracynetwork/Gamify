@@ -18,6 +18,7 @@ import Title from '../ui/Title';
 import { UpgradeButton } from '../billing/Upgrade';
 import DialogFocus from '../ui/DialogFocus';
 import { supabase } from '../data/supabase';
+import { gameSlug } from '../games/slug';
 
 // Host or assign one set (Part 3B, path 2): pick a game from cover cards,
 // then how the class plays it (teacher, 2026-10-26): on the big screen (teams
@@ -100,7 +101,7 @@ export default function HostDialog({ set, onClose }: { set: QuestionSet; onClose
                       <Choices label={t('host.teams')} value={teams} onChange={setTeams}
                         options={(['teacher', 'random', 'class'] as const).map((k) => ({ id: k, title: t(`host.teams.${k}`), hint: t(`host.teams.${k}Hint`) }))} />
                     ) : <p className="font-bold text-sm">{t('host.screenSolo')}</p>}
-                    <Button variant="primary" className="justify-self-start" onClick={() => navigate(`/games/${game.id}?set=${set.id}${game.modes.includes('share') ? `&teams=${teams}` : ''}`)}><Play weight="fill" size={18} />{t('host.play')}</Button>
+                    <Button variant="primary" className="justify-self-start" onClick={() => navigate(`/games/${gameSlug(game.id)}?set=${set.id}${game.modes.includes('share') ? `&teams=${teams}` : ''}`)}><Play weight="fill" size={18} />{t('host.play')}</Button>
                   </div>
                 )}
 

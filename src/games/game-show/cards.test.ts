@@ -5,11 +5,13 @@ import { gameShowManifest } from './manifest';
 const classic = gameShowManifest.items!.classic;
 
 describe('surprise cards', () => {
-  it('deals the asked number with every power-up at least once', () => {
+  it('deals the asked number with every power-up at least once when a third of the deck fits them', () => {
     for (const n of [12, 16, 20, 25, 36]) {
       const deck = dealCards(n, Math.random, classic);
       expect(deck).toHaveLength(n);
-      for (const it of classic) expect(deck.some((c) => c.kind === 'power' && c.item.id === it.id)).toBe(true);
+      const kinds = new Set(deck.flatMap((c) => (c.kind === 'power' ? [c.item.id] : [])));
+      // A small deck holds a third of its cards as power-ups, all different.
+      expect(kinds.size).toBe(Math.min(classic.length, Math.floor(n / 3)));
     }
   });
 

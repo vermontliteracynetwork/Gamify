@@ -11,6 +11,7 @@ import { POSTS } from '../public/posts';
 import { useMadeThemes } from '../theme/made';
 import { UpgradeButton } from '../billing/Upgrade';
 import { useReducedMotion } from '../ui/useReducedMotion';
+import { gameSlug } from '../games/slug';
 
 // Teacher Home as a dashboard (owner, 2026-11-30): "a blog card that cycles
 // through blog articles to give inspiration. Show as header and preview text
@@ -101,7 +102,7 @@ export function ThemeRow({ log }: { log: QuestionLogEntry[] }) {
               className="list-none m-0 p-0 grid gap-3" style={{ gridTemplateColumns: `repeat(${per}, minmax(0, 1fr))` }} aria-label={t('home.themesTitle')}>
               {shown.map((x) => (
                 <li key={x.id} className="min-w-0">
-                  <Link to={`/games/${x.id}?theme=${encodeURIComponent(x.theme.id)}`} className="hover-pop block rounded-input border-std border-border overflow-hidden no-underline text-text bg-white">
+                  <Link to={`/games/${gameSlug(x.id)}?theme=${encodeURIComponent(x.theme.id)}`} className="hover-pop block rounded-input border-std border-border overflow-hidden no-underline text-text bg-white">
                     <GameScene theme={x.theme} className="w-full" />
                     <span className="grid px-2.5 py-2 gap-0.5">
                       <b className="text-sm leading-tight break-words">{x.theme.name}</b>

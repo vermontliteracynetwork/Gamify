@@ -14,6 +14,7 @@ import Title from '../ui/Title';
 import PublicFooter from './PublicFooter';
 import { BlogCard, GameHeader } from './BlogCard';
 import { TemplateLock, useTemplateAccess } from '../theme/builder/templateAccess';
+import { gameIdFromSlug, gameSlug } from '../games/slug';
 
 // Theme guides in the blog (teacher, 2026-10-28): one article per game that
 // shows every piece of the Classic look on screen, with what it is, its exact
@@ -43,7 +44,7 @@ export function pieceTips(p: ThemePieceSpec): string[] {
 export const guideGames = (): GameManifest[] => GAMES;
 
 export function ThemeGuideCard({ game }: { game: GameManifest }) {
-  return <BlogCard to={`/blog/themes/${game.id}`} header={<GameHeader gameId={game.id} />} title={t('guide.cardTitle', { game: game.name })} sub={t('guide.cardSub', { n: game.themePieces.length + (game.items?.classic.length ?? 0) })}
+  return <BlogCard to={`/blog/themes/${gameSlug(game.id)}`} header={<GameHeader gameId={game.id} />} title={t('guide.cardTitle', { game: game.name })} sub={t('guide.cardSub', { n: game.themePieces.length + (game.items?.classic.length ?? 0) })}
     meta={<span className="inline-flex items-center gap-1 text-xs font-bold text-muted"><PaintBrush weight="bold" size={16} aria-hidden="true" />{t('guide.tag')}</span>} />;
 }
 
@@ -62,7 +63,7 @@ function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string 
 }
 
 export function ThemeGuidePage() {
-  const { gameId } = useParams();
+  const gameId = gameIdFromSlug(useParams().gameId);
   const game = guideGames().find((g) => g.id === gameId);
   const [dl, setDl] = useState('');
   const access = useTemplateAccess(gameId ?? '');
@@ -111,7 +112,7 @@ export function ThemeGuidePage() {
               <p className="font-semibold">{t('guide.dlSub')}</p>
               <TemplateLock access={access} />
               {access === 'ok' && <div className="flex flex-wrap gap-2">
-                <Link to={`/blog/themes/${game.id}/print`} className={buttonClasses('main', 'hover-pop')}><Printer weight="bold" size={20} />{t('guide.dlPrint')}</Link>
+                <Link to={`/blog/themes/${gameSlug(game.id)}/print`} className={buttonClasses('main', 'hover-pop')}><Printer weight="bold" size={20} />{t('guide.dlPrint')}</Link>
                 <Button variant="secondary" className="hover-pop" disabled={!!dl && dl !== t('builder.dl.ready')} onClick={() => void zip()}><DownloadSimple weight="bold" size={20} />{t('guide.dlDigital')}</Button>
               </div>}
               {dl && <p className="font-bold" role="status">{dl}</p>}

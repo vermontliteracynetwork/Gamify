@@ -51,12 +51,14 @@ test('Game Show: surprise cards with two teams', async ({ page }, info) => {
   const reveal = page.getByRole('dialog');
   await expect(reveal).toBeVisible();
   await page.screenshot({ path: `test-results/gameshow-reveal-${info.project.name}.png` });
-  // The prize card waits for Continue (approved mockup, 2026-11-24).
-  await reveal.getByRole('button', { name: 'Continue' }).click();
+  // The prize card closes with a tap anywhere, no X or Continue (teacher, 2026-12-04).
+  await page.waitForTimeout(700);
+  await page.mouse.click(20, 20);
+  await expect(page.getByRole('button', { name: 'Tap to start' })).toBeVisible();
   await page.screenshot({ path: `test-results/gameshow-board-${info.project.name}.png`, fullPage: true });
 
-  // The turned card shows only the winning team's icon (teacher, 2026-10-31).
-  await expect(page.getByRole('button', { name: /^Card 1: won by / })).toBeVisible();
+  // A turned card leaves the board, the background showing in its spot (teacher, 2026-12-04).
+  await expect(page.getByRole('button', { name: /^Card 1(,|$)/ })).toBeHidden();
   // Team 2: a miss brings a new question; three misses keep the card closed
   // and pass the turn back (teacher, 2026-10-31).
   await answerShare(page, false);
@@ -66,7 +68,7 @@ test('Game Show: surprise cards with two teams', async ({ page }, info) => {
   await answerShare(page, false);
   // No card turns over; Team 1's turn card is back.
   await expect(page.getByRole('button', { name: 'Tap to start' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /won by/ })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Card 1(,|$)/ })).toBeHidden();
   // No scrolling, ever.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1);
   expect(problems).toEqual([]);
@@ -103,7 +105,7 @@ test('Game Show: category grid, class vs the computer', async ({ page }, info) =
   await startTurn(page);
   await expect(page.getByText(/ is thinking\.\.\.$/)).toBeVisible({ timeout: 15000 });
   await page.screenshot({ path: `test-results/gameshow-grid-${info.project.name}.png`, fullPage: true });
-  await expect(page.getByText(/ (got it|missed)!$/)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/ (got it|missed)!$/).first()).toBeVisible({ timeout: 15000 });
   // Its answer waits for a tap too.
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   expect(problems).toEqual([]);
@@ -141,9 +143,7 @@ test('Share Mirror: a student sees the big-screen question close up, with their 
   await startTurn(page);
   await page.getByRole('button', { name: /settings/i }).first().click();
   await page.getByRole('tab', { name: 'Teacher' }).click();
-  await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
-  await expect(page.getByText('Type the same PIN again', { exact: false })).toBeVisible();
-  await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
+  // No teacher PIN (teacher, 2026-12-04).
   await page.getByRole('button', { name: 'Make a mirror code' }).click();
   const code = (await page.getByLabel(/^Game code [A-Z]{5}$/).getAttribute('aria-label'))!.slice(-5);
   await page.keyboard.press('Escape');

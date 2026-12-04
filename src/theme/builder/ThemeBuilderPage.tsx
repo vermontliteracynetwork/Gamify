@@ -2,8 +2,8 @@ import { allowedItem } from '../../engine/powerUps';
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { lazyPage } from '../../lib/lazyPage';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, DownloadSimple, FloppyDisk, LockSimple, PaintBrush, Play, Printer, Trash, UploadSimple, WarningCircle } from '@phosphor-icons/react';
-import { CHALLENGE_OPEN, THEME_TRIAL_GAME, TIERS } from '../../config';
+import { ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, DownloadSimple, FloppyDisk, Info, LockSimple, PaintBrush, Play, Printer, Trash, UploadSimple, WarningCircle } from '@phosphor-icons/react';
+import { THEME_TRIAL_GAME, TIERS } from '../../config';
 import { newId } from '../../data';
 import { useTier } from '../../data/hooks';
 import { GameCover, ThemeCover } from '../../games/covers';
@@ -33,6 +33,7 @@ import { data as store } from '../../data';
 import { useAsync } from '../../data/hooks';
 import { LimitNote, UpgradeButton } from '../../billing/Upgrade';
 import { autoReview } from '../autoReview';
+import { gameIdFromSlug, gameSlug } from '../../games/slug';
 
 const DrawStudio = lazyPage(() => import('./DrawStudio'));
 
@@ -47,7 +48,7 @@ export const BUILDER_TARGETS = [...GAMES];
 // Dashboard's Plinko theme builder. `owner` designs become library themes.
 
 export default function ThemeBuilderPage({ owner = false }: { owner?: boolean }) {
-  const { gameId } = useParams();
+  const gameId = gameIdFromSlug(useParams().gameId);
   const game = BUILDER_TARGETS.find((g) => g.id === gameId);
   const base = owner ? '/owner/themes' : '/teacher/themes';
   return (
@@ -270,15 +271,14 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   const [picked, setView] = useState<PreviewView>(views[0].id);
   // Always one of this game's screens (board sizes start on the first size).
   const view = views.some((v) => v.id === picked) ? picked : views[0].id;
-  const [find, setFind] = useState('');
   // Tall screens show more pieces a page, so there is no empty space.
   const [tall, setTall] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-height: 860px)').matches);
   useEffect(() => { const m = window.matchMedia('(min-height: 860px)'); const on = () => setTall(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
   // Every game's question frame (owner, 2026-12-04): a picture around the question card, its middle left empty.
   const allPieces = [...game.themePieces, { id: 'question-frame', label: t('builder.qFrame'), width: 1920, height: 1080, hint: t('builder.qFrameHint') }];
-  const shownPieces = allPieces.filter((p) => !find.trim() || `${p.label} ${p.hint}`.toLowerCase().includes(find.trim().toLowerCase()));
+  const shownPieces = allPieces;
   const items = game.items ? fixedItems(game.items, draft.items) : [];
-  const shownItems = items.map((it, i) => ({ it, i })).filter(({ it, i }) => !find.trim() || `${it.name} ${game.items?.classic.filter(allowedItem)[i]?.name ?? ''}`.toLowerCase().includes(find.trim().toLowerCase()));
+  const shownItems = items.map((it, i) => ({ it, i }));
   const [drawingItem, setDrawingItem] = useState<number | null>(null);
   function setPiece(id: string, image: string | undefined) {
     touched.current = true;
@@ -355,13 +355,14 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
       <div className="shrink-0 mb-3 flex flex-wrap items-center gap-2 bg-surface border-bold border-border rounded-panel p-2 min-w-0" style={{ boxShadow: 'var(--shadow-sticker)' }}>
         <Link to={base} aria-label={owner ? t('builder.allGames') : t('builder.backToBuilder')} title={owner ? t('builder.allGames') : t('builder.backToBuilder')}
           className="w-11 h-11 shrink-0 rounded-full grid place-items-center border-std border-border bg-white hover:bg-surface-hover text-text"><ArrowLeft weight="bold" size={20} /></Link>
-        <Link to="/" aria-label={t('nav.home')} className="shrink-0 hidden sm:flex items-center min-h-11"><img src="/brand/gamify-wordmark.png" alt="Gamify" className="h-7 w-auto" draggable="false" /></Link>
+        <Link to="/" aria-label={t('nav.home')} className="shrink-0 hidden sm:flex items-center min-h-11 ml-3 mr-2"><img src="/brand/gamify-wordmark.png" alt="Gamify" className="h-7 w-auto" draggable="false" /></Link>
         {!blocked && <>
           {/* The name and Save live in the Share tab (owner, 2026-11-30). */}
-          {!isNew && game.modes.length > 0 && <IconButton label={t('builder.tryIt')} onClick={() => navigate(`/games/${gameId}`)}><Play weight="fill" size={18} /></IconButton>}
+          {!isNew && game.modes.length > 0 && <IconButton label={t('builder.tryIt')} onClick={() => navigate(`/games/${gameSlug(gameId)}`)}><Play weight="fill" size={18} /></IconButton>}
           {!isNew && <IconButton variant="danger" label={t('builder.delete')} onClick={() => { if (window.confirm(t('builder.deleteConfirm', { name: draft.name }))) void remove(); }}><Trash weight="bold" size={18} /></IconButton>}
           {/* Paper, pictures and colors are tabs, and long lists turn pages, so the builder never scrolls. */}
-          <Tabs size="sm" fill panelIds className="flex-1 basis-full lg:basis-auto min-w-0 lg:min-w-[22rem]" label={t('builder.tabsLabel')} value={tab} onChange={setTab}
+          {/* Narrow and right-aligned, so the bar is not crowded (owner, 2026-12-04). */}
+          <Tabs size="sm" fill panelIds className="ml-auto basis-full sm:basis-auto w-full sm:w-[min(30rem,100%)] min-w-0" label={t('builder.tabsLabel')} value={tab} onChange={setTab}
             options={(['download', 'edit', 'share'] as const).map((k) => ({ id: k, label: t(`builder.${k}Title`) }))} />
         </>}
       </div>
@@ -398,19 +399,20 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
           {blocked && <LimitNote><span className="flex items-center gap-2"><LockSimple weight="fill" size={20} />{blocked}</span></LimitNote>}
           {!blocked && (
           <Panel className="flex-1 min-h-0 flex flex-col gap-3 !p-4">
-            <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="@container flex-1 min-h-0 overflow-y-auto grid gap-3 content-start pr-1">
+            <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className={`@container flex-1 min-h-0 overflow-y-auto grid gap-3 p-1.5 -m-1.5 ${tab === 'download' ? 'content-stretch grid-rows-[1fr_auto]' : 'content-start'}`}>
               {tab === 'download' && (
                 <>
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    <div className="rounded-input border-std border-border p-3 grid gap-2 content-start">
+                  {/* Stacked, filling the panel (owner, 2026-12-04: "stacked instead of side by side"). */}
+                  <div className="grid grid-rows-2 gap-3 min-h-0">
+                    <div className="rounded-input border-std border-border p-4 sm:p-5 grid gap-3 content-center">
                       <p className="font-display text-lg flex items-center gap-2"><Printer weight="fill" size={22} aria-hidden="true" />{t('builder.dl.print')}</p>
                       <p className="text-sm font-semibold">{t('builder.dl.printText')}</p>
                       <div className="flex flex-wrap gap-2">
-                        <Link to={`/teacher/themes/${gameId}/template`} className={buttonClasses('main', 'hover-pop')}><Printer weight="bold" size={18} />{t('builder.dl.blank')}</Link>
-                        {GAMES.some((g) => g.id === gameId) && <Link to={`/blog/themes/${gameId}`} className={buttonClasses('secondary', 'hover-pop')}><BookOpen weight="bold" size={18} />{t('builder.dl.guide')}</Link>}
+                        <Link to={`/teacher/themes/${gameSlug(gameId)}/template`} className={buttonClasses('main', 'hover-pop')}><Printer weight="bold" size={18} />{t('builder.dl.blank')}</Link>
+                        {GAMES.some((g) => g.id === gameId) && <Link to={`/blog/themes/${gameSlug(gameId)}`} className={buttonClasses('secondary', 'hover-pop')}><BookOpen weight="bold" size={18} />{t('builder.dl.guide')}</Link>}
                       </div>
                     </div>
-                    <div className="rounded-input border-std border-border p-3 grid gap-2 content-start">
+                    <div className="rounded-input border-std border-border p-4 sm:p-5 grid gap-3 content-center">
                       <p className="font-display text-lg flex items-center gap-2"><DownloadSimple weight="bold" size={22} aria-hidden="true" />{t('builder.dl.digital')}</p>
                       <p className="text-sm font-semibold">{t('builder.dl.digitalText')}</p>
                       <div className="flex flex-wrap gap-2">
@@ -424,15 +426,11 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
                       </div>
                     </div>
                   </div>
-                  {dl && <p className="text-sm font-bold" role="status">{dl}</p>}
+                  <p className="text-sm font-bold empty:hidden" role="status">{dl}</p>
                 </>
               )}
               {tab === 'edit' && (
                 <>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('builder.findPiece')} aria-label={t('builder.findPiece')}
-                      className="min-h-8 px-3 rounded-input border-std border-border font-bold text-sm flex-1 min-w-40" />
-                  </div>
                   {/* The question background (owner, 2026-12-04): one solid color, or a simple pattern on it. */}
                   <div className="rounded-input border-std border-border p-3 grid gap-2" role="group" aria-label={t('builder.qGround')}>
                     <p className="font-bold text-sm m-0">{t('builder.qGround')}</p>
@@ -448,7 +446,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
                     </div>
                   </div>
                   {shownPieces.length === 0 && shownItems.length === 0 && <p className="font-bold text-sm text-muted">{t('builder.noPieces')}</p>}
-                  <Pages key={`edit-${find}`} per={tall ? 12 : 8} tall={shownPieces.length} items={[
+                  <Pages key="edit" per={tall ? 12 : 8} tall={shownPieces.length} items={[
                     ...shownPieces.map((p) => <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />),
                     ...(game.items ? shownItems.map(({ it, i }) => <ItemCard key={it.id} spec={game.items!} item={it} onChange={(patch) => { touched.current = true; setDraft((d) => { const list = fixedItems(game.items!, d.items); list[i] = { ...list[i], ...patch }; return { ...d, items: list }; }); }} onDraw={() => setDrawingItem(i)} onProblem={setStatus} />) : []),
                   ]} />
@@ -624,22 +622,21 @@ function ShareTab({ theme, mine, tier, saved, problems, defaultCredit, canSave, 
   const ready = saved && !problems;
   const tags = theme.tags ?? [];
   const opt = (on: boolean) => `min-h-12 px-4 rounded-input border-std font-bold text-left ${on ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`;
-  const publish = () => { const r = autoReview(theme); onChange({ ...theme, gallery: { status: r.lane === 'approve' ? 'approved' : r.lane === 'strike' ? 'declined' : 'pending', at: new Date().toISOString(), by: r.lane === 'hold' ? undefined : 'ai', note: r.lane === 'hold' ? undefined : r.why, reason: r.lane === 'strike' ? 'other' : undefined }, challenge: r.lane !== 'strike' }); };
+  const publish = () => { const r = autoReview(theme); onChange({ ...theme, gallery: { status: r.lane === 'approve' ? 'approved' : r.lane === 'strike' ? 'declined' : 'pending', at: new Date().toISOString(), by: r.lane === 'hold' ? undefined : 'ai', note: r.lane === 'hold' ? undefined : r.why, reason: r.lane === 'strike' ? 'other' : undefined }, challenge: r.lane !== 'strike' && !!theme.challenge }); };
   const special = new Set(SPECIAL_DAYS.map((d) => d.tag));
   return (
     <div className="grid gap-5">
-      <h2 className="font-heading font-bold text-xl m-0">{t('builder.shareHeader')}</h2>
-      <section className="grid gap-2">
-        <label htmlFor="theme-name" className="font-bold">{t('builder.name')}</label>
-        <div className="flex flex-wrap gap-2">
-          <input id="theme-name" value={theme.name} maxLength={40} onChange={(e) => onDraft({ name: e.target.value })} placeholder={t('builder.namePlaceholder')} className={fieldClasses('md', 'flex-1 min-w-48 max-w-md')} />
-          <Button variant="main" disabled={!canSave} onClick={onSave}><FloppyDisk weight="bold" size={18} />{t('builder.save')}</Button>
-        </div>
-      </section>
-      <label className="grid gap-1 font-bold max-w-md">{t('builder.creditLabel')}
-        <input value={theme.designedBy ?? defaultCredit} maxLength={40} onChange={(e) => onDraft({ designedBy: e.target.value })} className={fieldClasses('md', 'w-full')} />
-        <span className="text-xs font-semibold text-muted">{t('builder.creditHint')}</span>
+      {/* No header, no top Save, no hint lines (owner, 2026-12-04); Save and Publish sit at the very bottom. */}
+      <label className="grid gap-2 font-bold">{t('builder.name')}
+        <input id="theme-name" value={theme.name} maxLength={40} onChange={(e) => onDraft({ name: e.target.value })} placeholder={t('builder.namePlaceholder')} className={fieldClasses('md', 'w-full')} />
       </label>
+      <div className="grid gap-2">
+        <span className="font-bold inline-flex items-center gap-1.5">
+          <label htmlFor="theme-creator">{t('builder.creator')}</label>
+          <span tabIndex={0} role="img" aria-label={t('builder.creatorTip')} data-tip={t('builder.creatorTip')} className="inline-grid place-items-center text-muted cursor-help"><Info weight="bold" size={18} /></span>
+        </span>
+        <input id="theme-creator" value={theme.designedBy ?? defaultCredit} maxLength={40} onChange={(e) => onDraft({ designedBy: e.target.value })} className={fieldClasses('md', 'w-full')} />
+      </div>
       <div className="grid gap-2">
         <p className="font-bold m-0">{t('builder.whoPlays')}</p>
         <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('builder.whoPlays')}>
@@ -655,14 +652,9 @@ function ShareTab({ theme, mine, tier, saved, problems, defaultCredit, canSave, 
             <span>{t('builder.publicPermission')} <Link to="/challenge/permission" target="_blank">{t('builder.permissionLink')}</Link></span>
           </label>
           <TagPicker value={tags} onChange={(next) => onChange({ ...theme, tags: next })} specials />
-          {!inGallery && <Button variant="primary" className="justify-self-start" disabled={!ready || !tags.length || !theme.permissionOnFile} onClick={publish}>{t('builder.shareSend')}</Button>}
-          {!saved ? <p className="text-sm font-bold m-0">{t('builder.shareSaveFirst')}</p>
-            : problems ? <p className="text-sm font-bold m-0">{t('builder.shareProblems')}</p>
-            : !theme.permissionOnFile ? <p className="text-sm font-bold m-0">{t('builder.publicPermissionFirst')}</p>
-            : !tags.length && !inGallery ? <p className="text-sm font-bold m-0">{t('builder.tagsFirst')}</p> : null}
           {theme.gallery && <p className="text-sm font-bold rounded-input bg-surface-2 p-2 m-0" role="status">{t(`builder.gallery.${theme.gallery.status}` as StringKey)}{theme.gallery.reason ? ` ${t(`gallery.reason.${theme.gallery.reason}` as StringKey)}` : ''}{theme.gallery.note ? ` ${t('builder.gallery.note', { note: theme.gallery.note })}` : ''}</p>}
-          <label className={`inline-flex items-center gap-2 font-bold min-h-11 ${inGallery ? '' : 'opacity-60'}`}>
-            <input type="checkbox" className="w-5 h-5" disabled={!inGallery} checked={!!theme.challenge} onChange={(e) => onChange({ ...theme, challenge: e.target.checked })} />
+          <label className="inline-flex items-center gap-2 font-bold min-h-11">
+            <input type="checkbox" className="w-5 h-5" checked={!!theme.challenge} onChange={(e) => onChange({ ...theme, challenge: e.target.checked })} />
             {t('builder.shareChallenge')}
           </label>
           {theme.challenge && (
@@ -676,9 +668,6 @@ function ShareTab({ theme, mine, tier, saved, problems, defaultCredit, canSave, 
                   })}
                 </select>
               </label>
-              <p className="text-xs font-semibold text-muted m-0">{t(`builder.challengeLimit.${tier}` as StringKey)}</p>
-              {!theme.challengeDay ? <p className="text-sm font-bold m-0" role="status">{t('builder.challengeDayNeeded')}</p>
-                : theme.gallery ? <p className="text-sm font-semibold text-muted m-0">{t('builder.challengeDayLocked')}</p> : null}
               <p className="font-bold m-0">{t('builder.track')}</p>
               <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('builder.track')}>
                 {(['studio', 'hand'] as const).map((k) => (
@@ -688,9 +677,13 @@ function ShareTab({ theme, mine, tier, saved, problems, defaultCredit, canSave, 
               </div>
             </div>
           )}
-          <p className="text-xs font-semibold text-muted m-0">{CHALLENGE_OPEN ? t('builder.shareChallengeOpen') : t('builder.shareChallengeSoon')} <Link to="/challenge">{t('builder.shareChallengeLink')}</Link></p>
         </div>
       )}
+      {/* Save and Publish at the very bottom (owner, 2026-12-04). */}
+      <div className="flex flex-wrap gap-2 pt-1">
+        <Button variant="main" disabled={!canSave} onClick={onSave}><FloppyDisk weight="bold" size={18} />{t('builder.save')}</Button>
+        {goPublic && !inGallery && <Button variant="primary" disabled={!ready || !tags.length || !theme.permissionOnFile || (!!theme.challenge && !theme.challengeDay)} onClick={publish}>{t('builder.shareSend')}</Button>}
+      </div>
     </div>
   );
 }

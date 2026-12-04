@@ -1,3 +1,4 @@
+import { showPiece } from './setup';
 import { test, expect } from '@playwright/test';
 
 test('Theme Builder: a Game Show theme edits its own power-ups: art, a name and an action', async ({ page }, info) => {
@@ -11,7 +12,8 @@ test('Theme Builder: a Game Show theme edits its own power-ups: art, a name and 
   await page.getByRole('tab', { name: 'Edit' }).click();
   // Power-ups are edited on the Edit tab with the pieces, always the game's own (owner, 2026-11-28).
   await expect(page.getByRole('tab', { name: 'Power-ups' })).toHaveCount(0);
-  await page.getByRole('searchbox', { name: 'Find a piece' }).fill('Double Star');
+  // No piece search (teacher, 2026-12-04): page to the power-ups; the first is Double Star.
+  await showPiece(page, page.getByLabel('Name', { exact: true }));
   await expect(page.getByLabel('Name', { exact: true }).first()).toHaveValue('Double Star');
   // No add, delete, motion, color or Classic example.
   await expect(page.getByRole('button', { name: 'Add a power-up' })).toHaveCount(0);

@@ -1158,3 +1158,9 @@ html:fullscreen .game-corner-logo { display: none !important; }
    window, and the teacher's tools take the top-left corner (no corner logo). */
 body:has(.live-lobby) .site-header { display: flex; }
 body:has(.live-lobby) .game-corner-logo, body:has(.live-stage) .game-corner-logo { display: none; }
+
+/* Pictured choice cards (ChoiceRow): one row of equal cards, at most 12rem
+   each; on a narrow card they split into two even rows (owner, 2026-12-04). */
+.pick-row-box { container-type: inline-size; }
+.pick-row { grid-template-columns: repeat(var(--n), minmax(0, 12rem)); }
+@container (max-width: 36rem) { .pick-row { grid-template-columns: repeat(var(--half), minmax(0, 12rem)); } }

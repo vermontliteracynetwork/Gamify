@@ -6,6 +6,7 @@ Things only Kayden can do (money, accounts, legal, going live). The same list sh
 
 
 - **Morning Brief: add the artifacts connector to the 7 am scheduled task (2026-12-04, setup).** On claude.ai, open the scheduled task "Gamify Morning Brief" and add the Claude artifacts and Claude Docs connectors so it can update the brief page; the email comes either way.
+- **Sticker video sound license (2026-12-04, legal).** Open freesound.org/s/578572 ("Congrats 2" by nomiqbomi) and check the license: CC0 is fine, CC BY needs a credit, CC BY-NC cannot be used in a paid product.
 
 1. **Reconnect Figma and Canva, and send your design websites (2026-11-22).** The design review and accessibility plugins ran on every Game Lab game; Figma and Canva could not connect from the cloud session, and no list of design websites was found. How: claude.ai Settings, Connectors, reconnect them; paste the design websites into the chat or the dev plan doc.
 2. **Form the new single-member Gamify LLC (your decision, 2026-11-26; replaces putting Gamify under Vermont Literacy Network LLC, 2026-10-26).** Gamify sells as Vermont Literacy Network LLC for now; the legal drafts already name it. How: Sign a one-page assignment of Gamify to the LLC (your attorney can draft it), register "Gamify" as the LLC's trade name with the Vermont Secretary of State, then open Stripe, the domain and a bank account in the LLC's name.

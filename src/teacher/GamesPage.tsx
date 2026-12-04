@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import { UpgradeButton } from '../billing/Upgrade';
 import { buttonClasses, PageHeader } from '../ui/kit';
 import TeacherNav from '../ui/TeacherNav';
+import { gameSlug } from '../games/slug';
 
 // Every game in one place (owner, 2026-11-26: "give me a tab to give all
 // games"). Each card starts an activity with that game picked, or opens its
@@ -27,7 +28,7 @@ export default function GamesPage() {
               <div className="relative">
                 {/* A game picked here opens with its quick start settings (owner, 2026-11-30). */}
                 {open
-                  ? <Link to={`/games/${g.id}`} aria-label={t('tgames.quickHint', { name: g.name })} className="block"><GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border" /></Link>
+                  ? <Link to={`/games/${gameSlug(g.id)}`} aria-label={t('tgames.quickHint', { name: g.name })} className="block"><GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border" /></Link>
                   : <GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border grayscale opacity-60" />}
                 {!open && <span className="absolute inset-0 flex items-center justify-center"><span className="w-14 h-14 rounded-full bg-surface border-heavy border-border flex items-center justify-center"><LockSimple weight="fill" size={28} aria-label={t('tgames.locked', { name: g.name })} /></span></span>}
               </div>
@@ -37,10 +38,10 @@ export default function GamesPage() {
                 <div className="flex flex-wrap items-center gap-2 pt-1 mt-auto">
                   {open
                     ? <>{/* Play (quick start) first in Gamify yellow, then Create an activity (owner, 2026-11-30). */}
-                      <Link to={`/games/${g.id}`} className={buttonClasses('go', 'min-h-11 px-4 hover-pop')} aria-label={t('tgames.quickHint', { name: g.name })}><Play weight="fill" size={18} />{t('tgames.play')}</Link>
+                      <Link to={`/games/${gameSlug(g.id)}`} className={buttonClasses('go', 'min-h-11 px-4 hover-pop')} aria-label={t('tgames.quickHint', { name: g.name })}><Play weight="fill" size={18} />{t('tgames.play')}</Link>
                       <Link to={`/teacher/activity?game=${g.id}`} className={buttonClasses('secondary', 'min-h-11 px-4 hover-pop')}><Plus weight="bold" size={18} />{t('tgames.create')}</Link></>
                     : <UpgradeButton />}
-                  <Link to={`/blog/how-to-play/${g.id}`} className="min-h-11 px-2 inline-flex items-center gap-1.5 font-bold text-sm text-text"><BookOpen weight="bold" size={18} />{t('tgames.how')}<ArrowRight weight="bold" size={14} /></Link>
+                  <Link to={`/blog/how-to-play/${gameSlug(g.id)}`} className="min-h-11 px-2 inline-flex items-center gap-1.5 font-bold text-sm text-text"><BookOpen weight="bold" size={18} />{t('tgames.how')}<ArrowRight weight="bold" size={14} /></Link>
                 </div>
               </div>
             </li>

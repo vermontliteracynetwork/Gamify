@@ -34,15 +34,19 @@ export function ChoiceRow<T extends string>({ label, value, options, onChange }:
   // Pictured choices (like card grid sizes) are separate white cards that
   // get a black border on hover (teacher, 2026-11-06).
   if (options.some((o) => o.art)) return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-2" data-wide="">
       <span className="font-bold">{label}</span>
-      {/* Pictured choices sit in one centered row of equal cards (owner, 2026-11-30). */}
-      <div role="radiogroup" aria-label={label} className="grid grid-flow-col auto-cols-fr gap-3 justify-center">
+      {/* Pictured choices sit in a centered row of equal cards (owner,
+          2026-11-30); when the row is too narrow they split evenly (2 + 2,
+          never 3 + 1) before a card or its label is cut off, and the ring has
+          room inside the row (owner, 2026-12-04). */}
+      <div className="pick-row-box p-2 -m-2">
+      <div role="radiogroup" aria-label={label} className="pick-row grid gap-3 justify-center" style={{ ['--n' as string]: options.length, ['--half' as string]: Math.ceil(options.length / 2) }}>
         {options.map((o) => {
           const on = value === o.value;
           return (
             <button key={o.value} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.value)} data-tip={o.tip} aria-description={o.tip}
-              className={`min-w-0 px-3 py-3 text-center rounded-input border-bold bg-surface grid justify-items-center gap-2 font-bold motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 ${on ? 'border-border ring-4 ring-border ring-offset-4 ring-offset-paper' : 'border-border-soft hover:border-border'}`}
+              className={`min-w-0 px-3 py-3 text-center rounded-input border-bold bg-surface grid justify-items-center content-center gap-2 font-bold [&_svg]:max-w-full [&_svg]:h-auto motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 ${on ? 'border-border ring-4 ring-border ring-offset-4 ring-offset-paper' : 'border-border-soft hover:border-border'}`}
               style={{ boxShadow: on ? '0 4px 0 var(--ink)' : undefined }}>
               {o.art}<span>{o.label}</span>
               {/* Touch screens have no hover, so the tip shows on the card (Claudia, 2026-11-18). */}
@@ -50,6 +54,7 @@ export function ChoiceRow<T extends string>({ label, value, options, onChange }:
             </button>
           );
         })}
+      </div>
       </div>
     </div>
   );

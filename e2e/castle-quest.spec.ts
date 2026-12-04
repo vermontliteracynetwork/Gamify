@@ -12,7 +12,7 @@ test('Board Game: a right answer earns a roll, the die tumbles, the round piece 
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
-  await openSetup(page, '/games/castle-quest');
+  await openSetup(page, '/games/board-game');
   await finishSetup(page);
   const board = page.getByRole('img', { name: 'A game board of 40 squares from Start to Finish' });
   await expect(board).toBeVisible();
@@ -38,7 +38,7 @@ test('Board Game: a right answer earns a roll, the die tumbles, the round piece 
 
 test('Board Game Versus: one player against the computer', async ({ page }) => {
   test.setTimeout(60_000);
-  await openSetup(page, '/games/castle-quest', /^Solo/);
+  await openSetup(page, '/games/board-game', /^Solo/);
   for (;;) {
     if (await page.getByRole('heading', { name: /Players/ }).isVisible()) break;
     await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -53,7 +53,7 @@ test('Board Game Versus: one player against the computer', async ({ page }) => {
 
 test('Board Game short board: fewer squares', async ({ page }, info) => {
   test.setTimeout(60_000);
-  await openSetup(page, '/games/castle-quest');
+  await openSetup(page, '/games/board-game');
   await showSetting(page, page.getByRole('radio', { name: /^Short( About|$)/ }));
   await page.getByRole('radio', { name: /^Short( About|$)/ }).click();
   await finishSetup(page);

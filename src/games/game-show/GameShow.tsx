@@ -5,7 +5,7 @@ import { playClip, useGameMusic } from '../../engine/music';
 
 // Game Show's own sounds (teacher uploads, 2026-11-01; ledger: Pixabay).
 const GS = '/sounds/game-show/';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useLocation } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { CheckCircle, Trophy, UsersThree } from '@phosphor-icons/react';
@@ -44,7 +44,7 @@ import ItemArt from '../../theme/ItemArt';
 import type { ThemeItem } from '../../theme/types';
 import Title from '../../ui/Title';
 import DialogFocus from '../../ui/DialogFocus';
-import Meter, { METER_H } from '../../ui/Meter';
+import GameMessage from '../../ui/GameMessage';
 import { useStageColor } from '../../theme/stageColor';
 import { ClosedFace, Doodle, isGolden, OpenFace, STUDIO, Marquee, PRIZE_CONFETTI, StudioBack, studioLook, useBoxSize, type StudioLook } from './studio';
 
@@ -101,7 +101,6 @@ export default function GameShow() {
   // More to play for on the cards board (teacher, 2026-11-01): a lucky card
   // that changes every turn and doubles its points, +10 for a full row or
   // column of your own cards, and +10 for three right answers in a row.
-  const [lucky, setLucky] = useState<number | null>(null);
   // A rare golden card (teacher, 2026-11-13): about one game in two hides one; it pays 100.
   const golden = useRef<number | null>(null);
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
@@ -125,7 +124,6 @@ export default function GameShow() {
   const cardBack = pieceFill(theme, 'card-back', STUDIO.butter);
   const cardBackArt = !!pieceImage(theme, 'card-back');
   const bulbs = Math.max(8, Math.min(26, Math.round((gridBox.w || box.w * 0.6) / (box.rem * 2.3))));
-  const progress = board === 'cards' ? { done: cards.filter((c) => c.open).length, total: cards.length } : { done: cells.filter((c) => c.used).length, total: cells.length };
   // The brass intro when play starts, then the music fades in: one track for
   // the cards board, another for the category grid (teacher, 2026-11-01).
   useGameMusic(phase === 'play', board === 'grid' ? `${GS}music-categories.mp3` : `${GS}music-cards.mp3`, settings, `${GS}intro.mp3`);
@@ -156,8 +154,8 @@ export default function GameShow() {
       const deck = dealCards(grid.cols * grid.rows, Math.random, powers.filter(powerOn)).map((kind) => ({ kind, open: false }));
       setCards(deck);
       streak.current = {};
-      setLucky(Math.floor(Math.random() * deck.length));
-      golden.current = Math.random() < 0.5 ? Math.floor(Math.random() * deck.length) : null;
+      // No hidden golden or lucky cards any more: anything past plain points is a power-up (owner, 2026-12-04).
+      golden.current = null;
       startTurn(state, 'cards');
     } else {
       const base = chosenSets.slice(0, 5).flatMap((_, col) => GRID_POINTS.map((points) => ({ col, points, used: false })));
@@ -177,7 +175,7 @@ export default function GameShow() {
     setChosen(null);
     // A new lucky card each turn, among the cards still closed.
     const closed = deck.map((c, i) => (c.open ? -1 : i)).filter((i) => i >= 0);
-    setLucky(b === 'cards' && closed.length > 1 ? closed[Math.floor(Math.random() * closed.length)] : null);
+    void closed; void b;
   }
 
   function log(q: MultipleChoiceQuestion, setId: string | undefined, team: string, right: boolean) {
@@ -284,18 +282,7 @@ export default function GameShow() {
       const swapped = kind;
       setCards((cs) => cs.map((c, j) => (j === i ? { ...c, kind: swapped } : c)));
     }
-    // The golden card: 100 points, with a golden show.
-    if (i === golden.current) {
-      kind = { kind: 'points', points: 100, golden: true };
-      const gold = kind;
-      setCards((cs) => cs.map((c, j) => (j === i ? { ...c, kind: gold } : c)));
-    } else
-    // The lucky card doubles its points.
-    if (i === lucky && kind.kind === 'points') {
-      kind = { ...kind, points: kind.points * 2, lucky: true };
-      const doubled = kind;
-      setCards((cs) => cs.map((c, j) => (j === i ? { ...c, kind: doubled } : c)));
-    }
+    if (kind.kind === 'power' && kind.item.ability === 'mystery') kind = { ...kind, rolled: rollMystery(powerAmount(kind.item)) * scale };
     playClip(`${GS}page-turn.mp3`, settings);
     if (settings.motion === 'still') { showPrize(i, kind); return; }
     setFlipping(i);
@@ -332,6 +319,8 @@ export default function GameShow() {
       if (kind.kind === 'points') next = addPoints(state, me.id, kind.points);
       else if (ability === 'bonus') next = addPoints(state, me.id, powerAmount(kind.item) * scale);
       else if (ability === 'double') next = addPoints(state, me.id, me.score);
+      else if (ability === 'mystery') next = addPoints(state, me.id, kind.kind === 'power' ? kind.rolled ?? powerAmount(kind.item) * scale : 0);
+      else if (ability === 'everyone') next = state.players.reduce((st, p) => addPoints(st, p.id, powerAmount(kind.kind === 'power' ? kind.item : ({} as ThemeItem)) * scale), state);
       else if (ability === 'swap' && targetId) {
         const other = state.players.find((p) => p.id === targetId)!;
         if (other.score !== me.score) playClip(`${GS}fail.mp3`, settings); // someone loses points
@@ -348,7 +337,10 @@ export default function GameShow() {
   }
 
   function closeReveal() {
+    const again = reveal?.card.kind === 'power' && reveal.card.item.ability === 'extra';
     setReveal(null);
+    // Roll Again: the same team takes another turn.
+    if (turns && again && (board === 'grid' ? cells.some((c) => !c.used) : cards.some((c) => !c.open))) { startTurn(turns, board, cardsNow.current); return; }
     if (turns) finishTurn(turns, board === 'grid' ? cells.filter((c) => !c.used).length : cards.filter((c) => !c.open).length);
   }
 
@@ -388,7 +380,7 @@ export default function GameShow() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   const revealText = (k: CardKind) =>
-    k.kind === 'points' ? t('tb.reveal.points', { points: k.points }) : `${k.item.name}: ${t(`tb.reveal.${k.item.ability}` as 'tb.reveal.steal', { points: powerAmount(k.item) * scale })}`;
+    k.kind === 'points' ? t('tb.reveal.points', { points: k.points }) : `${k.item.name}: ${t(`tb.reveal.${k.item.ability}` as 'tb.reveal.steal', { points: k.rolled ?? powerAmount(k.item) * scale })}`;
 
   return (
     <ThemedPage theme={theme} menu={phase !== 'play' && phase !== 'end'}>
@@ -463,17 +455,10 @@ export default function GameShow() {
             <CloseGameButton />
           </div>
           <section className="relative grid justify-items-center gap-[0.6rem] min-w-0 @container">
-            {/* Bonus toasts: full row or column, hot streak. */}
-            <div className={`fixed inset-0 z-[70] grid place-content-center justify-items-center gap-3 ${toasts.length ? 'bg-black/35 cursor-pointer' : 'pointer-events-none'}`} role="status" onClick={() => setToasts([])}>
-              <AnimatePresence>
-                {toasts.map((x) => (
-                  <motion.p key={x.id} className="font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-6 py-2" style={{ boxShadow: 'var(--shadow-sticker-lg)' }}
-                    initial={settings.motion === 'still' ? false : { y: -40, opacity: 0, scale: 0.6 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ opacity: 0, y: -20 }} transition={settings.motion === 'still' ? { duration: 0.01 } : POP_IN}>{x.text}</motion.p>
-                ))}
-              </AnimatePresence>
-              {/* Tap anywhere closes it (owner, 2026-12-04): no Continue button, no words about it. */}
-              {toasts.length > 0 && <button type="button" autoFocus onClick={() => setToasts([])} className="sr-only">{t('tap.goOn')}</button>}
-            </div>
+            {/* Bonus messages (full line, hot streak): one at a time, and only once the
+                card and its prize have closed (owner, 2026-12-04: "never show two
+                messages stacked ... always pop the card first then the message"). */}
+            {toasts.length > 0 && !reveal && !question && flipping === null && <GameMessage key={toasts[0].id} text={toasts[0].text} onClose={() => setToasts((x) => x.slice(1))} />}
             {/* The computer thinks out loud before it picks (teacher, 2026-11-24). */}
             {cpuTurn && step === 'pick' && !question && !reveal && flipping === null && player && (
               <p className="fixed left-1/2 bottom-6 -translate-x-1/2 z-40 font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-6 py-2 pointer-events-none" style={{ boxShadow: 'var(--shadow-sticker)' }} role="status">{t('cpu.thinking', { name: player.name })}</p>
@@ -486,16 +471,6 @@ export default function GameShow() {
             {/* THE meter on top of the board (approved mockup): it fills as cards are won.
                 At 0 it shows the Lemon start knob and its count on a Paper tag beside it,
                 so it never reads as an empty placeholder pill (Classic Art Director, 2026-11-26). */}
-            <div className="flex items-center gap-2" style={{ width: 'min(25rem, 66%)' }}>
-              <span className="flex-1 min-w-0 flex">
-                <Meter width="100%" segments={1} done={0} part={progress.total ? Math.max(progress.done / progress.total, 0.001) : 0.001}
-                  label={`${progress.done}/${progress.total} ${t(board === 'cards' ? 'tb.cardsWord' : 'tb.squaresWord')}`} />
-              </span>
-              <span className="shrink-0 grid place-items-center rounded-pill bg-[var(--paper)] px-2.5 text-sm font-bold leading-none tabular-nums text-[var(--ink)]"
-                style={{ height: METER_H, border: '2.5px solid var(--color-border)', boxShadow: '0 2px 0 var(--color-border)' }} aria-hidden="true">
-                {progress.done}/{progress.total}
-              </span>
-            </div>
 
             {board === 'cards' && (
               // The cards fill the space left on screen, all the same size
@@ -508,11 +483,10 @@ export default function GameShow() {
               <div ref={gridRef} className="grid"
                 style={{ gap, gridTemplateColumns: `repeat(${dCols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${dRows}, minmax(0, 1fr))`,
                   width: `calc(100cqw - 2 * ${FRAME})`,
-                  height: `min(calc(var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - ${METER_H}px - 0.6rem - 2 * ${FRAME} - 8px), calc(${dRows} * (100cqw - 2 * ${FRAME} - ${(dCols - 1) * gap}px) / ${dCols} * ${CARD_RATIO} + ${(dRows - 1) * gap}px))` }}>
+                  height: `min(calc(var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - 2 * ${FRAME} - 8px), calc(${dRows} * (100cqw - 2 * ${FRAME} - ${(dCols - 1) * gap}px) / ${dCols} * ${CARD_RATIO} + ${(dRows - 1) * gap}px))` }}>
                 {cards.map((c, i) => {
                   const r = Math.floor(i / grid.cols), col = i % grid.cols;
                   const place = tall ? { gridRow: col + 1, gridColumn: r + 1 } : {};
-                  const gold = c.open && isGolden(c.kind);
                   return (
                   <motion.button
                     key={i}
@@ -523,7 +497,8 @@ export default function GameShow() {
                     animate={c.open && settings.motion !== 'still' ? { rotateY: [90, 0] } : undefined}
                     transition={{ duration: 0.35 }}
                     className={`relative w-full h-full min-h-0 rounded-[0.9rem] ${flipping === i ? 'overflow-visible z-10' : 'overflow-hidden'} ${!c.open ? 'tile-wiggle' : ''} ${chosen === i ? 'ring-[6px] ring-accent -translate-y-1' : ''}`}
-                    style={{ ...place, border: `3px solid ${flipping === i ? 'transparent' : STUDIO.ink}`, boxShadow: flipping === i ? 'none' : gold ? '0 0 0 4px #fabe37' : c.open ? 'none' : `0 4px 0 ${STUDIO.ink}` }}
+                    // A flipped card is gone (owner, 2026-12-04): its spot shows the board behind it.
+                    style={{ ...place, border: `3px solid ${flipping === i || c.open ? 'transparent' : STUDIO.ink}`, boxShadow: flipping === i || c.open ? 'none' : `0 4px 0 ${STUDIO.ink}`, ...(c.open && flipping !== i ? { visibility: 'hidden' as const } : {}) }}
                   >
                     {flipping === i ? (
                       // A right answer turns the card over in 3D, then the prize box opens.
@@ -534,7 +509,7 @@ export default function GameShow() {
                           <OpenFace kind={c.kind} by={player?.colorIndex ?? 0} w={cardW} edge style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', boxShadow: `0 0 24px 6px ${STUDIO.butter}` }} />
                         </span>
                       </span>
-                    ) : c.open && c.by !== undefined ? <OpenFace kind={c.kind} by={c.by} w={cardW} /> : <ClosedFace fill={cardBack} art={!cardBackArt} dash={look.dash} w={cardW} />}
+                    ) : c.open ? null : <ClosedFace fill={cardBack} art={!cardBackArt} dash={look.dash} w={cardW} />}
                     {/* Number the spots: each closed card wears its number for video-call play (owner, 2026-11-30). */}
                     {settings.callouts && !c.open && flipping !== i && <span className="absolute top-[6%] left-[6%] min-w-[1.9em] h-[1.9em] px-1 rounded-full grid place-items-center font-bold text-[clamp(0.8rem,2.2cqw,1.6rem)] leading-none bg-white" style={{ border: `2px solid ${STUDIO.ink}`, color: STUDIO.ink }} aria-hidden="true">{i + 1}</span>}
                     {/* The lucky card stays a secret until it is won (teacher, 2026-11-06). */}
@@ -561,9 +536,10 @@ export default function GameShow() {
                       <button key={`${col}-${points}`} type="button" onClick={() => pickCell(i)}
                         disabled={!cell || cell.used || step !== 'pick' || !!question || player?.kind === 'cpu'}
                         aria-label={cell?.used ? t('tb.cellUsed', { set: s.name, points }) : t('tb.cell', { set: s.name, points })}
-                        className={`rounded-[0.8rem] font-display text-2xl sm:text-3xl font-bold tabular-nums ${cell?.used ? 'text-faint' : 'tile-wiggle'}`}
-                        style={{ minHeight: `max(2.6rem, calc((var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - ${METER_H}px - 0.6rem - 2 * ${FRAME} - 7.75rem) / 5))`, border: `3px solid ${STUDIO.ink}`,
-                          ...(cell?.used ? { background: 'rgba(255,250,240,0.55)', borderStyle: 'dashed' } : { boxShadow: `0 4px 0 ${STUDIO.ink}`, ...pieceFill(theme, 'square', STUDIO.butter) }) }}>
+                        className={`rounded-[0.8rem] text-2xl sm:text-3xl tabular-nums ${cell?.used ? 'text-faint' : 'tile-wiggle'}`}
+                        // Point numbers in Grow Year (owner, 2026-12-04).
+                        style={{ fontFamily: "'Grow Year', var(--font-display)", minHeight: `max(2.6rem, calc((var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - 2 * ${FRAME} - 7.75rem) / 5))`, border: `3px solid ${STUDIO.ink}`,
+                          ...(cell?.used ? { visibility: 'hidden' as const } : { boxShadow: `0 4px 0 ${STUDIO.ink}`, ...pieceFill(theme, 'square', STUDIO.butter) }) }}>
                         {cell?.used ? '' : points}
                       </button>
                     );
@@ -581,7 +557,7 @@ export default function GameShow() {
           </section>
 
           {/* The scoreboard's top lines up with the board's top (owner, 2026-12-04). */}
-          <div className="min-w-0 grid lg:self-start lg:mt-[var(--sb-top)]" style={{ ['--sb-top' as string]: `calc(${METER_H}px + 0.6rem)` }}>
+          <div className="min-w-0 grid lg:self-start">
           <ScoreBoard turns={turns} playing={phase === 'play'} />
           </div>
           </div>
@@ -589,7 +565,7 @@ export default function GameShow() {
       )}
 
       {question && player && phase === 'play' && <ShareQuestion key={`${question.q.id}-${question.chance}`} question={question.q} player={player} cpuLevel={cpuLevel} onResult={onResult} chance={{ n: question.chance, total: tries }} turnCard={false} />}
-      {phase === 'play' && step === 'turn' && player && !reveal && <TurnCard key={player.id} player={player} onStart={turnStarted} />}
+      {phase === 'play' && step === 'turn' && player && !reveal && !toasts.length && <TurnCard key={player.id} player={player} onStart={turnStarted} />}
 
       {reveal && turns && (
         // Tap anywhere closes the prize (owner, 2026-12-04: "dont show x or continue
@@ -610,7 +586,7 @@ export default function GameShow() {
               card with doodle confetti at its edges, the prize, its name and Continue. */}
           <motion.div initial={settings.motion === 'still' ? false : { scale: prizeTier(reveal.card) === 3 ? 0.3 : 0.6, rotate: -6 }} animate={{ scale: 1, rotate: 0 }}
             transition={prizeTier(reveal.card) === 3 ? { type: 'spring', stiffness: 150, damping: 11, mass: 1.1 } : POP_IN}
-            className="relative px-8 pt-8 pb-7 grid gap-3 justify-items-center text-center w-full max-w-[26rem]"
+            className="relative px-10 pt-11 pb-10 grid gap-4 justify-items-center text-center w-full max-w-[34rem] min-h-[18rem] content-center"
             style={{ background: isGolden(reveal.card) ? STUDIO.lemon : STUDIO.paper, border: `3px solid ${STUDIO.ink}`, borderRadius: '1.5rem', boxShadow: `0 6px 0 ${STUDIO.ink}` }}>
             {PRIZE_CONFETTI.map(([k, c, x, y, sz], n) => (
               <motion.span key={n} aria-hidden="true" className="absolute pointer-events-none" style={{ left: x, top: y }}
@@ -624,7 +600,7 @@ export default function GameShow() {
                   <ItemArt item={reveal.card.item} size={120} still={settings.motion === 'still'} />
                 </motion.span>
                 <p className="relative font-display text-4xl sm:text-5xl leading-none"><Title text={`${reveal.card.item.name}!`} /></p>
-                <p className="relative font-bold text-xl">{t(`tb.reveal.${reveal.card.item.ability}` as 'tb.reveal.steal', { points: powerAmount(reveal.card.item) * scale })}</p>
+                <p className="relative font-bold text-xl">{t(`tb.reveal.${reveal.card.item.ability}` as 'tb.reveal.steal', { points: reveal.card.rolled ?? powerAmount(reveal.card.item) * scale })}</p>
               </>
             ) : (
               // The points count up, bigger for bigger prizes: a big bouncing number
@@ -694,7 +670,9 @@ function CountUp({ to, still }: { to: number; still: boolean }) {
 }
 
 const picksTeam = (k: CardKind) => k.kind === 'power' && (k.item.ability === 'swap' || k.item.ability === 'steal');
-const powerAmount = (it: ThemeItem) => it.amount ?? (it.ability === 'bonus' ? 100 : 20);
+const powerAmount = (it: ThemeItem) => it.amount ?? (it.ability === 'bonus' || it.ability === 'mystery' ? 100 : 20);
+// A surprise number of points, in tens, from 10 up to the amount.
+const rollMystery = (max: number) => 10 * (1 + Math.floor(Math.random() * Math.max(1, Math.floor(max / 10))));
 
 // Small drawings of the two boards for the board choice.
 // A tiny picture of a card grid's shape (teacher, 2026-11-06).

@@ -17,6 +17,7 @@ import Sky from '../games/practice/Sky';
 import { PAPER, skyStar, useBoxPct } from '../games/practice/SkyHud';
 import { useGameTheme } from '../theme/useGameTheme';
 import { useSettings } from '../settings/SettingsContext';
+import { gameSlug } from '../games/slug';
 
 // The student's waiting room for a live game: waiting to be let in, then
 // waiting for the start, then straight into the game.
@@ -28,7 +29,7 @@ export default function LiveLobby() {
   useEffect(() => {
     if (!playing || !me) return;
     const r = routeFor(state, me.pid);
-    navigate(`/games/${r.gameId}?set=${r.setId}${r.pair ? `&pair=${r.pair.code}&seat=${r.pair.seat}` : ''}${state.themeId && r.gameId === state.gameId ? `&theme=${state.themeId}` : ''}`, { replace: true });
+    navigate(`/games/${gameSlug(r.gameId)}?set=${r.setId}${r.pair ? `&pair=${r.pair.code}&seat=${r.pair.seat}` : ''}${state.themeId && r.gameId === state.gameId ? `&theme=${state.themeId}` : ''}`, { replace: true });
   }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
   // Question Tracker waits in its own night sky (approved mockup, batch 7):
   // her stars around the waiting card, the game's star in the card.

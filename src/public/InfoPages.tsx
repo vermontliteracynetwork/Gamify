@@ -11,6 +11,7 @@ import PublicFooter from './PublicFooter';
 import { FAQ_GROUPS, FAQS, type FaqGroup } from './faq';
 import { SB_PASTELS, SbDot, SbH2, SbHead, SbMain, SbMore, SbSection, sbCard, sbCardLink, sbPill } from './scrapbookA';
 import { useScrapbookGround } from './scrapbook/Shell';
+import { gameSlug } from '../games/slug';
 
 
 // Plain information pages for schools: the IT allow-list and help.
@@ -212,7 +213,7 @@ export function HelpPage() {
             <SbSection label="help-play">
               <SbH2 id="help-play">{t('help.howToPlay')}</SbH2>
               <ul className="flex flex-wrap gap-2.5 list-none p-0 m-0">
-                {GAMES.map((g) => <li key={g.id}><Link to={`/blog/how-to-play/${g.id}`} className={`${sbPill(false)} no-underline text-text`}>{g.name}</Link></li>)}
+                {GAMES.map((g) => <li key={g.id}><Link to={`/blog/how-to-play/${gameSlug(g.id)}`} className={`${sbPill(false)} no-underline text-text`}>{g.name}</Link></li>)}
               </ul>
             </SbSection>
 

@@ -180,7 +180,7 @@ export default function RoadHop() {
 
   const canHop = phase === 'play' && step === 'hop' && player?.kind !== 'cpu';
   const { grass, hopperColor, hopperArt, carColors } = roadLook(theme);
-  const boardWidth = `min(100%, calc((100dvh - 20.625rem + var(--chrome-save, 0rem) - var(--rh-extra)) * ${COLS} / ${ROWS}))`;
+  const boardWidth = `min(100%, calc((100dvh - 20.875rem + var(--chrome-save, 0rem) - var(--rh-extra)) * ${COLS} / ${ROWS}))`;
 
   return (
     <ThemedPage theme={theme} menu={phase !== 'play' && phase !== 'end'}>

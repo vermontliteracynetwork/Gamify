@@ -50,6 +50,7 @@ const Flashcards = lazyPage(() => import('./games/flashcards/Flashcards'));
 const MatchUp = lazyPage(() => import('./games/match-up/MatchUp'));
 const Pinball = lazyPage(() => import('./games/pinball/Pinball'));
 const CastleQuest = lazyPage(() => import('./games/castle-quest/CastleQuest'));
+import { SlugRedirect } from './games/slug';
 const BubblePop = lazyPage(() => import('./games/bubble-pop/BubblePop'));
 const Googler = lazyPage(() => import('./games/googler/Googler'));
 const Bowling = lazyPage(() => import('./games/bowling/Bowling'));
@@ -188,7 +189,11 @@ function AnimatedRoutes() {
           <Route path="/play" element={<RequireSignIn><Home /></RequireSignIn>} />
           <Route path="/games/star-quiz" element={<RequireSignIn><RequireGame id="star-quiz"><StarQuiz /></RequireGame></RequireSignIn>} />
           <Route path="/games/territory" element={<RequireSignIn><RequireGame id="territory"><Territory /></RequireGame></RequireSignIn>} />
-          <Route path="/games/castle-quest" element={<RequireSignIn><RequireGame id="castle-quest"><CastleQuest /></RequireGame></RequireSignIn>} />
+          <Route path="/games/board-game" element={<RequireSignIn><RequireGame id="castle-quest"><CastleQuest /></RequireGame></RequireSignIn>} />
+          <Route path="/games/castle-quest" element={<SlugRedirect />} />
+          <Route path="/teacher/themes/castle-quest/*" element={<SlugRedirect />} />
+          <Route path="/blog/themes/castle-quest/*" element={<SlugRedirect />} />
+          <Route path="/blog/how-to-play/castle-quest" element={<SlugRedirect />} />
           <Route path="/games/pinball" element={<RequireSignIn><RequireGame id="pinball"><Pinball /></RequireGame></RequireSignIn>} />
           {/* Peg Drop became Pinball (teacher, 2026-10-31). */}
           <Route path="/games/peg-drop" element={<Navigate to="/games/pinball" replace />} />

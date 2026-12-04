@@ -653,3 +653,28 @@ line that fits, and add each new preference the same turn she says it.
 - Prize and bonus pop-ups: no X, no Continue or OK; tap anywhere closes, and
   no text says so.
 - Game Show: the scoreboard's top lines up with the board's top.
+- Pop-up close and share (2026-12-04): the close X sits in the far top right
+  corner of the screen, away from what it closes; a Share button sits beside it.
+- Sticker sharing (2026-12-04): download a picture or a video, square (1:1) or
+  phone (9:16); the video shows the whole animation, then a Gamify tag at the
+  end, with her chosen sound ("Congrats 2").
+- Options pages, universal (2026-12-04): pictured choices get a whole row and
+  never spill out of their card; four cards split 2 + 2, never 3 + 1; a setting
+  alone on a row stretches across it so card edges line up.
+- Game Show and every game (2026-12-04): flipped cards leave the board
+  entirely (no outline); one message at a time; missed answers pop in black
+  text and go away when tapped; anything that is not a plain point gain is a
+  power-up; grid point numbers in Grow Year; no top counter bar.
+- Results box (2026-12-04): the report button just says "Feedback", inline, so
+  it is four white buttons.
+- Theme Builder (2026-12-04): no "Find a piece" search; previews never show a
+  game name or Play button; team icons preview shows all 10 on white; Save and
+  share: no header, no top Save, no subtext, "Creator" with an (i) that says
+  never use student names, the challenge choice above Publish, Save and Publish
+  at the very bottom; highlight borders are never cut off.
+- URLs (2026-12-04): the board game's address says board-game, never
+  castle-quest.
+- Reports (2026-12-04): no example banner; a peach "See the example report"
+  button left of Download CSV.
+- Templates, universal (2026-12-04): every background template marks the area
+  the game board covers in solid black, so drawings are never hidden.

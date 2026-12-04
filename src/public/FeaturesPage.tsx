@@ -22,6 +22,7 @@ import FeatureBento from './FeatureBento';
 import SaleNudge from './SaleNudge';
 import { useScrapbookGround } from './scrapbook/Shell';
 import { useTeacher } from '../auth/session';
+import { gameSlug } from '../games/slug';
 
 // The Features page, rebuilt as the main selling page (owner, 2026-11-26:
 // "features=improve page entirely. this should be a main selling point page
@@ -244,8 +245,8 @@ function GamesShowcase() {
             <p className="text-sm sm:text-base font-semibold m-0 max-w-md">{game.tagline}</p>
             <p className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2 font-bold m-0">
               {/* Signed in: a game picked here opens its quick start and play (owner, 2026-11-30). */}
-              {teacher && <Link to={`/games/${game.id}`} className={buttonClasses('go', 'min-h-11 px-5')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
-              <Link to={`/blog/how-to-play/${game.id}`} className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('features.games.howTo')}<ArrowRight weight="bold" size={16} /></Link>
+              {teacher && <Link to={`/games/${gameSlug(game.id)}`} className={buttonClasses('go', 'min-h-11 px-5')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
+              <Link to={`/blog/how-to-play/${gameSlug(game.id)}`} className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('features.games.howTo')}<ArrowRight weight="bold" size={16} /></Link>
               <Link to="/themes" className="inline-flex items-center gap-1.5 text-text underline underline-offset-4">{t('themes.seeAll')}<ArrowRight weight="bold" size={16} /></Link>
             </p>
           </>} />

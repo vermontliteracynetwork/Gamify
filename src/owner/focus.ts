@@ -1,4 +1,5 @@
 import { GAMES } from '../games/registry';
+import { gameSlug } from '../games/slug';
 
 // The owner's saved checklists (owner, 2026-11-27: "I also want like more
 // checklists that are saving and responsive. Like I want like final check for
@@ -39,8 +40,8 @@ const CLASSIC_CHECKS = [
 export const FOCUS_LISTS: FocusList[] = [
   // Broken down per game (owner, 2026-11-30: "for each game, it needs to be
   // like background music, sound effects, visuals, all the specific checks").
-  { id: 'final', title: 'Final check before release', why: 'Play each game start to finish and tick each part.', items: GAMES.flatMap((g) => FINAL_CHECKS.filter((c) => !c.share || g.modes.includes('share')).filter((c) => !c.live || g.modes.includes('live')).map((c) => ({ id: `final:${g.id}:${c.id}`, label: c.label, group: g.name, to: `/games/${g.id}` }))) },
-  { id: 'classic', title: 'Approve each Classic theme', why: 'Look at each part of the Classic look and approve it.', items: GAMES.flatMap((g) => CLASSIC_CHECKS.map((c) => ({ id: `classic:${g.id}:${c.id}`, label: c.label, group: g.name, to: c.id === 'cover' ? '/themes' : `/blog/themes/${g.id}` }))) },
+  { id: 'final', title: 'Final check before release', why: 'Play each game start to finish and tick each part.', items: GAMES.flatMap((g) => FINAL_CHECKS.filter((c) => !c.share || g.modes.includes('share')).filter((c) => !c.live || g.modes.includes('live')).map((c) => ({ id: `final:${g.id}:${c.id}`, label: c.label, group: g.name, to: `/games/${gameSlug(g.id)}` }))) },
+  { id: 'classic', title: 'Approve each Classic theme', why: 'Look at each part of the Classic look and approve it.', items: GAMES.flatMap((g) => CLASSIC_CHECKS.map((c) => ({ id: `classic:${g.id}:${c.id}`, label: c.label, group: g.name, to: c.id === 'cover' ? '/themes' : `/blog/themes/${gameSlug(g.id)}` }))) },
   { id: 'extra', title: '1 to 3 more themes per game', why: 'Different styles and mediums: paint, collage, clay, found things, digital. Never for one grade.', items: GAMES.flatMap((g) => [1, 2, 3].map((k) => ({ id: `extra:${g.id}:${k}`, label: `${g.name}: theme ${k}${k > 1 ? ' (optional)' : ''}`, to: `/owner/themes/${g.id}` }))) },
   { id: 'training', title: 'Student training', why: 'What students learn on day one.', items: [
     { id: 'training:join', label: 'Joining with a code and tapping their name', to: '/beta-kit' },

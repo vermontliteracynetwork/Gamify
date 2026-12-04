@@ -77,8 +77,11 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
   // animation, then show the continue button", every game; the computer's and
   // another device's answer the same way).
   const [said, setSaid] = useState(false);
+  // A missed answer's message waits for a tap on it (owner, 2026-12-04: "pop up
+  // similar to you got it but only in black text and then disappear on click").
+  const missed = picked !== null && picked !== q.correctIndex;
   useEffect(() => {
-    if (!shown) return;
+    if (!shown || missed) return;
     const id = window.setTimeout(() => setSaid(true), settings.motion === 'still' ? 900 : 1600);
     return () => window.clearTimeout(id);
   }, [shown, picked]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -206,11 +209,12 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
           {cpu ? t(cpu === 'thinking' ? 'share.cpuThinking' : cpu === 'right' ? 'share.cpuRight' : 'share.cpuMiss', { name: player.name })
             : picked === null ? '' : picked === q.correctIndex ? t('share.tapRight') : chance && chance.n < chance.total ? t('share.tryAnother') : t('share.tapMiss')}
         </p>
+        {missed && shown && !said && <button type="button" className="sr-only" onClick={() => setSaid(true)}>{t('tap.goOn')}</button>}
         <AnimatePresence mode="wait">
           {cpu === 'thinking' ? (
             <motion.p key="think" aria-hidden="true" className="font-display text-2xl font-bold text-center" exit={{ opacity: 0, transition: { duration: 0.15 } }}>{t('share.cpuThinking', { name: player.name })}</motion.p>
           ) : shown && !said ? (
-            <motion.p key={`said-${picked}-${chance?.n ?? 0}`} aria-hidden="true" className="font-display text-3xl font-bold text-center"
+            <motion.p key={`said-${picked}-${chance?.n ?? 0}`} aria-hidden="true" onClick={missed ? () => setSaid(true) : undefined} className={`font-display text-3xl font-bold text-center ${missed ? 'cursor-pointer' : ''}`}
               exit={still ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.7, y: -10, transition: { duration: 0.25 } }}>
               <PopText text={cpu ? t(cpu === 'right' ? 'share.cpuRight' : 'share.cpuMiss', { name: player.name }) : picked === q.correctIndex ? t('share.tapRight') : chance && chance.n < chance.total ? t('share.tryAnother') : t('share.tapMiss')}
                 gold={cpu ? cpu === 'right' : picked === q.correctIndex} />

@@ -7,6 +7,7 @@ import type { ThemePieceSpec } from '../types';
 import { buttonClasses } from '../../ui/kit';
 import { hasShape, shapePath } from './shapes';
 import { CODE, codeBits, codeX, isRound, MARKER, markerCenters, OUTLINE_STROKE, outlineBox, PAGE, templatePieces } from './template';
+import { gameIdFromSlug, gameSlug } from '../../games/slug';
 
 function wrap(text: string, max: number): string[] {
   const out: string[] = []; let cur = '';
@@ -71,12 +72,12 @@ export function TemplateSheet({ gameName, piece, page, total }: { gameName: stri
 // Always blank: the Classic look is shown in the blog's theme guides, never
 // printed (teacher, 2026-10-28). `guide`: opened from the public guide.
 export default function TemplatePage({ guide = false }: { guide?: boolean }) {
-  const { gameId } = useParams();
+  const gameId = gameIdFromSlug(useParams().gameId);
   const game = [...GAMES].find((g) => g.id === gameId);
   const access = useTemplateAccess(gameId ?? '');
   if (!game) return null;
   const pages = templatePieces(game);
-  const back = guide ? `/blog/themes/${game.id}` : `/teacher/themes/${game.id}`;
+  const back = guide ? `/blog/themes/${gameSlug(game.id)}` : `/teacher/themes/${gameSlug(game.id)}`;
   if (access !== 'ok') {
     return (
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 grid gap-4">
@@ -89,7 +90,7 @@ export default function TemplatePage({ guide = false }: { guide?: boolean }) {
     <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16">
      <div className="max-w-[52rem] mx-auto">
       <div className="no-print flex flex-wrap items-center gap-3 mb-6">
-        <Link to={guide ? `/blog/themes/${game.id}` : `/teacher/themes/${game.id}`} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.back' : 'builder.backToBuilder')}</Link>
+        <Link to={guide ? `/blog/themes/${gameSlug(game.id)}` : `/teacher/themes/${gameSlug(game.id)}`} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.back' : 'builder.backToBuilder')}</Link>
         <button type="button" onClick={() => window.print()} className={buttonClasses('main')}><Printer weight="bold" size={18} />{t('builder.print')}</button>
         <p className="font-bold">{t('builder.printNote', { count: pages.length })}</p>
       </div>

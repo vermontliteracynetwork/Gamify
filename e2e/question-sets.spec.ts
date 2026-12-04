@@ -193,7 +193,7 @@ test('sets: folders, filters, first-try results and Use', async ({ page }, info)
   });
   await page.goto('/teacher/sets');
   // Real play shows the class meter; a set never played says so, with no number.
-  await expect(page.getByText('67% right on the first try')).toBeAttached();
+  await expect(page.getByText('67% accuracy on first try').first()).toBeAttached();
   // The search panel (owner, 2026-11-30): a subject list, no grades.
   await page.getByLabel('Subject').selectOption('Math');
   await expect(page.getByRole('heading', { name: 'Doubles' })).toBeVisible();
@@ -220,7 +220,7 @@ test('sets: folders, filters, first-try results and Use', async ({ page }, info)
   await page.screenshot({ path: `test-results/sets-folders-${info.project.name}.png` });
   // The editor shows how each question played and its most picked wrong answer.
   await page.getByRole('button', { name: 'Edit Commas' }).first().click();
-  await expect(page.getByText('How it played: 50% right on the first try (2 answers)')).toBeVisible();
+  await expect(page.getByText('How it played: 50% accuracy on first try (2 answers)')).toBeVisible();
   await expect(page.getByText('Most picked wrong answer: B, "no" (picked once).')).toBeVisible();
   await page.getByRole('list', { name: 'Questions in this set' }).getByRole('button').nth(1).click();
   await expect(page.getByLabel('Question 2', { exact: true })).toHaveValue('Comma there?');

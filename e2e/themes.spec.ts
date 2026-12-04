@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { finishSetup, openSetup } from './setup';
+import { finishSetup, openSetup, showPiece } from './setup';
 
 function watch(page: Page) {
   const problems: string[] = [];
@@ -103,7 +103,6 @@ test('Bowling: ten round ball pieces; a photo of a drawing is cut out; players p
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro' })); });
   await page.goto('/teacher/themes/bowling');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await page.getByPlaceholder('Find a piece').fill('Ball 1');
   await expect(page.getByText('Team 1 icon')).toHaveCount(0);
   // A drawing photographed on gray paper, no template: a red ball.
   const photo = await page.evaluate(() => {
@@ -113,7 +112,10 @@ test('Bowling: ten round ball pieces; a photo of a drawing is cut out; players p
     x.fillStyle = '#d0302a'; x.beginPath(); x.arc(330, 240, 140, 0, Math.PI * 2); x.fill();
     return c.toDataURL('image/png').split(',')[1];
   });
-  await page.locator('input[type=file]').first().setInputFiles({ name: 'ball.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+  await showPiece(page, page.getByRole('button', { name: 'Add a picture for Ball 1', exact: true }));
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Add a picture for Ball 1', exact: true }).click();
+  await (await chooser).setFiles({ name: 'ball.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
   await expect(page.getByLabel('Added')).toHaveCount(1, { timeout: 20_000 });
   // The cut ball is round with see-through corners, centered on the drawing.
   const px = await page.locator('img[src^="data:image/png"]').first().evaluate(async (img: HTMLImageElement) => {
@@ -131,12 +133,8 @@ test('Bowling: ten round ball pieces; a photo of a drawing is cut out; players p
   await next.click();
   const picker = page.getByRole('group', { name: 'Preview: each team picks its ball' });
   await expect(picker.locator('img[src^="data:image"]').first()).toBeVisible();
-  // Tap a ball: it shows big on white; tap again: back to the list (teacher, 2026-11-02).
-  await picker.getByRole('button', { name: 'See picture 1 big' }).click();
-  await expect(picker.getByRole('img', { name: 'Picture 1' })).toBeVisible();
-  if (info.project.name === 'laptop') await page.screenshot({ path: 'test-results/preview-ball-big.png' });
-  await picker.getByRole('button', { name: 'Back to the list' }).click();
-  await expect(picker.getByRole('button', { name: 'Back to the list' })).toHaveCount(0);
+  // All ten show at once on white, no big view (teacher, 2026-12-04).
+  if (info.project.name === 'laptop') await page.screenshot({ path: 'test-results/preview-balls.png' });
   await next.click();
   await expect(page.getByRole('img', { name: /^Preview of / })).toBeVisible();
   await next.click();

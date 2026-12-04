@@ -76,7 +76,7 @@ const ROWS: Row[] = [
   { area: 'Every screen', screen: 'Something went wrong', route: 'error boundary', where: [ms('error', 'Something went wrong')], added: true },
   // ---------- Games (live on the home page) ----------
   { area: 'Games', screen: 'Game Show', route: '/games/game-show', where: [gm('game-show', 'Game Show')] },
-  { area: 'Games', screen: 'Board Game', route: '/games/castle-quest', where: [gm('castle-quest', 'Board Game')] },
+  { area: 'Games', screen: 'Board Game', route: '/games/board-game', where: [gm('castle-quest', 'Board Game')] },
   { area: 'Games', screen: 'Match Three', route: '/games/match-three', where: [gm('match-three', 'Match Three')] },
   { area: 'Games', screen: 'Four in a Row', route: '/games/four-in-a-row', where: [gm('four-in-a-row', 'Four in a Row')] },
   { area: 'Games', screen: 'Bubble Pop', route: '/games/bubble-pop', where: [gm('bubble-pop', 'Bubble Pop')] },

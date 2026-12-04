@@ -87,7 +87,8 @@ test('Free shows only today\'s score for each student; paid plans get the exampl
 test('the example report shows 20 students on paid plans, even with no class data', async ({ page }, info) => {
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
   await page.goto('/teacher/reports');
-  await expect(page.getByText(/This is an example: 20 students/)).toBeVisible();
+  // No example banner; the peach button shows it is on (owner, 2026-12-04).
+  await expect(page.getByRole('button', { name: 'Back to my reports', pressed: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'By skill (Common Core)' })).toBeVisible();
   await page.getByRole('tab', { name: 'Activities' }).click();
   await page.getByRole('list', { name: 'Activities' }).getByRole('button').first().click();

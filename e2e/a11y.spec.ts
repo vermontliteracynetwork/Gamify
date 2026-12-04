@@ -1,3 +1,4 @@
+import { gameSlug } from '../src/games/slugs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { openSetup } from './setup';
@@ -59,7 +60,7 @@ test.describe('full sweep', () => {
   for (const g of ['castle-quest', 'game-show', 'match-three', 'four-in-a-row', 'bubble-pop', 'bowling', 'lunch-rush', 'farm-grow', 'star-quiz']) {
     test(`no automated accessibility violations on the ${g} start screen`, async ({ page }) => {
       await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro' })); });
-      await page.goto(`/games/${g}`);
+      await page.goto(`/games/${gameSlug(g)}`);
       await page.waitForTimeout(400);
       expect(await scan(page)).toEqual([]);
     });

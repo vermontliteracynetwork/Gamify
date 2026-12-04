@@ -1,3 +1,4 @@
+import { showPiece } from './setup';
 import { test, expect } from '@playwright/test';
 
 // The drawing studio in the Theme Builder: brush, fill bucket, a searched
@@ -8,7 +9,7 @@ test('Theme Builder studio: draw, fill, sticker search, use the picture', async 
   page.on('pageerror', (e) => problems.push(e.message));
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await page.getByLabel('Find a piece').fill('cover');
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
   await expect(studio).toBeVisible();
@@ -79,7 +80,7 @@ test('studio: drag a sticker from the shelf onto the picture', async ({ page }, 
   test.skip(info.project.name !== 'laptop', 'mouse drag; iPads tap to place');
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await page.getByLabel('Find a piece').fill('cover');
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
   await studio.getByRole('radio', { name: 'Stickers' }).click();
@@ -90,7 +91,7 @@ test('studio: drag a sticker from the shelf onto the picture', async ({ page }, 
 test('studio: flip a piece, and a warning for words that are hard to read', async ({ page }) => {
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await page.getByLabel('Find a piece').fill('cover');
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
   const box = (await studio.getByLabel(/^Drawing of the Cover/).boundingBox())!;
@@ -115,7 +116,7 @@ test('studio: flip a piece, and a warning for words that are hard to read', asyn
 test('studio: two colors, shape outlines, and a made color joins the list', async ({ page }, info) => {
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await page.getByLabel('Find a piece').fill('cover');
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
   const box = (await studio.getByLabel(/^Drawing of the Cover/).boundingBox())!;
@@ -150,7 +151,6 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
   page.on('pageerror', (e) => problems.push(e.message));
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await page.getByLabel('Find a piece').fill('cover');
   const png = async (color: string, plain = false) => Buffer.from(await page.evaluate(([c, flat]) => {
     const k = document.createElement('canvas'); k.width = 800; k.height = 600;
     const x = k.getContext('2d')!; x.fillStyle = '#ffffff'; x.fillRect(0, 0, 800, 600);
@@ -158,6 +158,7 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
     return k.toDataURL('image/png').split(',')[1];
   }, [color, plain] as const), 'base64');
   const upload = async (color: string, plain = false) => {
+    await showPiece(page, page.getByRole('button', { name: 'Add a picture for Cover' }));
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Add a picture for Cover' }).click();
     await (await chooser).setFiles({ name: `${color.slice(1)}.png`, mimeType: 'image/png', buffer: await png(color, plain) });
@@ -184,17 +185,20 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
   await upload('#e53935');
   await expect.poll(async () => isRed(await center())).toBe(true);
   // Erase across the middle: the cover is solid, so the hole turns white.
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   await rub('Eraser');
   await studio.getByRole('button', { name: 'Use this picture' }).click();
   await expect.poll(async () => isWhite(await center())).toBe(true);
   // Reopen: Restore paints the upload back.
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   await rub('Restore');
   await page.screenshot({ path: `test-results/studio-restore-${info.project.name}.png` });
   await studio.getByRole('button', { name: 'Use this picture' }).click();
   await expect.poll(async () => isRed(await center())).toBe(true);
   // Erase again, then Start over from my upload.
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   await rub('Eraser');
   await studio.getByRole('button', { name: 'Start over from my upload' }).click();
@@ -204,6 +208,7 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
   // picture with no white at all keeps its colors.
   await upload('#1e88e5', true);
   await expect.poll(async () => { const p = await center(); return p[2] > 200 && p[0] < 80; }).toBe(true);
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
   const shown = await studio.getByLabel(/^Drawing of the Cover/).evaluate((c: HTMLCanvasElement) => Array.from(c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 1, 1).data.slice(0, 3)));
   expect(shown[2]).toBeGreaterThan(200);

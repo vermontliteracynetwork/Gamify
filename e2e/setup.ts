@@ -12,8 +12,11 @@ export async function answerShare(page: Page, right = true) {
   const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
   const correct = labels.findIndex((l) => l.endsWith(answers.get(prompt)!));
   await buttons.nth(right ? correct : (correct + 1) % labels.length).click();
-  // The answer stays up until it is tapped (teacher, 2026-11-24).
-  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  // The answer stays up until it is tapped (teacher, 2026-11-24). A miss
+  // message goes away when it is tapped, then Continue shows (teacher, 2026-12-04).
+  const go = dialog.getByRole('button', { name: 'Continue', exact: true });
+  if (!right) { await go.first().waitFor({ state: 'attached' }); await go.first().dispatchEvent('click'); }
+  await go.click();
   await expect(page.getByRole('heading', { level: 2, name: prompt, exact: true })).toHaveCount(0, { timeout: 5000 });
 }
 
@@ -133,4 +136,14 @@ export async function showSetting(page: Page, target: Locator) {
     await next.click();
   }
   await expect(target.first()).toBeVisible();
+}
+
+// The Theme Builder's Edit tab has no piece search (teacher, 2026-12-04):
+// page forward until the wanted control shows.
+export async function showPiece(page: Page, target: Locator) {
+  for (let k = 0; k < 12 && !(await target.first().isVisible()); k++) {
+    const next = page.getByRole('button', { name: 'Next page', exact: true });
+    if (!(await next.isEnabled())) break;
+    await next.click();
+  }
 }
