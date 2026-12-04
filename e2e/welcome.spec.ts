@@ -66,7 +66,7 @@ test('day 15: one card says what Free leaves out; Stay on Free keeps every game'
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
     const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
-    localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'trial-start': new Date(Date.now() - 8 * 86400000).toISOString(), 'welcome-seen': true }));
+    localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'trial-start': new Date(Date.now() - 15 * 86400000).toISOString(), 'welcome-seen': true }));
   });
   // Never on a screen the class can see, and not by itself away from Home and Account.
   await page.goto('/teacher/activity');
@@ -92,7 +92,7 @@ test('3 days left: the reminder shows once, on teacher pages only', async ({ pag
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
     const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
-    localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'trial-start': new Date(Date.now() - 4.5 * 86400000).toISOString(), 'welcome-seen': true }));
+    localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'trial-start': new Date(Date.now() - 11.5 * 86400000).toISOString(), 'welcome-seen': true }));
   });
   await page.goto('/teacher/sets');
   await expect(page.getByText('3 days of Plus left')).toBeVisible();
@@ -118,7 +118,7 @@ test('phones: after the full banner once, other pages fold it into a Plus chip; 
   await expect(page.locator('[data-trial-banner]')).toBeVisible();
   await page.goto('/teacher/sets');
   const chip = page.locator('[data-trial-chip]');
-  await expect(chip).toHaveText('Plus: 6 days');
+  await expect(chip).toHaveText('Plus: 13 days');
   await expect(page.locator('[data-trial-banner]')).toBeHidden();
   await chip.click();
   await expect(page.locator('[data-trial-banner]')).toBeVisible();

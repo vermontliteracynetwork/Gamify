@@ -6,9 +6,10 @@ const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.
 // Territory (teacher, 2026-11-24): the class screen opens the live lobby, a
 // student joins and answers on their own device, and a cat catches a mouse
 // on the big screen.
+// Territory is Pro early access (owner, 2026-12-04), so this plays on Pro.
 test('Territory: the class screen opens the lobby, a student answers, a mouse is caught', async ({ page, context }, info) => {
   test.setTimeout(120_000);
-  await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
+  await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro' })); });
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));

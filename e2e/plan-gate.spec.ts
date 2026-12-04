@@ -14,8 +14,8 @@ test('Free plan: every game opens, with no lock or upgrade', async ({ page }) =>
 test('Teacher Games tab: every game, each starts an activity with it picked', async ({ page }, info) => {
   await page.goto('/teacher/games');
   await expect(page.getByRole('heading', { name: 'Bubble Pop' })).toBeVisible();
-  // Only Googler is for paid plans (owner, 2026-11-26).
-  await expect(page.getByLabel(/is on paid plans/)).toHaveCount(1);
+  // Googler is for paid plans (owner, 2026-11-26) and Territory is Pro early access (owner, 2026-12-04).
+  await expect(page.getByLabel(/is on paid plans|early access/)).toHaveCount(2);
   await page.screenshot({ path: `test-results/teacher-games-${info.project.name}.png` });
   await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Bubble Pop' }) }).getByRole('link', { name: 'Create an activity' }).click();
   await expect(page).toHaveURL(/\/teacher\/activity\?game=bubble-pop/);

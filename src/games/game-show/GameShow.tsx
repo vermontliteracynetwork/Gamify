@@ -468,9 +468,7 @@ export default function GameShow() {
               <p className="sr-only" aria-live="polite">{step === 'pick' && !question ? (board === 'cards' ? t('tb.pickCard', { name: player.name }) : t('tb.pickCell', { name: player.name })) : t('share.whoseTurn', { name: player.name })}</p>
             )}
 
-            {/* THE meter on top of the board (approved mockup): it fills as cards are won.
-                At 0 it shows the Lemon start knob and its count on a Paper tag beside it,
-                so it never reads as an empty placeholder pill (Classic Art Director, 2026-11-26). */}
+            {/* No cards-turned meter on top of the board (owner, 2026-12-04). */}
 
             {board === 'cards' && (
               // The cards fill the space left on screen, all the same size
