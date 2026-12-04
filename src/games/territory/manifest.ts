@@ -7,7 +7,7 @@ export const territoryManifest: GameManifest = {
   id: 'territory',
   name: 'Territory',
   description: 'Every right answer sends a chaser after a runner.',
-  tagline: 'Mice sneak into the living room. Every right answer sends a cat to catch one.',
+  tagline: 'Runners sneak into the room. Every right answer sends a chaser to catch one.',
   modes: ['live'],
   questionKinds: ['mc'],
   themePieces: [

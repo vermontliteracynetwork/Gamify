@@ -685,7 +685,7 @@ function FormPage({ w }: { w: number }) {
 
 // A theme guide (/blog/themes/:gameId): the Classic example on screen only,
 // marked Example, beside each piece's size and tips; downloads are blank templates.
-const GS_PIECES: [string, string, string][] = [['Background', '1920 x 1080', 'Behind the whole board'], ['Card back', '300 x 220', 'The front of each surprise card before it flips'], ['Grid square', '300 x 180', 'One square of the category grid'], ['Team icon', '256 x 256', 'The round badge for each team'], ['Cover', '600 x 600', 'The picture on the game card']];
+const GS_PIECES: [string, string, string][] = [['Background', '1920 x 1080', 'Behind the whole board'], ['Card back', '300 x 220', 'The front of each surprise card before it flips'], ['Grid square', '300 x 220', 'One square of the category grid'], ['Team icon', '256 x 256', 'The round badge for each team'], ['Cover', '600 x 600', 'The picture on the game card']];
 function GuidePage({ w }: { w: number }) {
   const ph = w < 600;
   const cover = GAME_COVERS.find((c) => c.id === 'game-show');

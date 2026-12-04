@@ -12,7 +12,8 @@ export const gameShowManifest: GameManifest = {
     // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
     { id: 'background', label: 'Background', width: 1920, height: 1080, hint: 'Behind the whole board', covered: [{ x: 0.02, y: 0.22, w: 0.69, h: 0.78 }, { x: 0.69, y: 0.43, w: 0.31, h: 0.28 }, { x: 0.23, y: 0.11, w: 0.36, h: 0.14 }, { x: 0.89, y: 0.11, w: 0.11, h: 0.35 }] },
     { id: 'card-back', label: 'Card back', width: 300, height: 220, hint: 'The front of each surprise card before it flips', color: '#fdfd94' },
-    { id: 'square', label: 'Grid square', width: 300, height: 180, hint: 'One square of the category grid', color: '#fdfd94' },
+    // Measured in the real game (2026-12-04): a category square is about 1.3 to 1.5 wide on laptops and tablets lying down, so 300 x 220 (was 300 x 180).
+    { id: 'square', label: 'Grid square', width: 300, height: 220, hint: 'One square of the category grid. Keep the picture in the middle: tall screens show the square narrower', color: '#fdfd94' },
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),
     { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
   ],

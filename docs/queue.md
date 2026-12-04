@@ -769,3 +769,20 @@ Public pages (owner 2026-12-04):
 173. [ ] **Welcome tour, beta: every feature** (owner: "the beta test is all
     features and all features must be interacted with within the first month");
     the beta checklist tracks first use of every feature in month 1.
+174. [x] **How to Play guides and piece sizes up to date** (owner 2026-12-04, built the
+    same day): "review all so their how to play guides, the sizing of the theme
+    templates, etc. are all up to date -- take this for inspo" (a help-center
+    game overview; structure only, nothing copied). Every guide now follows one
+    shape: goal, Ways to Play (Share/This device, Solo, Live, Homework, checked
+    against each game's modes by a unit test), How a Turn Works, What Is on the
+    Screen, Power-ups (built from each game's manifest, with how they are earned
+    and used), Rules, Teacher Settings, Teacher Tips. Text re-checked against
+    each game as it plays now (Game Show's six power-ups and no lucky card,
+    Board Game's five power-ups and tap-to-use tray and exact roll, Googler's
+    three numbered shapes, Match Three moves and board size, Bubble Pop rounds,
+    Four in a Row join code and Pop Out, Question Tracker's streak items); no
+    theme piece names in descriptions ("an item", "chasers and runners").
+    Help screenshots retaken. Piece sizes measured in the real game with a
+    marker theme at three devices: Game Show grid square 300 x 220 (was
+    300 x 180), Match Up tiles 450 x 150 (was 400 x 160), Cast and Catch rod
+    270 x 300 (was 300 x 300); every other token, card, tile and item matched.

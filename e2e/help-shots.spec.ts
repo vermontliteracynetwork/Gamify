@@ -21,6 +21,8 @@ for (const h of HOW_TO_PLAY) {
     await openSetup(page, `/games/${h.gameId}`);
     await page.waitForTimeout(400);
     await shot('setup');
+    // Territory is Live only: its last step opens a class lobby, not a game on this device.
+    if (h.gameId === 'territory') return;
     await finishSetup(page);
     await page.waitForTimeout(800);
     // The turn card (icon only) comes first in team games; tap it away.
@@ -41,6 +43,9 @@ for (const h of HOW_TO_PLAY) {
     const buttons = dialog.getByRole('button', { name: /^[A-D] / });
     const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
     await buttons.nth(Math.max(0, labels.findIndex((l) => l.endsWith(answers.get(prompt) ?? '\u0000')))).click();
+    // The answer stays up until Continue is tapped (teacher, 2026-12-04).
+    const go = dialog.getByRole('button', { name: 'Continue', exact: true });
+    if (await go.waitFor({ timeout: 4000 }).then(() => true, () => false)) await go.click();
     await page.waitForTimeout(2500);
     // Game Show: a right answer picks a card to turn over.
     if (h.gameId === 'game-show') { await page.getByRole('button', { name: /^Card 1(,|$)/ }).click(); await page.waitForTimeout(2500); }
