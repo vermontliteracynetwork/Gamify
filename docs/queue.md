@@ -862,4 +862,4 @@ Public pages (owner 2026-12-04):
 
 ## N. Owner requests 2026-12-04 (evening)
 
-- [ ] 198 "remove circles around icons. just have a little glow boarder on select. no circle placeholder otherwise." Universal (shared TeamBadge and TeamSetup): no ring around themed team pictures anywhere; the picture pickers show bare pictures with a small glow on the picked one.
+- [x] 198 "remove circles around icons. just have a little glow boarder on select. no circle placeholder otherwise." Universal (shared TeamBadge and TeamSetup): no ring around themed team pictures anywhere; the picture pickers show bare pictures with a small glow on the picked one.
