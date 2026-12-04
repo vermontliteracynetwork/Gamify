@@ -75,16 +75,27 @@ Two stages.
    After the winner is shown, the rest of the top 10 by votes is listed under
    it. There are no runners-up or honorable mentions.
 
-### Judging criteria (equal weight, 20% each)
-1. **Fit with the special day**: how clearly the theme matches the day and its
-   ideas.
-2. **Quality of the art and design**: care, finish, and how well the pieces
-   read in the game (easy to tell apart at a glance).
-3. **Creativity in the art style**: a fresh or surprising style.
-4. **Materials or art medium**: inventive use of materials (paint, clay,
-   collage, recycled or found things, nature, digital tools, mixed media).
-5. **Creativity in what was designed and the interpretation of the theme**: an
-   original idea, not the obvious take.
+### Judging criteria (owner, 2026-12-04: one 5-point scale for every criterion)
+Each entry in the top 10 gets a score from 1 to 5 on each of the five
+criteria, using the same scale every time. The five scores are added (5 to 25
+points, equal weight). The highest total wins; a tie goes to the higher public
+vote count.
+
+| Score | Meaning (same for every criterion) |
+| --- | --- |
+| 5 | Outstanding: the best of the entries on this point |
+| 4 | Strong: clearly above what is expected |
+| 3 | Good: meets what is expected |
+| 2 | Fair: partly there, with clear gaps |
+| 1 | Weak: barely shows this point |
+
+| Criterion | What a 5 looks like | What a 1 looks like |
+| --- | --- | --- |
+| 1. Fit with the special day | Every piece clearly belongs to the day and its ideas | Hard to tell which day it is for |
+| 2. Quality of the art and design | Careful, finished art; every piece easy to tell apart at a glance in the game | Rushed or unclear; pieces hard to read in the game |
+| 3. Creativity in the art style | A fresh, surprising style used the whole way through | A plain or copied look |
+| 4. Materials or art medium | Inventive materials (paint, clay, collage, recycled or found things, nature, digital or mixed media) used with skill | One basic material with little thought |
+| 5. Creativity of the idea and interpretation | An original take on the theme nobody else had | The most obvious take |
 
 Gamify may disqualify votes it believes are automated, bought or fraudulent.
 

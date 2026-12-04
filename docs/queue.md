@@ -752,7 +752,7 @@ Public pages (owner 2026-12-04):
     few locked features from the next plan, ending on "Upgrade to {plan} to
     gain access to {features}" with a gently moving Upgrade button that opens
     checkout in one tap. Replaces the welcome screen guesses.
-170. [ ] **School network fixes before the beta** (owner: "Every school network
+170. [x] **School network fixes before the beta** (owner: "Every school network
     block should have a recommended fix based on the games we reference before
     we launch for beta"): for every host, font, sound and API each game loads,
     list what school filters (Securly, GoGuardian, Lightspeed, Cisco Umbrella,
@@ -786,3 +786,40 @@ Public pages (owner 2026-12-04):
     marker theme at three devices: Game Show grid square 300 x 220 (was
     300 x 180), Match Up tiles 450 x 150 (was 400 x 160), Cast and Catch rod
     270 x 300 (was 300 x 300); every other token, card, tile and item matched.
+175. [ ] **Join screen: "can't reach Gamify" instead of "wrong code"** (from 170).
+    When the cloud address is blocked, `game_by_code` fails and every student
+    sees "That code does not work" (`code.problem.unknown`). Tell a network
+    failure apart from a missing code and show a picture-first "Ask your
+    teacher: the school network is blocking Gamify" with the IT page link for
+    the teacher.
+176. [ ] **Live games: a fallback when the WebSocket is blocked** (from 170).
+    `src/live/channel.ts` has no fallback when the Realtime socket never
+    reaches SUBSCRIBED (SSL inspection, WebSocket blocks). Detect it within
+    about 8 seconds (as `StatusPage` does), tell the host in plain words
+    ("Live connection blocked on this network: play on This device, or send
+    the IT page"), and research an HTTPS polling fallback (short polling of a
+    table or a Vercel function) so lobbies still fill on strict networks.
+177. [ ] **Copy link says "copied" even when the clipboard is blocked** (from
+    170). `src/teacher/HostDialog.tsx` calls `onCopied()` whether or not
+    `navigator.clipboard.writeText` worked (and when clipboard is undefined).
+    On failure show the link selected in a box to copy by hand. Sweep the
+    other copy buttons (ClassPage, SetEditorPage, AccountPage) the same way.
+178. [ ] **Device check tests the school network like the referenced games'
+    check pages** (from 170). `/check` only fetches `/favicon.png` from the
+    same site. Add checks for the cloud over HTTPS, the live WebSocket held
+    open for a minute, one picture host and `/api/tts`, then a plain "send
+    this to IT" summary naming each blocked host (the referenced games ship
+    a check page that IT can read).
+179. [ ] **"Tap for sound" hint when sound is blocked** (from 170). When the
+    AudioContext stays suspended or `play()` fails with NotAllowedError
+    (autoplay policy), show a small speaker icon to tap instead of silence.
+    Must stay icon-first for K-3 and respect the no-UI-sounds rule (167).
+180. [ ] **Tidy placeholder when a question picture is blocked** (from 170).
+    If a GIF or photo host is blocked the image fails; confirm `Gif` and
+    question images show a neat themed placeholder (not a broken-image
+    icon) and keep the question words readable. Check, then fix if needed.
+181. [ ] **Recategorize learngamify.com as Education before beta** (from 170).
+    Once the domain is live, submit it to the main school filter makers'
+    recategorization forms (see `docs/school-networks.md`) so new-domain and
+    Games-category blocks do not hit beta schools on day one. Recheck the
+    category a week later.
