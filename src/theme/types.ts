@@ -57,8 +57,10 @@ export interface ThemePieceSpec {
   // screens, in fractions (0 to 1) of the piece. Every template fills them
   // solid black so nobody's drawing hides under the board.
   covered?: PieceZone[];
-  // Backgrounds only: the part that shows on every screen. Outside it, a
-  // wide or tall screen may crop the picture (it is drawn to cover).
+  // Retired (owner, 2026-12-04: "cover only where the game is with a black
+  // area. otherwise, no checkers or anything"): no piece sets it and nothing
+  // draws it. Kept only so a scan of a sheet printed before then can still
+  // have its old gray checks cleaned out (scan.ts clearCutChecks).
   safe?: PieceZone;
 }
 export interface PieceZone { x: number; y: number; w: number; h: number; round?: boolean }

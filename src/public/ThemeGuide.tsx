@@ -61,8 +61,9 @@ function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string 
       <svg width={piece.width * k} height={piece.height * k} viewBox={`0 0 ${piece.width} ${piece.height}`} className="pointer-events-none" style={isRound(piece) ? { clipPath: 'circle(50%)' } : undefined}>
         <ClassicPiece piece={piece} gameId={gameId} />
       </svg>
-      {/* Where the game board goes on a background (teacher, 2026-12-04). */}
-      <ZonesOverlay piece={piece} note={false} labels={false} opacity={0.6} />
+      {/* Where the game board goes on a background (teacher, 2026-12-04),
+          exactly as the template shows it: solid black, nothing else. */}
+      <ZonesOverlay piece={piece} labels={false} />
       <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
     </span>
   );

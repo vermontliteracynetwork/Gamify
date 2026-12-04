@@ -9,8 +9,8 @@ export const lunchRushManifest: GameManifest = {
   modes: ['share', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
-    { id: 'background', label: 'Wall', width: 1260, height: 840, hint: 'The wall behind the counter', color: '#fde2c4', covered: [{ x: 0, y: 0.74, w: 1, h: 0.26 }], safe: { x: 0.15, y: 0.003, w: 0.7, h: 0.995 } },
+    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): only the board's own shape is black, the rest is plain space. This game is not listed yet: its area is the earlier laptop and iPad measurement; re-measure it as the union over every size (as the listed games are) before it is listed again.
+    { id: 'background', label: 'Wall', width: 1260, height: 840, hint: 'The wall behind the counter', color: '#fde2c4', covered: [{ x: 0, y: 0.74, w: 1, h: 0.26 }] },
     { id: 'counter', label: 'Counter', width: 1500, height: 300, hint: 'The color of the counter', color: '#ed9d75' },
     { id: 'food-pizza', label: 'Food 1 (pizza)', width: 256, height: 256, hint: 'The first food guests order', color: '#f6c544' },
     { id: 'food-burger', label: 'Food 2 (burger)', width: 256, height: 256, hint: 'The second food guests order', color: '#f39a6b' },

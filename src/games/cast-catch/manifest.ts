@@ -9,8 +9,8 @@ export const castCatchManifest: GameManifest = {
   modes: ['live', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
-    { id: 'background', label: 'Water', width: 1280, height: 800, hint: 'The lake or sea you fish in', safe: { x: 0.283, y: 0.137, w: 0.434, h: 0.726 } },
+    // No board sits on this background (owner, 2026-12-04): no black area, and no checks or cut-off marks, so the whole page is usable.
+    { id: 'background', label: 'Water', width: 1280, height: 800, hint: 'The lake or sea you fish in' },
     { id: 'bobber', label: 'Bobber', width: 128, height: 128, hint: 'The float on the end of the line', color: '#e5635f' },
     { id: 'dock', label: 'Boat', width: 480, height: 150, hint: 'The boat you fish from, facing right; only its front half shows', color: '#a0683a' },
     // The game draws the rod in a 90 x 100 box (measured 2026-12-04), so 270 x 300 (was 300 x 300).

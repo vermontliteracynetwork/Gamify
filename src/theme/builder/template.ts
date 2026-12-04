@@ -48,17 +48,17 @@ export function cutBox(piece: Pick<ThemePieceSpec, 'width' | 'height'>) {
 }
 
 // Where the game board sits on a background (teacher, 2026-12-04: so nobody's
-// drawing is "covered entirely and cannot be seen"): the covered parts and
-// the part every screen shows, in px inside a box of this size.
-export function boardZones(piece: Pick<ThemePieceSpec, 'covered' | 'safe'>, box: { x: number; y: number; width: number; height: number }) {
+// drawing is "covered entirely and cannot be seen"), in px inside a box of
+// this size. Only the board (owner, 2026-12-04: "cover only where the game is
+// with a black area. otherwise, no checkers or anything so the space is
+// actually usable"): no cut-off checks or outline.
+export function boardZones(piece: Pick<ThemePieceSpec, 'covered'>, box: { x: number; y: number; width: number; height: number }) {
   const at = (z: PieceZone) => ({ x: box.x + z.x * box.width, y: box.y + z.y * box.height, width: z.w * box.width, height: z.h * box.height, round: !!z.round });
-  const safe = piece.safe && (piece.safe.x > 0.015 || piece.safe.y > 0.015 || piece.safe.w < 0.97 || piece.safe.h < 0.97) ? at(piece.safe) : undefined;
-  return { covered: (piece.covered ?? []).map(at), safe };
+  return { covered: (piece.covered ?? []).map(at) };
 }
 
-// The cut-off checks' square size in a box (owner, 2026-12-04): about 28
-// across the short side, so they read as a pattern on a thumbnail and a
-// crayon covers one in a stroke. Gray squares start at the top left corner.
+// The old cut-off checks' square size (sheets printed before 2026-12-04 had
+// them; the scan cleanup still takes them out). Nothing prints them now.
 export const checkCell = (box: { width: number; height: number }) => Math.min(box.width, box.height) / 28;
 
 // Pieces that fill their whole shape: never see-through (a cover with a

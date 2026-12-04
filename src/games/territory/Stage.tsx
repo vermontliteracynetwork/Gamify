@@ -141,8 +141,11 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
     // background ... replace '12 of 20 caught' to '12/20' and put that text on
     // the left side of the meter").
     <div className="absolute inset-0">
-      {/* A: the goal that builds, on top of the room */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[3100] w-[min(40rem,calc(100%-22rem))] min-w-[16rem] min-h-[3.25rem] flex items-center gap-3 px-5 py-2 rounded-pill bg-[#fffaf0] border-[3px] border-[#1d1a33]" style={{ boxShadow: `0 4px 0 ${INK}` }}>
+      {/* A: the goal that builds, on top of the room. On phones it starts
+          after the teacher's tools at the top left (Monitor, Pause, End: 3
+          buttons of 2.75rem with 0.5rem gaps from 0.75rem in), so the End
+          button never covers the count or the meter. */}
+      <div className="absolute top-3 left-1/2 -translate-x-1/2 max-sm:left-[10.75rem] max-sm:right-3 max-sm:translate-x-0 max-sm:w-auto max-sm:min-w-0 max-sm:px-3 z-[3100] w-[min(40rem,calc(100%-22rem))] min-w-[16rem] min-h-[3.25rem] flex items-center gap-3 px-5 py-2 rounded-pill bg-[#fffaf0] border-[3px] border-[#1d1a33]" style={{ boxShadow: `0 4px 0 ${INK}` }}>
         {mode === 'together' ? (
           <>
             <span className="font-display text-2xl tabular-nums whitespace-nowrap" aria-label={t('territory.goal', { n: Math.min(room.caught, goal), goal })}><TickNumber value={Math.min(room.caught, goal)} />/{goal}</span>

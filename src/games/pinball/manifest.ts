@@ -10,8 +10,8 @@ export const pinballManifest: GameManifest = {
   modes: ['share', 'versus', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
-    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the table', covered: [{ x: 0.247, y: 0.208, w: 0.308, h: 0.585 }], safe: { x: 0.239, y: 0.197, w: 0.521, h: 0.605 } },
+    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): only the board's own shape is black, the rest is plain space. This game is not listed yet: its area is the earlier laptop and iPad measurement; re-measure it as the union over every size (as the listed games are) before it is listed again.
+    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the table', covered: [{ x: 0.247, y: 0.208, w: 0.308, h: 0.585 }] },
     { id: 'board', label: 'Table', width: 1000, height: 1300, hint: 'The pinball table', color: '#314677' },
     { id: 'ball', label: 'Ball', width: 128, height: 128, hint: 'The pinball', color: '#e7ecf5' },
     { id: 'pocket', label: 'Pocket', width: 128, height: 128, hint: 'A scoring pocket (its points show on top). Pockets get narrower as more are added each round, so keep the picture in the middle', color: '#fdfd94' },

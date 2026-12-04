@@ -758,7 +758,7 @@ Public pages (owner 2026-12-04):
     list what school filters (Securly, GoGuardian, Lightspeed, Cisco Umbrella,
     Fortinet, iboss) commonly block and the exact allowlist entry or fallback,
     on the IT page.
-171. [x] **Cut-off areas as a gray checkered pattern with a solid black
+171. [x] REVERSED by the owner 2026-12-04 ("cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): checks, outline and notes removed everywhere; only the black board area stays. Was: **Cut-off areas as a gray checkered pattern with a solid black
     outline** on every background template (owner: "include gray checkered
     area on all areas that will be cut off with solid black outline"):
     measure each game's real crop on 16:9, 4:3 and iPad portrait, and replace

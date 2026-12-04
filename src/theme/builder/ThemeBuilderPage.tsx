@@ -13,6 +13,7 @@ import { t } from '../../i18n';
 import { imageFileToDataUrl } from '../../ui/imageFile';
 import { Button, buttonClasses, IconButton, PageHeader, Panel, Tabs, fieldClasses } from '../../ui/kit';
 import TeacherNav from '../../ui/TeacherNav';
+import { Slider } from '../../ui/fields';
 import { teacherUsername } from '../credit';
 import { classicTheme } from '../classic';
 import { deleteMadeTheme, saveMadeTheme, useMadeThemes } from '../made';
@@ -259,6 +260,23 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   const views = previewViews(gameId, !!game.items);
   const previewBox = useRef<HTMLDivElement>(null);
   const [previewH, setPreviewH] = useState<number>();
+  // Phones (reviewer, 2026-12-04: "~150px empty space under the cards"): the
+  // piece panel gives the room its cards do not use back to the preview.
+  const [spare, setSpare] = useState(0);
+  const split = useRef<HTMLDivElement>(null);
+  const [splitH, setSplitH] = useState(0);
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches);
+  useEffect(() => { const m = window.matchMedia('(max-width: 639px)'); const on = () => setPhone(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
+  useEffect(() => {
+    const el = split.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setSplitH(el.getBoundingClientRect().height));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [blocked]);
+  const tight = phone && tab === 'edit' && splitH ? spare : 0;
+  // The panel's row as the usual 0.38 : 1 split makes it (1rem gap), less the spare room.
+  const panelRow = (splitH - 16) / 1.38;
   useEffect(() => {
     const el = previewBox.current;
     if (!el) return;
@@ -368,7 +386,8 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
         </>}
       </div>
 
-      <div className="flex-1 min-h-0 grid gap-4 lg:gap-6 grid-rows-[minmax(0,0.38fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+      <div ref={split} className="flex-1 min-h-0 grid gap-4 lg:gap-6 grid-rows-[minmax(0,0.38fr)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]"
+        style={tight ? { gridTemplateRows: `minmax(0,1fr) ${Math.round(panelRow - tight)}px` } : undefined}>
         {/* The preview, as big as the space allows, with arrows that turn
             between the screens the pieces show up on (teacher, 2026-11-18:
             no Game / Power-ups buttons, no count line). */}
@@ -433,7 +452,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
               {tab === 'edit' && (
                 <>
                   {shownPieces.length === 0 && shownItems.length === 0 && <p className="font-bold text-sm text-muted">{t('builder.noPieces')}</p>}
-                  <Pages key="edit" per={tall ? 12 : 8} tall={shownPieces.length} items={[
+                  <Pages key="edit" per={tall ? 12 : 8} tall={shownPieces.length} given={tight} onSpare={setSpare} items={[
                     ...shownPieces.map((p) => <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />),
                     ...(game.items ? shownItems.map(({ it, i }) => <ItemCard key={it.id} spec={game.items!} item={it} onChange={(patch) => { touched.current = true; setDraft((d) => { const list = fixedItems(game.items!, d.items); list[i] = { ...list[i], ...patch }; return { ...d, items: list }; }); }} onDraw={() => setDrawingItem(i)} onProblem={setStatus} />) : []),
                   ]} />
@@ -468,7 +487,9 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
 // `tall`: cards from this index on are taller (the power-ups, owner
 // 2026-11-28: pieces and power-ups share one page-turn list); they get pages
 // of their own, so a page never mixes the two sizes.
-function Pages({ items, per, tall = items.length }: { items: ReactNode[]; per: number; tall?: number }) {
+// `onSpare`: the room left under the last row of cards (measured as if the
+// panel had given none back through `given`, so it never swings).
+function Pages({ items, per, tall = items.length, given = 0, onSpare }: { items: ReactNode[]; per: number; tall?: number; given?: number; onSpare?: (px: number) => void }) {
   const [page, setPage] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState({ short: per, tall: 2, cardShort: 0, cardTall: 0 });
@@ -489,9 +510,13 @@ function Pages({ items, per, tall = items.length }: { items: ReactNode[]; per: n
       if (!card) return;
       const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
       const gap = 12;
-      const room = panel.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 56;
+      const room = panel.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 56 + given;
       const h = Math.max(...[...grid.children].map((c) => (c as HTMLElement).getBoundingClientRect().height));
       const n = Math.max(1, Math.floor((room + gap) / (h + gap))) * cols;
+      // The fullest page decides, so turning pages never moves the panel.
+      const most = Math.min(onTall ? Math.max(1, n) : Math.max(1, Math.min(per, n)), onTall ? tallN : shortN) || 1;
+      const used = Math.ceil(most / cols) * (h + gap) - gap;
+      onSpare?.(Math.max(0, Math.floor(room - used)));
       setFit((f) => {
         const next = onTall ? { ...f, tall: Math.max(1, n), cardTall: h } : { ...f, short: Math.max(1, Math.min(per, n)), cardShort: h };
         return next.short === f.short && next.tall === f.tall ? f : next;
@@ -501,7 +526,7 @@ function Pages({ items, per, tall = items.length }: { items: ReactNode[]; per: n
     const ro = new ResizeObserver(measure);
     ro.observe(panel);
     return () => ro.disconnect();
-  }, [per, items.length, onTall]);
+  }, [per, items.length, onTall, given]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = pages.length;
   return (
     <div ref={ref} className="grid gap-3">
@@ -533,7 +558,7 @@ function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear }: 
         {image ? <img src={image} alt="" className={`w-full h-full ${clear ? 'object-contain' : 'object-cover'}`} style={clear ? CHECKER : undefined} /> : <UploadSimple weight="bold" size={22} className="text-muted" />}
         {/* A background shows where the game board will cover it, before and
             after an upload (teacher, 2026-12-04). */}
-        {image && !clear && <ZonesOverlay piece={piece} note={false} labels={false} slice opacity={0.8} />}
+        {image && !clear && <ZonesOverlay piece={piece} labels={false} slice opacity={0.8} />}
       </button>
       <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
       {/* Only the title shows; what the piece is and its size are hover
@@ -594,9 +619,8 @@ function ItemCard({ spec, item, onChange, onDraw, onProblem }: { spec: ItemSlots
         </select>
       </label>
       {ability.amount && (
-        <label className="grid gap-1 font-bold text-sm w-full">{ability.amount.label}: {item.amount ?? ability.amount.default}
-          <input type="range" min={ability.amount.min} max={ability.amount.max} step={ability.amount.step} value={item.amount ?? ability.amount.default} onChange={(e) => onChange({ amount: Number(e.target.value) })} />
-        </label>
+        // THE design-system slider (reviewer, 2026-12-04: never a plain browser slider).
+        <div className="w-full text-sm"><Slider label={ability.amount.label} min={ability.amount.min} max={ability.amount.max} step={ability.amount.step} value={item.amount ?? ability.amount.default} onChange={(amount) => onChange({ amount })} /></div>
       )}
     </div>
   );

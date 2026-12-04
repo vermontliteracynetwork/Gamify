@@ -144,8 +144,10 @@ function StudentPlay() {
         <section className="relative play-fill">
           <h1 className="sr-only"><Title text={territoryManifest.name} /></h1>
           <RoomArt background={pieceImage(theme, 'background')} entrance={pieceImage(theme, 'entrance')} className="absolute inset-0" />
-          {/* A: who I am, on which team, and how the room stands */}
-          <div className="absolute top-3 left-3 right-[10.5rem] flex justify-start">
+          {/* A: who I am, on which team, and how the room stands. It sits
+              under the top row (the Gamify corner logo at the left, the tools
+              at the right), so neither ever covers the student's banner. */}
+          <div className="absolute top-[4.25rem] left-3 right-3 flex justify-start">
             <div className="flex items-center gap-3 pl-1.5 pr-4 py-1.5 rounded-pill border-[3px] border-[#1d1a33] max-w-full" style={{ background: SIDE_PASTEL[side], boxShadow: `0 4px 0 ${INK}` }}>
               <span className="w-12 h-12 shrink-0 rounded-full bg-[#fffaf0] border-[2.5px] border-[#1d1a33] grid place-items-center"><Art className="w-[80%] h-[80%]" /></span>
               <span className="grid leading-tight min-w-0">

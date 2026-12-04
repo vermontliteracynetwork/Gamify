@@ -415,7 +415,11 @@ export default function CastleQuest() {
               rows with Butter on whose turn it is, the held power-up cards, then
               the die. Big screens: a column on the right. iPad portrait and
               small screens: one row under the board. */}
-          <div className="relative z-20 row-start-2 lg:col-start-2 lg:row-start-1 min-w-0 min-h-0 flex items-center justify-center gap-3 px-3 pb-3 lg:flex-col lg:items-stretch lg:justify-start lg:gap-3 lg:pt-16 lg:pb-3 lg:pl-0 lg:pr-4">
+          {/* Big screens: the scoreboard's top is level with the top row of
+              squares (teacher 2026-11-16, reviewer 2026-12-04), never above the
+              tools' row at the top right. */}
+          <div className="relative z-20 row-start-2 lg:col-start-2 lg:row-start-1 min-w-0 min-h-0 flex items-center justify-center gap-3 px-3 pb-3 lg:flex-col lg:items-stretch lg:justify-start lg:gap-3 lg:pt-[max(4rem,var(--cq-board-top))] lg:pb-3 lg:pl-0 lg:pr-4"
+            style={{ ['--cq-board-top' as string]: `${Math.round((boardRef.current?.offsetTop ?? 20) + oy + L.size * 0.05)}px` }}>
             <Racers shieldItem={itemFor('shield')} players={turns.players} now={phase === 'play' ? turns.turn : -1} shield={shield} wide={turns.players.length > 6} />
             {/* Held power-ups wait here until they are tapped (teacher, 2026-11-24); always the top layer. */}
             {tray}
