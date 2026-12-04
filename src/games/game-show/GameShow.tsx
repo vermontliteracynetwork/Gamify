@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import HintButton from '../../engine/HintButton';
-import { CPU_THINK_MS, pace, POP_IN } from '../../engine/pace';
+import { CPU_THINK_MS, pace } from '../../engine/pace';
 import { playClip, useGameMusic } from '../../engine/music';
 
 // Game Show's own sounds (teacher uploads, 2026-11-01; ledger: Pixabay).
@@ -43,10 +43,10 @@ import { CARD_GRIDS, dealCards, gridFor, GRID_POINTS, linesFilled, type CardKind
 import ItemArt from '../../theme/ItemArt';
 import type { ThemeItem } from '../../theme/types';
 import Title from '../../ui/Title';
-import DialogFocus from '../../ui/DialogFocus';
-import GameMessage from '../../ui/GameMessage';
+import { useGameMessages } from '../../ui/GameMessage';
+import { PopCard, PowerUpFace } from '../../engine/PowerUpPop';
 import { useStageColor } from '../../theme/stageColor';
-import { ClosedFace, Doodle, isGolden, OpenFace, STUDIO, Marquee, PRIZE_CONFETTI, StudioBack, studioLook, useBoxSize, type StudioLook } from './studio';
+import { ClosedFace, Doodle, isGolden, OpenFace, STUDIO, Marquee, StudioBack, studioLook, useBoxSize, type StudioLook } from './studio';
 
 
 type Board = 'cards' | 'grid';
@@ -93,9 +93,9 @@ export default function GameShow() {
   const [step, setStep] = useState<'turn' | 'answer' | 'pick'>('turn');
   const [chosen, setChosen] = useState<number | null>(null);
   const [reveal, setReveal] = useState<{ card: CardKind; choosing: boolean } | null>(null);
-  // A tap in the first moment does not close the prize, so the show is seen.
-  const revealAt = useRef(0);
-  useEffect(() => { if (reveal) revealAt.current = Date.now(); }, [reveal?.card]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Each reveal's sparkle burst lands a little differently.
+  const revealSeed = useRef(0);
+  useEffect(() => { if (reveal) revealSeed.current = Date.now(); }, [reveal?.card]); // eslint-disable-line react-hooks/exhaustive-deps
   // The card being turned over in 3D before its prize box opens.
   const [flipping, setFlipping] = useState<number | null>(null);
   // More to play for on the cards board (teacher, 2026-11-01): a lucky card
@@ -103,13 +103,11 @@ export default function GameShow() {
   // column of your own cards, and +10 for three right answers in a row.
   // A rare golden card (teacher, 2026-11-13): about one game in two hides one; it pays 100.
   const golden = useRef<number | null>(null);
-  const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
   const streak = useRef<Record<string, number>>({});
-  function toast(text: string) {
-    const id = Date.now() + Math.random();
-    // It stays until it is tapped (teacher, 2026-11-24).
-    setToasts((x) => [...x, { id, text }]);
-  }
+  // Game messages wait for the question, the flip and the prize, then show
+  // one at a time until tapped (owner, 2026-12-04).
+  const msgs = useGameMessages(!!reveal || !!question || flipping !== null);
+  const toast = (text: string) => msgs.say(text);
   // Every theme plays in the studio (owner, 2026-11-26): Classic wears the
   // approved colors, any other theme the same studio drawn from its own colors,
   // backdrop and card art (studioLook), as its Theme Builder preview shows it.
@@ -357,7 +355,7 @@ export default function GameShow() {
   // or steal (the leader), and close its own reveal.
   const cpuTurn = phase === 'play' && player?.kind === 'cpu';
   useEffect(() => {
-    if (!cpuTurn || step !== 'pick' || question || flipping !== null || toasts.length) return;
+    if (!cpuTurn || step !== 'pick' || question || flipping !== null || msgs.busy) return;
     if (reveal) {
       // Its reveal waits for a tap from the class (teacher, 2026-11-24); it only picks its team itself.
       if (!reveal.choosing || !turns) return;
@@ -458,7 +456,7 @@ export default function GameShow() {
             {/* Bonus messages (full line, hot streak): one at a time, and only once the
                 card and its prize have closed (owner, 2026-12-04: "never show two
                 messages stacked ... always pop the card first then the message"). */}
-            {toasts.length > 0 && !reveal && !question && flipping === null && <GameMessage key={toasts[0].id} text={toasts[0].text} onClose={() => setToasts((x) => x.slice(1))} />}
+            {msgs.element}
             {/* The computer thinks out loud before it picks (teacher, 2026-11-24). */}
             {cpuTurn && step === 'pick' && !question && !reveal && flipping === null && player && (
               <p className="fixed left-1/2 bottom-6 -translate-x-1/2 z-40 font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-6 py-2 pointer-events-none" style={{ boxShadow: 'var(--shadow-sticker)' }} role="status">{t('cpu.thinking', { name: player.name })}</p>
@@ -563,43 +561,18 @@ export default function GameShow() {
       )}
 
       {question && player && phase === 'play' && <ShareQuestion key={`${question.q.id}-${question.chance}`} question={question.q} player={player} cpuLevel={cpuLevel} onResult={onResult} chance={{ n: question.chance, total: tries }} turnCard={false} />}
-      {phase === 'play' && step === 'turn' && player && !reveal && !toasts.length && <TurnCard key={player.id} player={player} onStart={turnStarted} />}
+      {phase === 'play' && step === 'turn' && player && !reveal && !msgs.busy && <TurnCard key={player.id} player={player} onStart={turnStarted} />}
 
       {reveal && turns && (
-        // Tap anywhere closes the prize (owner, 2026-12-04: "dont show x or continue
-        // buttons. just tap screen anwhere to close"); team buttons still work while choosing.
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 cursor-pointer" role="dialog" aria-modal="true" aria-label={revealText(reveal.card)}
-          onClick={(e) => { if (reveal.choosing && (e.target as HTMLElement).closest('button')) return; if (Date.now() - revealAt.current < 500) return; closeReveal(); }}>
-          <DialogFocus />
-          {/* Bigger prizes, bigger show: sun rays behind the box for big ones. */}
-          {(reveal.card.kind === 'points' || prizeTier(reveal.card) > 1) && (
-            <motion.div aria-hidden="true" className="absolute w-[min(90vw,44rem)] aspect-square pointer-events-none"
-              initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: prizeTier(reveal.card) === 3 ? 0.9 : 0.55, scale: 1 }} transition={{ duration: settings.motion === 'still' ? 0 : 0.5 }}>
-              {/* The spin lives on an inner layer so the grow-in still shows. */}
-              <div className={`w-full h-full rounded-full ${settings.motion === 'full' ? 'gs-rays' : ''}`}
-                style={{ background: isGolden(reveal.card) ? 'repeating-conic-gradient(from 0deg, #fabe37 0deg 8deg, #fff1b8 8deg 12deg, transparent 12deg 20deg)' : 'repeating-conic-gradient(from 0deg, #fff1b8 0deg 10deg, transparent 10deg 20deg)', WebkitMaskImage: 'radial-gradient(circle, #000 30%, transparent 70%)', maskImage: 'radial-gradient(circle, #000 30%, transparent 70%)' }} />
-            </motion.div>
-          )}
-          {/* The prize card pops off the board (approved mockup, 2026-11-24): a paper
-              card with doodle confetti at its edges, the prize, its name and Continue. */}
-          <motion.div initial={settings.motion === 'still' ? false : { scale: prizeTier(reveal.card) === 3 ? 0.3 : 0.6, rotate: -6 }} animate={{ scale: 1, rotate: 0 }}
-            transition={prizeTier(reveal.card) === 3 ? { type: 'spring', stiffness: 150, damping: 11, mass: 1.1 } : POP_IN}
-            className="relative px-10 pt-11 pb-10 grid gap-4 justify-items-center text-center w-full max-w-[34rem] min-h-[18rem] content-center"
-            style={{ background: isGolden(reveal.card) ? STUDIO.lemon : STUDIO.paper, border: `3px solid ${STUDIO.ink}`, borderRadius: '1.5rem', boxShadow: `0 6px 0 ${STUDIO.ink}` }}>
-            {PRIZE_CONFETTI.map(([k, c, x, y, sz], n) => (
-              <motion.span key={n} aria-hidden="true" className="absolute pointer-events-none" style={{ left: x, top: y }}
-                initial={settings.motion === 'still' ? false : { scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: (n * 37) % 50 - 25 }} transition={{ delay: 0.2 + n * 0.05, type: 'spring', stiffness: 260, damping: 12 }}>
-                <Doodle kind={k} color={c} size={`${sz}rem`} />
-              </motion.span>
-            ))}
+        // THE pop card (engine/PowerUpPop, owner 2026-12-04: "dont show x or
+        // continue buttons. just tap screen anwhere to close"): bigger prizes, a
+        // bigger show, with sun rays behind big ones; team buttons still work while
+        // choosing, and the card stays up until a team is picked.
+        <PopCard wide label={revealText(reveal.card)} onClose={closeReveal} dismiss={!reveal.choosing} tone={isGolden(reveal.card) ? 'gold' : undefined} z={50}
+          rays={isGolden(reveal.card) ? 'gold' : reveal.card.kind === 'points' || prizeTier(reveal.card) > 1 ? (prizeTier(reveal.card) === 3 ? 'strong' : 'soft') : undefined}>
             {reveal.card.kind === 'power' ? (
-              <>
-                <motion.span className="relative w-32 h-32 grid place-items-center" initial={settings.motion === 'still' ? false : { scale: 0.3, rotate: -12 }} animate={{ scale: [0.3, 1.2, 1], rotate: [-12, 8, 0] }} transition={{ duration: 0.8, ease: 'easeOut' }}>
-                  <ItemArt item={reveal.card.item} size={120} still={settings.motion === 'still'} />
-                </motion.span>
-                <p className="relative font-display text-4xl sm:text-5xl leading-none"><Title text={`${reveal.card.item.name}!`} /></p>
-                <p className="relative font-bold text-xl">{t(`tb.reveal.${reveal.card.item.ability}` as 'tb.reveal.steal', { points: reveal.card.rolled ?? powerAmount(reveal.card.item) * scale })}</p>
-              </>
+              <PowerUpFace big item={reveal.card.item} title={`${reveal.card.item.name}!`} seed={revealSeed.current}
+                text={t(`tb.reveal.${reveal.card.item.ability}` as 'tb.reveal.steal', { points: reveal.card.rolled ?? powerAmount(reveal.card.item) * scale })} />
             ) : (
               // The points count up, bigger for bigger prizes: a big bouncing number
               // with streamers flying out of the card (teacher, 2026-11-01: no star,
@@ -632,9 +605,7 @@ export default function GameShow() {
             {picksTeam(reveal.card) && !reveal.choosing && turns.players.filter((p) => p.id !== current(turns).id && p.score > 0).length === 0 && (
               <p className="font-bold">{t('tb.nobodyToPick')}</p>
             )}
-            {!reveal.choosing && <button type="button" onClick={closeReveal} className="sr-only">{t('tap.goOn')}</button>}
-          </motion.div>
-        </div>
+        </PopCard>
       )}
     </main>
     </ThemedPage>

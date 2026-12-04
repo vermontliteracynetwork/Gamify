@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { motion } from 'motion/react';
+import TickNumber from '../../engine/TickNumber';
 import { t } from '../../i18n';
 import { TeamBadge } from '../../engine/TeamBadge';
 import type { TurnPlayer } from '../../engine/turns';
@@ -119,7 +119,7 @@ export type FrameMark = { mark: string };
 // the name and the total; Butter shading is the only turn signal; whoever is
 // up opens to show their frames as a small strip (the standard score sheet,
 // teacher 2026-11-23: "show bowling as regular format socreboard not rounds").
-export function BowlCards({ players, now, sheet, frames, frame, compact, row, playing, still }: {
+export function BowlCards({ players, now, sheet, frames, frame, compact, row, playing }: {
   players: TurnPlayer[]; now: string | null; sheet: Record<string, FrameMark[]>; frames: number; frame: number; compact: boolean; row: boolean; playing: boolean; still: boolean;
 }) {
   const nowP = players.find((p) => p.id === now);
@@ -136,7 +136,7 @@ export function BowlCards({ players, now, sheet, frames, frame, compact, row, pl
                 <TeamBadge colorIndex={p.colorIndex} size={compact && !on ? 28 : 40} />
                 {/* Whole names, never cut off (teacher, 2026-11-16). */}
                 <b className={`flex-1 min-w-0 break-words leading-tight ${compact && !on ? 'text-base' : 'text-lg'}`}>{p.name}</b>
-                <motion.span key={p.score} initial={still ? false : { scale: 1.3 }} animate={{ scale: 1 }} className={`tabular-nums leading-none ${compact && !on ? 'text-2xl' : 'text-[2.25rem]'}`} style={GY} aria-label={t('share.points', { count: p.score })}>{p.score}</motion.span>
+                <TickNumber value={p.score} className={`leading-none ${compact && !on ? 'text-2xl' : 'text-[2.25rem]'}`} style={GY} label={t('share.points', { count: p.score })} />
               </span>
               {on && (
                 <span className="grid grid-cols-5 gap-1 justify-items-center" role="img" aria-label={t('sb.sheet', { name: p.name, marks: marks.map((m) => m.mark).join(', ') || '-' })}>

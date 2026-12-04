@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LIBRARY } from '../src/data/library';
-import { finishSetup, noPowerUps, openSetup, startTurn } from './setup';
+import { finishSetup, noPowerUps, openSetup, startTurn, tapAway } from './setup';
 
 const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt, q.choices[q.correctIndex]] as const)));
 
@@ -23,6 +23,8 @@ test('Four in a Row: a player answers, drops a piece, and the computer moves', a
     const buttons = dialog.getByRole('button', { name: /^[A-D] / });
     const labels = await buttons.allInnerTexts();
     await buttons.nth(labels.findIndex((l) => l.trim().endsWith(answers.get(prompt)!))).click();
+    // The answer stays up until Continue is tapped (teacher, 2026-12-04).
+    await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.getByRole('button', { name: 'Drop in column 4' }).click();
     if (turn === 1 && info.project.name === 'ipad-landscape') for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/four-drop-${f}.png` }); await page.waitForTimeout(70); }
     await expect(page.getByText(/ is choosing\.\.\.$/)).toBeVisible();
@@ -71,6 +73,8 @@ test('Four in a Row on two devices: the friend joins with the code and moves sho
   const buttons = dialog.getByRole('button', { name: /^[A-D] / });
   const labels = await buttons.allInnerTexts();
   await buttons.nth(labels.findIndex((l) => l.trim().endsWith(answers.get(prompt)!))).click();
+  // The answer stays up until Continue is tapped (teacher, 2026-12-04).
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Drop in column 3' }).click();
   await expect(friend.getByRole('gridcell', { name: /: (?!empty)/ })).toHaveCount(1);
   await expect(page.getByText(/is playing on their device/)).toBeVisible();
@@ -97,12 +101,13 @@ test('Four in a Row: a right answer can bring Double Drop, and it drops two piec
     const buttons = dialog.getByRole('button', { name: /^[A-D] / });
     const labels = await buttons.allInnerTexts();
     await buttons.nth(labels.findIndex((l) => l.trim().endsWith(answers.get(prompt)!))).click();
+    // The answer stays up until Continue is tapped (teacher, 2026-12-04).
+    await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
   };
   await answer();
-  // A power-up card stays until it is closed (teacher, 2026-11-13).
+  // A power-up card stays until it is tapped, anywhere (owner, 2026-12-04).
   const card = page.getByRole('dialog').filter({ hasText: /Double Drop|Pop Out/ });
-  await expect(card).toBeVisible({ timeout: 15000 });
-  await card.getByRole('button', { name: 'Close' }).click();
+  await tapAway(page, card);
   // Held power-ups show on the player's next turn.
   await page.getByRole('button', { name: 'Drop in column 4' }).click();
   await expect(page.getByText(/ is choosing\.\.\.$/)).toBeVisible();
@@ -110,19 +115,18 @@ test('Four in a Row: a right answer can bring Double Drop, and it drops two piec
   await answer();
   // The power-up won on this answer shows first; close it.
   const won = page.getByRole('dialog').filter({ hasText: /Double Drop|Pop Out/ });
-  await expect(won).toBeVisible({ timeout: 15000 });
-  await won.getByRole('button', { name: 'Close' }).click();
+  await tapAway(page, won);
   // Held power-ups wait in the tray for a tap (teacher, 2026-11-24): tap
   // Double Drop, read its card, then Use it!
   const tray = page.getByRole('group', { name: 'Power-ups' });
   await tray.getByRole('button', { name: /Double Drop/ }).click({ timeout: 15000 });
   await page.getByRole('button', { name: 'Use it!' }).click();
   await page.screenshot({ path: `test-results/four-power-${info.project.name}.png` });
-  // Close every power-up card (a new one can stack on top).
+  // Tap away every pop card (a new one can come up after it).
   for (let k = 0; k < 4; k++) {
-    const top = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Close' }) }).last();
+    const top = page.getByRole('dialog').filter({ has: page.locator('.pop-card') }).last();
     if (!(await top.isVisible().catch(() => false))) break;
-    await top.getByRole('button', { name: 'Close' }).click({ force: true }); // the card keeps bobbing, so it is never "stable"
+    await tapAway(page, top);
     await page.waitForTimeout(400);
   }
   // The board never runs off the screen.

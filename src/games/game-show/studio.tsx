@@ -251,11 +251,6 @@ export function Doodle({ kind, color, size, className, style }: { kind: DoodleKi
     </svg>
   );
 }
-// Placed by hand round the prize card so it stays at the edges, never on text.
-export const PRIZE_CONFETTI: [DoodleKind, string, string, string, number][] = [
-  ['sparkle', STUDIO.lemon, '-1.6rem', '8%', 2.1], ['star', STUDIO.pink, '96%', '6%', 1.8], ['dot', '#4ba3e8', '-1.2rem', '72%', 1],
-  ['heart', STUDIO.pink, '97%', '70%', 1.5], ['sparkle', STUDIO.paper, '46%', '-1.7rem', 1.6], ['star', '#22b04a', '-2rem', '38%', 1.4], ['dot', STUDIO.lemon, '100%', '36%', 0.9],
-];
 
 // A closed card (approved mockup): butter with a dashed orange inset and a
 // crayon sparkle, never a number (golden rule: no numbers on spaces). A theme's

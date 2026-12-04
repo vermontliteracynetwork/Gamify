@@ -72,6 +72,9 @@ test('keyboard: Bubble Pop aims with arrows and shoots with Space', async ({ pag
   const right = answers.get(prompt)!;
   await tabTo(page, new RegExp(`^[A-D]\\s+${right.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   await page.keyboard.press('Enter');
+  // The answer stays up until Continue is tapped (teacher, 2026-12-04).
+  await expect(dialog.getByRole('button', { name: 'Continue', exact: true })).toBeFocused({ timeout: 8000 });
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('img', { name: '3 bubbles left' })).toBeVisible({ timeout: 8000 });
   await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');

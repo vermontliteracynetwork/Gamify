@@ -841,13 +841,13 @@ Public pages (owner 2026-12-04):
 
 ## M. Audit 2026-12-04 fix list (docs/audit-2026-12-04.md), top priority
 
-- [ ] 182 XP ticks up with the shared TickNumber in every game; remove every "+N" pop-up (audit A1)
-- [ ] 183 Power-up pop-up closes on a tap anywhere, no X, no OK, one shared card (A2)
-- [ ] 184 One shared game message pop-up in every game (A3)
+- [x] 182 XP ticks up with the shared TickNumber in every game; remove every "+N" pop-up (audit A1)
+- [x] 183 Power-up pop-up closes on a tap anywhere, no X, no OK, one shared card (A2)
+- [x] 184 One shared game message pop-up in every game (A3)
 - [ ] 185 One question screen for solo and share, the same header with the player's piece (A4)
 - [ ] 186 Question Tracker question background: no night sky, no hint bulb over it (A5)
 - [ ] 187 One shared scoreboard shell (Four in a Row, Bowling) (A6)
-- [ ] 188 Bubble Pop (and Googler, to confirm) on the solo standard: XP in the meter, move stars, centered board (A7)
+- [x] 188 Bubble Pop (and Googler, to confirm) on the solo standard: XP in the meter, move stars, centered board (A7)
 - [ ] 189 Territory uses the shared meter (A8)
 - [ ] 190 Power-up setup card text never cut off (Bowling at 1190x540) (A9)
 - [ ] 191 Theme Builder says "question background"; it shows as an upload card with a question box preview, every game (A10, A11)

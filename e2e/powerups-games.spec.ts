@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LIBRARY } from '../src/data/library';
-import { finishSetup, openSetup, showSetting, startTurn } from './setup';
+import { finishSetup, openSetup, showSetting, startTurn, tapAway } from './setup';
 
 const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.trim(), q.choices[q.correctIndex]] as const)));
 
@@ -33,13 +33,12 @@ for (const g of [
     // A team answer waits for a tap before the game goes on (teacher, 2026-11-24).
     const goOn = page.getByRole('button', { name: 'Continue', exact: true });
     if (await goOn.waitFor({ timeout: 3000 }).then(() => true, () => false)) await goOn.click();
-    // The power-up card stays until it is closed (2026-11-13), as a dialog
-    // named for the power-up.
+    // The power-up card stays until it is tapped, anywhere, with no X or OK
+    // (owner, 2026-12-04), as a dialog named for the power-up.
     const card = page.getByRole('dialog', { name: g.name });
     await expect(card).toBeVisible({ timeout: 8000 });
     await page.screenshot({ path: `test-results/powerup-${g.id}-${info.project.name}.png` });
-    await card.getByRole('button', { name: 'Close' }).click();
-    await expect(card).toBeHidden();
+    await tapAway(page, card);
     expect(problems).toEqual([]);
   });
 }

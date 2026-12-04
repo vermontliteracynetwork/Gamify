@@ -4,6 +4,7 @@ import { useSettings } from '../settings/SettingsContext';
 import { TeamBadge } from './TeamBadge';
 import { type TurnState } from './turns';
 import Meter from '../ui/Meter';
+import TickNumber from './TickNumber';
 
 // The round (or progress) box under every score board (teacher, 2026-11-13:
 // "improve score boards universally"): a small label, the big "2/6" in the
@@ -28,8 +29,6 @@ export function RoundMeter({ round, label, className = '' }: { round: string; la
 // small screens it is one row that scrolls sideways, so it never pushes the
 // board off the screen. `round` is a line such as "Drop 2 of 6".
 export default function ScoreBoard({ turns, playing, round, roundLabel }: { turns: TurnState; playing: boolean; round?: string; roundLabel?: string }) {
-  const { settings } = useSettings();
-  const still = settings.motion === 'still';
   const now = playing ? turns.players[turns.turn] : null;
   return (
     // On big screens the round or progress sits big and centered under the
@@ -53,7 +52,8 @@ export default function ScoreBoard({ turns, playing, round, roundLabel }: { turn
                 <span className="font-bold leading-tight">{p.name}</span>
                 {p.members && <span className="hidden lg:block text-xs font-semibold text-muted" title={p.members.join(', ')}>{p.members.join(', ')}</span>}
               </span>
-              <motion.span key={p.score} initial={still ? false : { scale: 1.3 }} animate={{ scale: 1 }} className="font-score text-3xl tabular-nums min-w-[2.75rem] text-center" aria-label={t('share.points', { count: p.score })}>{p.score}</motion.span>
+              {/* XP ticks up fast, never a "+30" pop-up (owner, 2026-12-04). */}
+              <span className="font-score text-3xl tabular-nums min-w-[2.75rem] text-center" aria-label={t('share.points', { count: p.score })}><TickNumber value={p.score} /></span>
             </motion.li>
           );
         })}

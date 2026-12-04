@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { finishSetup, openSetup } from './setup';
+import { finishSetup, openSetup, tapAway } from './setup';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
@@ -35,6 +35,10 @@ test('Googler: pick a spot, drop blocks, a new row rises, questions come after t
   await expect(board).not.toHaveAttribute('aria-label', before!);
   // Four drops, then the question break.
   for (let d = 0; d < 4; d++) {
+    // A power-up won on a drop, or a game message, waits for a tap anywhere
+    // (owner, 2026-12-04); the drop goes on after it.
+    const pop = page.getByRole('dialog').filter({ has: page.locator('.pop-card') });
+    for (let k = 0; k < 3 && await pop.count(); k++) await tapAway(page, pop.first());
     await expect(page.getByText(`Drops left before questions: ${4 - d}`)).toBeAttached({ timeout: 10000 });
     await page.keyboard.press('ArrowDown');
     if (d === 0) { await page.waitForTimeout(350); await page.screenshot({ path: `test-results/googler-drop-${info.project.name}.png` }); }

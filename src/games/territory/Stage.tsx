@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import TickNumber from '../../engine/TickNumber';
 import { AnimatePresence, motion, type TargetAndTransition, type Transition } from 'motion/react';
 import { t } from '../../i18n';
 import { useSettings } from '../../settings/SettingsContext';
@@ -143,20 +144,20 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
       <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[3100] w-[min(40rem,calc(100%-22rem))] min-w-[16rem] min-h-[3.25rem] flex items-center gap-3 px-5 py-2 rounded-pill bg-[#fffaf0] border-[3px] border-[#1d1a33]" style={{ boxShadow: `0 4px 0 ${INK}` }}>
         {mode === 'together' ? (
           <>
-            <span className="font-display text-2xl tabular-nums whitespace-nowrap" aria-label={t('territory.goal', { n: Math.min(room.caught, goal), goal })}>{Math.min(room.caught, goal)}/{goal}</span>
+            <span className="font-display text-2xl tabular-nums whitespace-nowrap" aria-label={t('territory.goal', { n: Math.min(room.caught, goal), goal })}><TickNumber value={Math.min(room.caught, goal)} />/{goal}</span>
             <span className="flex-1 h-[22px] rounded-pill bg-[#bfdff3] border-[2.5px] border-[#1d1a33] overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(room.caught, goal)} aria-label={t('territory.goalBar')}>
               <motion.span className="block h-full bg-[#22b04a]" initial={false} animate={{ width: `${Math.min(100, (room.caught / goal) * 100)}%` }} transition={{ duration: still ? 0 : 0.6, ease: 'easeOut' }} />
             </span>
           </>
         ) : (
           <>
-            <span className="font-display text-2xl tabular-nums" aria-label={t('territory.catsIn', { n: summary.defenders })}>{summary.defenders}</span>
+            <span className="font-display text-2xl tabular-nums" aria-label={t('territory.catsIn', { n: summary.defenders })}><TickNumber value={summary.defenders} /></span>
             {/* Tug of war: each side's share of the room. */}
             <span className="flex-1 h-[22px] rounded-pill border-[2.5px] border-[#1d1a33] overflow-hidden flex" aria-hidden="true">
               <motion.span className="block h-full" style={{ background: SIDE_COLOR.defender }} initial={false} animate={{ width: `${summary.defenders + summary.invaders ? (summary.defenders / (summary.defenders + summary.invaders)) * 100 : 50}%` }} transition={{ duration: still ? 0 : 0.6 }} />
               <span className="block h-full flex-1" style={{ background: SIDE_COLOR.invader }} />
             </span>
-            <span className="font-display text-2xl tabular-nums" aria-label={t('territory.miceIn', { n: summary.invaders })}>{summary.invaders}</span>
+            <span className="font-display text-2xl tabular-nums" aria-label={t('territory.miceIn', { n: summary.invaders })}><TickNumber value={summary.invaders} /></span>
           </>
         )}
       </div>

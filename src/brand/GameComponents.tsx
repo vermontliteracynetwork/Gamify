@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import TickNumber from '../engine/TickNumber';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowClockwise, ArrowRight, Check, CornersOut, GearSix, Lightbulb, Play, SpeakerHigh, X } from '@phosphor-icons/react';
 import { useSettings } from '../settings/SettingsContext';
@@ -180,13 +181,14 @@ function RollDie({ calm, k, size = 112 }: { calm: Calm; k: number; size?: number
     </button>
   );
 }
+// THE XP counter (owner, 2026-12-04): points land as the number ticking up
+// fast to the new total, never a "+30" pop-up. Replay ticks 110 to 140.
 function ScorePop({ calm, k }: { calm: Calm; k: number }) {
+  const [v, setV] = useState(110);
+  useEffect(() => { setV(110); const id = window.setTimeout(() => setV(140), 350); return () => window.clearTimeout(id); }, [k]);
   return (
-    <div className="relative grid justify-items-center gap-2">
-      <div className="relative h-24 w-40">
-        <motion.span key={`f${k}`} className="absolute left-1/2 -translate-x-1/2 text-[2rem]" style={{ ...GY, color: I }} initial={calm ? { opacity: 1, bottom: 70 } : { opacity: 0, bottom: 0 }} animate={calm ? { opacity: 0 } : { opacity: [0, 1, 1, 0], bottom: [0, 50, 70, 80] }} transition={calm ? { duration: 0.15, delay: 0.6 } : { duration: 1.2, ease: 'easeOut' }}><GText>+30</GText></motion.span>
-      </div>
-      <motion.span key={`s${k}`} className="px-5 py-2 rounded-full text-[2.25rem] tabular-nums" style={{ ...PAPER, ...GY }} initial={calm ? false : { scale: 1 }} animate={calm ? undefined : { scale: [1, 1, 1.25, 1] }} transition={{ duration: 1.3, times: [0, 0.75, 0.85, 1] }}>140</motion.span>
+    <div className="relative grid justify-items-center gap-2 py-8">
+      <span className="px-5 py-2 rounded-full text-[2.25rem]" style={{ ...PAPER, ...GY }}>{calm ? 140 : <TickNumber value={v} />} XP</span>
     </div>
   );
 }
@@ -343,7 +345,7 @@ export default function GameComponents() {
         <Part n={9} name="Hint button and tips card" use="A lightbulb round button beside Settings in every in-game button group. Rule and tip lines never sit under the scoreboard; the game's tips (for example Fill a row for +10) open in this small card, closed with a tap." sizes="Button 44px like its neighbors; card 22rem wide (92% on a phone), tips 1.125rem bold, two or three lines." states="Shown by itself once, at the first turn of a game; after that closed until the lightbulb is tapped; open until Got it." motion="Card 0.7 s ease-out; Calm: 150 ms fade." sound="open on show, close on Got it." onReplay={() => replay('hint')} onSound={fx('open')}>
           <Tapped k={k('hint')} again="Show the tips again">{(close) => <HintCard calm={calm} onClose={() => close()} />}</Tapped>
         </Part>
-<Part n={10} name="Score pop" use="A +30 floats up from where it was earned, then the score pops. The reward size matches the moment." sizes="+30 in Grow Year 2rem; score chip 2.25rem." states="Small (under 20), medium, big (round goal)." motion="Float 1.2 s ease-out, then the number scales 1.25 to 1; Calm: no float, the number changes." sound="Small: none; medium: a match step; big: win." onReplay={() => replay('score')} onSound={clip('/sounds/library/success-power-up/notification-fx-1.mp3')}>
+<Part n={10} name="XP counter" use="Points land as the XP number ticking up fast to the new total, in every game; never a +30 pop-up (owner, 2026-12-04)." sizes="Grow Year 2.25rem in the paper pill." states="Any gain ticks; a loss jumps." motion="0.6 s ease-out count-up; Still: the number changes." sound="Small: none; medium: a match step; big: win." onReplay={() => replay('score')} onSound={clip('/sounds/library/success-power-up/notification-fx-1.mp3')}>
           <ScorePop calm={calm} k={k('score')} />
         </Part>
         <Part n={11} name="Answer tile" use="The question card's four answers: letter circle (color and letter), text left. A miss fades and shakes gently; never a red X. Tap one to try." sizes="5rem tall laptop, 5.75rem iPad portrait, one size for every question." states="Idle, pressed, right (mint fill, Kelly check), missed (40% faded)." motion="Right: a 1.08 pop; missed: a 4px shake 0.35 s; Calm: fade only." sound="Right: answers/level-up; missed: answers/boing." onReplay={() => replay('tiles')}>

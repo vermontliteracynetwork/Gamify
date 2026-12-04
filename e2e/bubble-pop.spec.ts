@@ -22,6 +22,8 @@ test('Bubble Pop: a right answer loads bubbles; aim, shoot, and the bubble lands
   const buttons = dialog.getByRole('button', { name: /^[A-D] / });
   const labels = await buttons.allInnerTexts();
   await buttons.nth(labels.findIndex((l) => l.trim().endsWith(answers.get(prompt)!))).click();
+  // The answer stays up until Continue is tapped (teacher, 2026-12-04).
+  await page.getByRole('dialog').getByRole('button', { name: 'Continue', exact: true }).click();
   // No Shoot button (teacher, 2026-11-16): a click on the board shoots.
   await expect(page.getByRole('img', { name: '3 bubbles left' })).toBeVisible({ timeout: 8000 });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
