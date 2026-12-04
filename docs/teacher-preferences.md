@@ -616,3 +616,6 @@ line that fits, and add each new preference the same turn she says it.
   spins on the vertical axis, a stomp facing the viewer, a circling sparkle
   halo, its description bouncing in letter by letter in Grow Year, a small
   close X far right, and a foggy cream wash over the page behind it.
+- 2026-12-04: No UI sounds anywhere: no click, back, cancel, close, tab swipe,
+  "can't tap" blip or pop-up open sound on the public site, teacher portal,
+  developer portal or game menus. Game sound effects stay (not touched yet).

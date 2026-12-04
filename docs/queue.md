@@ -724,3 +724,8 @@ Public pages (owner 2026-12-04):
     different from the theme; "No card needed" stays right under it; even
     spacing between the Good to know menu and the Player One sale, with more
     room above the sale.
+167. [x] **No UI sounds anywhere** (owner 2026-12-04, built the same day): "universally
+    remove the UI sound effect on, click, and like back from everything ...
+    Don't touch any of the game sound effects yet." The global tap/back/close/
+    swipe/blip sounds and the pop-up open sound are gone from every page and
+    game menu (hint, close-game and turn-card buttons too); in-game sounds stay.

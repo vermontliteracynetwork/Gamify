@@ -9,7 +9,7 @@ import type { MultipleChoiceQuestion } from '../data/types';
 import { t } from '../i18n';
 import Gif from '../ui/Gif';
 import { useSettings } from '../settings/SettingsContext';
-import { playEffect, speakQuestion } from './feedback';
+import { speakQuestion } from './feedback';
 import { setAnswerer } from './answerer';
 import { shuffleChoices } from './questions';
 import { TeamBadge } from './TeamBadge';
@@ -212,7 +212,7 @@ export function TurnCard({ player, avatar, answerer, onStart }: { player: TurnPl
   const { settings } = useSettings();
   const still = settings.motion === 'still';
   // Every turn card, the computer's too, waits for a tap (teacher, 2026-11-24).
-  const start = () => { playEffect('tap', settings); onStart(); };
+  const start = () => onStart();
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45" role="dialog" aria-modal="true" aria-label={t('share.turnCard', { name: player.name })}>
       <DialogFocus />

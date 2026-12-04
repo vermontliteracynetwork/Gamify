@@ -41,7 +41,6 @@ export default function CheckInPage() {
   useEffect(() => { if (!done && !thanks) speak(prompt, settings); }, [q, thanks, done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function pick(i: number) {
-    playEffect('tap', settings);
     setTallies((tl) => { const next = [...tl[question.key]] as Tally; next[i] += 1; return { ...tl, [question.key]: next }; });
     if (q === 0) { setQ(1); return; }
     setThanks(true);
