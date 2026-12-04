@@ -23,7 +23,8 @@ test('Theme Builder: a Game Show theme edits its own power-ups: art, a name and 
   await expect(page.getByText(/Classic example/)).toHaveCount(0);
   await page.getByLabel('Name', { exact: true }).first().fill('Lucky strike');
   await page.getByRole('combobox').first().selectOption({ label: 'Bonus points' });
-  await page.getByLabel(/^Points: /).first().fill('150');
+  // The design-system slider (Quality Reviewer, 2026-12-04), labelled "Points".
+  await page.getByRole('slider', { name: /^Points/ }).first().fill('150');
   const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!; x.fillStyle = '#f6a5c0'; x.fillRect(0, 0, 64, 64); return c.toDataURL('image/png').split(',')[1]; });
   await page.locator('input[type=file]').last().setInputFiles({ name: 'strike.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await page.screenshot({ path: `test-results/powerups-${info.project.name}.png` });
