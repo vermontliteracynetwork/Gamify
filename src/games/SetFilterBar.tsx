@@ -65,8 +65,8 @@ function ChipFilters({ value, onChange, sets, offers, chosen, chip }: { value: S
   const topTags = tagCounts(sets).filter((tag) => !chosen.includes(tag)).slice(0, 12);
   return (
     <div className="grid gap-2">
-      <div className="flex items-center gap-2 min-w-0">
-        <label className="relative flex-1 min-w-0">
+      <div className="flex items-center gap-2 min-w-0 max-sm:flex-wrap">
+        <label className="relative flex-1 min-w-0 max-sm:basis-full">
           <MagnifyingGlass weight="bold" size={20} className="absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input type="search" value={value.search ?? ''} onChange={(e) => onChange({ ...value, search: e.target.value })} placeholder={t('filter.search')} aria-label={t('filter.search')}
             className="w-full min-h-11 pl-11 pr-4 rounded-pill border-[2.5px] border-border bg-white font-semibold text-base" />

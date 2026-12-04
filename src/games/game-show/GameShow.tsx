@@ -631,7 +631,7 @@ function CountUp({ to, still }: { to: number; still: boolean }) {
     if (still) { setN(to); return; }
     const t0 = performance.now();
     let raf = 0;
-    const tick = (ts: number) => { const f = Math.min(1, (ts - t0) / 650); setN(Math.round(to * (1 - (1 - f) ** 3))); if (f < 1) raf = requestAnimationFrame(tick); };
+    const tick = (ts: number) => { const f = Math.max(0, Math.min(1, (ts - t0) / 650)); setN(Math.round(to * (1 - (1 - f) ** 3))); if (f < 1) raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [to, still]);

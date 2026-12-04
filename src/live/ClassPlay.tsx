@@ -43,7 +43,7 @@ export default function ClassPlayOptions({ value, onChange, unit = 'right' }: { 
     // Blush (New direction rule 11), straight on the ground; "The game ends"
     // (or the class goal) shows in its own card only after a pick.
     <div className="grid gap-[clamp(1.25rem,4vh,2.25rem)] justify-items-center">
-      <div role="radiogroup" aria-label={t('classPlay.style')} className="grid gap-[clamp(1rem,2.5vw,2rem)] justify-center w-full"
+      <div role="radiogroup" aria-label={t('classPlay.style')} className="grid gap-[clamp(1rem,2.5vw,2rem)] justify-center w-full max-sm:![grid-template-columns:min(20rem,100%)]"
         style={{ gridTemplateColumns: 'repeat(2, min(26rem, 44vh, calc((100% - 2rem) / 2)))' }}>
         {modes.map((m) => {
           const on = picked && value.mode === m;

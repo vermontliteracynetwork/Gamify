@@ -307,7 +307,7 @@ function BowlingLane({ theme }: { theme: GameTheme }) {
               <span className="w-[24%] aspect-square">
                 {own ? <img src={own} alt="" className="w-full h-full rounded-full object-cover border-thin border-border" /> : <svg viewBox="-52 -52 104 104" className="w-full h-full"><FlatBall color={pieceColor(theme, 'ball', '') || BALL_COLORS[k]} spin={0} /></svg>}
               </span>
-              <span className="text-[0.5rem] font-bold leading-none">Team {k + 1}</span>
+              <span className="text-[0.5rem] font-bold leading-none whitespace-nowrap">Team {k + 1}</span>
             </span>
           );
         })}

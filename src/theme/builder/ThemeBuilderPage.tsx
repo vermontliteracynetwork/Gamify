@@ -400,7 +400,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
             {views.length > 1 && (
               // Named screens under the preview, tap one to jump to it (owner, 2026-11-27:
               // "easier to navigate. specifically the previews"); replaces the tiny dots.
-              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-max max-w-[100cqw] flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-1.5 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0" role="group" aria-label={t('builder.views')}>
+              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-max max-w-[100cqw] flex flex-wrap justify-center gap-1.5" role="group" aria-label={t('builder.views')}>
                 {views.map((v) => (
                   <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => setView(v.id)}
                     className={`min-h-8 px-3 rounded-pill border-std text-xs font-bold whitespace-nowrap hover-pop ${v.id === view ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>{v.label}</button>
@@ -614,7 +614,7 @@ function ItemCard({ spec, item, onChange, onDraw, onProblem }: { spec: ItemSlots
         <input value={item.name} maxLength={30} onChange={(e) => onChange({ name: e.target.value })} placeholder={t('builder.items.namePlaceholder')} className={`${field} text-center`} />
       </label>
       <label className="grid gap-1 font-bold text-sm w-full text-center" data-tip={ability.hint} title={ability.hint}>{t('builder.items.ability')}
-        <select value={ability.id} onChange={(e) => { const a = abilities.find((x) => x.id === e.target.value)!; onChange({ ability: a.id, amount: a.amount?.default }); }} className={field} title={ability.hint}>
+        <select value={ability.id} onChange={(e) => { const a = abilities.find((x) => x.id === e.target.value)!; onChange({ ability: a.id, amount: a.amount?.default }); }} className={`${field} max-sm:!text-sm max-sm:!px-2`} title={ability.hint}>
           {abilities.map((a) => <option key={a.id} value={a.id} title={a.hint}>{a.label}</option>)}
         </select>
       </label>
