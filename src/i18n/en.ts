@@ -4072,6 +4072,7 @@ export const en = {
   'guide.cardTitle': 'Theme Guide: {game}',
   'guide.cardSub': 'Every piece you can design ({n}), with sizes, tips and blank templates.',
   'guide.all': 'All theme guides',
+  'builder.templateSoon': "This game's template is coming soon.",
   'crumbs.label': 'You are here',
   // Board Game (was Castle Quest) (teacher design, 2026-10-31).
   'line.title': 'Production line',

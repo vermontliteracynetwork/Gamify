@@ -88,6 +88,7 @@ export default function TemplatePage({ guide = false }: { guide?: boolean }) {
   // A game not released yet: a way back, never a blank page.
   if (!game) return (
     <main className="max-w-xl mx-auto p-6 grid gap-4 justify-items-start">
+      <p className="text-lg font-semibold m-0">{t('builder.templateSoon')}</p>
       <Link to={guide ? '/blog/themes' : '/teacher/themes'} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.all' : 'builder.backToBuilder')}</Link>
     </main>
   );

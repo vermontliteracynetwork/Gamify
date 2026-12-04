@@ -42,7 +42,7 @@ export function CollageStickers({ bw, boxH, phone, tablet = false, k }: CollageB
 /** The pencil and two stars in the page's left margin, on wide screens only (1300px and up). */
 export function HeroMargin() {
   return (
-    <div aria-hidden="true" className="hidden min-[1760px]:block absolute top-0 bottom-0 pointer-events-none" style={{ left: 'calc(50% - 50vw)', width: '100vw' }}>
+    <div aria-hidden="true" className="hidden min-[1800px]:block absolute top-0 bottom-0 pointer-events-none" style={{ left: 'calc(50% - 50vw)', width: '100vw' }}>
       <Bit style={{ left: 'max(0.25rem, calc((50vw - 36rem - 7.5rem) / 2))', top: 360 }} tilt={-5}><SchoolSticker kind="pencil" size={92} /></Bit>
       <Sprinkle spots={[[30, 560, 24, PP.lemon], [96, 640, 18, PP.pink]]} />
     </div>
