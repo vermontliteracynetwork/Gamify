@@ -341,7 +341,8 @@ test('Download tab: blank printable pages and digital files; the Classic look is
   // One PDF, a page per piece, each page the piece's own size (Canva reads 96 dpi: 0.75 pt a pixel).
   const pdf = (await (await import('node:fs/promises')).readFile(await file.path())).toString('latin1');
   expect(pdf.startsWith('%PDF-')).toBe(true);
-  expect(pdf).toContain('/MediaBox [0 0 1440.00 810.00]');
+  // The background is 1280 x 720, near the other pages' size (owner, 2026-12-04).
+  expect(pdf).toContain('/MediaBox [0 0 960.00 540.00]');
   expect((pdf.match(/\/Type \/Page /g) ?? []).length).toBeGreaterThan(5);
   // The Classic look lives in the blog's theme guide, look-only.
   await expect(page.getByRole('link', { name: 'Classic example' })).toHaveCount(0);

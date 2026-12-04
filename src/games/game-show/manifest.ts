@@ -9,8 +9,8 @@ export const gameShowManifest: GameManifest = {
   modes: ['share', 'versus'],
   questionKinds: ['mc'],
   themePieces: [
-    // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
-    { id: 'background', label: 'Background', width: 1920, height: 1080, hint: 'Behind the whole board', covered: [{ x: 0.02, y: 0.22, w: 0.69, h: 0.78 }, { x: 0.69, y: 0.43, w: 0.31, h: 0.28 }, { x: 0.23, y: 0.11, w: 0.36, h: 0.14 }, { x: 0.89, y: 0.11, w: 0.11, h: 0.35 }] },
+    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
+    { id: 'background', label: 'Background', width: 1280, height: 720, hint: 'Behind the whole board', covered: [{ x: 0.312, y: 0.283, w: 0.368, h: 0.592 }], safe: { x: 0.307, y: 0.109, w: 0.386, h: 0.733 } },
     { id: 'card-back', label: 'Card back', width: 300, height: 220, hint: 'The front of each surprise card before it flips', color: '#fdfd94' },
     // Measured in the real game (2026-12-04): a category square is about 1.3 to 1.5 wide on laptops and tablets lying down, so 300 x 220 (was 300 x 180).
     { id: 'square', label: 'Grid square', width: 300, height: 220, hint: 'One square of the category grid. Keep the picture in the middle: tall screens show the square narrower', color: '#fdfd94' },

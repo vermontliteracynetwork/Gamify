@@ -1,6 +1,6 @@
 import type { ThemePieceSpec } from '../types';
 import { t } from '../../i18n';
-import { boardZones, isRound } from './template';
+import { boardZones, checkCell, isRound } from './template';
 import { notePlace, zoneLabel, zoneWords } from './BoardZones';
 import { hasShape, shapePdf } from './shapes';
 
@@ -46,8 +46,8 @@ function pageStream(p: ThemePieceSpec, n: number): string {
   return ops.join('\n');
 }
 
-// A background's game board areas, solid black with a white label, and a
-// dashed line round the part every screen shows (teacher, 2026-12-04).
+// A background's game board areas, solid black with a white label, and the
+// gray checks where some screens cut it off (teacher, 2026-12-04).
 function zonesPdf(p: ThemePieceSpec, w: number, h: number, line: number): string[] {
   const ops: string[] = [];
   const f = (x: number) => x.toFixed(2);
@@ -57,7 +57,17 @@ function zonesPdf(p: ThemePieceSpec, w: number, h: number, line: number): string
     ops.push('BT', `${gray} g`, `/F1 ${f(size)} Tf`, `1 0 0 1 ${f(center ? x - s.length * size * 0.27 : x)} ${f(y)} Tm`, `(${clean(s)}) Tj`, 'ET');
   const small = Math.min(w, h);
   const words = zoneWords(covered);
-  // Every black shape first, then the labels on top.
+  // The parts some screens cut off: light gray checks (clipped to the whole
+  // page minus the part every screen shows) with a solid black outline
+  // (owner, 2026-12-04). Under the black areas.
+  if (safe) {
+    const cell = checkCell({ width: w, height: h });
+    const sy = h - safe.y - safe.height;
+    ops.push('q', `0 0 ${f(w)} ${f(h)} re ${f(safe.x)} ${f(sy)} ${f(safe.width)} ${f(safe.height)} re W* n`, '0.83 g');
+    for (let r = 0; r * cell < h; r++) for (let c = r % 2; c * cell < w; c += 2) ops.push(`${f(c * cell)} ${f(h - (r + 1) * cell)} ${f(cell)} ${f(cell)} re`);
+    ops.push('f', 'Q', 'q', '0 G', `${f(line)} w`, `${f(safe.x)} ${f(sy)} ${f(safe.width)} ${f(safe.height)} re S`, `${f(line / 2)} ${f(line / 2)} ${f(w - line)} ${f(h - line)} re S`, 'Q');
+  }
+  // Every black shape, then the labels on top.
   for (const z of covered) {
     ops.push('q', '0 g');
     if (z.round) {
@@ -72,14 +82,23 @@ function zonesPdf(p: ThemePieceSpec, w: number, h: number, line: number): string
     const { size, lines } = zoneLabel(z, t(words[i].key!), small * 0.075);
     if (size >= small * 0.018) lines.forEach((l, k) => text(l, z.x + z.width / 2, h - (z.y + z.height / 2 + size * 0.35 + (k - (lines.length - 1) / 2) * size * 1.15), size, 1, true));
   });
-  // The dashed line goes over the black too, so its whole shape shows; the
-  // note sits outside it, off the board.
+  // "May be cut off" on a white tag in the checks, off the board; turned up
+  // a side band when only a side is cut off.
   if (safe) {
-    ops.push('q', '0.55 0.55 0.55 RG', `${f(line)} w`, `[${f(line * 4)} ${f(line * 3)}] 0 d`, `${f(safe.x)} ${f(h - safe.y - safe.height)} ${f(safe.width)} ${f(safe.height)} re S`, 'Q');
-    const size = Math.max(6, small * 0.028), crop = t('builder.zone.crop');
+    const size = Math.max(6, small * 0.03), crop = t('builder.zone.crop');
     // Clear of the piece name and size in the top left corner.
-    const spot = notePlace(covered, safe, { x: line * 4, y: line * 4, width: w - line * 8, height: h - line * 8 }, size, crop.length, [{ x: 0, y: 0, width: w * 0.6, height: h * 0.14 }]);
-    if (spot) text(crop, spot.x, h - spot.y, size, 0.45);
+    const spot = notePlace(covered, safe, { x: line * 2, y: line * 2, width: w - line * 4, height: h - line * 4 }, size, crop.length, [{ x: 0, y: 0, width: w * 0.6, height: h * 0.14 }]);
+    if (spot) {
+      const cx = spot.x + spot.width / 2, cy = h - spot.y - spot.height / 2;
+      const long = spot.turned ? spot.height : spot.width, short = spot.turned ? spot.width : spot.height, r = short / 2, k = 0.5523 * r;
+      // The tag: a pill, drawn flat round its center, then turned.
+      const m = spot.turned ? `0 1 -1 0 ${f(cx)} ${f(cy)}` : `1 0 0 1 ${f(cx)} ${f(cy)}`;
+      const a = long / 2 - r;
+      ops.push('q', `${m} cm`, '1 g', '0 G', `${f(Math.max(0.5, line * 0.6))} w`,
+        `${f(-a)} ${f(-r)} m`, `${f(a)} ${f(-r)} l`, `${f(a + k)} ${f(-r)} ${f(a + r)} ${f(-k)} ${f(a + r)} 0 c`, `${f(a + r)} ${f(k)} ${f(a + k)} ${f(r)} ${f(a)} ${f(r)} c`,
+        `${f(-a)} ${f(r)} l`, `${f(-a - k)} ${f(r)} ${f(-a - r)} ${f(k)} ${f(-a - r)} 0 c`, `${f(-a - r)} ${f(-k)} ${f(-a - k)} ${f(-r)} ${f(-a)} ${f(-r)} c`, 'b',
+        'BT', '0 g', `/F1 ${f(size)} Tf`, `1 0 0 1 ${f(-crop.length * size * 0.27)} ${f(-size * 0.36)} Tm`, `(${clean(crop)}) Tj`, 'ET', 'Q');
+    }
   }
   return ops;
 }

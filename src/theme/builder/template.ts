@@ -56,6 +56,11 @@ export function boardZones(piece: Pick<ThemePieceSpec, 'covered' | 'safe'>, box:
   return { covered: (piece.covered ?? []).map(at), safe };
 }
 
+// The cut-off checks' square size in a box (owner, 2026-12-04): about 28
+// across the short side, so they read as a pattern on a thumbnail and a
+// crayon covers one in a stroke. Gray squares start at the top left corner.
+export const checkCell = (box: { width: number; height: number }) => Math.min(box.width, box.height) / 28;
+
 // Pieces that fill their whole shape: never see-through (a cover with a
 // see-through background gets white behind it; teacher, 2026-10-31).
 const SOLID = /^(background|board|road|soil|lane|square|space|space-2|space-3|space-4|space-lose|space-again|start|finish|card-back|card-front|question-tile|answer-tile|counter|cover)$/;

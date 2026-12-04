@@ -28,7 +28,8 @@ describe('board zones on backgrounds (teacher, 2026-12-04)', () => {
     const pdf = new TextDecoder().decode(templatePdf([{ id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the board', covered: [{ x: 0.2, y: 0.2, w: 0.6, h: 0.6 }], safe: { x: 0.25, y: 0.1, w: 0.5, h: 0.8 } }]));
     expect(pdf).toContain('re f');
     expect(pdf).toMatch(/\(Game board( goes here)?\) Tj/);
-    expect(pdf).toContain('(May be cut off on some screens) Tj');
+    expect(pdf).toContain('(May be cut off) Tj');
+    expect(pdf).toContain('W* n');
   });
 });
 

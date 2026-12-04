@@ -8,8 +8,8 @@ export const lunchRushManifest: GameManifest = {
   modes: ['share', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
-    { id: 'background', label: 'Wall', width: 1500, height: 1000, hint: 'The wall behind the counter', color: '#fde2c4', covered: [{ x: 0, y: 0.72, w: 1, h: 0.28 }, { x: 0.43, y: 0.16, w: 0.15, h: 0.59 }, { x: 0.07, y: 0.18, w: 0.2, h: 0.28 }, { x: 0.73, y: 0.18, w: 0.2, h: 0.28 }, { x: 0.12, y: 0.52, w: 0.18, h: 0.23 }], safe: { x: 0.15, y: 0.01, w: 0.7, h: 0.98 } },
+    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
+    { id: 'background', label: 'Wall', width: 1260, height: 840, hint: 'The wall behind the counter', color: '#fde2c4', covered: [{ x: 0, y: 0.74, w: 1, h: 0.26 }], safe: { x: 0.15, y: 0.003, w: 0.7, h: 0.995 } },
     { id: 'counter', label: 'Counter', width: 1500, height: 300, hint: 'The color of the counter', color: '#ed9d75' },
     { id: 'food-pizza', label: 'Food 1 (pizza)', width: 256, height: 256, hint: 'The first food guests order', color: '#f6c544' },
     { id: 'food-burger', label: 'Food 2 (burger)', width: 256, height: 256, hint: 'The second food guests order', color: '#f39a6b' },

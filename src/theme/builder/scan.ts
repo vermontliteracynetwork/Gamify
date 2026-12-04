@@ -1,6 +1,6 @@
 import type { ThemePieceSpec } from '../types';
 import { clipToShape, hasShape } from './shapes';
-import { cutBox, MARKER, markerCenters, PAGE } from './template';
+import { checkCell, cutBox, MARKER, markerCenters, PAGE } from './template';
 
 // Reads photos (or scans) of printed theme template pages and cuts out the
 // art inside each piece's outline. Steps: find the four corner squares,
@@ -182,10 +182,11 @@ function cutPiece(page: HTMLCanvasElement, piece: ThemePieceSpec, round: boolean
   const { x, y, width: w, height: h } = cutBox(piece);
   const crop = canvas(Math.round(w), Math.round(h)), cctx = ctx2d(crop);
   cctx.drawImage(page, x, y, w, h, 0, 0, crop.width, crop.height);
-  // The printed black board area is painted over from the art around it
-  // first, so it never shows round the board and an empty page stays empty.
+  // The printed gray checks and their black outline come out first, then the
+  // printed black board area is painted over from the art around it, so
+  // neither shows in the game and an empty page stays empty.
+  clearCutChecks(cctx, crop.width, crop.height, piece);
   fillCovered(cctx, crop.width, crop.height, piece);
-  clearSafeLine(cctx, crop.width, crop.height, piece);
   if (paperShare(cctx.getImageData(0, 0, crop.width, crop.height).data) > 0.97) return null; // left empty
   // A shaped piece (a bowling pin) is cut right down to the student's own
   // outline: paper and pencil smudges around it turn see-through
@@ -199,32 +200,74 @@ function cutPiece(page: HTMLCanvasElement, piece: ThemePieceSpec, round: boolean
   return round || hasShape(piece.id) || piece.width <= 400 ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.86);
 }
 
-// The printed gray dashed line round the part every screen shows: where the
-// paper still shows it (no art drawn over it), it is painted over from the
-// art on both sides, so it never shows in the game.
-function clearSafeLine(ctx: CanvasRenderingContext2D, w: number, h: number, piece: Pick<ThemePieceSpec, 'safe'>) {
+// A cut-off band of the crop, in px (x1 and y1 not included).
+type Band = { x0: number; y0: number; x1: number; y1: number };
+
+// The printed gray checks where some screens cut a background off, and their
+// solid black outline (owner, 2026-12-04), come back out of the art: the
+// outline is painted over from the art beside it, each gray square is
+// lightened by the printed gray (so crayon over it keeps its own color), and
+// leftover plain gray turns back to paper. Nothing happens when no checks
+// are found (a photo that is not a template, art that hides them all).
+// A band left blank stays plain paper: filling it from the art beside it was
+// tried on a colored test page and left streaks and flat blocks. `edge`: the picture's
+// own edge has the outline too (the digital template).
+export function clearCutChecks(ctx: CanvasRenderingContext2D, w: number, h: number, piece: Pick<ThemePieceSpec, 'safe'>, edge = false) {
   const z = piece.safe;
   if (!z || (z.x <= 0.015 && z.y <= 0.015 && z.w >= 0.97 && z.h >= 0.97)) return;
-  const id = ctx.getImageData(0, 0, w, h), d = id.data, src = new Uint8ClampedArray(d);
-  const band = Math.max(4, Math.round(Math.min(w, h) * 0.008)), reach = band + 3;
-  // A pixel is the line (or its soft edge) when the art on both sides of the
-  // line matches and this pixel does not.
-  const diff = (a: number, b: number) => Math.abs(src[a * 4] - src[b * 4]) + Math.abs(src[a * 4 + 1] - src[b * 4 + 1]) + Math.abs(src[a * 4 + 2] - src[b * 4 + 2]);
-  const mix = (p: number, a: number, b: number) => {
-    if (diff(a, b) > 70) return;
-    let off = 0;
-    for (let c = 0; c < 3; c++) off += Math.abs(src[p * 4 + c] - (src[a * 4 + c] + src[b * 4 + c]) / 2);
-    if (off > 24) for (let c = 0; c < 3; c++) d[p * 4 + c] = (src[a * 4 + c] + src[b * 4 + c]) / 2;
-  };
   const X0 = Math.round(z.x * w), X1 = Math.round((z.x + z.w) * w), Y0 = Math.round(z.y * h), Y1 = Math.round((z.y + z.h) * h);
-  // Across the top and bottom lines, then down the two sides.
-  for (const Y of [Y0, Y1]) for (let x = Math.max(0, X0 - band); x <= Math.min(w - 1, X1 + band); x++) {
-    if (Y - reach < 0 || Y + reach >= h) continue;
-    for (let y = Y - band; y <= Y + band; y++) mix(y * w + x, (Y - reach) * w + x, (Y + reach) * w + x);
+  const bands: Band[] = [{ x0: 0, y0: 0, x1: w, y1: Y0 }, { x0: 0, y0: Y1, x1: w, y1: h }, { x0: 0, y0: Y0, x1: X0, y1: Y1 }, { x0: X1, y0: Y0, x1: w, y1: Y1 }]
+    .filter((b) => b.x1 - b.x0 > 2 && b.y1 - b.y0 > 2);
+  const id = ctx.getImageData(0, 0, w, h), d = id.data;
+  const lum = (p: number) => 0.3 * d[p * 4] + 0.59 * d[p * 4 + 1] + 0.11 * d[p * 4 + 2];
+  const cell = checkCell({ width: w, height: h });
+  // Gray squares start at the top left corner, like the printed pattern.
+  const gray = (x: number, y: number) => (Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0;
+  const inner = (x: number, y: number) => { const u = x / cell - Math.floor(x / cell), v = y / cell - Math.floor(y / cell); return Math.min(u, 1 - u, v, 1 - v) * cell >= 3; };
+  // Are the checks there? Gray squares come out darker than white ones.
+  let gs = 0, gn = 0, ws = 0, wn = 0;
+  for (const b of bands) for (let y = b.y0; y < b.y1; y += 2) for (let x = b.x0; x < b.x1; x += 2) {
+    if (!inner(x, y)) continue;
+    if (gray(x, y)) { gs += lum(y * w + x); gn++; } else { ws += lum(y * w + x); wn++; }
   }
-  for (const X of [X0, X1]) for (let y = Math.max(0, Y0 - band); y <= Math.min(h - 1, Y1 + band); y++) {
-    if (X - reach < 0 || X + reach >= w) continue;
-    for (let x = X - band; x <= X + band; x++) mix(y * w + x, y * w + X - reach, y * w + X + reach);
+  if (gn < 100 || wn < 100 || !ws) return;
+  const k = (gs / gn) / (ws / wn);
+  if (k > 0.95) return;
+  const shade = Math.max(0.6, k);
+  // The outline: each pixel of it takes the art just past it on its own
+  // side, where the art there is lighter (art drawn across it stays).
+  const src = new Uint8ClampedArray(d);
+  const band = Math.max(4, Math.round(Math.min(w, h) * 0.008)), reach = band + 2;
+  const slum = (p: number) => 0.3 * src[p * 4] + 0.59 * src[p * 4 + 1] + 0.11 * src[p * 4 + 2];
+  const take = (p: number, q: number) => { if (slum(p) < slum(q) - 25) for (let c = 0; c < 3; c++) d[p * 4 + c] = src[q * 4 + c]; };
+  const across = (Y: number, from: number, to: number) => {
+    for (let x = Math.max(0, from); x < Math.min(w, to); x++) for (let y = Math.max(0, Y - band); y <= Math.min(h - 1, Y + band); y++) {
+      const q = y < Y ? Y - reach : Y + reach;
+      if (q >= 0 && q < h) take(y * w + x, q * w + x);
+    }
+  };
+  const down = (X: number, from: number, to: number) => {
+    for (let y = Math.max(0, from); y < Math.min(h, to); y++) for (let x = Math.max(0, X - band); x <= Math.min(w - 1, X + band); x++) {
+      const q = x < X ? X - reach : X + reach;
+      if (q >= 0 && q < w) take(y * w + x, y * w + q);
+    }
+  };
+  across(Y0, X0 - band, X1 + band); across(Y1, X0 - band, X1 + band); down(X0, Y0 - band, Y1 + band); down(X1, Y0 - band, Y1 + band);
+  if (edge) { across(0, 0, w); across(h - 1, 0, w); down(0, 0, h); down(w - 1, 0, h); }
+  // The checks: gray squares lightened back, then plain light gray to paper.
+  const paper = 255 * shade - 18;
+  const cut = (x: number, y: number) => x < X0 || x >= X1 || y < Y0 || y >= Y1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!cut(x, y)) continue;
+    const p = y * w + x;
+    // Right at a square's edge the photo may be a pixel or two off, so the
+    // edge gets half the lightening on both sides and no hard line shows.
+    const u = x / cell - Math.floor(x / cell), v = y / cell - Math.floor(y / cell);
+    const near = Math.min(u, 1 - u, v, 1 - v) * cell < 2;
+    const lift = near ? (1 + shade) / 2 : gray(x, y) ? shade : 1;
+    if (lift < 1) for (let c = 0; c < 3; c++) d[p * 4 + c] = Math.min(255, d[p * 4 + c] / lift);
+    const hi = Math.max(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]), lo = Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]);
+    if (hi - lo < 22 && lum(p) > paper) d[p * 4] = d[p * 4 + 1] = d[p * 4 + 2] = 255;
   }
   ctx.putImageData(id, 0, 0);
 }
@@ -256,6 +299,13 @@ export function fillCovered(ctx: CanvasRenderingContext2D, w: number, h: number,
       mask[y * w + x] = 1;
     }
   }
+  blendInto(ctx, id, src, mask, w, h);
+}
+
+// Paints every masked pixel from the art just past the mask on all four
+// sides, blended by nearness.
+function blendInto(ctx: CanvasRenderingContext2D, id: ImageData, src: Uint8ClampedArray, mask: Uint8Array, w: number, h: number) {
+  const d = id.data;
   let any = false;
   for (let p = 0; p < w * h && !any; p++) if (mask[p]) any = true;
   if (!any) return;
@@ -371,6 +421,7 @@ function cutDrawing(img: ImageBitmap, piece: ThemePieceSpec, round: boolean, sol
     octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, ow, oh);
     const s = Math.max(ow / bw, oh / bh);
     octx.drawImage(src, x0 + (bw - ow / s) / 2, y0 + (bh - oh / s) / 2, ow / s, oh / s, 0, 0, ow, oh);
+    clearCutChecks(octx, ow, oh, piece, true);
     fillCovered(octx, ow, oh, piece);
     return piece.width <= 400 ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', 0.86);
   }
