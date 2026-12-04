@@ -47,8 +47,26 @@ function audio(): AudioContext | null {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
   ctx ??= new AC();
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state === 'suspended') {
+    // The device may block sound until a tap (autoplay rules, managed
+    // school devices): if it stays suspended, show the tap-for-sound hint.
+    const c = ctx;
+    void c.resume().then(() => setSoundBlocked(c.state !== 'running'), () => setSoundBlocked(true));
+    window.setTimeout(() => { if (c.state !== 'running') setSoundBlocked(true); }, 600);
+  }
   return ctx;
+}
+
+// Sound blocked (queue 179): a tiny store the SoundHint reads.
+let blocked = false;
+const blockedListeners = new Set<(b: boolean) => void>();
+function setSoundBlocked(b: boolean) { if (b === blocked) return; blocked = b; blockedListeners.forEach((f) => f(b)); }
+export const soundBlocked = () => blocked;
+export function onSoundBlocked(f: (b: boolean) => void) { blockedListeners.add(f); return () => { blockedListeners.delete(f); }; }
+export async function unblockSound() {
+  if (!ctx) return;
+  try { await ctx.resume(); } catch { /* still blocked */ }
+  setSoundBlocked(ctx.state !== 'running');
 }
 
 // The Classic pack plays recorded sounds (teacher, 2026-10-31): Casual

@@ -810,7 +810,7 @@ Public pages (owner 2026-12-04):
     open for a minute, one picture host and `/api/tts`, then a plain "send
     this to IT" summary naming each blocked host (the referenced games ship
     a check page that IT can read).
-179. [ ] **"Tap for sound" hint when sound is blocked** (from 170). When the
+179. [x] **"Tap for sound" hint when sound is blocked** (from 170). When the
     AudioContext stays suspended or `play()` fails with NotAllowedError
     (autoplay policy), show a small speaker icon to tap instead of silence.
     Must stay icon-first for K-3 and respect the no-UI-sounds rule (167).

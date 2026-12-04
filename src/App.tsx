@@ -31,6 +31,7 @@ import { PreviewBanner } from './owner/DevCards';
 import DevDock from './owner/DevDock';
 import ErrorBoundary from './ui/ErrorBoundary';
 import HoverTips from './ui/HoverTips';
+import SoundHint from './engine/SoundHint';
 const QuestionSetsPage = lazyPage(() => import('./teacher/QuestionSetsPage'));
 const TeacherBetaPage = lazyPage(() => import('./teacher/BetaPage'));
 const TeacherTimePage = lazyPage(() => import('./student/TeacherTimePage'));
@@ -317,6 +318,7 @@ export default function App() {
         <DevDock />
         <NewPasswordGate />
         <HoverTips />
+        <SoundHint />
         <FreeCleanup />
         <div id="main-content" tabIndex={-1} className="outline-none flex-1 flex flex-col">
           <AnimatedRoutes />
