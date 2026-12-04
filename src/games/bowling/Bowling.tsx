@@ -114,7 +114,7 @@ export default function Bowling() {
   // the height of the player row above it).
   const stageRef = useRef<HTMLDivElement>(null);
   const blockRef = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState({ w: 1000, h: 625, block: 0 });
+  const [box, setBox] = useState({ w: 1000, h: 625, block: 0, blockH: 0, rem: 16 });
   const timers = useRef<number[]>([]);
   // Power-ups (teacher, 2026-10-31): a right answer may bring one; it waits
   // for this player's next turn under the scores and is gone after that turn.
@@ -347,7 +347,7 @@ export default function Bowling() {
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const measure = () => { const r = el.getBoundingClientRect(); const b = blockRef.current?.getBoundingClientRect(); setBox({ w: Math.max(320, r.width), h: Math.max(320, r.height), block: b ? b.bottom - r.top : 0 }); };
+    const measure = () => { const r = el.getBoundingClientRect(); const b = blockRef.current?.getBoundingClientRect(); setBox({ w: Math.max(320, r.width), h: Math.max(320, r.height), block: b ? b.bottom - r.top : 0, blockH: b ? b.height : 0, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) || 16 }); };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -376,7 +376,10 @@ export default function Bowling() {
   const portrait = box.w / box.h < 1.05;
   const many = (turns?.players.length ?? 1) > (portrait ? 6 : 5);
   const hN = portrait ? Math.min(box.w * 0.34, box.h * 0.3) : Math.min(box.w * 0.235, box.h * 0.42);
-  const railY = portrait ? Math.min(box.h * 0.55, Math.max(box.h * 0.36, box.block + hN * 0.3 + 10)) : Math.round(box.h * 0.25);
+  // Tall screens: the scores sit right on the pin deck (one scoreboard rule,
+  // reviewer 2026-12-04: hugging the board, no big gap), so the lane starts low
+  // enough for the top strip, the scores and the deck.
+  const railY = portrait ? Math.min(box.h * 0.55, Math.max(box.h * 0.36, box.rem * (box.w < 640 ? 5.6 : 4.4) + box.blockH + hN * 0.5 + 20)) : Math.round(box.h * 0.25);
   const A = alley(box.w, box.h, railY, portrait);
   const hwTop = A.edgeAt(A.top), hwBot = A.edgeAt(box.h);
   const gut = (hw: number) => hw * 0.24;
@@ -548,10 +551,10 @@ export default function Bowling() {
           {/* Players on the shared scoreboard, right beside the lane and top aligned with
               its pin deck (owner, 2026-11-16: "right beside the board"), or a row on top on
               tall screens, with held power-ups at the right or under them. */}
-          <div ref={blockRef} className={portrait ? `absolute inset-x-3 z-20 grid justify-items-center gap-2.5 ${box.w < 640 ? 'top-[5.6rem]' : 'top-[4.4rem]'}` : `absolute top-[4.4rem] z-20 ${many ? 'w-[13rem]' : 'w-[15rem]'}`}
-            style={portrait ? undefined : { right: `min(${Math.round(box.w - A.cx + A.edgeAt(Math.min(box.h, Math.max(A.top, box.block))) * 1.24 + 16)}px, calc(100% - 1rem - ${many ? 13 : 15}rem))` }}>
+          <div ref={blockRef} className={portrait ? 'absolute inset-x-3 z-20 grid justify-items-center gap-2.5' : `absolute top-[4.4rem] z-20 ${many ? 'w-[13rem]' : 'w-[15rem]'}`}
+            style={portrait ? { bottom: box.h - (A.top - (classic && !bgArt ? deckH : hN * 0.3)) + 10 } : { right: `min(${Math.round(box.w - A.cx + A.edgeAt(Math.min(box.h, Math.max(A.top, box.block))) * 1.24 + 16)}px, calc(100% - 1rem - ${many ? 13 : 15}rem))` }}>
             <BowlCards players={turns.players} now={player?.id ?? null} sheet={sheet} frames={setup.frames} frame={myFrame} compact={many || (portrait && box.w < 640)} row={portrait} playing={phase === 'play'} still={still} />
-            {portrait && <div className={setup.powerUps ? 'min-h-[6.5rem]' : ''}>{tray}</div>}
+            {portrait && tray}
           </div>
           {!portrait && <div className="absolute right-4 top-[4.6rem] z-20 w-[6.5rem]">{tray}</div>}
           {armed.length > 0 && (

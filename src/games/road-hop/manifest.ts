@@ -9,8 +9,8 @@ export const roadHopManifest: GameManifest = {
   modes: ['share', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
-    { id: 'background', label: 'Grass', width: 1000, height: 1300, hint: 'The grass strips', color: '#8fe3a0', safe: { x: 0, y: 0.325, w: 1, h: 0.349 } },
+    // No board sits on this background (owner, 2026-12-04): no black area, and no checks or cut-off marks, so the whole page is usable.
+    { id: 'background', label: 'Grass', width: 1000, height: 1300, hint: 'The grass strips', color: '#8fe3a0' },
     { id: 'road', label: 'Road', width: 1000, height: 200, hint: 'The color of the road', color: '#4a4f6a' },
     { id: 'hopper', label: 'Hopper', width: 128, height: 128, hint: 'The one who hops', color: '#9bd35a' },
     { id: 'car', label: 'Car', width: 256, height: 128, hint: 'The color of the first car', color: '#e5635f' },

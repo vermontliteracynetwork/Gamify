@@ -47,8 +47,13 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
   const nowP = players.find((p) => p.id === now);
   const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? 'flex flex-wrap justify-center gap-1.5 p-2' : 'flex flex-wrap lg:grid lg:grid-cols-1 gap-1.5 lg:gap-2 p-2 lg:p-3';
   const size = compact ? 32 : 44;
+  // One rule for every game when the scores are a row (portrait, tall and
+  // small screens; reviewer, 2026-12-04): the card is only as wide as its
+  // players and centered, hugging the board, never a half-empty full-width
+  // panel. Each game puts the row right against its board.
+  const hug = layout === 'row' ? 'w-fit max-w-full mx-auto' : layout === 'auto' ? 'max-lg:w-fit max-lg:max-w-full max-lg:mx-auto' : '';
   return (
-    <aside className={`score-card grid min-w-0 overflow-hidden ${className}`} aria-label={t('share.scores')}>
+    <aside className={`score-card grid min-w-0 overflow-hidden ${hug} ${className}`} aria-label={t('share.scores')}>
       {/* No title, just the scores; every name shown whole (teacher, 2026-11-16). */}
       <ol className={`${list} list-none m-0`}>
         {players.map((p, i) => {

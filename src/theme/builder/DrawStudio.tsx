@@ -3,6 +3,7 @@ import { Acorn, Airplane, Alien, Anchor, ArrowClockwise, ArrowCounterClockwise, 
 import { t } from '../../i18n';
 import type { StringKey } from '../../i18n/en';
 import { Button, IconButton } from '../../ui/kit';
+import { sliderFill } from '../../ui/fields';
 import { isSolid } from './template';
 import DialogFocus from '../../ui/DialogFocus';
 import { APPROVED_FONTS, THEME_FONTS, type FontName, type ThemePieceSpec } from '../types';
@@ -563,7 +564,7 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
                 {selected.kind === 'shape' && (
                   <div className="grid gap-1">
                     <label className="grid gap-1 font-bold text-sm">{(selected.strokeW ?? 4) > 0 ? t('studio.outline', { n: selected.strokeW ?? 4 }) : t('studio.noOutline')}
-                      <input type="range" min={0} max={14} value={selected.strokeW ?? 4} onChange={(e) => { const w = Number(e.target.value); setOutline(w); update(selected.id, { strokeW: w }); }} />
+                      <input type="range" className="gamify-slider w-full" style={sliderFill(selected.strokeW ?? 4, 0, 14)} min={0} max={14} value={selected.strokeW ?? 4} onChange={(e) => { const w = Number(e.target.value); setOutline(w); update(selected.id, { strokeW: w }); }} />
                     </label>
                     <div className="flex items-center gap-1.5">
                       <IconButton label={t('studio.outlineColor')} onClick={() => setSlot('second')}><span className="w-6 h-6 rounded-full border-[4px]" style={{ borderColor: selected.stroke ?? '#000000' }} /></IconButton>
@@ -572,10 +573,10 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
                   </div>
                 )}
                 <label className="grid gap-1 font-bold text-sm">{t('studio.pieceSize')}
-                  <input type="range" min={12} max={Math.max(W, H)} value={selected.size} onChange={(e) => update(selected.id, { size: Number(e.target.value) })} />
+                  <input type="range" className="gamify-slider w-full" style={sliderFill(selected.size, 12, Math.max(W, H))} min={12} max={Math.max(W, H)} value={selected.size} onChange={(e) => update(selected.id, { size: Number(e.target.value) })} />
                 </label>
                 <label className="grid gap-1 font-bold text-sm">{t('studio.turnBy', { deg: ((selected.rot % 360) + 360) % 360 })}
-                  <input type="range" min={-180} max={180} value={((selected.rot + 180) % 360 + 360) % 360 - 180} onChange={(e) => update(selected.id, { rot: Number(e.target.value) })} />
+                  <input type="range" className="gamify-slider w-full" style={sliderFill(((selected.rot + 180) % 360 + 360) % 360 - 180, -180, 180)} min={-180} max={180} value={((selected.rot + 180) % 360 + 360) % 360 - 180} onChange={(e) => update(selected.id, { rot: Number(e.target.value) })} />
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   <IconButton label={t('studio.flip')} onClick={() => { remember(); update(selected.id, { flip: !selected.flip }); }}><ArrowsLeftRight weight="bold" size={20} /></IconButton>
@@ -610,7 +611,7 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
                 ))}
               </div>
               <label className="grid gap-1 font-bold text-sm">{t('studio.size', { size })}
-                <input type="range" min={1} max={Math.round(Math.min(W, H) * 0.15)} value={size} onChange={(e) => setSize(Number(e.target.value))} />
+                <input type="range" className="gamify-slider w-full" style={sliderFill(size, 1, Math.round(Math.min(W, H) * 0.15))} min={1} max={Math.round(Math.min(W, H) * 0.15)} value={size} onChange={(e) => setSize(Number(e.target.value))} />
               </label>
             </Section>
             <Section title={t('studio.stickers')} open={tool === 'sticker'}>

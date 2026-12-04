@@ -84,10 +84,13 @@ export function ChoiceRow<T extends string>({ label, value, options, onChange }:
 
 // A big slider for anything with a range, its value shown beside it.
 // `hint`: one plain line under the label, like "Default 3" (teacher, 2026-10-31).
-export function Slider({ label, hint, min, max, value, disabled, show = String, onChange }: {
-  label: string; hint?: string; min: number; max: number; value: number; disabled?: boolean; show?: (v: number) => string; onChange: (v: number) => void;
+// The track fill for any range input that wears .gamify-slider.
+export const sliderFill = (value: number, min: number, max: number) => ({ '--fill': `${max > min ? ((value - min) / (max - min)) * 100 : 0}%` } as React.CSSProperties);
+
+export function Slider({ label, hint, min, max, step = 1, value, disabled, show = String, onChange }: {
+  label: string; hint?: string; min: number; max: number; step?: number; value: number; disabled?: boolean; show?: (v: number) => string; onChange: (v: number) => void;
 }) {
-  const id = `slider-${label.replace(/\W+/g, '-').toLowerCase()}`;
+  const id = `slider-${label.replace(/\W+/g, '-').toLowerCase()}-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <div className={`grid gap-1.5 ${disabled ? 'opacity-40' : ''}`}>
       {/* The hint is hover text on a small (i), not a line under the label
@@ -96,9 +99,9 @@ export function Slider({ label, hint, min, max, value, disabled, show = String, 
         <span className="inline-flex items-center gap-1.5">{label}{hint && <span data-tip={hint} aria-hidden="true" className="text-muted cursor-help"><Info weight="bold" size={16} /></span>}</span>
         <span className="min-w-12 text-center px-2 py-0.5 rounded-pill bg-surface-2 border-std border-border tabular-nums">{show(value)}</span>
       </label>
-      <input id={id} type="range" min={min} max={max} step={1} value={value} disabled={disabled} aria-description={hint}
+      <input id={id} type="range" min={min} max={max} step={step} value={value} disabled={disabled} aria-description={hint}
         onChange={(e) => onChange(Number(e.target.value))} aria-valuetext={show(value)} className="gamify-slider w-full"
-        style={{ '--fill': `${max > min ? ((value - min) / (max - min)) * 100 : 0}%` } as React.CSSProperties} />
+        style={sliderFill(value, min, max)} />
     </div>
   );
 }

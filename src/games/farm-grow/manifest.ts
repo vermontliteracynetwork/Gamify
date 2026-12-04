@@ -9,7 +9,7 @@ export const farmGrowManifest: GameManifest = {
   modes: ['solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
+    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): only the board's own shape is black, the rest is plain space. This game is not listed yet: its area is the earlier laptop and iPad measurement; re-measure it as the union over every size (as the listed games are) before it is listed again.
     { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'The grass and sky around the field', color: '#bfe6a0', covered: [{ x: 0.04, y: 0.201, w: 0.74, h: 0.757 }] },
     { id: 'soil', label: 'Soil', width: 256, height: 256, hint: 'The color of a plot of dirt', color: '#b98a5e' },
     { id: 'sprout', label: 'Sprout', width: 256, height: 256, hint: 'A young plant, before it is ready' },

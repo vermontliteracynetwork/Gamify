@@ -10,8 +10,8 @@ export const bowlingManifest: GameManifest = {
   modes: ['share', 'versus', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
-    { id: 'background', label: 'Background', width: 1000, height: 1300, hint: 'The alley wall behind the lane', covered: [{ x: 0.255, y: 0.413, w: 0.491, h: 0.264 }], safe: { x: 0.048, y: 0.325, w: 0.903, h: 0.349 } },
+    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): covered is the UNION of where the board's own shape sits in the real game, measured with a test background in every way to play at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180, 1180x820 and, where the game runs on phones, 390x844 (never scoreboards, trackers, dice or meters). Everything else on the page is plain space to design on.
+    { id: 'background', label: 'Background', width: 1000, height: 1300, hint: 'The alley wall behind the lane', covered: [{ x: 0.287, y: 0.36, w: 0.427, h: 0.16 }, { x: 0.219, y: 0.52, w: 0.562, h: 0.16 }, { x: 0.164, y: 0.68, w: 0.671, h: 0.16 }, { x: 0.103, y: 0.84, w: 0.794, h: 0.16 }] },
     { id: 'lane', label: 'Lane', width: 800, height: 1000, hint: 'The color of the lane', color: '#ffd9b3' },
     { id: 'pin', label: 'Pin', width: 64, height: 200, hint: 'One pin (a picture, or just its color)', color: '#fffaf0' },
     // Up to 10 balls, each in a round frame; a player's ball is their icon
