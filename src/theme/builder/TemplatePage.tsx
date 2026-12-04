@@ -6,7 +6,8 @@ import { t } from '../../i18n';
 import type { ThemePieceSpec } from '../types';
 import { buttonClasses } from '../../ui/kit';
 import { hasShape, shapePath } from './shapes';
-import { CODE, codeBits, codeX, isRound, MARKER, markerCenters, OUTLINE_STROKE, outlineBox, PAGE, templatePieces } from './template';
+import { ZonesSvg } from './BoardZones';
+import { boardZones, CODE, codeBits, codeX, cutBox, isRound, MARKER, markerCenters, OUTLINE_STROKE, outlineBox, PAGE, templatePieces } from './template';
 import { gameIdFromSlug, gameSlug } from '../../games/slug';
 
 function wrap(text: string, max: number): string[] {
@@ -50,7 +51,7 @@ export function TemplateSheet({ gameName, piece, page, total }: { gameName: stri
         <text key={i} x={PAGE.width / 2} y={300 + i * 42 - (all.length - 1) * 8} textAnchor="middle" fontSize={34} fill="#333">{ln}</text>
       ))}
       <text x={PAGE.width / 2} y={sizeY} textAnchor="middle" fontSize={32} fontWeight={700} fill="#555">{t('builder.sheetSize', { piece: piece.label, w: piece.width, h: piece.height })}</text>
-      <text x={PAGE.width / 2} y={noteY} textAnchor="middle" fontSize={30} fill="#555">{t('builder.sheetNote')}</text>
+      <text x={PAGE.width / 2} y={noteY} textAnchor="middle" fontSize={30} fill="#555">{t(piece.covered?.length ? 'builder.sheetNoteBoard' : 'builder.sheetNote')}</text>
       {piece.id === 'dice'
         // The die: all six sides on one strip, one square each, numbered (teacher, 2026-11-08).
         ? Array.from({ length: 6 }, (_, k) => { const w = box.width / 6; return (
@@ -63,6 +64,14 @@ export function TemplateSheet({ gameName, piece, page, total }: { gameName: stri
         : isRound(piece)
         ? <ellipse cx={box.x + box.width / 2} cy={box.y + box.height / 2} rx={box.width / 2} ry={box.height / 2} {...outline} />
         : <rect x={box.x} y={box.y} width={box.width} height={box.height} rx={18} {...outline} />}
+      {/* Backgrounds: the game board's place in black and the line every
+          screen shows (teacher, 2026-12-04). */}
+      <ZonesSvg piece={piece} box={cutBox(piece)} ink="#8a8a8a" line={5} note={false} />
+      {/* The cut-off note sits outside the drawing, up the left side, so it
+          never ends up in the art. */}
+      {piece.safe && boardZones(piece, box).safe && (
+        <text transform={`translate(${box.x - 26} ${box.y + box.height / 2}) rotate(-90)`} textAnchor="middle" fontSize={28} fontWeight={700} fill="#6b6b6b">{t('builder.zone.cropSide')}</text>
+      )}
       <text x={PAGE.width / 2} y={footY} textAnchor="middle" fontSize={30} fill="#555">{t('builder.sheetFooter', { game: gameName, n: page, total })}</text>
     </svg>
   );

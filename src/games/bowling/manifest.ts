@@ -9,7 +9,8 @@ export const bowlingManifest: GameManifest = {
   modes: ['share', 'versus', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    { id: 'background', label: 'Background', width: 1000, height: 1300, hint: 'The alley wall behind the lane' },
+    // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
+    { id: 'background', label: 'Background', width: 1000, height: 1300, hint: 'The alley wall behind the lane', covered: [{ x: 0.3, y: 0.42, w: 0.4, h: 0.58 }, { x: 0, y: 0.25, w: 0.17, h: 0.23 }, { x: 0.19, y: 0.71, w: 0.13, h: 0.29 }, { x: 0.68, y: 0.71, w: 0.13, h: 0.29 }, { x: 0.36, y: 0.32, w: 0.28, h: 0.13 }], safe: { x: 0.05, y: 0.33, w: 0.9, h: 0.34 } },
     { id: 'lane', label: 'Lane', width: 800, height: 1000, hint: 'The color of the lane', color: '#ffd9b3' },
     { id: 'pin', label: 'Pin', width: 64, height: 200, hint: 'One pin (a picture, or just its color)', color: '#fffaf0' },
     // Up to 10 balls, each in a round frame; a player's ball is their icon

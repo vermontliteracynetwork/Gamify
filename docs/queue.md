@@ -729,3 +729,12 @@ Public pages (owner 2026-12-04):
     Don't touch any of the game sound effects yet." The global tap/back/close/
     swipe/blip sounds and the pop-up open sound are gone from every page and
     game menu (hint, close-game and turn-card buttons too); in-game sounds stay.
+168. [x] **Board zones on every background template** (teacher 2026-12-04, built the
+    same day): "ensure the templates for every game are the correct sizing,
+    shapes, etc. and that the backgrounds have a defined black
+    square/rectangle/area for the areas that would be covered by the game
+    board space". Each game's background piece carries the measured `covered`
+    and `safe` areas (headless Chromium, every this-device way, at 1440x900,
+    1190x540, 820x1180 and 1180x820); the printed page, digital PDF, guide,
+    drawing studio and upload card draw them; the photo reader paints the
+    black area over from the art around it.

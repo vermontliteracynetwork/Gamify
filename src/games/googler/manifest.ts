@@ -13,8 +13,9 @@ export const googlerManifest: GameManifest = {
   modes: ['solo', 'live'],
   questionKinds: ['mc'],
   themePieces: [
-    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the game board' },
-    { id: 'board', label: 'Game board space', width: 800, height: 1200, hint: 'The space the blocks fall into', color: '#fffaf0' },
+    // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
+    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the game board', covered: [{ x: 0.19, y: 0.09, w: 0.63, h: 0.86 }, { x: 0.24, y: 0.03, w: 0.52, h: 0.09 }], safe: { x: 0.24, y: 0.2, w: 0.52, h: 0.6 } },
+    { id: 'board', label: 'Game board space', width: 1200, height: 1200, hint: 'The space the blocks fall into. Square, 1 to 1 (the 12 by 12 grid)', color: '#fffaf0' },
     // Every shape designed on its own (teacher: "users can design the blocks
     // (all shapes individually)"): one square unit, used for every unit of that shape.
     ...SHAPES.map((s) => ({ id: `block-${s.id}`, label: `${s.name} block`, width: 128, height: 128, hint: `One square of the ${s.name.toLowerCase()} shape`, color: s.color })),

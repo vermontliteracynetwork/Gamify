@@ -7,6 +7,7 @@ import { isSolid } from './template';
 import DialogFocus from '../../ui/DialogFocus';
 import { APPROVED_FONTS, THEME_FONTS, type FontName, type ThemePieceSpec } from '../types';
 import { isRound } from './template';
+import { ZonesOverlay } from './BoardZones';
 import { useSettings } from '../../settings/SettingsContext';
 import { speak } from '../../engine/feedback';
 
@@ -529,6 +530,9 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
                   </div>
                 ))}
               </div>
+              {/* A background shows where the game board will sit, on top of
+                  the drawing but never in it (teacher, 2026-12-04). */}
+              <ZonesOverlay piece={piece} opacity={0.82} className="rounded-[12px]" />
               {/* Handles for the chosen piece, outside the clip so they stay reachable. */}
               {selected && tool === 'move' && (
                 <div className="absolute pointer-events-none" style={{ left: selected.x * fit, top: selected.y * fit, transform: `translate(-50%, -50%) rotate(${selected.rot}deg)`, width: (selected.kind === 'text' ? selected.size * Math.max(2, (selected.text?.length ?? 1) * 0.6) : selected.size) * fit, height: selected.size * fit }}>
