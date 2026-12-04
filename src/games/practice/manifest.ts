@@ -5,7 +5,7 @@ export const starQuizManifest: GameManifest = {
   id: 'star-quiz',
   name: 'Question Tracker',
   description: 'Every right answer adds an item to the screen until it is full.',
-  tagline: 'Every right answer adds a star until the sky is full.',
+  tagline: 'Every right answer adds an item until the screen is full.',
   modes: ['live', 'solo'],
   questionKinds: ['mc'],
   themePieces: [

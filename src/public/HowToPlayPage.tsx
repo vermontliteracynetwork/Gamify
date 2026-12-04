@@ -1,14 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, PaintBrush, Play } from '@phosphor-icons/react';
+import { ArrowRight, BookOpen, CalendarCheck, PaintBrush, Play } from '@phosphor-icons/react';
 import { useTeacher } from '../auth/session';
 import { GameCover } from '../games/covers';
-import { ModeBadge, shownModes } from '../games/ModeBadge';
+import { MODE_BRIGHT, MODE_COLORS, MODE_ICONS, ModeBadge, shownModes } from '../games/ModeBadge';
 import { GAMES } from '../games/registry';
 import type { GameManifest } from '../games/types';
 import { t } from '../i18n';
 import { buttonClasses } from '../ui/kit';
 import Title from '../ui/Title';
-import { HOW_TO_PLAY, SHARED_RULES, SHOTS } from './howToPlay';
+import { guidePowerUps, HOW_TO_PLAY, SHARED_RULES, SHOTS, type GuideWay } from './howToPlay';
 import PublicFooter from './PublicFooter';
 import { BlogCard, BlogCrumb, GameHeader, Steps } from './BlogCard';
 import { gameIdFromSlug, gameSlug } from '../games/slug';
@@ -20,6 +20,19 @@ export const howToGames = (): GameManifest[] => GAMES.filter((g) => HOW_TO_PLAY.
 export function HowToPlayCard({ game }: { game: GameManifest }) {
   return <BlogCard to={`/blog/how-to-play/${gameSlug(game.id)}`} header={<GameHeader gameId={game.id} />} title={t('howto.cardTitle', { game: game.name })} sub={game.description}
     meta={<span className="inline-flex items-center gap-1 text-xs font-bold text-muted"><BookOpen weight="bold" size={16} aria-hidden="true" />{t('howto.tag')}</span>} />;
+}
+
+// One way to play: its round icon in the mode's colors, its name and what it looks like.
+function WayRow({ way, what }: { way: GuideWay; what: string }) {
+  const Icon = way === 'homework' ? CalendarCheck : MODE_ICONS[way];
+  const bright = way === 'homework' ? '#f055a5' : MODE_BRIGHT[way];
+  const pale = way === 'homework' ? '#ffd6e8' : MODE_COLORS[way];
+  return (
+    <li className="grid grid-cols-[2.75rem_1fr] gap-3 items-start rounded-input border-std border-border p-3 sm:p-4" style={{ background: pale }}>
+      <span className="w-11 h-11 rounded-full border-std border-border grid place-items-center text-white" style={{ background: bright }}><Icon weight="fill" size={22} aria-hidden="true" /></span>
+      <span className="grid gap-0.5"><span className="font-heading font-bold text-lg">{way === 'homework' ? t('howto.way.homework') : t(`mode.${way}`)}</span><span className="font-semibold leading-relaxed">{what}</span></span>
+    </li>
+  );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -38,6 +51,7 @@ export default function HowToPlayPage() {
   const h = HOW_TO_PLAY.find((x) => x.gameId === gameId);
   if (!game || !h) return <main className="max-w-6xl mx-auto px-4 sm:px-6 p-6"><Link to="/blog?tag=howto" className={buttonClasses('secondary')}>{t('howto.all')}</Link></main>;
   const list = 'grid gap-2 pl-6 m-0 font-semibold text-lg leading-relaxed';
+  const powers = guidePowerUps(game);
   return (
     <>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
@@ -61,10 +75,18 @@ export default function HowToPlayPage() {
             ))}
           </div>
 
+          <Section title={t('howto.ways')}><ul className="grid gap-3 list-none p-0 m-0">{h.ways.map((w) => <WayRow key={w.way} way={w.way} what={w.what} />)}</ul></Section>
           <Section title={t('howto.turn')}><Steps items={h.steps} /></Section>
           <Section title={t('howto.pieces')}>
             <dl className="grid gap-3 m-0">{h.pieces.map((p) => <div key={p.name} className="bg-surface border-std border-border rounded-input p-4"><dt className="font-heading font-bold text-lg">{p.name}</dt><dd className="m-0 font-semibold">{p.what}</dd></div>)}</dl>
           </Section>
+          {powers.length > 0 && (
+            <Section title={t('howto.powerUps')}>
+              {h.powerNote && <p className="m-0 font-semibold text-lg leading-relaxed">{h.powerNote}</p>}
+              <dl className="grid sm:grid-cols-2 gap-3 m-0">{powers.map((p) => <div key={p.name} className="bg-surface border-std border-border rounded-input p-4"><dt className="font-heading font-bold text-lg">{p.name}</dt><dd className="m-0 font-semibold">{p.what}</dd></div>)}</dl>
+              <p className="m-0 text-sm font-bold text-muted">{t('howto.powerOff')}</p>
+            </Section>
+          )}
           <Section title={t('howto.rules')}><ul className={`${list} list-disc`}>{[...h.rules, ...SHARED_RULES].map((x) => <li key={x}>{x}</li>)}</ul></Section>
           <Section title={t('howto.settings')}><ul className={`${list} list-disc`}>{h.settings.map((x) => <li key={x}>{x}</li>)}</ul></Section>
           <section className="bg-mint border-bold border-border rounded-panel p-5 sm:p-6 grid gap-3" style={{ boxShadow: 'var(--shadow-sticker)' }}>

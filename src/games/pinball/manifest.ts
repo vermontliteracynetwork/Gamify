@@ -13,7 +13,7 @@ export const pinballManifest: GameManifest = {
     { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the table', covered: [{ x: 0.12, y: 0.04, w: 0.65, h: 0.93 }, { x: 0.75, y: 0.04, w: 0.13, h: 0.32 }, { x: 0.23, y: 0, w: 0.53, h: 0.07 }], safe: { x: 0.24, y: 0.2, w: 0.52, h: 0.6 } },
     { id: 'board', label: 'Table', width: 1000, height: 1300, hint: 'The pinball table', color: '#314677' },
     { id: 'ball', label: 'Ball', width: 128, height: 128, hint: 'The pinball', color: '#e7ecf5' },
-    { id: 'pocket', label: 'Pocket', width: 128, height: 128, hint: 'A scoring pocket (its points show on top)', color: '#fdfd94' },
+    { id: 'pocket', label: 'Pocket', width: 128, height: 128, hint: 'A scoring pocket (its points show on top). Pockets get narrower as more are added each round, so keep the picture in the middle', color: '#fdfd94' },
     { id: 'bumper', label: 'Bumper', width: 128, height: 128, hint: 'The round bumpers that light up', color: '#f2735f' },
     { id: 'flipper', label: 'Flipper', width: 256, height: 96, hint: 'The two flippers by the launcher', color: '#fdfd94' },
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),

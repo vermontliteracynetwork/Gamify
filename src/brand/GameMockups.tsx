@@ -1230,7 +1230,7 @@ const GAMES: { id: string; name: string; laptop: ReactNode; tablet: ReactNode; l
     lines: [
       'New: a flat crayon TV studio (pink curtains, lavender spotlights, lemon stage) around a purple bulb marquee; card backs are butter with a sparkle, never a number; won cards turn the team\'s pastel with its shape badge; power-ups are the shared crayon set.',
       'Why: the busy art stays on the edges and the board is calm (figure-ground), so 25 kids find the cards at a glance; shape plus color names each team (WCAG 1.4.1); Butter shading on the score row means "your turn" everywhere, with no turn banner.',
-      'Pieces (theme template): Background 1920 x 1080 (board zone blocked out, about the middle 60%), Card back 300 x 220, Grid square 300 x 180, Team icon 256 x 256 (up to 10), Power-up 256 x 256 (4 Classic, up to 6), Cover 600 x 600, Title 1200 x 360. Cover template 720 x 648: the studio background edge to edge, the card board (4 x 3 cards in the marquee) centered in the 48px safe area.',
+      'Pieces (theme template): Background 1920 x 1080 (board zone blocked out, about the middle 60%), Card back 300 x 220, Grid square 300 x 220, Team icon 256 x 256 (up to 10), Power-up 256 x 256 (4 Classic, up to 6), Cover 600 x 600, Title 1200 x 360. Cover template 720 x 648: the studio background edge to edge, the card board (4 x 3 cards in the marquee) centered in the 48px safe area.',
     ],
   },
   {
