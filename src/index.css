@@ -418,11 +418,18 @@ html[data-motion="still"] *, html[data-motion="still"] *::before, html[data-moti
   @page { size: letter; margin: 0; }
   header, .no-print { display: none !important; }
   body, .min-h-dvh { background: #fff !important; }
-  .template-page { border: 0 !important; border-radius: 0 !important; break-after: page; width: 8.5in; height: 11in; }
+  /* Every sheet fills its own sheet of paper, edge to edge, never shifted or
+     shrunk by the page around it (owner, 2026-12-04: "the format is all
+     wrong in the print preview"). Wide scenes print sideways. */
+  footer, .fixed, [class*="fixed "] { display: none !important; }
+  main, .template-wrap, .template-list { padding: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important; border: 0 !important; background: none !important; box-shadow: none !important; display: block !important; }
+  /* Every sheet of paper stays upright (mixed sizes made the browser shrink
+     every page); a sideways sheet is turned a quarter round inside it. */
+  .template-page { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; break-after: page; break-inside: avoid; width: 8.5in; height: 11in; position: relative; }
   .template-page:last-child { break-after: auto; }
   .template-sheet { width: 8.5in; height: 11in; display: block; }
-  main { padding: 0 !important; max-width: none !important; }
-  main > .grid { gap: 0 !important; }
+  .template-sheet.land { width: 11in; height: 8.5in; transform-origin: 0 0; transform: translateX(8.5in) rotate(90deg); }
+  html, body { min-width: 0 !important; }
 }
 
 /* The progress report prints on letter paper with real margins

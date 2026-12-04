@@ -9,37 +9,50 @@ import type { ItemSlotsSpec, PieceZone, ThemePieceSpec } from '../types';
 
 export const PAGE = { width: 1700, height: 2200 };
 
+// Wide scenes (a background, the question background) print on a sideways
+// page (owner, 2026-12-04: "fix this sizing and formatting"): on an upright
+// page a 16:9 drawing used a third of the sheet with empty space above and
+// below; sideways it fills the page and is nearly twice the size.
+type Sized = { id?: string; width: number; height: number };
+export const sideways = (p: Sized) => p.id !== 'dice' && p.width >= 1000 && p.width / p.height >= 1.5;
+export const pageSize = (land = false) => (land ? { width: PAGE.height, height: PAGE.width } : PAGE);
+
 // Four solid corner squares; the top left one has a white center, so a photo
 // taken sideways or upside down still reads the right way up.
 export const MARKER = { size: 90, inset: 70 };
-export const markerCenters = (): [number, number][] => {
-  const a = MARKER.inset + MARKER.size / 2, bx = PAGE.width - a, by = PAGE.height - a;
+export const markerCenters = (land = false): [number, number][] => {
+  const pg = pageSize(land);
+  const a = MARKER.inset + MARKER.size / 2, bx = pg.width - a, by = pg.height - a;
   return [[a, a], [bx, a], [bx, by], [a, by]]; // top left, top right, bottom right, bottom left
 };
 
 // The page number as five squares across the top (filled = 1), so pages can
 // be photographed in any order.
 export const CODE = { size: 36, gap: 14, bits: 5, y: 92 };
-export const codeX = (bit: number) => PAGE.width / 2 - (CODE.bits * CODE.size + (CODE.bits - 1) * CODE.gap) / 2 + bit * (CODE.size + CODE.gap);
+export const codeX = (bit: number, land = false) => pageSize(land).width / 2 - (CODE.bits * CODE.size + (CODE.bits - 1) * CODE.gap) / 2 + bit * (CODE.size + CODE.gap);
 export const codeBits = (page: number) => Array.from({ length: CODE.bits }, (_, b) => (page >> (CODE.bits - 1 - b)) & 1);
 
 // The drawing area under the page's heading, and the outline inside it at
 // the piece's own shape.
+// On a sideways page the drawing sits right under the heading and runs edge
+// to edge between the corner squares.
 const AREA = { x: 150, y: 420, width: 1400, height: 1580 };
+const AREA_LAND = { x: 160, y: 318, width: 1880, height: 1058 };
 export const OUTLINE_STROKE = 10;
 
-export function outlineBox(piece: Pick<ThemePieceSpec, 'width' | 'height'>) {
+export function outlineBox(piece: Sized, land = sideways(piece)) {
+  const A = land ? AREA_LAND : AREA;
   const ratio = piece.width / piece.height;
-  let width = AREA.width, height = width / ratio;
-  if (height > AREA.height) { height = AREA.height; width = height * ratio; }
-  return { x: AREA.x + (AREA.width - width) / 2, y: AREA.y + (AREA.height - height) / 2, width, height };
+  let width = A.width, height = width / ratio;
+  if (height > A.height) { height = A.height; width = height * ratio; }
+  return { x: A.x + (A.width - width) / 2, y: land ? A.y : A.y + (A.height - height) / 2, width, height };
 }
 
 // The part of the page a photo reader cuts out for a piece: just inside the
 // outline, trimmed evenly to the piece's own proportions, so the art comes
 // out at exactly the piece's size (teacher, 2026-11-01).
-export function cutBox(piece: Pick<ThemePieceSpec, 'width' | 'height'>) {
-  const box = outlineBox(piece);
+export function cutBox(piece: Sized, land = sideways(piece)) {
+  const box = outlineBox(piece, land);
   const inset = OUTLINE_STROKE * 1.5 + 8;
   const ratio = piece.width / piece.height;
   let width = box.width - inset * 2, height = box.height - inset * 2;

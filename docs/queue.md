@@ -859,7 +859,11 @@ Public pages (owner 2026-12-04):
 - [x] 197 Board Game: circle Classic pieces, no mat behind the squares, flat background; Game Show: no grid square piece, card back "Pattern only"; spinner arrows, timer and finish line fixed black outline (single-game list in the audit)
   - Done 2026-12-04 (branch fix-themes). Still open: the Bubble Pop and Googler previews and Bubble Pop's pink dashed danger line (finish line rule) wait for the work that owns those games. The Board Game Finish square stays themable (owner decision, 2026-12-04: the fixed black outline is for finish lines, spinner arrows and the timer, not the Finish square piece).
   - 182-184, 188 done 2026-12-04 (branch fix-juice): Bubble Pop's danger line is now a fixed black dashed outline in every theme. Still open: the Bubble Pop and Googler Theme Builder previews.
+- [x] 198 "FIX THIS SIZING AND FORMATING FOR THE BACKGROUND IMMEDIATELY", "SAME WITH QUESTION BACKROUND": Background and Question background template pages print sideways and fill the sheet (no small strip with empty space)
+- [x] 199 "LOOK AT HOW THE FORMAT IS ALL WRONG IN THE PRINT PREVIEW": every printed template page fills its whole sheet, never shrunk or shifted
+- [x] 200 "THE BLANK PAGES BUTTON NEEDS TO TURN INTO DOWNLOAD PDF": Download PDF (one Letter PDF of the printable pages, ready at 100%) on the Theme Builder Download tab and the pages screen
+  - Done 2026-12-04 (branch claude/beautiful-goldberg-lgecjb). Open question for her: keep a link to view the pages on screen from the builder (now reached through Theme guide), or PDF only.
 
 ## N. Owner requests 2026-12-04 (evening)
 
-- [x] 198 "remove circles around icons. just have a little glow boarder on select. no circle placeholder otherwise." Universal (shared TeamBadge and TeamSetup): no ring around themed team pictures anywhere; the picture pickers show bare pictures with a small glow on the picked one.
+- [x] 201 "remove circles around icons. just have a little glow boarder on select. no circle placeholder otherwise." Universal (shared TeamBadge and TeamSetup): no ring around themed team pictures anywhere; the picture pickers show bare pictures with a small glow on the picked one.
