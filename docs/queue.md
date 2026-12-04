@@ -799,7 +799,7 @@ Public pages (owner 2026-12-04):
     ("Live connection blocked on this network: play on This device, or send
     the IT page"), and research an HTTPS polling fallback (short polling of a
     table or a Vercel function) so lobbies still fill on strict networks.
-177. [ ] **Copy link says "copied" even when the clipboard is blocked** (from
+177. [x] **Copy link says "copied" even when the clipboard is blocked** (from
     170). `src/teacher/HostDialog.tsx` calls `onCopied()` whether or not
     `navigator.clipboard.writeText` worked (and when clipboard is undefined).
     On failure show the link selected in a box to copy by hand. Sweep the

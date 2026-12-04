@@ -1,5 +1,6 @@
 import ClassModeIcon from '../live/ClassModeIcon';
 import { useState } from 'react';
+import { copyText } from '../ui/copyText';
 import { useNavigate } from 'react-router-dom';
 import { Broadcast, CalendarCheck, Copy, LockSimple, Play, QrCode, ShareNetwork, Television, UsersThree, X } from '@phosphor-icons/react';
 import { canPlayGame, TIERS } from '../config';
@@ -12,7 +13,7 @@ import { GameCover } from '../games/covers';
 import { ModeDot } from '../games/ModeBadge';
 import { GAMES } from '../games/registry';
 import { t } from '../i18n';
-import { Button, buttonClasses } from '../ui/kit';
+import { Button, buttonClasses, fieldClasses } from '../ui/kit';
 import { classroomShare } from '../data/gameCodes';
 import Title from '../ui/Title';
 import { UpgradeButton } from '../billing/Upgrade';
@@ -175,13 +176,16 @@ export function Choices<T extends string>({ label, value, options, onChange }: {
 // `big`: the code centered and large, as on the approved Create an Activity (teacher portal 4).
 // No "show on the big screen" buttons, ever (owner, 2026-11-30: "we can just cast/share screen without this").
 export function CodeBox({ code, setName, onCopied, big = false }: { code: GameCode; setName: string; onCopied: () => void; big?: boolean }) {
+  // When the clipboard is blocked, the link shows selected to copy by hand.
+  const [manual, setManual] = useState(false);
   return (
     <div className={`grid gap-2 ${big ? 'justify-items-center text-center' : 'justify-items-start'}`}>
       <p className={`font-display tracking-[0.2em] ${big ? 'text-6xl my-1' : 'text-4xl'}`} aria-label={t('host.codeIs', { code: code.code })}>{code.code}</p>
       <div className={`flex flex-wrap gap-2 ${big ? 'justify-center' : ''}`}>
-        <Button onClick={() => { void navigator.clipboard?.writeText(gameLink(code)).catch(() => undefined); onCopied(); }}><Copy weight="bold" size={18} />{t('host.copyLink')}</Button>
+        <Button onClick={async () => { if (await copyText(gameLink(code))) { setManual(false); onCopied(); } else setManual(true); }}><Copy weight="bold" size={18} />{t('host.copyLink')}</Button>
         <a href={classroomShare(gameLink(code), setName)} target="_blank" rel="noreferrer" className={buttonClasses('secondary')}><ShareNetwork weight="bold" size={18} />{t('host.classroom')}</a>
       </div>
+      {manual && <label className="grid gap-1 font-bold text-sm w-full max-w-md">{t('host.copyByHand')}<input readOnly value={gameLink(code)} autoFocus onFocus={(e) => e.currentTarget.select()} className={fieldClasses()} /></label>}
       <p className="text-xs font-bold text-muted">{code.due ? t('host.dueOn', { date: new Date(`${code.due}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) }) : t('host.expires', { days: GAME_CODE_DAYS })}</p>
     </div>
   );

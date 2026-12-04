@@ -1,3 +1,4 @@
+import { copyText } from '../ui/copyText';
 import { useCrumbLabel } from '../ui/Breadcrumbs';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -355,7 +356,7 @@ function AssignmentsTab({ classroomId, assignments, reload }: { classroomId: str
                   </dl>
                 </div>
                 <div className="px-4 pb-4 flex flex-wrap items-center gap-2">
-                  {link && <Button size="sm" onClick={() => { void navigator.clipboard?.writeText(link).catch(() => undefined); setCopied(a.id); }}><Copy weight="bold" size={16} />{copied === a.id ? t('asg.copied') : t('host.copyLink')}</Button>}
+                  {link && <Button size="sm" onClick={async () => { if (await copyText(link)) setCopied(a.id); else window.prompt(t('host.copyByHand'), link); }}><Copy weight="bold" size={16} />{copied === a.id ? t('asg.copied') : t('host.copyLink')}</Button>}
                   <IconButton label={t('asg.remove', { name: title })} className="ml-auto" onClick={async () => { await data.deleteAssignment(a.id); reload(); }}><Trash weight="bold" size={18} /></IconButton>
                 </div>
               </li>

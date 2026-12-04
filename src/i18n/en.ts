@@ -3301,6 +3301,7 @@ export const en = {
   'host.code': 'Give students a code and link',
   'host.makeCode': 'Make a game code',
   'host.codeIs': 'Game code {code}',
+  'host.copyByHand': 'Copying is blocked on this device. Select the link and copy it:',
   'host.copyLink': 'Copy the link',
   'host.copied': 'Link copied. Paste it into your class page, or show the code on the board.',
   'host.assign': 'Assign it to a class',
