@@ -59,9 +59,22 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
   const best = fits[Math.ceil(n / rows) - 1] ?? most;
   const w = Math.max(minW, Math.floor(best.w));
   const h = Math.round(w * ratio);
-  const art = Math.round(h * 0.3);
-  const nameSize = Math.max(12, Math.min(rem * 1.2, w / 10.5));
-  const hintSize = Math.max(10, Math.min(rem * 0.85, w / 16.5));
+  // Her words always show whole, never cut off with "..." (teacher,
+  // 2026-11-13, 2026-11-24): after each layout, if any card's words spill
+  // past it, the art and words step down together until every card fits.
+  const sig = `${w}x${h}|${cards.map((c) => c.name + c.hint).join('|')}`;
+  const [fit, setFit] = useState({ sig, k: 1 });
+  const k = fit.sig === sig ? fit.k : 1;
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || k <= 0.5) return;
+    const over = Array.from(el.querySelectorAll<HTMLElement>('[role="switch"]')).some((b) =>
+      b.scrollHeight > b.clientHeight + 1 || Array.from(b.querySelectorAll<HTMLElement>('[data-fit]')).some((x) => x.scrollWidth > x.clientWidth + 1));
+    if (over) setFit({ sig, k: Math.round(k * 0.92 * 1000) / 1000 });
+  });
+  const art = Math.round(h * 0.3 * Math.max(0.7, k));
+  const nameSize = Math.max(10, Math.min(rem * 1.2, w / 10.5) * k);
+  const hintSize = Math.max(8, Math.min(rem * 0.85, w / 16.5) * k);
   return (
     <div ref={box} className="grid min-w-0 w-full">
       {/* No heading or line of help: the step title says Power-ups and
@@ -75,9 +88,9 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
             <span className={`grid place-items-center ${c.on ? 'pu-bob' : 'grayscale opacity-50'}`} style={{ width: art, height: art }}>
               <span className="grid place-items-center overflow-hidden [&>*]:!w-full [&>*]:!h-full [&_img]:!w-full [&_img]:!h-full [&_img]:object-contain [&_svg]:!w-full [&_svg]:!h-full w-full h-full">{c.art}</span>
             </span>
-            <span className="font-bold leading-tight text-balance" style={{ fontSize: nameSize }}>{c.name}</span>
+            <span data-fit className="max-w-full font-bold leading-tight text-balance" style={{ fontSize: nameSize }}>{c.name}</span>
             {/* What it does, small and quiet (teacher, 2026-11-13). */}
-            {c.hint && <span className="font-semibold leading-snug text-muted text-balance line-clamp-3" style={{ fontSize: hintSize }}>{c.hint}</span>}
+            {c.hint && <span data-fit className="max-w-full font-semibold leading-snug text-muted text-balance" style={{ fontSize: hintSize }}>{c.hint}</span>}
             {/* On: a Kelly check in the corner. Off: an x. */}
             <span className={`absolute top-1 right-1 w-7 h-7 rounded-full border-[3px] border-border flex items-center justify-center ${c.on ? 'bg-kelly' : 'bg-surface'}`} aria-hidden="true">
               {c.on ? <Check weight="bold" size={14} /> : <X weight="bold" size={12} />}

@@ -1,8 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { LIBRARY } from '../src/data/library';
-import { finishSetup, openSetup, showSetting, startTurn, tapAway } from './setup';
-
-const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.trim(), q.choices[q.correctIndex]] as const)));
+import { answerSolo, finishSetup, openSetup, showSetting, startTurn, tapAway } from './setup';
 
 // With luck forced on (every roll low), a right answer brings a power-up
 // and it pops up with its picture, name and what it does, until closed.
@@ -24,15 +21,8 @@ for (const g of [
     await expect(first).toHaveAttribute('aria-checked', 'true');
     await finishSetup(page);
     await startTurn(page);
-    const dialog = page.getByRole('dialog');
-    await expect(dialog.getByText('Read the question')).toBeHidden({ timeout: 8000 });
-    const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-    const buttons = dialog.getByRole('button', { name: /^[A-D] / });
-    const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
-    await buttons.nth(labels.findIndex((l) => l.endsWith(answers.get(prompt)!))).click();
-    // A team answer waits for a tap before the game goes on (teacher, 2026-11-24).
-    const goOn = page.getByRole('button', { name: 'Continue', exact: true });
-    if (await goOn.waitFor({ timeout: 3000 }).then(() => true, () => false)) await goOn.click();
+    // The answer waits for Continue before the game goes on (owner, 2026-12-04).
+    await answerSolo(page);
     // The power-up card stays until it is tapped, anywhere, with no X or OK
     // (owner, 2026-12-04), as a dialog named for the power-up.
     const card = page.getByRole('dialog', { name: g.name });

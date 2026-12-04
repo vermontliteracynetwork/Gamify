@@ -1,19 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { LIBRARY } from '../src/data/library';
-import { finishSetup, noPowerUps, openSetup } from './setup';
-
-const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.trim(), q.choices[q.correctIndex]] as const)));
+import { answerSolo, finishSetup, noPowerUps, openSetup } from './setup';
 
 async function answerAll(page: import('@playwright/test').Page, n: number) {
-  const dialog = page.getByRole('dialog');
-  for (let k = 0; k < n; k++) {
-    await expect(dialog.getByText('Read the question')).toBeHidden({ timeout: 8000 });
-    const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-    const buttons = dialog.getByRole('button', { name: /^[A-D] / });
-    const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
-    await buttons.nth(labels.findIndex((l) => l.endsWith(answers.get(prompt)!))).click();
-    await expect(dialog.getByRole('heading', { level: 2, name: prompt, exact: true })).toHaveCount(0, { timeout: 8000 });
-  }
+  for (let k = 0; k < n; k++) await answerSolo(page);
 }
 
 test('Farm Grow: answers earn jobs, a watered seed grows each night and gets picked', async ({ page }, info) => {

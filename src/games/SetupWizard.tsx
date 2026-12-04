@@ -186,13 +186,13 @@ function Wizard({ pages: given, onBack, onPlay, playLabel, share }: { pages: Set
       {/* The step title and its progress line sit on one row, centered
           with the corner buttons (teacher, 2026-11-06). The question set
           search and filters lock right under it. */}
-      <div className="setup-head px-6 sm:px-8 pt-1.5 pb-3 min-h-12 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] max-sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2">
+      <div className="setup-head px-6 sm:px-8 pt-1.5 pb-3 min-h-12 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] max-sm:grid-cols-1 items-center gap-x-6 gap-y-2">
         {/* Step title left, the step meter right, no "Step x of x" on screen
             (teacher, 2026-11-23); screen readers still hear the step number. */}
         <h2 className="title-bubble text-[1.9rem] sm:text-[2.4rem] leading-none"><span className="sr-only">{t('setup.stepTitle', { n: stepNo, total, title: '' })}</span><Title text={page.title} /></h2>
         {/* THE meter (approved 2026-11-24): one rounded track with an ink edge,
             done steps Kelly, the current one Lemon with a glowing knob. */}
-        <ol className="flex gap-[4px] list-none m-0 rounded-full p-[3px] box-border" style={{ width: `min(${Math.max(total, 3) * 3}rem, 40vw)`, height: 22, background: '#eeeaf8', border: '2.5px solid var(--ink)', boxShadow: 'inset 0 2px 4px rgba(29,26,51,0.22)' }} aria-label={t('setup.steps')}>
+        <ol className="flex gap-[4px] list-none m-0 rounded-full p-[3px] box-border max-sm:!w-full" style={{ width: `min(${Math.max(total, 3) * 3}rem, 40vw)`, height: 22, background: '#eeeaf8', border: '2.5px solid var(--ink)', boxShadow: 'inset 0 2px 4px rgba(29,26,51,0.22)' }} aria-label={t('setup.steps')}>
           {pages.flatMap((p, k) => Array.from({ length: partsOf(p) }, (_, q) => {
             const n = pages.slice(0, k).reduce((m, x) => m + partsOf(x), 0) + q + 1;
             return (

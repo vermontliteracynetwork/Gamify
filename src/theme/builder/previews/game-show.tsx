@@ -1,14 +1,13 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { TeamArt } from '../../../engine/TeamBadge';
-import { GAMES } from '../../../games/registry';
-import { ClosedFace, Marquee, OpenFace, StudioBack, studioLook, teamPastel } from '../../../games/game-show/studio';
-import type { CardKind } from '../../../games/game-show/cards';
+import { TeamArt, TeamBadge } from '../../../engine/TeamBadge';
+import { ClosedFace, Marquee, StudioBack, studioLook, teamPastel } from '../../../games/game-show/studio';
 import { pieceFill, pieceImage } from '../../library';
 import { THEME_FONTS, type GameTheme } from '../../types';
 
 // Game Show mid-game in the theme's own studio (owner, 2026-11-26): the same
 // studio the game plays in (curtains and valance, spotlights, stage floor, the
-// bulb marquee round a 4 x 3 board of surprise cards; no meter, owner 2026-12-04) drawn
+// bulb marquee round a 4 x 3 board of face-down surprise cards and the
+// scoreboard, where play puts them; no meter, owner 2026-12-04) drawn
 // from the theme's colors, backdrop, card-back art, team icons, power-ups and
 // title font, with Classic in whatever the theme leaves empty. Drawn at laptop
 // size and scaled to the preview. No game name on the picture.
@@ -17,11 +16,11 @@ import { THEME_FONTS, type GameTheme } from '../../types';
 // won and no meter, in the same board box, so the board stands still while
 // the pictures cycle from Classic to the other themes.
 const W = 720, H = 540, REM = 16;
-const COLS = 4, ROWS = 3, GAP = 10, BOARD = 520;
-// Three cards already won (a goal that builds): two prizes and a power-up.
-const WON: Record<number, { by: number; kind: 'points' | 'power'; points?: number }> = {
-  1: { by: 0, kind: 'points', points: 30 }, 6: { by: 1, kind: 'power' }, 8: { by: 2, kind: 'points', points: 20 },
-};
+const COLS = 4, ROWS = 3, GAP = 6;
+// Where play puts the board and the scoreboard on a 1200 x 900 screen (measured
+// 2026-12-04), scaled to this 720 x 540 frame: real relative size (owner, 2026-12-04).
+const BOARD_BOX = { left: 69, top: 149, width: 434 };
+const SCORES_BOX = { left: 524, top: 149, width: 128, height: 90 };
 
 // The Classic cover's marquee box, as a share of the 4:3 picture (its 160 x 100
 // art, sliced to 4:3: x 36..124, y 18..80 of a 133 x 100 view).
@@ -41,24 +40,22 @@ export default function GameShowPreview({ theme, cover = false }: { theme: GameT
     return () => ro.disconnect();
   }, []);
   const look = useMemo(() => studioLook(theme), [theme]);
-  const power = (theme.items?.length ? theme.items : GAMES.find((g) => g.id === 'game-show')?.items?.classic ?? [])[0];
   const art = Array.from({ length: 10 }, (_, k) => pieceImage(theme, `team-${k + 1}`));
   const back = pieceFill(theme, 'card-back', '#fff1b8');
   const backArt = !!pieceImage(theme, 'card-back');
   // The marquee's ink edge, rim, inner edge and pad, each side.
-  const frame = 4 + 17 + 3 + 10;
-  const cardW = (BOARD - 2 * frame - (COLS - 1) * GAP) / COLS;
-  const coverW = (COVER_BOX.width - 2 * frame - 2 * GAP) / 3;
-  const kindOf = (i: number): CardKind => (WON[i].kind === 'power' && power ? { kind: 'power', item: power } : { kind: 'points', points: WON[i].points ?? 30 });
+  const frame = 4 + 17 + 3 + 10, play = 4 + 9 + 3 + 4;
+  const cardW = (BOARD_BOX.width - 2 * play - (COLS - 1) * GAP) / COLS;
+  const coverW = (COVER_BOX.width - 2 * frame - 2 * 10) / 3;
   return (
     <div ref={box} className="relative rounded-panel border-bold border-border overflow-hidden aspect-[4/3]" style={{ background: look.back }} role="img" aria-label={`Preview of ${theme.name || 'this theme'}`}>
       <TeamArt.Provider value={art}>
         <div className="absolute left-0 top-0 origin-top-left pointer-events-none" aria-hidden="true"
-          style={{ width: W, height: H, transform: `scale(${scale})`, ['--gs-rim' as string]: '17px', ['--gs-inner' as string]: '10px', ['--font-display' as string]: THEME_FONTS[theme.fonts.display] } as CSSProperties}>
+          style={{ width: W, height: H, transform: `scale(${scale})`, ['--gs-rim' as string]: cover ? '17px' : '9px', ['--gs-inner' as string]: cover ? '10px' : '4px', ['--font-display' as string]: THEME_FONTS[theme.fonts.display] } as CSSProperties}>
           <StudioBack w={W} h={H} rem={REM} look={look} />
           {cover ? (
             <Marquee bulbs={14} chase={false} look={look} className="absolute flex flex-col" style={COVER_BOX}>
-              <div className="grid h-full" style={{ gap: GAP, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateRows: 'repeat(2, minmax(0, 1fr))', height: COVER_BOX.height - 2 * frame }}>
+              <div className="grid h-full" style={{ gap: 10, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gridTemplateRows: 'repeat(2, minmax(0, 1fr))', height: COVER_BOX.height - 2 * frame }}>
                 {Array.from({ length: 6 }, (_, i) => (
                   <span key={i} className="relative rounded-[0.9rem] overflow-hidden" style={{ border: '3px solid #1d1a33', boxShadow: COVER_WON[i] !== undefined ? 'none' : '0 4px 0 #1d1a33' }}>
                     {COVER_WON[i] !== undefined
@@ -69,17 +66,28 @@ export default function GameShowPreview({ theme, cover = false }: { theme: GameT
               </div>
             </Marquee>
           ) : (
-          <div className="absolute left-1/2 -translate-x-1/2 grid justify-items-center gap-[10px]" style={{ top: 70, width: BOARD }}>
-            <Marquee bulbs={16} chase={false} look={look} className="w-full">
+          <>
+            {/* The board where play puts it (measured at 1200 x 900, 2026-12-04), every card still face down: no flipped +30 cards (owner, 2026-12-04). */}
+            <Marquee bulbs={16} chase={false} look={look} className="absolute" style={BOARD_BOX}>
               <div className="grid" style={{ gap: GAP, gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
                 {Array.from({ length: COLS * ROWS }, (_, i) => (
-                  <span key={i} className="relative rounded-[0.9rem] overflow-hidden" style={{ aspectRatio: '300 / 220', border: '3px solid #1d1a33', boxShadow: WON[i] ? 'none' : '0 4px 0 #1d1a33' }}>
-                    {WON[i] ? <OpenFace kind={kindOf(i)} by={WON[i].by} w={cardW} /> : <ClosedFace fill={back} art={!backArt} dash={look.dash} w={cardW} />}
+                  <span key={i} className="relative rounded-[0.6rem] overflow-hidden" style={{ aspectRatio: '300 / 220', border: '2px solid #1d1a33', boxShadow: '0 3px 0 #1d1a33' }}>
+                    <ClosedFace fill={back} art={!backArt} dash={look.dash} w={cardW} />
                   </span>
                 ))}
               </div>
             </Marquee>
-          </div>
+            {/* The scoreboard beside it, team icons in their round badges. */}
+            <div className="absolute grid gap-[4px] p-[5px] rounded-[10px] bg-white" style={{ ...SCORES_BOX, border: '2px solid #000', boxShadow: '0 3px 0 #000' }}>
+              {[0, 1].map((k) => (
+                <span key={k} className="flex items-center gap-[6px] rounded-[8px] px-[5px]" style={{ border: '1.5px solid #000', background: '#fff' }}>
+                  <TeamBadge colorIndex={k} size={26} />
+                  <span className="flex-1 text-[9px] font-bold leading-none">Team {k + 1}</span>
+                  <span className="font-score text-[15px] leading-none">0</span>
+                </span>
+              ))}
+            </div>
+          </>
           )}
         </div>
       </TeamArt.Provider>

@@ -14,7 +14,7 @@ import { t } from '../../i18n';
 import { GameTopRow, SettingsPanel } from '../../settings/SettingsPanel';
 import { useSettings } from '../../settings/SettingsContext';
 import { useGamePool } from '../../student/session';
-import { pieceFill, pieceImage } from '../../theme/library';
+import { pieceFill } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import { Slider } from '../../ui/fields';
 import GameWelcome from '../GameWelcome';
@@ -90,7 +90,7 @@ export default function Flashcards() {
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="flashcards" />
       <GameTopRow hint="flashcards" onSettings={() => setSettingsOpen(true)} />
       {phase === 'welcome' && (
-        <GameWelcome game={flashcardsManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={flashcardsManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <HandTap weight="fill" size={22} />, text: t('fc.how1') },
           { icon: <CheckCircle weight="fill" size={22} />, text: t('fc.how2') },
           { icon: <Stack weight="fill" size={22} />, text: t('fc.how3') },

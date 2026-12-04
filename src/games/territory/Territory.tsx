@@ -64,7 +64,7 @@ function TeacherSetup() {
         <GameTopRow onSettings={() => setSettingsOpen(true)} />
         <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="territory" />
         {phase === 'welcome' && (
-          <GameWelcome game={territoryManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+          <GameWelcome game={territoryManifest} onStart={() => setPhase('theme')} steps={[
             { icon: <Question weight="bold" size={22} />, text: t('territory.how1') },
             { icon: <Cat weight="fill" size={22} />, text: t('territory.how2') },
             { icon: <ClassModeIcon mode="together" size={14} />, text: t('territory.how3') },
@@ -102,7 +102,7 @@ function StudentPlay() {
   const { theme } = useGameTheme('territory');
   const { state, me } = useLiveRoom();
   const game = useGamePool([]);
-  const { ask, cancel, element, asking } = useAsk({ gameId: 'territory', mode: 'live', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId, framed: true });
+  const { ask, cancel, element, asking } = useAsk({ gameId: 'territory', mode: 'live', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reward, setReward] = useState(false);
   const [stopped, setStopped] = useState(false);

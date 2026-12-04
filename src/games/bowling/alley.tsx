@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import TickNumber from '../../engine/TickNumber';
 import { t } from '../../i18n';
-import { TeamBadge } from '../../engine/TeamBadge';
+import { ScoreRows } from '../../engine/ScoreBoard';
 import type { TurnPlayer } from '../../engine/turns';
 import { scaleAt } from './lane';
 
@@ -115,46 +114,31 @@ export const GY = { fontFamily: 'var(--font-display)', fontWeight: 400, textTran
 
 export type FrameMark = { mark: string };
 
-// The player list (Brand Kit scoreboard rows, teacher 2026-11-24): the ball,
-// the name and the total; Butter shading is the only turn signal; whoever is
-// up opens to show their frames as a small strip (the standard score sheet,
-// teacher 2026-11-23: "show bowling as regular format socreboard not rounds").
+// The player list on THE shared scoreboard (engine/ScoreBoard ScoreRows,
+// owner 2026-12-04: one scoreboard in every game): the ball, the name and the
+// total, Butter shading for whose turn it is; whoever is up opens to show
+// their frames as a small strip (the standard score sheet, teacher 2026-11-23:
+// "show bowling as regular format socreboard not rounds").
 export function BowlCards({ players, now, sheet, frames, frame, compact, row, playing }: {
-  players: TurnPlayer[]; now: string | null; sheet: Record<string, FrameMark[]>; frames: number; frame: number; compact: boolean; row: boolean; playing: boolean; still: boolean;
+  players: TurnPlayer[]; now: string | null; sheet: Record<string, FrameMark[]>; frames: number; frame: number; compact: boolean; row: boolean; playing: boolean; still?: boolean;
 }) {
-  const nowP = players.find((p) => p.id === now);
   return (
-    <aside aria-label={t('share.scores')} className="min-w-0">
-      <ol className={`list-none m-0 p-0 flex ${row ? 'flex-row flex-wrap justify-center items-start' : 'flex-col'} ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
-        {players.map((p) => {
-          const on = playing && p.id === now;
-          const marks = sheet[p.id] ?? [];
-          return (
-            <li key={p.id} aria-current={on ? 'true' : undefined} className={`grid ${compact && !on ? 'gap-1 rounded-[1rem] px-2 py-1' : 'gap-2 rounded-[1.35rem] p-2.5'} ${row ? (compact ? 'w-[12.5rem]' : 'w-[15rem]') : 'w-full'}`}
-              style={{ background: on ? 'var(--butter)' : 'var(--paper)', border: `3px solid ${INK}`, boxShadow: `0 4px 0 ${INK}`, order: row && on ? -1 : undefined }}>
-              <span className="flex items-center gap-2.5 min-w-0">
-                <TeamBadge colorIndex={p.colorIndex} size={compact && !on ? 28 : 40} />
-                {/* Whole names, never cut off (teacher, 2026-11-16). */}
-                <b className={`flex-1 min-w-0 break-words leading-tight ${compact && !on ? 'text-base' : 'text-lg'}`}>{p.name}</b>
-                <TickNumber value={p.score} className={`leading-none ${compact && !on ? 'text-2xl' : 'text-[2.25rem]'}`} style={GY} label={t('share.points', { count: p.score })} />
-              </span>
-              {on && (
-                <span className="grid grid-cols-5 gap-1 justify-items-center" role="img" aria-label={t('sb.sheet', { name: p.name, marks: marks.map((m) => m.mark).join(', ') || '-' })}>
-                  {Array.from({ length: frames }, (_, fi) => {
-                    const mark = marks[fi]?.mark ?? '';
-                    return (
-                      <span key={fi} className="w-[1.9rem] h-[1.9rem] grid place-items-center rounded-[0.5rem] font-display tabular-nums leading-none"
-                        style={{ fontSize: mark.length > 2 ? '0.7rem' : mark.length > 1 ? '0.85rem' : '1.05rem', background: fi === frame ? 'var(--lemon)' : 'var(--paper)', border: `2px solid ${INK}` }}>{mark}</span>
-                    );
-                  })}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {nowP && playing && <p className="sr-only" aria-live="polite">{t('share.whoseTurn', { name: nowP.name })}</p>}
-    </aside>
+    <ScoreRows players={players} now={playing ? now : null} layout={row ? 'row' : 'column'} compact={compact}
+      detail={(p, on) => {
+        if (!on) return null;
+        const marks = sheet[p.id] ?? [];
+        return (
+          <span className="grid grid-cols-5 gap-1 justify-items-center" role="img" aria-label={t('sb.sheet', { name: p.name, marks: marks.map((m) => m.mark).join(', ') || '-' })}>
+            {Array.from({ length: frames }, (_, fi) => {
+              const mark = marks[fi]?.mark ?? '';
+              return (
+                <span key={fi} className="w-[1.9rem] h-[1.9rem] grid place-items-center rounded-[0.5rem] font-display tabular-nums leading-none"
+                  style={{ fontSize: mark.length > 2 ? '0.7rem' : mark.length > 1 ? '0.85rem' : '1.05rem', background: fi === frame ? 'var(--lemon)' : 'var(--paper)', border: `2px solid ${INK}` }}>{mark}</span>
+              );
+            })}
+          </span>
+        );
+      }} />
   );
 }
 

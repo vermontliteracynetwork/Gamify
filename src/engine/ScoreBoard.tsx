@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { t } from '../i18n';
 import { useSettings } from '../settings/SettingsContext';
 import { TeamBadge } from './TeamBadge';
-import { type TurnState } from './turns';
+import { type TurnPlayer, type TurnState } from './turns';
 import Meter from '../ui/Meter';
 import TickNumber from './TickNumber';
 
@@ -24,6 +25,67 @@ export function RoundMeter({ round, label, className = '' }: { round: string; la
   );
 }
 
+// THE scoreboard shell (teacher, 2026-10-31 and 2026-11-16: "every game uses
+// the same scoreboard", right beside the board, top aligned): the score card
+// and its rows, Butter shading for whose turn it is (the only turn signal),
+// the player's piece, the whole name and the score. Every team game uses it:
+// Game Show and the rest through ScoreBoard, Four in a Row with its discs and
+// no points, Bowling with its ten-frame strip under the player who is up.
+// `layout`: 'auto' is one row on small screens and a column on big ones,
+// 'column' and 'row' fix it.
+export function ScoreRows({ players, now, piece, detail, scores = true, layout = 'auto', compact = false, className = '', children }: {
+  players: TurnPlayer[];
+  now: string | null;
+  piece?: (p: TurnPlayer, i: number) => ReactNode;
+  detail?: (p: TurnPlayer, on: boolean) => ReactNode;
+  scores?: boolean;
+  layout?: 'auto' | 'column' | 'row';
+  compact?: boolean;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const nowP = players.find((p) => p.id === now);
+  const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? 'flex flex-wrap justify-center gap-1.5 p-2' : 'flex flex-wrap lg:grid lg:grid-cols-1 gap-1.5 lg:gap-2 p-2 lg:p-3';
+  const size = compact ? 32 : 44;
+  return (
+    <aside className={`score-card grid min-w-0 overflow-hidden ${className}`} aria-label={t('share.scores')}>
+      {/* No title, just the scores; every name shown whole (teacher, 2026-11-16). */}
+      <ol className={`${list} list-none m-0`}>
+        {players.map((p, i) => {
+          const on = now === p.id;
+          const extra = detail?.(p, on);
+          return (
+            // Scoreboard row (Brand Kit, teacher 2026-11-24): Butter shading for whose
+            // turn it is is the only turn signal: no glow and no crown.
+            <motion.li key={p.id} aria-current={on ? 'true' : undefined}
+              className={`${layout === 'column' ? '' : layout === 'row' ? 'shrink-0' : 'shrink-0 lg:shrink'} grid gap-1.5 rounded-input border-std border-border ${compact ? 'p-1' : 'p-1.5 lg:p-2'}`}
+              style={{ background: on ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 var(--color-border)', order: layout === 'row' && on ? -1 : undefined }}>
+              <span className="flex items-center gap-2.5 min-w-0">
+              {/* A player's picture is their game piece when they have one (teacher, 2026-11-06). */}
+              <span className="shrink-0 grid place-items-center [&>*]:!w-full [&>*]:!h-full" style={{ width: size, height: size }} aria-hidden="true">
+                {piece ? piece(p, i) : p.art ? <img src={p.art} alt="" className="object-contain" /> : <TeamBadge colorIndex={p.colorIndex} size={size} />}
+              </span>
+              {/* Whole names, never cut off or hidden (teacher, 2026-11-16). */}
+              <span className="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)]">
+                <span className="font-bold leading-tight break-words">{p.name}</span>
+                {p.members && <span className="hidden lg:block text-xs font-semibold text-muted" title={p.members.join(', ')}>{p.members.join(', ')}</span>}
+              </span>
+              {scores && (
+              // XP ticks up fast, never a "+30" pop-up (owner, 2026-12-04).
+              <span className="font-score text-3xl tabular-nums min-w-[2.75rem] text-center" aria-label={t('share.points', { count: p.score })}><TickNumber value={p.score} /></span>
+              )}
+              </span>
+              {extra}
+            </motion.li>
+          );
+        })}
+        {children}
+      </ol>
+      {nowP && <p className="sr-only" aria-live="polite">{t('share.whoseTurn', { name: nowP.name })}</p>}
+    </aside>
+  );
+}
+
 // The scores beside every team game, the same in each (teacher, 2026-10-31:
 // whose turn it is glows here, with no "pick a..." bar over the board). On
 // small screens it is one row that scrolls sideways, so it never pushes the
@@ -34,34 +96,10 @@ export default function ScoreBoard({ turns, playing, round, roundLabel }: { turn
     // On big screens the round or progress sits big and centered under the
     // scores, level with the bottom of the board (teacher, 2026-11-06).
     <div className="order-first lg:order-none min-w-0 lg:h-full lg:flex lg:flex-col lg:gap-3">
-    <aside className="score-card grid min-w-0 overflow-hidden" aria-label={t('share.scores')}>
-      {/* No title, just the scores; every name shown whole (teacher, 2026-11-16). */}
-      <ol className="flex flex-wrap lg:grid lg:grid-cols-1 gap-1.5 lg:gap-2 list-none m-0 p-2 lg:p-3">
-        {turns.players.map((p) => {
-          const on = now?.id === p.id;
-          return (
-            // Scoreboard row (Brand Kit, teacher 2026-11-24): Butter shading for whose
-            // turn it is is the only turn signal: no glow and no crown.
-            <motion.li key={p.id} aria-current={on ? 'true' : undefined}
-              className="shrink-0 lg:shrink flex items-center gap-2.5 rounded-input border-std border-border p-1.5 lg:p-2"
-              style={{ background: on ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 var(--color-border)' }}>
-              {/* A player's picture is their game piece when they have one (teacher, 2026-11-06). */}
-              {p.art ? <img src={p.art} alt="" aria-hidden="true" className="w-11 h-11 object-contain shrink-0" /> : <TeamBadge colorIndex={p.colorIndex} size={44} />}
-              {/* Whole names, never cut off or hidden (teacher, 2026-11-16). */}
-              <span className="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)]">
-                <span className="font-bold leading-tight">{p.name}</span>
-                {p.members && <span className="hidden lg:block text-xs font-semibold text-muted" title={p.members.join(', ')}>{p.members.join(', ')}</span>}
-              </span>
-              {/* XP ticks up fast, never a "+30" pop-up (owner, 2026-12-04). */}
-              <span className="font-score text-3xl tabular-nums min-w-[2.75rem] text-center" aria-label={t('share.points', { count: p.score })}><TickNumber value={p.score} /></span>
-            </motion.li>
-          );
-        })}
-        {/* Small screens: the round sits at the end of the one row, so the board keeps its room. */}
-        {round && <li className="lg:hidden shrink-0 self-center px-2 text-xs font-bold tabular-nums whitespace-nowrap">{round}</li>}
-      </ol>
-      {now && <p className="sr-only" aria-live="polite">{t('share.whoseTurn', { name: now.name })}</p>}
-    </aside>
+    <ScoreRows players={turns.players} now={now?.id ?? null}>
+      {/* Small screens: the round sits at the end of the one row, so the board keeps its room. */}
+      {round && <li className="lg:hidden shrink-0 self-center px-2 text-xs font-bold tabular-nums whitespace-nowrap">{round}</li>}
+    </ScoreRows>
     {round && <RoundMeter round={round} label={roundLabel} className="hidden lg:block mt-auto self-stretch" />}
     </div>
   );

@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // Kept apart from the game so the game list loads without loading every game.
 // Pinball replaced Peg Drop (teacher, 2026-10-31).
@@ -17,7 +18,8 @@ export const pinballManifest: GameManifest = {
     { id: 'bumper', label: 'Bumper', width: 128, height: 128, hint: 'The round bumpers that light up', color: '#f2735f' },
     { id: 'flipper', label: 'Flipper', width: 256, height: 96, hint: 'The two flippers by the launcher', color: '#fdfd94' },
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   rounds: { label: 'Rounds', min: 1, max: 10, default: 5 },
   items: {

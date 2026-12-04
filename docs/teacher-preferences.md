@@ -644,10 +644,20 @@ line that fits, and add each new preference the same turn she says it.
   the box opens only once a class is picked.
 - No "Tap to start" label on the turn card, every game: "We know that we need
   to tap." The picture is the button.
-- Question screens (owner, 2026-12-04, replaces 2026-11-30): the background is
-  a solid color the theme designer picks, or a simple pattern on it, never the
-  game. Custom themes may add a frame around the card (Theme Builder piece
-  "Question frame"); nothing is designed behind the card.
+- Question screens (owner, 2026-12-04, replaces 2026-11-30 and the earlier
+  "Question frame" piece): the background is the theme's "question background",
+  an upload card like every other piece in every game's Theme Builder, with a
+  "Question" preview showing a question box over it at real size; a theme with
+  none keeps its color. Never the game behind the card. Say "question
+  background", never "question frame".
+- Theme Builder previews (owner, 2026-12-04): every game's preview is a 1200 x
+  900 screen of the real game scaled down: the same background, the board and
+  panels where play puts them, at their real relative size. Game Show's preview
+  shows every card face down (no flipped +30 cards) and the scoreboard; the
+  Board Game's shows round team pieces, no mat, the still park.
+- Fixed black outline scope (owner, 2026-12-04): finish lines, spinner arrows
+  and the timer only. The Board Game's Finish square is a theme piece and
+  stays themable.
 - Answer messages, every game: "You got it" (and the computer's or another
   device's answer) pops in, plays, then goes away, and only then Continue
   shows. Never two messages stacked: the card first, then the achievement.
@@ -707,3 +717,4 @@ line that fits, and add each new preference the same turn she says it.
 - Theme and template rules (2026-12-04): the shape designed is the shape that it will stay (every template hyper-specific in size, themes and cover retextures alike); no grid square piece in either Game Show; the card back says "Pattern only" because numbers sit on it; no cover image piece in any game (covers are the standard cover retextured with the theme); the question background is shown like every other upload, with a preview of a question box over it in every game; previews show pieces at their real relative size; Board Game has no board panel behind its squares, just the background; backgrounds are never animated in any game; every Classic player piece is a circle, never a pawn; spinner arrows, the timer and the finish line are a fixed black outline in every theme, not customizable; say "question background", never "question frame".
 - Address (owner, 2026-12-04): every reply to her starts with "Miss Kayden,"; a working agreement holds the mission, the defined language, her expectations, procedures, definition of done and consequences, and is the base for predicting her choices (with the developer portal).
 - 2026-12-04 (owner), background templates: only the game board's own shape is blacked out ("The game board I have circled or outlined in red ... is the only thing that should be blocked out"); never leaderboards, team cards, trackers, dice, meters or progress bars, since they move with the number of players. Parts some screens cut off are light gray checks with a solid black outline, labeled "May be cut off". Background pieces are about 1280 px on the long side so the digital design PDF page is not wildly bigger than the other pages.
+- Answers (owner, 2026-12-04, "keep report. sure. the game show is fine."): the Report flag stays on the question card beside Settings and Listen; about 4 seconds before Continue after a right answer is right; Game Show's big prize card ("+20 points!") stays as it is (not a "+N" pop-up). Board Game's Finish square stays themable (owner, 2026-12-04: "finish square can be themeable"); the fixed black outline is for finish lines.

@@ -371,7 +371,7 @@ export default function Pinball() {
       {clock.element}
       {phase !== 'play' && phase !== 'end' && <GameTopRow hint="pinball" onSettings={() => setSettingsOpen(true)} />}
       {phase === 'welcome' && (
-        <GameWelcome game={pinballManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={pinballManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <CheckCircle weight="fill" size={22} />, text: t('pb.how1') },
           { icon: <Crosshair weight="bold" size={22} />, text: t('pb.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('pb.how3') },

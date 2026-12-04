@@ -10,6 +10,7 @@ import { ZonesOverlay } from '../theme/builder/BoardZones';
 import { isRound, isSolid, templatePieces } from '../theme/builder/template';
 import { ClassicItemSvg } from '../theme/classicItems';
 import type { ThemePieceSpec } from '../theme/types';
+import { QUESTION_BACKGROUND_ID } from '../theme/questionBackground';
 import { Button, buttonClasses } from '../ui/kit';
 import Title from '../ui/Title';
 import PublicFooter from './PublicFooter';
@@ -23,10 +24,11 @@ import { gameIdFromSlug, gameSlug } from '../games/slug';
 // art is only shown, never handed out: no Classic files anywhere.
 
 
-export type PieceKind = 'background' | 'cover' | 'round' | 'surface' | 'object';
+export type PieceKind = 'background' | 'question' | 'round' | 'surface' | 'object';
 export function pieceKind(p: ThemePieceSpec): PieceKind {
   if (p.id === 'background') return 'background';
-  if (p.id === 'cover') return 'cover';
+  // The question background (owner, 2026-12-04), on every game's guide.
+  if (p.id === QUESTION_BACKGROUND_ID) return 'question';
   if (isRound(p)) return 'round';
   if (isSolid(p)) return 'surface';
   return 'object';

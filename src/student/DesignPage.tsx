@@ -40,7 +40,7 @@ export default function DesignPage() {
   const [drawing, setDrawing] = useState(false);
   if (!session || session.gameId !== 'design') return <main className="max-w-xl mx-auto p-6"><Link to="/join" className={`${big} bg-accent`}>{t('design.signIn')}</Link></main>;
   const game = draft ? GAMES.find((g) => g.id === draft.gameId)! : null;
-  const pieces = game ? game.themePieces.filter((p) => p.id !== 'cover') : [];
+  const pieces = game ? game.themePieces : [];
 
   function pick(gameId: string) {
     setDraft({ ...classicTheme(gameId), id: newId('theme'), name: '', source: 'custom', pieces: {} });

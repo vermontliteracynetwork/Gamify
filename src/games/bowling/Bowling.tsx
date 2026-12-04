@@ -418,7 +418,7 @@ export default function Bowling() {
       {clock.element}
       {phase !== 'play' && phase !== 'end' && <GameTopRow hint="bowling" onSettings={() => setSettingsOpen(true)} />}
       {phase === 'welcome' && (
-        <GameWelcome game={bowlingManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={bowlingManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <CheckCircle weight="fill" size={22} />, text: t('sb.how1') },
           { icon: <HandTap weight="fill" size={22} />, text: t('sb.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('sb.how3') },
@@ -545,8 +545,11 @@ export default function Bowling() {
             <FullScreenButton small />
             <CloseGameButton />
           </div>
-          {/* Players (left, or a row on top on tall screens) with held power-ups at the right or under them. */}
-          <div ref={blockRef} className={portrait ? `absolute inset-x-3 z-20 grid justify-items-center gap-2.5 ${box.w < 640 ? 'top-[5.6rem]' : 'top-[4.4rem]'}` : `absolute left-4 top-[4.4rem] z-20 ${many ? 'w-[13rem]' : 'w-[15rem]'}`}>
+          {/* Players on the shared scoreboard, right beside the lane and top aligned with
+              its pin deck (owner, 2026-11-16: "right beside the board"), or a row on top on
+              tall screens, with held power-ups at the right or under them. */}
+          <div ref={blockRef} className={portrait ? `absolute inset-x-3 z-20 grid justify-items-center gap-2.5 ${box.w < 640 ? 'top-[5.6rem]' : 'top-[4.4rem]'}` : `absolute top-[4.4rem] z-20 ${many ? 'w-[13rem]' : 'w-[15rem]'}`}
+            style={portrait ? undefined : { right: `min(${Math.round(box.w - A.cx + A.edgeAt(Math.min(box.h, Math.max(A.top, box.block))) * 1.24 + 16)}px, calc(100% - 1rem - ${many ? 13 : 15}rem))` }}>
             <BowlCards players={turns.players} now={player?.id ?? null} sheet={sheet} frames={setup.frames} frame={myFrame} compact={many || (portrait && box.w < 640)} row={portrait} playing={phase === 'play'} still={still} />
             {portrait && <div className={setup.powerUps ? 'min-h-[6.5rem]' : ''}>{tray}</div>}
           </div>

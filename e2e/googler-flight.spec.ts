@@ -1,11 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { LIBRARY } from '../src/data/library';
-import { finishSetup, openSetup } from './setup';
+import { answerSolo, finishSetup, openSetup } from './setup';
 
 // Claudia (2026-11-26): eye flights must never restart or teleport. Drop
 // blocks until a row with an eye clears, then frame-check the flight and
 // check the eye lands in the bar.
-const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.trim(), q.choices[q.correctIndex]] as const)));
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
 });
@@ -13,12 +11,7 @@ test.beforeEach(async ({ page }) => {
 async function answerIfAsked(page: Page) {
   const dialog = page.getByRole('dialog');
   if (!(await dialog.getByRole('button', { name: /^[A-D] / }).first().isVisible().catch(() => false))) return;
-  const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-  const buttons = dialog.getByRole('button', { name: /^[A-D] / });
-  const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
-  await buttons.nth(Math.max(0, labels.findIndex((l) => l.endsWith(answers.get(prompt) ?? '?')))).click();
-  const cont = dialog.getByRole('button', { name: 'Continue', exact: true });
-  if (await cont.isVisible({ timeout: 3000 }).catch(() => false)) await cont.click();
+  await answerSolo(page);
   // A power-up card may follow.
   await page.waitForTimeout(800);
   const ok = page.getByRole('button', { name: /^(OK|Got it|Tap to continue)$/ });

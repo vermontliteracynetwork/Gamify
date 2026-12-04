@@ -1,12 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { LIBRARY } from '../src/data/library';
 import { HOW_TO_PLAY } from '../src/public/howToPlay';
-import { finishSetup, openSetup } from './setup';
+import { answerSolo, finishSetup, openSetup } from './setup';
 
 // Screenshots for the How to Play articles (public/help/<game>-<shot>.png),
 // taken from the real games at a laptop size. Run on purpose only:
 //   HELP_SHOTS=1 npx playwright test e2e/help-shots.spec.ts --project=laptop
-const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.trim(), q.choices[q.correctIndex]] as const)));
 
 for (const h of HOW_TO_PLAY) {
   test(`help shots: ${h.gameId}`, async ({ page }, info) => {
@@ -39,13 +37,8 @@ for (const h of HOW_TO_PLAY) {
     await expect(dialog.getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 10000 });
     await page.waitForTimeout(1800);
     await shot('question');
-    const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-    const buttons = dialog.getByRole('button', { name: /^[A-D] / });
-    const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
-    await buttons.nth(Math.max(0, labels.findIndex((l) => l.endsWith(answers.get(prompt) ?? '\u0000')))).click();
     // The answer stays up until Continue is tapped (teacher, 2026-12-04).
-    const go = dialog.getByRole('button', { name: 'Continue', exact: true });
-    if (await go.waitFor({ timeout: 4000 }).then(() => true, () => false)) await go.click();
+    await answerSolo(page);
     await page.waitForTimeout(2500);
     // Game Show: a right answer picks a card to turn over.
     if (h.gameId === 'game-show') { await page.getByRole('button', { name: /^Card 1(,|$)/ }).click(); await page.waitForTimeout(2500); }

@@ -168,7 +168,7 @@ function AccountView() {
 // Save, tabs), upload cards in two columns (title only, size in hover text),
 // color circles with names, the real game preview big with page-turn arrows
 // and the board size under it. No title piece (2026-11-24).
-const PIECES = ['Background', 'Card back', 'Grid square', 'Team 1 icon', 'Team 2 icon', 'Team 3 icon', 'Team 4 icon', 'Cover'];
+const PIECES = ['Background', 'Card back (pattern only)', 'Team 1 icon', 'Team 2 icon', 'Team 3 icon', 'Team 4 icon', 'Question background'];
 function ThemeBuilderView() {
   const cover = GAME_COVERS.find((c) => c.id === 'game-show');
   return (
@@ -305,7 +305,6 @@ const ACCESS: [string, ReactNode][] = [
   ['Text size', <span key="t" className="flex gap-1.5">{['A', 'A', 'A'].map((a, i) => <span key={i} className="w-11 h-11 rounded-[10px] grid place-items-center font-bold" style={{ fontSize: 14 + i * 5, background: i === 1 ? PP.lavender : '#ffffff', border: `2px solid ${I}` }}>{a}</span>)}</span>],
   ['High contrast', <Toggle key="h" />], ['Color-blind friendly colors', <Toggle key="c" on />], ['Extra space between letters and lines', <Toggle key="e" />],
   ['Tap only (no dragging or holding)', <Toggle key="tp" on />], ['Left-handed layout', <Toggle key="l" />],
-  ['Time to read before answering', <span key="r" className="flex items-center gap-2"><span className="relative w-28 h-3 rounded-full" style={{ background: '#e3e2ea', border: `2px solid ${I}` }}><span className="absolute inset-y-0 left-0 w-1/2 rounded-full" style={{ background: PP.grape }} /><span className="absolute -top-2 left-[calc(50%-10px)] w-5 h-5 rounded-full bg-white" style={{ border: `2px solid ${I}` }} /></span><b className="text-[15px]">3 s</b></span>],
 ];
 function SettingsView() {
   const { phone, portrait, px } = useK();
@@ -685,7 +684,7 @@ function FormPage({ w }: { w: number }) {
 
 // A theme guide (/blog/themes/:gameId): the Classic example on screen only,
 // marked Example, beside each piece's size and tips; downloads are blank templates.
-const GS_PIECES: [string, string, string][] = [['Background', '1920 x 1080', 'Behind the whole board'], ['Card back', '300 x 220', 'The front of each surprise card before it flips'], ['Grid square', '300 x 220', 'One square of the category grid'], ['Team icon', '256 x 256', 'The round badge for each team'], ['Cover', '600 x 600', 'The picture on the game card']];
+const GS_PIECES: [string, string, string][] = [['Background', '1920 x 1080', 'Behind the whole board'], ['Card back (pattern only)', '300 x 220', 'Pattern only: numbers sit on it'], ['Team icon', '256 x 256', 'The round badge for each team'], ['Question background', '1920 x 1080', 'Behind the question card in every question']];
 function GuidePage({ w }: { w: number }) {
   const ph = w < 600;
   const cover = GAME_COVERS.find((c) => c.id === 'game-show');

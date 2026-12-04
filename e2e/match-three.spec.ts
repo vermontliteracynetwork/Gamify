@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { finishSetup, openSetup, noPowerUps } from './setup';
+import { answerSolo, finishSetup, openSetup, noPowerUps } from './setup';
 
 
 const KINDS = ['Blue diamond', 'Pink heart', 'Green square', 'Yellow star', 'Purple circle', 'Orange triangle'];
@@ -48,6 +48,7 @@ test('Match Three: swaps make matches, a round ends in a question break', async 
 
   for (let move = 0; move < 3; move++) {
     await expect(page.getByLabel(`Moves left this round: ${3 - move}`)).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole('meter', { name: `${move} of 3 moves made before the next question` })).toBeVisible();
     const swap = findSwap(await readGrid(page))!;
     const cell = (r: number, c: number) => page.getByRole('gridcell', { name: new RegExp(`row ${r + 1}, column ${c + 1}(,|$)`) });
     await cell(...swap[0]).click();
@@ -61,8 +62,18 @@ test('Match Three: swaps make matches, a round ends in a question break', async 
     }
   }
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByText('Read the question')).toBeVisible();
+  // No read-first countdown (owner, 2026-12-04): the answers are up at once.
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible();
+  await expect(page.getByText('Read the question')).toHaveCount(0);
+  // The meter pill shows the score as XP and a star for each move made (owner, 2026-12-04).
   expect(Number((await page.getByLabel(/^\d+ points$/).first().getAttribute('aria-label'))!.split(' ')[0])).toBeGreaterThan(0);
+  await expect(page.getByRole('meter', { name: '3 of 3 moves made before the next question' })).toHaveAttribute('aria-valuenow', '3');
+  // Two questions a break (the default); each answer's message plays, then
+  // Continue, and the board comes back with new moves.
+  for (let k = 0; k < 2; k++) await answerSolo(page);
+  await expect(page.getByLabel('Moves left this round: 3')).toBeVisible({ timeout: 8000 });
+  await expect(page.getByRole('meter', { name: '0 of 3 moves made before the next question' })).toBeVisible();
+  await expect(page.getByText(/moves? left$/)).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 

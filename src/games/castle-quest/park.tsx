@@ -3,8 +3,9 @@ import { PATTERNS } from '../../brand/PatternProposal';
 
 // The Board Game's Classic world (approved mockup, /brand Game mockups, Board
 // Game, teacher 2026-11-24): a paper-craft park (sky, sun, clouds, two rolling
-// hills, flowers) with the board on a quiet paper mat, pastel squares, bright
-// crayon pawns and the one-side die. Drawn in code in the Classic kit's hand
+// hills, flowers), pastel squares and the one-side die. The park is flat and
+// still (owner, 2026-12-04: backgrounds are never animated in any game), with
+// no board panel behind the squares; the pieces are round team circles. Drawn in code in the Classic kit's hand
 // (src/brand/CrayonKit and mockKit ParkBack, copied here because games do not
 // import from src/brand): flat solid palette fills, one wobbly ink outline.
 
@@ -17,7 +18,7 @@ export const PK = {
 const cloud = (x: number, y: number, s: number) => `M${x} ${y} c${-8 * s} 0 ${-12 * s} ${-10 * s} ${-4 * s} ${-14 * s} c${2 * s} ${-12 * s} ${18 * s} ${-14 * s} ${22 * s} ${-4 * s} c${8 * s} ${-8 * s} ${22 * s} ${-2 * s} ${20 * s} ${8 * s} c${8 * s} ${2 * s} ${8 * s} ${10 * s} 0 ${10 * s} Z`;
 
 // The park, drawn to the size it fills (so the sun stays round on every screen).
-function parkMarkup(w: number, h: number, still: boolean) {
+function parkMarkup(w: number, h: number) {
   const k = Math.max(0.6, Math.min(w, h) / 625);
   const sw = Math.max(3, 4 * k);
   // Only in the open strip right of the board, heads and stems inside the frame (Art Director, 2026-11-25).
@@ -25,13 +26,13 @@ function parkMarkup(w: number, h: number, still: boolean) {
   return {
     sky: <rect width={w} height={h} fill={PK.sky} />,
     sun: (
-      <g className={still ? '' : 'cq-sun'} style={{ transformOrigin: `${w * 0.92}px ${h * 0.47}px` }}>
+      <g>
         <circle cx={w * 0.92} cy={h * 0.47} r={h * 0.05} fill={PK.lemon} stroke={INK} strokeWidth={sw} />
         <path d={`M${w * 0.92 - 13 * k} ${h * 0.47 - 11 * k} q${6 * k} ${-8 * k} ${14 * k} ${-8 * k}`} stroke="#fff" strokeWidth={5 * k} fill="none" strokeLinecap="round" />
       </g>
     ),
     clouds: [[0.86, 0.16, 1.4, 0], [0.55, 0.07, 1.6, 1], [0.78, 0.3, 1.3, 2]].map(([x, y, s, i]) => (
-      <g key={i} className={still ? '' : 'cq-cloud'} style={{ animationDelay: `${-i * 7}s` }}>
+      <g key={i}>
         <path d={cloud(w * x, h * y, s * k)} fill={PK.paper} stroke={INK} strokeWidth={sw * 0.9} strokeLinejoin="round" />
       </g>
     )),
@@ -44,7 +45,7 @@ function parkMarkup(w: number, h: number, still: boolean) {
     flowers: Array.from({ length: flowers }, (_, i) => {
       const x = w * (0.86 + i * 0.05), y = Math.min(h * 0.8 + ((i * 29) % 50) * k, h * 0.9 - 18 * k);
       return (
-        <g key={i} className={still ? '' : 'cq-sway'} style={{ transformOrigin: `${x}px ${y + 18 * k}px`, animationDelay: `${-(i % 5) * 0.6}s` }}>
+        <g key={i}>
           <path d={`M${x} ${y} v${18 * k}`} stroke={INK} strokeWidth={3 * k} strokeLinecap="round" />
           <circle cx={x} cy={y} r={7 * k} fill={[PK.pink, PK.paper, PK.lemon][i % 3]} stroke={INK} strokeWidth={2.5 * k} />
         </g>
@@ -53,26 +54,15 @@ function parkMarkup(w: number, h: number, still: boolean) {
   };
 }
 
-export function ParkScene({ w, h, still }: { w: number; h: number; still: boolean }) {
-  const p = parkMarkup(w, h, still);
+// Still: no drifting clouds, swaying flowers or pulsing sun (owner, 2026-12-04).
+export function ParkScene({ w, h }: { w: number; h: number }) {
+  const p = parkMarkup(w, h);
   return (
     <svg className="absolute inset-0 pointer-events-none" width={w} height={h} aria-hidden="true">
-      <style>{PARK_CSS}</style>
       {p.sky}{p.sun}{p.clouds}{p.hills}{p.flowers}
     </svg>
   );
 }
-// Slow drift and sway, so the world feels alive behind the board (never fast,
-// never under the squares; Calm motion turns it off).
-const PARK_CSS = `
-@keyframes cq-cloud { 0%,100% { transform: translateX(0); } 50% { transform: translateX(18px); } }
-@keyframes cq-sway { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-@keyframes cq-sun { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-.cq-cloud { animation: cq-cloud 14s ease-in-out infinite; }
-.cq-sway { animation: cq-sway 3.2s ease-in-out infinite; }
-.cq-sun { animation: cq-sun 5s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .cq-cloud, .cq-sway, .cq-sun { animation: none; } }
-`;
 
 // The same park as a CSS background (the Theme Builder's 4:3 preview).
 export const PARK_BG = (() => {

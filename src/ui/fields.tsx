@@ -46,9 +46,10 @@ export function ChoiceRow<T extends string>({ label, value, options, onChange }:
           const on = value === o.value;
           return (
             <button key={o.value} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.value)} data-tip={o.tip} aria-description={o.tip}
-              className={`min-w-0 px-3 py-3 text-center rounded-input border-bold bg-surface grid justify-items-center content-center gap-2 font-bold [&_svg]:max-w-full [&_svg]:h-auto motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 ${on ? 'border-border ring-4 ring-border ring-offset-4 ring-offset-paper' : 'border-border-soft hover:border-border'}`}
+              className={`min-w-0 px-3 py-3 text-center rounded-input border-bold bg-surface grid grid-rows-[1fr_auto_auto] justify-items-center gap-2 font-bold [&_svg]:max-w-full [&_svg]:h-auto motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 ${on ? 'border-border ring-4 ring-border ring-offset-4 ring-offset-paper' : 'border-border-soft hover:border-border'}`}
               style={{ boxShadow: on ? '0 4px 0 var(--ink)' : undefined }}>
-              {o.art}<span>{o.label}</span>
+              {/* The picture centered in its own row, so every label in the row sits at one height (owner, 2026-12-04). */}
+              <span className="grid place-items-center min-w-0 max-w-full">{o.art}</span><span>{o.label}</span>
               {/* Touch screens have no hover, so the tip shows on the card (Claudia, 2026-11-18). */}
               {o.tip && <span className="hidden [@media(hover:none)]:block text-xs font-semibold text-muted max-w-48">{o.tip}</span>}
             </button>

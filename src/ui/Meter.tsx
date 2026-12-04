@@ -7,7 +7,18 @@
 export const METER_H = 22;
 const fill = (c: string) => `linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 55%), ${c}`;
 
-export default function Meter({ segments = 1, done = 0, part = 1, width = '100%', label, height = METER_H }: { segments?: number; done?: number; part?: number; width?: number | string; label: string; height?: number }) {
+// `tug`: a two-sided goal (Territory's tug of war), the same track filled
+// from the left by one side's share and the rest by the other.
+export default function Meter({ segments = 1, done = 0, part = 1, width = '100%', label, height = METER_H, tug, still = false }: { segments?: number; done?: number; part?: number; width?: number | string; label: string; height?: number; tug?: { share: number; left: string; right: string }; still?: boolean }) {
+  if (tug) return (
+    <span role="img" aria-label={label} className="inline-flex items-stretch rounded-full p-[3px] shrink-0 min-w-0"
+      style={{ width, height, background: '#eeeaf8', border: '2.5px solid var(--color-border)', boxShadow: 'inset 0 2px 4px rgba(29,26,51,0.22)', boxSizing: 'border-box' }}>
+      <span className="flex-1 flex rounded-full overflow-hidden">
+        <span className="block h-full" style={{ width: `${Math.max(0, Math.min(1, tug.share)) * 100}%`, background: fill(tug.left), transition: still ? undefined : 'width 0.6s ease-out' }} />
+        <span className="block h-full flex-1" style={{ background: fill(tug.right) }} />
+      </span>
+    </span>
+  );
   return (
     <span role="img" aria-label={label} className="inline-flex items-stretch gap-[4px] rounded-full p-[3px] shrink-0 min-w-0"
       style={{ width, height, background: '#eeeaf8', border: '2.5px solid var(--color-border)', boxShadow: 'inset 0 2px 4px rgba(29,26,51,0.22)', boxSizing: 'border-box' }}>

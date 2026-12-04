@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const flashcardsManifest: GameManifest = {
@@ -12,7 +13,8 @@ export const flashcardsManifest: GameManifest = {
     { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the cards', covered: [{ x: 0.285, y: 0.288, w: 0.429, h: 0.179 }], safe: { x: 0.239, y: 0.197, w: 0.521, h: 0.605 } },
     { id: 'card-front', label: 'Card front', width: 800, height: 500, hint: 'The question side of each card', color: '#fbfcf8' },
     { id: 'card-back', label: 'Card back', width: 800, height: 500, hint: 'The answer side of each card', color: '#fdfd94' },
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   rounds: { label: 'Cards', min: 5, max: 30, default: 10 },
   hasCpu: false,

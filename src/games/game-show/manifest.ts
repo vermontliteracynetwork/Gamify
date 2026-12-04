@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const gameShowManifest: GameManifest = {
@@ -11,11 +12,12 @@ export const gameShowManifest: GameManifest = {
   themePieces: [
     // Board zone and cut-off box measured in the real game (2026-12-04, every this-device way at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180 and 1180x820): covered is only the board's own shape where it sits on every screen (owner: no panels, scoreboards or trackers), safe is the part every screen shows.
     { id: 'background', label: 'Background', width: 1280, height: 720, hint: 'Behind the whole board', covered: [{ x: 0.312, y: 0.283, w: 0.368, h: 0.592 }], safe: { x: 0.307, y: 0.109, w: 0.386, h: 0.733 } },
-    { id: 'card-back', label: 'Card back', width: 300, height: 220, hint: 'The front of each surprise card before it flips', color: '#fdfd94' },
-    // Measured in the real game (2026-12-04): a category square is about 1.3 to 1.5 wide on laptops and tablets lying down, so 300 x 220 (was 300 x 180).
-    { id: 'square', label: 'Grid square', width: 300, height: 220, hint: 'One square of the category grid. Keep the picture in the middle: tall screens show the square narrower', color: '#fdfd94' },
+    // Pattern only (owner, 2026-12-04): the card back is every surprise card and every category grid square, and the point numbers sit on it.
+    // No grid square piece in either Game Show (owner, 2026-12-04): the category grid wears the card back.
+    { id: 'card-back', label: 'Card back (pattern only)', width: 300, height: 220, hint: 'Pattern only: numbers sit on it. Every surprise card and category square before it is picked', color: '#fdfd94' },
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   items: {
     label: 'Power-ups', hint: 'Cards that do something special when a team turns them over. Give each one art and a power.', max: 6, width: 256, height: 256,

@@ -6,7 +6,7 @@ import { ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, DownloadSimple
 import { THEME_TRIAL_GAME, TIERS } from '../../config';
 import { newId } from '../../data';
 import { useTier } from '../../data/hooks';
-import { GameCover, ThemeCover } from '../../games/covers';
+import { GameCover } from '../../games/covers';
 import { GAMES } from '../../games/registry';
 
 import { t } from '../../i18n';
@@ -85,7 +85,8 @@ function GamePicker({ owner, base }: { owner: boolean; base: string }) {
             {own.map((th) => (
               <li key={th.id}>
                 <Link to={`${base}/${th.gameId}?id=${th.id}`} className="group rounded-panel bg-surface border-bold border-border no-underline overflow-hidden flex flex-col h-full" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-                  {th.pieces.cover?.image ? <ThemeCover theme={th} className="aspect-[16/10] border-b-[2.5px] border-border" /> : <GameCover gameId={th.gameId} className="aspect-[16/10] border-b-[2.5px] border-border" />}
+                  {/* The standard cover retextured with the theme (owner, 2026-12-04: no cover image piece). */}
+                  <GameCover gameId={th.gameId} theme={th} className="aspect-[16/10] border-b-[2.5px] border-border" />
                   <span className="p-4 grid gap-1">
                     <span className="font-display text-xl font-bold text-text">{th.name}</span>
                     <span className="text-sm font-bold text-muted">{BUILDER_TARGETS.find((g) => g.id === th.gameId)?.name}</span>
@@ -275,9 +276,9 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   // Tall screens show more pieces a page, so there is no empty space.
   const [tall, setTall] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-height: 860px)').matches);
   useEffect(() => { const m = window.matchMedia('(min-height: 860px)'); const on = () => setTall(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
-  // Every game's question frame (owner, 2026-12-04): a picture around the question card, its middle left empty.
-  const allPieces = [...game.themePieces, { id: 'question-frame', label: t('builder.qFrame'), width: 1920, height: 1080, hint: t('builder.qFrameHint') }];
-  const shownPieces = allPieces;
+  // Every piece is an upload card, the question background too (owner,
+  // 2026-12-04: "shown like every other upload"); it is in every game's pieces.
+  const shownPieces = game.themePieces;
   const items = game.items ? fixedItems(game.items, draft.items) : [];
   const shownItems = items.map((it, i) => ({ it, i }));
   const [drawingItem, setDrawingItem] = useState<number | null>(null);
@@ -288,7 +289,6 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
       if (!image) delete pieces[id].image;
       const next = { ...d, pieces };
       if (id === 'background') next.backdrop = image ? { kind: 'image', src: image, alt: `${d.name || game.name} background` } : { kind: 'color' };
-      if (id === 'cover') next.cover = image;
       return next;
     });
   }
@@ -381,7 +381,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
             {views.length > 1 && (
               // Named screens under the preview, tap one to jump to it (owner, 2026-11-27:
               // "easier to navigate. specifically the previews"); replaces the tiny dots.
-              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-max max-w-[100cqw] flex flex-wrap justify-center gap-1.5" role="group" aria-label={t('builder.views')}>
+              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-max max-w-[100cqw] flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-1.5 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0" role="group" aria-label={t('builder.views')}>
                 {views.map((v) => (
                   <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => setView(v.id)}
                     className={`min-h-8 px-3 rounded-pill border-std text-xs font-bold whitespace-nowrap hover-pop ${v.id === view ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>{v.label}</button>
@@ -432,20 +432,6 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
               )}
               {tab === 'edit' && (
                 <>
-                  {/* The question background (owner, 2026-12-04): one solid color, or a simple pattern on it. */}
-                  <div className="rounded-input border-std border-border p-3 grid gap-2" role="group" aria-label={t('builder.qGround')}>
-                    <p className="font-bold text-sm m-0">{t('builder.qGround')}</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input type="color" aria-label={t('builder.qGroundColor')} value={draft.questionGround?.color ?? draft.colors.background}
-                        onChange={(e) => { touched.current = true; const color = e.target.value; setDraft((d) => ({ ...d, questionGround: { ...d.questionGround, color } })); }}
-                        className="w-11 h-11 rounded-full border-std border-border cursor-pointer bg-white p-0.5" />
-                      {([undefined, 'dots', 'stripes', 'checks', 'waves'] as const).map((pt) => (
-                        <button key={pt ?? 'solid'} type="button" aria-pressed={(draft.questionGround?.pattern) === pt}
-                          onClick={() => { touched.current = true; setDraft((d) => ({ ...d, questionGround: { color: d.questionGround?.color ?? d.colors.background, pattern: pt } })); }}
-                          className={`min-h-9 px-3 rounded-pill border-std text-xs font-bold hover-pop ${(draft.questionGround?.pattern) === pt ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>{t(`builder.qPattern.${pt ?? 'solid'}` as 'builder.qPattern.solid')}</button>
-                      ))}
-                    </div>
-                  </div>
                   {shownPieces.length === 0 && shownItems.length === 0 && <p className="font-bold text-sm text-muted">{t('builder.noPieces')}</p>}
                   <Pages key="edit" per={tall ? 12 : 8} tall={shownPieces.length} items={[
                     ...shownPieces.map((p) => <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />),

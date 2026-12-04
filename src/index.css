@@ -448,7 +448,7 @@ html[data-motion="still"] *, html[data-motion="still"] *::before, html[data-moti
 .cc-water {
   background-image: radial-gradient(ellipse 60px 6px at 50% 50%, rgba(255,255,255,0.18), transparent 70%), radial-gradient(ellipse 40px 4px at 50% 50%, rgba(255,255,255,0.12), transparent 70%);
   background-size: 240px 70px, 180px 50px;
-  animation: cc-water 14s linear infinite;
+  /* Still: backgrounds are never animated in any game (owner, 2026-12-04). */
 }
 html[data-motion="still"] .cc-water { animation: none; }
 html[data-motion="still"] :is(.cc-water) { animation: none; }
@@ -1117,11 +1117,6 @@ html[data-motion="still"] .code-caret { animation: none; }
     --q-cols: 1; --q-tile: 60; --q-tile-r: 16; --q-tile-fs: 22; --q-badge: 42; --q-badge-fs: 24;
   }
 }
-/* Games whose scene is the frame (Question Tracker's sky, Territory's room)
-   keep a slightly smaller card, so the stars and pieces around it stay in view. */
-.q-card.q-framed { --u: min(100vw / 1280, 100dvh / 800) * 0.8; }
-@media (orientation: portrait) and (min-width: 600px) { .q-card.q-framed { --u: min(100vw / 820, 100dvh / 1180) * 0.8; } }
-@media (max-width: 599px) { .q-card.q-framed { --u: min(100vw / 390, 100dvh / 844) * 0.92; } }
 /* Empty and waiting states in the Developer Portal (owner, 2026-11-27). */
 .dev-dash .dash-blank { display: grid; justify-items: center; align-content: center; gap: 0.75rem; text-align: center; min-height: 12rem; padding: 2rem 1rem; max-width: none; color: var(--text-muted); }
 .dev-dash .dash-blank .dash-icon { background: var(--dash-purple-soft); color: var(--dash-purple); }
@@ -1146,8 +1141,10 @@ html:fullscreen .game-corner-logo { display: none !important; }
 body:has(.live-lobby) .site-header { display: flex; }
 body:has(.live-lobby) .game-corner-logo, body:has(.live-stage) .game-corner-logo { display: none; }
 
-/* Pictured choice cards (ChoiceRow): one row of equal cards, at most 12rem
-   each; on a narrow card they split into two even rows (owner, 2026-12-04). */
+/* Pictured choice cards (ChoiceRow): one row of equal cards that stretch to
+   the panel edges, so they line up with the setting rows under them (owner,
+   2026-12-04: "a setting alone on a row stretches across it so card edges line
+   up"); on a narrow card they split into two even rows (owner, 2026-12-04). */
 .pick-row-box { container-type: inline-size; }
-.pick-row { grid-template-columns: repeat(var(--n), minmax(0, 12rem)); }
-@container (max-width: 36rem) { .pick-row { grid-template-columns: repeat(var(--half), minmax(0, 12rem)); } }
+.pick-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); justify-content: stretch; }
+@container (max-width: 36rem) { .pick-row { grid-template-columns: repeat(var(--half), minmax(0, 1fr)); } }

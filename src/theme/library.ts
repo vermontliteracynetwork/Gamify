@@ -2,6 +2,7 @@ import { classicTheme } from './classic';
 import { startersFor } from './starters';
 import { houseFor } from './house';
 import type { GameTheme } from './types';
+import { QUESTION_BACKGROUND_ID } from './questionBackground';
 import { PATTERNS } from '../brand/PatternProposal';
 
 // Every game plays Classic free; other themes come from the Theme Builder
@@ -40,11 +41,15 @@ function patternStyle(bg: string, pattern: 'dots' | 'stripes' | 'waves' | 'check
 
 // The question screen's background (owner, 2026-12-04: "a solid color that is
 // selected by the theme designer. It can also be a simple pattern"), never the
-// game itself. Themes that pick none wear their own background color.
+// game itself. The designer uploads it like every other piece (the piece
+// 'question-background', drawn over the whole screen behind the card);
+// themes that leave it empty wear their own background color. Themes saved
+// before the upload keep their old color, pattern or picture.
 export function questionGroundStyle(theme: GameTheme, plain: boolean): { style: React.CSSProperties; frame?: string } {
   const g = theme.questionGround;
   const color = g?.color ?? theme.colors.background;
-  return { style: !plain && g?.pattern ? patternStyle(color, g.pattern) : { background: color }, frame: plain ? undefined : theme.pieces['question-frame']?.image };
+  const picture = theme.pieces[QUESTION_BACKGROUND_ID]?.image ?? theme.pieces['question-frame']?.image;
+  return { style: !plain && g?.pattern ? patternStyle(color, g.pattern) : { background: color }, frame: plain ? undefined : picture };
 }
 
 // CSS for a theme's backdrop. Patterns are drawn with gradients (no files).

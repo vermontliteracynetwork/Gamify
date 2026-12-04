@@ -42,6 +42,8 @@ export function skySpots(count: number, seed = 7, hole: Hole | null = DEFAULT_HO
   const h = hole ?? { l: 50, t: 50, r: 50, b: 50 };
   const strips = (hole ? [[0, 0, 100, skipTop ? 0 : h.t], [0, h.b, 100, 100 - h.b], [0, h.t, h.l, h.b - h.t], [h.r, h.t, 100 - h.r, h.b - h.t]] : [[0, 0, 100, 100]])
     .filter(([, , w, ht]) => w * aspect >= 6 && ht >= 6);
+  // No open strip (a question card that covers the whole sky on a phone): no spots, never a hang.
+  if (!strips.length) return [];
   const area = (st: number[]) => st[2] * aspect * st[3];
   const total = strips.reduce((n, st) => n + area(st), 0) || 1;
   const counts = strips.map((st) => Math.floor((count * area(st)) / total));
@@ -94,7 +96,7 @@ export function clearSpots(count: number, make: (n: number) => SkySpot[], keepOu
   return make(count);
 }
 
-// Watches where the question box (or results box) sits over the sky. The
+// Watches where the results box (or another box) sits over the sky. The
 // hole only grows, so items never move under a taller box later.
 function useHole(ref: React.RefObject<HTMLDivElement | null>) {
   const [hole, setHole] = useState<Hole>(DEFAULT_HOLE);
@@ -103,7 +105,11 @@ function useHole(ref: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const look = () => {
       const c = ref.current?.getBoundingClientRect();
-      const d = document.querySelector('[role=dialog] > div')?.getBoundingClientRect();
+      // The question card sits on its own solid question background now (owner,
+      // 2026-12-04: never the game behind it), so only other boxes (the
+      // results box) make a hole in the sky.
+      const box = Array.from(document.querySelectorAll('[role=dialog]')).find((x) => !x.querySelector('.q-card'));
+      const d = box?.querySelector(':scope > div')?.getBoundingClientRect();
       if (!c || !c.width || !c.height) return;
       setAspect((a) => (Math.abs(a - c.width / c.height) > 0.02 ? c.width / c.height : a));
       if (!d || !d.width) return;

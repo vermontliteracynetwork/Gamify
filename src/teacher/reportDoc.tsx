@@ -35,7 +35,6 @@ export function supportsText(s?: Student): string {
   const a = s?.accommodations;
   if (!a) return '';
   const parts: string[] = [];
-  if (a.readFirstSeconds !== undefined && a.readFirstSeconds !== DEFAULT_SETTINGS.readFirstSeconds) parts.push(t('reports.sup.read', { n: a.readFirstSeconds }));
   if (a.triesPerQuestion !== undefined && a.triesPerQuestion !== DEFAULT_SETTINGS.triesPerQuestion) parts.push(t('reports.sup.tries', { n: a.triesPerQuestion }));
   if (a.shuffleAnswers === false) parts.push(t('reports.sup.noShuffle'));
   const tools = Object.entries(a.tools ?? {}).filter(([, on]) => on).map(([k]) => t(`tool.${k as 'listen'}`));

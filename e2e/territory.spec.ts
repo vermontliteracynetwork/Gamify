@@ -1,7 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { LIBRARY } from '../src/data/library';
-
-const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.trim(), q.choices[q.correctIndex]] as const)));
+import { answerSolo } from './setup';
 
 // Territory (teacher, 2026-11-24): the class screen opens the live lobby, a
 // student joins and answers on their own device, and a cat catches a mouse
@@ -39,12 +37,7 @@ test('Territory: the class screen opens the lobby, a student answers, a mouse is
   await expect(kid).toHaveURL(/\/games\/territory/);
 
   // The student answers right on their own device; the card waits for a tap.
-  const dialog = kid.getByRole('dialog');
-  await expect(dialog.getByText('Read the question')).toBeHidden({ timeout: 10_000 });
-  const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-  const buttons = dialog.getByRole('button', { name: /^[A-D] / });
-  const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
-  await buttons.nth(labels.findIndex((l) => l.endsWith(answers.get(prompt)!))).click();
+  await answerSolo(kid);
   const reward = kid.getByRole('dialog', { name: 'Your cat is chasing a mouse!' });
   await expect(reward).toBeVisible({ timeout: 10_000 });
   await kid.screenshot({ path: `test-results/territory-kid-${info.project.name}.png` });

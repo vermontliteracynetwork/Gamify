@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const castCatchManifest: GameManifest = {
@@ -17,7 +18,8 @@ export const castCatchManifest: GameManifest = {
     { id: 'sun', label: 'Sun', width: 160, height: 160, hint: 'The sun in the sky', color: '#fdfd94' },
     { id: 'cloud', label: 'Cloud', width: 320, height: 160, hint: 'A cloud that drifts across the sky', color: '#ffffff' },
     ...['Common', 'Uncommon', 'Rare', 'Legendary'].map((r) => ({ id: `fish-${r.toLowerCase()}`, label: `${r} fish`, width: 256, height: 160, hint: `Every ${r.toLowerCase()} fish you reel in, facing left` })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   rounds: { label: 'Minutes', min: 1, max: 10, default: 3 },
   // Silly catches with power-ups (teacher, 2026-10-26): a boot, a rainbow fish...

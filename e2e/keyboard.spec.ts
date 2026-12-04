@@ -67,13 +67,13 @@ test('keyboard: Bubble Pop aims with arrows and shoots with Space', async ({ pag
   }
   await tabTo(page, /^Play$/); await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Read the question')).toBeHidden({ timeout: 8000 });
+  await expect(dialog.getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 8000 });
   const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
   const right = answers.get(prompt)!;
   await tabTo(page, new RegExp(`^[A-D]\\s+${right.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
   await page.keyboard.press('Enter');
-  // The answer stays up until Continue is tapped (teacher, 2026-12-04).
-  await expect(dialog.getByRole('button', { name: 'Continue', exact: true })).toBeFocused({ timeout: 8000 });
+  // The answer's message plays, then Continue takes focus; Enter goes on (owner, 2026-12-04).
+  await expect(dialog.getByRole('button', { name: 'Continue', exact: true })).toBeFocused({ timeout: 5000 });
   await page.keyboard.press('Enter');
   await expect(page.getByRole('img', { name: '3 bubbles left' })).toBeVisible({ timeout: 8000 });
   await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
