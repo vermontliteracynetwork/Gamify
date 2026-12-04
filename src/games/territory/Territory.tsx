@@ -64,7 +64,7 @@ function TeacherSetup() {
         <GameTopRow onSettings={() => setSettingsOpen(true)} />
         <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="territory" />
         {phase === 'welcome' && (
-          <GameWelcome game={territoryManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+          <GameWelcome game={territoryManifest} onStart={() => setPhase('theme')} steps={[
             { icon: <Question weight="bold" size={22} />, text: t('territory.how1') },
             { icon: <Cat weight="fill" size={22} />, text: t('territory.how2') },
             { icon: <ClassModeIcon mode="together" size={14} />, text: t('territory.how3') },

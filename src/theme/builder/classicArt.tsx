@@ -1,5 +1,5 @@
 import { shapePath } from './shapes';
-import { Carrot, Hamburger, IceCream, Pizza, Question, Smiley, Sparkle, Star, Trophy } from '@phosphor-icons/react';
+import { Carrot, Hamburger, IceCream, Pizza, Smiley, Star, Trophy } from '@phosphor-icons/react';
 import { TEAM_ICONS } from '../../engine/TeamBadge';
 import { TEAM_COLORS } from '../../engine/turns';
 import { PICTURES } from '../../student/pictures';
@@ -26,12 +26,12 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
   const icon = (I: typeof Star, color: string, size = m * 0.6) => <I weight="fill" color={color} size={size} x={(w - size) / 2} y={(h - size) / 2} />;
 
   // Territory's Classic pieces are drawn by the game itself (teacher, 2026-11-24).
-  if (gameId === 'territory' && ['background', 'entrance', 'poof', 'cover'].concat(['defender', 'invader'].flatMap((k) => [1, 2, 3, 4, 5, 6].map((n) => `${k}-${n}`))).includes(id)) {
+  if (gameId === 'territory' && ['background', 'entrance', 'poof'].concat(['defender', 'invader'].flatMap((k) => [1, 2, 3, 4, 5, 6].map((n) => `${k}-${n}`))).includes(id)) {
     const k = Number(id.split('-')[1]) - 1;
     return (
       <foreignObject width={w} height={h}>
         <div style={{ width: w, height: h, position: 'relative' }}>
-          {id === 'background' || id === 'cover' ? <RoomArt className="absolute inset-0" /> : id === 'entrance' ? <HoleArt className="w-full h-full" /> : id === 'poof' ? <PoofArt className="w-full h-full" />
+          {id === 'background' ? <RoomArt className="absolute inset-0" /> : id === 'entrance' ? <HoleArt className="w-full h-full" /> : id === 'poof' ? <PoofArt className="w-full h-full" />
             : id.startsWith('defender') ? <CatArt look={k} className="w-full h-full" /> : <MouseArt look={k} className="w-full h-full" />}
         </div>
       </foreignObject>
@@ -105,7 +105,8 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
   if (id === 'mascot') return icon(Smiley, '#f6c544', m * 0.9);
   if (id === 'star') return icon(Star, piece.color ?? '#f6c544', m * 0.95);
   if (id === 'trophy') return icon(Trophy, piece.color ?? '#f6c544', m * 0.9);
-  if (id === 'cover') return <g><rect width={w} height={h} rx={m * 0.08} fill={ACCENT} stroke={INK} strokeWidth={line} />{icon(Sparkle, INK, m * 0.5)}</g>;
+  // Classic's question background is its own background color, flat (owner, 2026-12-04).
+  if (id === 'question-background') return <rect width={w} height={h} fill={classicTheme(gameId).colors.background} />;
   if (id === 'lane') {
     return (
       <g>
@@ -172,7 +173,11 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
   return (
     <g>
       <rect x={line / 2} y={line / 2} width={w - line} height={h - line} rx={m * 0.12} fill={piece.color ?? ACCENT} stroke={INK} strokeWidth={line} />
-      {id === 'card-back' && icon(Question, INK, m * 0.55)}
+      {/* Game Show's card back as play draws it: pattern only, a dashed edge and a sparkle, never a symbol or number (owner, 2026-12-04: numbers sit on it). */}
+      {id === 'card-back' && <>
+        <rect x={m * 0.08} y={m * 0.08} width={w - m * 0.16} height={h - m * 0.16} rx={m * 0.08} fill="none" stroke="#ff9b28" strokeWidth={line * 0.7} strokeDasharray={`${line * 2} ${line * 1.4}`} />
+        <path transform={`translate(${w / 2 - m * 0.2} ${h / 2 - m * 0.2}) scale(${(m * 0.4) / 24})`} d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z" fill="#fabe37" stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
+      </>}
     </g>
   );
 }

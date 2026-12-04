@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { pieceImage } from '../../theme/library';
 import type { GameTheme } from '../../theme/types';
 import type { Layout, SpaceKind } from './board';
-import { CrayonDieFace, INK, PARK_BG, PK, quietMat } from './park';
+import { CrayonDieFace, INK, PARK_BG, PK } from './park';
 import { useSettings } from '../../settings/SettingsContext';
 
 // The Board Game's board and die, drawn the same in the game and in the
@@ -13,7 +13,8 @@ import { useSettings } from '../../settings/SettingsContext';
 // (/brand Game mockups, Board Game, 2026-11-24): four pastel regular squares
 // in turn (Lavender, Blue crystal, Blush, Butter), no dots and no numbers; an
 // ink Lose a turn square and a paper Roll again square marked by icons, not
-// words; a mint Start and a lemon Finish; all on a quiet paper mat in the park.
+// words; a mint Start and a lemon Finish. No board panel behind the squares,
+// just the background (owner, 2026-12-04).
 
 export const C = { blue: PK.crystal, yellow: PK.lemon, red: PK.pink, sage: PK.kelly, cream: PK.cream, blush: PK.blush, ink: INK, paper: PK.paper, mint: PK.mint };
 export const SQUARE_COLORS = [PK.lavender, PK.crystal, PK.blush, PK.butter];
@@ -37,16 +38,11 @@ export function BoardArt({ L, ox, oy, n, kinds, theme, wobble, still, here, colo
   const s = L.size;
   const regular = ['space', 'space-2', 'space-3', 'space-4'].map((id) => pieceImage(theme, id) ?? pieceImage(theme, 'space'));
   const art = { regular: pieceImage(theme, 'space'), lose: pieceImage(theme, 'space-lose'), again: pieceImage(theme, 'space-again'), start: pieceImage(theme, 'start'), finish: pieceImage(theme, 'finish') };
-  const themed = !!pieceImage(theme, 'background');
   const { settings } = useSettings();
-  // The mat: a quiet paper panel with an ink edge (a theme's background shows through, softened).
-  // Never past the box it is drawn in (the Theme Builder preview leaves less room).
-  const m = Math.max(4, Math.min(matPad(s), ox - 4, oy - 4));
   const icon = s * 0.46;
   const edge = Math.max(2, Math.min(3, s * 0.05));
   return (
     <div className="absolute inset-0" role="img" aria-label={t('cq.board', { n })}>
-      <div className="absolute" style={{ left: ox - m, top: oy - m, width: L.cols * s + m * 2, height: L.rows * s + m * 2, borderRadius: Math.max(18, s * 0.42), border: `4px solid ${INK}`, boxShadow: `0 6px 0 ${INK}`, ...(themed ? { background: 'rgba(255,250,240,0.6)' } : quietMat(settings.calm)) }} />
       {L.cells.map((c, i) => {
         const w = wobble[i % wobble.length];
         const kind: SpaceKind | 'start' | 'finish' = i === 0 ? 'start' : i === n - 1 ? 'finish' : kinds[i] ?? 'regular';
@@ -71,7 +67,8 @@ export function BoardArt({ L, ox, oy, n, kinds, theme, wobble, still, here, colo
     </div>
   );
 }
-// How far the paper mat reaches past the squares.
+// The room kept round the squares (the board's old mat edge; the layout and
+// the measured template zones keep it).
 export const matPad = (s: number) => Math.max(10, s * 0.32);
 
 // ---- The die: her one-side die; a theme draws all six sides on one strip ----

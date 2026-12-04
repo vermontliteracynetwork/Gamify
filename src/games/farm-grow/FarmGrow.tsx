@@ -123,7 +123,7 @@ export default function FarmGrow() {
       </GameTopRow>
 
       {phase === 'welcome' && (
-        <GameWelcome game={farmGrowManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={farmGrowManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <Question weight="bold" size={22} />, text: t('fg.how1') },
           { icon: <Plant weight="fill" size={22} />, text: t('fg.how2') },
           { icon: <Moon weight="fill" size={22} />, text: t('fg.how3') },

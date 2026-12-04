@@ -389,7 +389,7 @@ export default function GameShow() {
       {phase !== 'play' && phase !== 'end' && <GameTopRow hint="game-show" onSettings={() => setSettingsOpen(true)} />}
 
       {phase === 'welcome' && (
-        <GameWelcome game={gameShowManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={gameShowManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <UsersThree weight="fill" size={22} />, text: t('tb.how1') },
           { icon: <CheckCircle weight="fill" size={22} />, text: t('tb.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('tb.how3') },
@@ -537,7 +537,7 @@ export default function GameShow() {
                         className={`rounded-[0.8rem] text-2xl sm:text-3xl tabular-nums ${cell?.used ? 'text-faint' : 'tile-wiggle'}`}
                         // Point numbers in Grow Year (owner, 2026-12-04).
                         style={{ fontFamily: "'Grow Year', var(--font-display)", minHeight: `max(2.6rem, calc((var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - 2 * ${FRAME} - 7.75rem) / 5))`, border: `3px solid ${STUDIO.ink}`,
-                          ...(cell?.used ? { visibility: 'hidden' as const } : { boxShadow: `0 4px 0 ${STUDIO.ink}`, ...pieceFill(theme, 'square', STUDIO.butter) }) }}>
+                          ...(cell?.used ? { visibility: 'hidden' as const } : { boxShadow: `0 4px 0 ${STUDIO.ink}`, ...cardBack }) }}>
                         {cell?.used ? '' : points}
                       </button>
                     );

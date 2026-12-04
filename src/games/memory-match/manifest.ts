@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const memoryMatchManifest: GameManifest = {
@@ -12,7 +13,8 @@ export const memoryMatchManifest: GameManifest = {
     { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the cards', covered: [{ x: 0.295, y: 0.298, w: 0.41, h: 0.309 }], safe: { x: 0.239, y: 0.197, w: 0.521, h: 0.605 } },
     { id: 'card-back', label: 'Card back', width: 300, height: 225, hint: 'What every card looks like face down', color: '#b4c4fb' },
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   hasCpu: true,
 };

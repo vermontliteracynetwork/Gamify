@@ -1,8 +1,9 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ClassicPiece } from '../../games/match-three/pieces';
-import { Star } from '@phosphor-icons/react';
+import { Flag, GearSix, Star } from '@phosphor-icons/react';
 import { classicTheme } from '../classic';
-import { backdropStyle, pieceColor, pieceFill, pieceImage } from '../library';
+import { backdropStyle, pieceColor, pieceFill, pieceImage, questionGroundStyle } from '../library';
+import { PATTERNS } from '../../brand/PatternProposal';
 import { PICTURES } from '../../student/pictures';
 import PictureBadge from '../../student/PictureBadge';
 import { TeamBadge, TeamArt } from '../../engine/TeamBadge';
@@ -10,10 +11,11 @@ import { type GameTheme, type ThemeItem } from '../types';
 import ItemArt from '../ItemArt';
 import { PIN_OUTLINE } from './shapes';
 import { GAMES } from '../../games/registry';
-import { BoardArt, boardGround, Die2D, WOBBLE } from '../../games/castle-quest/boardArt';
+import { BoardArt, boardGround, Die2D, matPad, WOBBLE } from '../../games/castle-quest/boardArt';
+import { ParkScene, PK } from '../../games/castle-quest/park';
 import { layout, spaceKinds, TRAIL_SPACES } from '../../games/castle-quest/board';
-import { halfWidthAt, PIN_XY, scaleAt, toView, xAt, yAt } from '../../games/bowling/lane';
-import { ballUrl } from '../../games/bowling/alley';
+import { PIN_XY, toView } from '../../games/bowling/lane';
+import { alley, AlleyDefs, BALL_COLORS, ballUrl, C, CARPET, ClassicPin, FlatBall, INK, PinDeck, ZONES } from '../../games/bowling/alley';
 
 // Each game's own preview, one file per game in ./previews, named by game id
 // (teacher, 2026-11-16: "ALWAYS show preview as the actual game template").
@@ -28,7 +30,9 @@ const GAME_PREVIEWS = Object.fromEntries(Object.entries(import.meta.glob<{ defau
 // shown"), each a screen of the game where the theme's pieces appear.
 // Games with board sizes show the board at every size (teacher, 2026-11-19):
 // `size:<n>` is the Board Game's number of squares or Match Three's grid.
-export type PreviewView = 'game' | 'pick' | 'powers' | `size:${number}`;
+// `question` is the question screen: the question background with the
+// question card over it, at real size, in every game (owner, 2026-12-04).
+export type PreviewView = 'game' | 'pick' | 'powers' | 'question' | `size:${number}`;
 const SIZE_VIEWS: Record<string, { n: number; label: string }[]> = {
   'castle-quest': Object.entries(TRAIL_SPACES).map(([k, n]) => ({ n, label: `${{ short: 'Short', medium: 'Medium', long: 'Long', xlong: 'Extra long' }[k as keyof typeof TRAIL_SPACES]}` })),
   'match-three': [6, 7, 8].map((n) => ({ n, label: `${n} by ${n} board` })),
@@ -39,6 +43,7 @@ export function previewViews(gameId: string, hasItems: boolean): { id: PreviewVi
   if (gameId === 'bowling') views.push({ id: 'pick', label: 'Pick a ball' });
   else if (gameId === 'game-show') views.push({ id: 'pick', label: 'Team icons' });
   if (hasItems) views.push({ id: 'powers', label: 'Power-ups' });
+  views.push({ id: 'question', label: 'Question' });
   return views;
 }
 
@@ -52,16 +57,23 @@ export default function ThemePreview({ theme: own, view = 'game', corner, bare }
   const sky = theme.gameId === 'star-quiz' ? pieceImage(theme, 'background') : undefined;
   // Start menus wear the standard Gamify look, never a theme's (teacher, 2026-10-31).
   if (view === 'pick') return <PickView theme={theme} />;
+  if (view === 'question') return <QuestionView theme={theme} />;
   // The Board Game's own board, squares, pieces and die (teacher, 2026-11-16).
   const size = view.startsWith('size:') ? Number(view.slice(5)) : undefined;
   if (theme.gameId === 'castle-quest' && (view === 'game' || size)) return <BoardGamePreview theme={theme} squares={size ?? TRAIL_SPACES.medium} />;
+  // Games drawn where play puts them on a 1200 x 900 screen (owner, 2026-12-04:
+  // previews at real relative size, background and board as play shows them).
+  const Real = REAL[theme.gameId];
+  if (Real && (view === 'game' || size)) return (
+    <div className="relative rounded-panel border-bold border-border overflow-hidden aspect-[4/3]" role="img" aria-label={`Preview of ${theme.name || 'this theme'}`}><Real theme={theme} size={size} /></div>
+  );
   const Own = view === 'game' ? GAME_PREVIEWS[theme.gameId] : undefined;
   if (Own) return <Own theme={theme} />;
   return (
     // Never the game name or a Play pill inside a preview (owner, 2026-12-04, every Theme Builder view).
     <div className={`rounded-panel border-bold border-border overflow-hidden aspect-[4/3] p-3 grid gap-2 ${bare || !corner ? 'grid-rows-1' : 'grid-rows-[auto_1fr]'}`} style={sky ? { background: `center / cover url("${sky}")` } : backdropStyle(theme, false)} aria-label={`Preview of ${theme.name || 'this theme'}`} role="img">
       {!bare && corner && <div className="flex items-center justify-end gap-2">{corner}</div>}
-      <div className="min-h-0 min-w-0 flex items-center justify-center">{view === 'powers' ? <PowersView theme={theme} /> : board(theme, size)}</div>
+      <div className="min-h-0 min-w-0 flex items-center justify-center">{view === 'powers' ? <PowersView theme={theme} /> : board(theme)}</div>
     </div>
   );
 }
@@ -86,6 +98,50 @@ function PickView({ theme }: { theme: GameTheme }) {
           <span key={k} className="w-full aspect-square grid place-items-center [&>*]:!w-full [&>*]:!h-full"><TeamBadge colorIndex={k} size={120} /></span>
         ))}
       </TeamArt.Provider>
+    </div>
+  );
+}
+
+// The question screen as every game shows it (owner, 2026-12-04): the
+// question background fills the screen like every other upload, and the
+// question card sits over it where play puts it on a 1200 x 900 screen
+// (measured 2026-12-04), so the teacher sees what the card covers.
+const Q_W = 1200, Q_H = 900;
+const Q_ANSWERS: [string, string, string, string][] = [['A', '18', '#ddd6ff', '#6a45f0'], ['B', '17', '#bfdff3', '#4ba3e8'], ['C', '16', '#ffd3e6', '#f055a5'], ['D', '15', '#fff1b8', '#fabe37']];
+function QuestionView({ theme }: { theme: GameTheme }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.4);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(el.clientWidth / Q_W);
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const ground = questionGroundStyle(theme, false);
+  return (
+    <div ref={box} className="relative rounded-panel border-bold border-border overflow-hidden aspect-[4/3]" style={ground.style} role="img" aria-label={`Preview of the question background${theme.name ? ` in ${theme.name}` : ''}`}>
+      {ground.frame && <img src={ground.frame} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />}
+      <div className="absolute left-0 top-0 origin-top-left pointer-events-none" style={{ width: Q_W, height: Q_H, transform: `scale(${scale})` }} aria-hidden="true">
+        <div className="absolute bg-white grid grid-rows-[auto_1fr_auto] px-[26px] pt-[26px] pb-[80px]" style={{ left: 91, top: 171, width: 1018, height: 563, border: '3px solid #1d1a33', borderRadius: 26, boxShadow: '0 8px 0 #1d1a33' }}>
+          <div className="flex items-center gap-3">
+            <TeamBadge colorIndex={0} size={40} />
+            <span className="font-bold text-[24px] flex-1">Team 1</span>
+            {[Flag, GearSix].map((Icon, k) => <span key={k} className="w-[34px] h-[34px] rounded-full bg-white grid place-items-center" style={{ border: '2px solid #1d1a33', boxShadow: '0 3px 0 #1d1a33' }}><Icon size={18} /></span>)}
+            <span className="h-[46px] px-5 rounded-full grid place-items-center font-bold text-[18px]" style={{ background: '#bfdff3', border: '2px solid #1d1a33', boxShadow: '0 3px 0 #1d1a33' }}>Listen</span>
+          </div>
+          <p className="self-center m-0 font-bold text-[42px]">8 + 8 =</p>
+          <div className="grid grid-cols-2 gap-x-[16px] gap-y-[16px]">
+            {Q_ANSWERS.map(([l, v, bg, dot]) => (
+              <span key={l} className="h-[78px] flex items-center gap-4 px-4 rounded-[18px]" style={{ background: bg, border: '3px solid #1d1a33', boxShadow: '0 5px 0 #1d1a33' }}>
+                <span className="w-[52px] h-[52px] rounded-full grid place-items-center font-display text-[28px]" style={{ background: dot, border: '3px solid #1d1a33' }}>{l}</span>
+                <span className="font-bold text-[30px]">{v}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -123,100 +179,210 @@ function PowersView({ theme }: { theme: GameTheme }) {
   );
 }
 
-// The Board Game exactly as play draws it: the board winding Start to
-// Finish with lose-a-turn and roll-again squares, two team pieces and the die.
-// Anything left empty shows Classic's own squares.
+// The Board Game exactly as play draws it, at its real relative size (owner,
+// 2026-12-04): a 1200 x 900 screen scaled to the preview, the still park (or
+// the theme's background) behind it, the board winding Start to Finish on the
+// left with lose-a-turn and roll-again squares and no mat, two round team
+// pieces (every piece a circle, never a pawn), and on the right the team rows
+// and the die where play puts them (measured 2026-12-04). Anything left empty
+// shows Classic's own squares.
 const kindsFor = (n: number) => { let x = 7; return spaceKinds(n, () => ((x = (x * 9301 + 49297) % 233280) / 233280)); };
+const BG_W = 1200, BG_H = 900;
+const BG_BOARD = { left: 9, top: 16, w: 950, h: 875 };
 function BoardGamePreview({ theme, squares: PREVIEW_SQUARES }: { theme: GameTheme; squares: number }) {
   const PREVIEW_KINDS = useMemo(() => kindsFor(PREVIEW_SQUARES), [PREVIEW_SQUARES]);
   const box = useRef<HTMLDivElement>(null);
-  const [room, setRoom] = useState({ w: 400, h: 300 });
+  const [scale, setScale] = useState(0.4);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => setRoom({ w: el.clientWidth, h: el.clientHeight });
+    const fit = () => setScale(el.clientWidth / BG_W);
     fit();
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // The die sits in its own strip under the board, so it never covers a square.
-  const pad = 16, die = Math.max(24, Math.min(56, room.w * 0.09));
-  const L = layout(PREVIEW_SQUARES, Math.max(60, room.w - pad * 2), Math.max(60, room.h - pad * 2 - die));
-  const ox = (room.w - L.cols * L.size) / 2, oy = (room.h - die - L.rows * L.size) / 2;
+  // The same fit as play: room round the squares for their edge and shadow.
+  const L = useMemo(() => {
+    const fitIn = (pad: number) => layout(PREVIEW_SQUARES, BG_BOARD.w - pad * 2, BG_BOARD.h - pad * 2 - 6);
+    return fitIn(matPad(fitIn(22).size) + 10);
+  }, [PREVIEW_SQUARES]);
+  const ox = (BG_BOARD.w - L.cols * L.size) / 2, oy = (BG_BOARD.h - L.rows * L.size) / 2;
   const at = (i: number) => ({ x: ox + (L.cells[i].x + 0.5) * L.size, y: oy + (L.cells[i].y + 0.5) * L.size });
-  const tok = L.size * 0.6;
+  const own = !!pieceImage(theme, 'background');
+  const art = teamArt(theme);
   return (
-    <div ref={box} className="relative rounded-panel border-bold border-border overflow-hidden aspect-[4/3]" style={boardGround(theme)} role="img" aria-label={`Preview of ${theme.name || 'this theme'}`}>
-      <BoardArt L={L} ox={ox} oy={oy} n={PREVIEW_SQUARES} kinds={PREVIEW_KINDS} theme={theme} wobble={WOBBLE} still here={null} color="#fff" />
-      <TeamArt.Provider value={teamArt(theme)}>
-        {[0, 6].map((sq, k) => (
-          <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: at(sq).x, top: at(sq).y }}><TeamBadge colorIndex={k} size={tok} /></span>
-        ))}
-      </TeamArt.Provider>
-      <span className="absolute right-3 bottom-1.5"><Die2D value={5} size={die} rolling={false} theme={theme} /></span>
+    <div ref={box} className="relative rounded-panel border-bold border-border overflow-hidden aspect-[4/3]" style={own ? boardGround(theme) : { background: PK.sky }} role="img" aria-label={`Preview of ${theme.name || 'this theme'}`}>
+      <div className="absolute left-0 top-0 origin-top-left pointer-events-none" style={{ width: BG_W, height: BG_H, transform: `scale(${scale})` }} aria-hidden="true">
+        {!own && <ParkScene w={BG_W} h={BG_H} />}
+        <TeamArt.Provider value={art}>
+          <div className="absolute" style={{ left: BG_BOARD.left, top: BG_BOARD.top, width: BG_BOARD.w, height: BG_BOARD.h }}>
+            <BoardArt L={L} ox={ox} oy={oy} n={PREVIEW_SQUARES} kinds={PREVIEW_KINDS} theme={theme} wobble={WOBBLE} still here={null} color="#fff" />
+            {[0, 6].map((sq, k) => (
+              <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: at(sq).x, top: at(sq).y - L.size * 0.04 }}><TeamBadge colorIndex={k} size={L.size * 0.72} /></span>
+            ))}
+          </div>
+          <ol className="absolute list-none m-0 p-0 grid gap-[6px]" style={{ left: 963, top: 50, width: 225 }}>
+            {[0, 1].map((k) => (
+              <li key={k} className="flex items-center gap-2 px-2 py-[3px]" style={{ height: 42, borderRadius: 12, border: '2px solid #000', background: k === 0 ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 #000' }}>
+                <TeamBadge colorIndex={k} size={34} />
+                <span className="font-bold text-[16px] leading-none">Team {k + 1}</span>
+              </li>
+            ))}
+          </ol>
+        </TeamArt.Provider>
+        <span className="absolute" style={{ left: 1019, top: 152 }}><Die2D value={5} size={113} rolling={false} theme={theme} /></span>
+      </div>
     </div>
   );
 }
 
-// Bowling's lane as the game draws it: the lane in perspective, ten pins, a ball.
+// Bowling's alley exactly as play draws it on a 1200 x 900 screen (owner,
+// 2026-12-04: previews at real relative size): the same alley sums, rails,
+// lane, aim arrows, the five aim zones, the foul line, ten pins and the ball,
+// with the team cards at the left where play puts them (measured 2026-12-04).
+const BOWL_W = 1200, BOWL_H = 900;
+const BOWL_BOARDS = [-0.84, -0.68, -0.52, -0.36, -0.2, -0.04, 0.12, 0.28, 0.44, 0.6, 0.76];
+const BOWL_ZONE_D = [0.09, 0.19] as const;
 function BowlingLane({ theme }: { theme: GameTheme }) {
-  const laneColor = pieceColor(theme, 'lane', '#e2b07a'), laneArt = pieceImage(theme, 'lane');
-  const pinColor = pieceColor(theme, 'pin', '#fbfcf8'), pinArt = pieceImage(theme, 'pin');
-  const ball = teamArt(theme)[0]!;
-  const lane = `${50 - halfWidthAt(0)},${yAt(0)} ${50 + halfWidthAt(0)},${yAt(0)} ${50 + halfWidthAt(1)},${yAt(1)} ${50 - halfWidthAt(1)},${yAt(1)}`;
-  const pins = PIN_XY.map(([x, y]) => toView(x, y)).sort((a, b) => b.d - a.d);
+  const W = BOWL_W, H = BOWL_H;
+  const classic = theme.id.endsWith(':classic');
+  const bgArt = pieceImage(theme, 'background');
+  const laneColor = pieceColor(theme, 'lane', C.peach), pinColor = pieceColor(theme, 'pin', C.paper), pinArt = pieceImage(theme, 'pin');
+  const drawn = pieceImage(theme, 'ball-1') ?? pieceImage(theme, 'team-1') ?? pieceImage(theme, 'ball');
+  const ballFill = pieceColor(theme, 'ball', '') || BALL_COLORS[0];
+  const hN = Math.min(W * 0.235, H * 0.42);
+  const A = alley(W, H, Math.round(H * 0.25), false);
+  const hwTop = A.edgeAt(A.top), hwBot = A.edgeAt(H), gut = (hw: number) => hw * 0.24;
+  const deckH = Math.max(24, Math.min(A.top - 70, hN * 0.5));
+  const foulY = A.near + (H - A.near) * 0.5;
+  const pins = PIN_XY.map(([x, y]) => toView(x, y)).sort((p, q) => q.d - p.d);
+  const pinK = (d: number) => (A.HW(d) * 0.7) / 200;
+  const r = A.ballR * A.S(0.02);
   return (
-    <svg viewBox="0 18 100 112" className="h-full max-w-full" aria-hidden="true">
-      <defs>
-                  {/* A drawn pin always shows inside the pin's outline (teacher, 2026-11-02). */}
-                  <clipPath id="pv-pin-shape"><path d={PIN_OUTLINE} /></clipPath>
-        {laneArt && <pattern id="pv-lane" patternUnits="userSpaceOnUse" x={50 - halfWidthAt(0)} y={yAt(1)} width={halfWidthAt(0) * 2} height={yAt(0) - yAt(1)}><image href={laneArt} width={halfWidthAt(0) * 2} height={yAt(0) - yAt(1)} preserveAspectRatio="xMidYMid slice" /></pattern>}
-        <clipPath id="pv-ball"><circle r={6} /></clipPath>
-      </defs>
-      <polygon points={`${50 - halfWidthAt(0) - 5},${yAt(0)} ${50 + halfWidthAt(0) + 5},${yAt(0)} ${50 + halfWidthAt(1) + 5 * scaleAt(1)},${yAt(1)} ${50 - halfWidthAt(1) - 5 * scaleAt(1)},${yAt(1)}`} fill="#7d8597" stroke="#000" strokeWidth={0.6} />
-      <polygon points={lane} fill={laneArt ? 'url(#pv-lane)' : laneColor} stroke="#000" strokeWidth={0.6} />
-      {pins.map((p, i) => (
-        <g key={i} transform={`translate(${xAt(p.laneX, p.d)} ${yAt(p.d)}) scale(${scaleAt(p.d) * 2.6})`}>
-          {pinArt ? <image href={pinArt} x={-1.8} y={-11} width={3.6} height={11.3} preserveAspectRatio="none" clipPath="url(#pv-pin-shape)" /> : <>
-            <path d="M0,-11 C0.6,-11 0.99,-10.6 0.99,-9.87 C0.99,-9 0.58,-8 0.58,-6.93 C0.58,-5.6 1.75,-5 1.75,-3.54 C1.75,-2 1.15,-0.9 0.94,-0.13 C0.85,0.2 0.4,0.3 0,0.3 C-0.4,0.3 -0.85,0.2 -0.94,-0.13 C-1.15,-0.9 -1.75,-2 -1.75,-3.54 C-1.75,-5 -0.58,-5.6 -0.58,-6.93 C-0.58,-8 -0.99,-9 -0.99,-9.87 C-0.99,-10.6 -0.6,-11 0,-11 Z" fill={pinColor} stroke="#000" strokeWidth={0.5} />
-            <rect x={-0.8} y={-8.5} width={1.6} height={0.55} fill="#e5635f" /><rect x={-0.62} y={-7.6} width={1.24} height={0.55} fill="#e5635f" />
-          </>}
+    <div className="absolute inset-0" style={bgArt ? pieceFill(theme, 'background', C.lavender) : classic ? { background: CARPET } : backdropStyle(theme, false)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full" aria-hidden="true">
+        <defs>
+          <clipPath id="pv-pin-shape"><path d={PIN_OUTLINE} /></clipPath>
+          {classic && <AlleyDefs calm={false} />}
+          {drawn && <pattern id="pv-ball-art" patternContentUnits="objectBoundingBox" width="1" height="1"><image href={drawn} width="1" height="1" preserveAspectRatio="xMidYMid slice" /></pattern>}
+        </defs>
+        {!bgArt && !classic && <rect x={0} y={0} width={W} height={A.top} fill={theme.colors.surface} />}
+        {!bgArt && classic && <rect x={0} y={0} width={W} height={H} fill="url(#sb-carpet)" />}
+        {!bgArt && classic && <PinDeck cx={A.cx} top={A.top} hw={hwTop + gut(hwTop)} h={deckH} />}
+        {[-1, 1].map((sd) => <path key={sd} d={`M${A.cx + sd * hwTop} ${A.top} L${A.cx + sd * (hwTop + gut(hwTop))} ${A.top} L${A.cx + sd * (hwBot + gut(hwBot))} ${H + 4} L${A.cx + sd * hwBot} ${H + 4} Z`} fill={classic ? C.orange : C.lavender} stroke={INK} strokeWidth={4} strokeLinejoin="round" />)}
+        {classic && [-1, 1].map((sd) => <path key={sd} d={`M${A.cx + sd * (hwTop + gut(hwTop) * 0.5)} ${A.top} L${A.cx + sd * (hwBot + gut(hwBot) * 0.5)} ${H + 4}`} stroke="#ffc27a" strokeWidth={Math.max(4, gut(hwBot) * 0.28)} strokeLinecap="round" opacity={0.9} />)}
+        <path d={`M${A.cx - hwTop} ${A.top} L${A.cx + hwTop} ${A.top} L${A.cx + hwBot} ${H + 4} L${A.cx - hwBot} ${H + 4} Z`} fill={classic ? 'url(#sb-wood)' : laneColor} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        {BOWL_BOARDS.map((u) => <path key={u} d={`M${A.cx + u * hwTop} ${A.top} L${A.cx + u * hwBot} ${H}`} stroke={classic ? '#c98444' : C.orange} strokeWidth={classic ? 1.5 : 2} opacity={classic ? 0.45 : 0.55} />)}
+        {classic && <path d={`M${A.cx - hwTop} ${A.top} L${A.cx + hwTop} ${A.top} L${A.cx + hwBot} ${H + 4} L${A.cx - hwBot} ${H + 4} Z`} fill="url(#sb-shine)" />}
+        {[-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6].map((u) => { const d = 0.36 - Math.abs(u) * 0.12; const x = A.cx + u * A.HW(d), y = A.Y(d), s = A.HW(d) * 0.055; return <path key={u} d={`M${x} ${y - s * 1.6} L${x + s} ${y + s} L${x - s} ${y + s} Z`} fill={classic ? '#b5652a' : C.orange} stroke={INK} strokeWidth={2} strokeLinejoin="round" />; })}
+        {ZONES.map((c, i) => {
+          const u0 = -1 + i * 0.4, u1 = u0 + 0.4, [d0, d1] = BOWL_ZONE_D;
+          return <polygon key={i} points={`${A.cx + u0 * A.HW(d0)},${A.Y(d0)} ${A.cx + u1 * A.HW(d0)},${A.Y(d0)} ${A.cx + u1 * A.HW(d1)},${A.Y(d1)} ${A.cx + u0 * A.HW(d1)},${A.Y(d1)}`} fill={c} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />;
+        })}
+        <path d={`M${A.cx - A.edgeAt(foulY)} ${foulY} H${A.cx + A.edgeAt(foulY)}`} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+        {!bgArt && !classic && <rect x={0} y={A.top - Math.max(7, H * 0.016)} width={W} height={Math.max(10, H * 0.022)} fill={theme.colors.accent} stroke={INK} strokeWidth={3.5} />}
+        {pins.map((p, i) => {
+          const k = pinK(p.d);
+          return (
+            <g key={i} transform={`translate(${A.X(p.laneX, p.d)} ${A.Y(p.d)})`}>
+              <ellipse cx={0} cy={0} rx={30 * k * 1.45} ry={8 * k * 1.45} fill={INK} opacity={0.22} />
+              {pinArt
+                ? <g transform={`scale(${(k * 200) / 11.3})`}><image href={pinArt} x={-1.8} y={-11} width={3.6} height={11.3} preserveAspectRatio="none" clipPath="url(#pv-pin-shape)" /></g>
+                : <g transform={`scale(${k * 1.45} ${k})`}><ClassicPin fill={pinColor} k={k} /></g>}
+            </g>
+          );
+        })}
+        <g transform={`translate(${A.X(0, 0.02)} ${A.Y(0.02) - r})`}>
+          <ellipse cx={0} cy={r * 0.92} rx={r * 0.9} ry={r * 0.22} fill={INK} opacity={0.25} />
+          <g transform={`scale(${r / 50})`}>{drawn ? <circle r={47} fill="url(#pv-ball-art)" stroke={INK} strokeWidth={6} /> : <FlatBall color={ballFill} spin={0} />}</g>
         </g>
-      ))}
-      <g transform={`translate(50 ${yAt(0.04) - 6})`}>
-        <image href={ball} x={-6.3} y={-6.3} width={12.6} height={12.6} clipPath="url(#pv-ball)" preserveAspectRatio="xMidYMid slice" />
-        <circle r={6} fill="none" stroke="#000" strokeWidth={0.6} />
-      </g>
-    </svg>
+      </svg>
+      {/* The team cards at the left, each with its ball. */}
+      <div className="absolute grid gap-[1.1%]" style={{ left: `${(13 / W) * 100}%`, top: `${(55 / H) * 100}%`, width: `${(188 / W) * 100}%` }}>
+        {[0, 1].map((k) => {
+          // Each team's ball: its drawn one, else Classic's flat ball (drawn here, so no ball picture stands in a preview).
+          const own = pieceImage(theme, `ball-${k + 1}`) ?? pieceImage(theme, `team-${k + 1}`) ?? pieceImage(theme, 'ball');
+          return (
+            <span key={k} className="flex items-center gap-[6%] rounded-[0.5rem] border-std border-border px-[5%] py-[4%]" style={{ background: k === 0 ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 2px 0 #000' }}>
+              <span className="w-[24%] aspect-square">
+                {own ? <img src={own} alt="" className="w-full h-full rounded-full object-cover border-thin border-border" /> : <svg viewBox="-52 -52 104 104" className="w-full h-full"><FlatBall color={pieceColor(theme, 'ball', '') || BALL_COLORS[k]} spin={0} /></svg>}
+              </span>
+              <span className="text-[0.5rem] font-bold leading-none">Team {k + 1}</span>
+            </span>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
-function board(theme: GameTheme, size?: number) {
-  switch (theme.gameId) {
-    case 'bowling':
-      return <BowlingLane theme={theme} />;
-    case 'match-three': {
-      // The board as play draws it (no square behind each piece), at the chosen size.
-      const n = size ?? 7;
-      return (
-        <div className="grid gap-[3%] p-[3%] rounded-input border-std border-border h-full aspect-square" style={{ ...pieceFill(theme, 'board', '#ffffff'), gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+// A share of the 1200 x 900 screen, for placing parts where play puts them.
+const pctX = (px: number) => `${(px / 1200) * 100}%`, pctY = (px: number) => `${(px / 900) * 100}%`;
+
+// Match Three as play draws it (measured at 1200 x 900, 2026-12-04): the
+// cut-paper ground, the XP bar on top and the paper board with its checker,
+// at the chosen board size.
+function MatchThreeReal({ theme, size }: { theme: GameTheme; size?: number }) {
+  const n = size ?? 7;
+  const classicBoard = !theme.pieces.board;
+  const checker = PATTERNS.find((x) => x.id === 'checker')?.make(false) ?? {};
+  const paper = PATTERNS.find((x) => x.id === 'cutpaper-pastel')?.make(false) ?? {};
+  const ground = pieceImage(theme, 'background') ? pieceFill(theme, 'background', theme.colors.background) : { backgroundColor: '#f6f0e4', ...paper };
+  return (
+    <div className="absolute inset-0" style={ground}>
+      <span className="absolute rounded-pill border-std border-border bg-white" style={{ left: pctX(387), top: pctY(53), width: pctX(416), height: pctY(47), boxShadow: '0 2px 0 #000' }} />
+      <div className="absolute p-[2.2%] rounded-[0.6rem] border-std border-border" style={{ left: pctX(240), top: pctY(110), width: pctX(722), height: pctY(722), ...(classicBoard ? { background: 'var(--paper)' } : pieceFill(theme, 'board', '#ffffff')), boxShadow: '0 3px 0 #000' }}>
+        <div className="grid w-full h-full rounded-[0.4rem]" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${n}, minmax(0, 1fr))`, ...(classicBoard ? { ...checker, backgroundSize: `${200 / n}% ${200 / n}%` } : {}) }}>
           {Array.from({ length: n * n }, (_, i) => {
             const k = (i * 7 + Math.floor(i / n) * 3) % 6;
             const own = pieceImage(theme, `tile-${k}`);
-            return own ? <img key={i} src={own} alt="" className="w-full h-full object-contain" /> : <ClassicPiece key={i} kind={k} className="w-full h-full" />;
+            return <span key={i} className="p-[12%] min-w-0 min-h-0">{own ? <img src={own} alt="" className="w-full h-full object-contain" /> : <ClassicPiece kind={k} className="w-full h-full" />}</span>;
           })}
         </div>
-      );
-    }
-    case 'four-in-a-row':
-      return (
-        <div className="grid grid-cols-7 gap-1 p-2 rounded-input border-std border-border h-full aspect-[7/6]" style={pieceFill(theme, 'board', '#a8d8f0')}>
-          {Array.from({ length: 42 }, (_, i) => {
-            const who = [38, 31, 24, 39].includes(i) ? 1 : [37, 40, 32].includes(i) ? 2 : 0;
-            return <span key={i} className="rounded-full border-thin border-border bg-white overflow-hidden">{who > 0 && <span className="block w-full h-full rounded-full" style={pieceFill(theme, `piece-${who}`, who === 1 ? '#f6a5c0' : '#9fd8f0')} />}</span>;
-          })}
-        </div>
-      );
+      </div>
+    </div>
+  );
+}
+
+// Four in a Row as play draws it (measured at 1200 x 900, 2026-12-04): the
+// rack on its legs in the middle, a few pieces dropped, a player card each side.
+const FR_SKY = '#4ba3e8';
+function FourInARowReal({ theme }: { theme: GameTheme }) {
+  const discs = theme.discs?.length && theme.discs.length >= 2 ? theme.discs.map((d) => d.image) : ['/classic/four-in-a-row/purple-dot.svg', '/classic/four-in-a-row/gold-star.svg'];
+  const rackBase = theme.pieces.board?.color ?? FR_SKY;
+  const shade = rackBase === FR_SKY ? '#1d1a33' : `color-mix(in srgb, ${rackBase} 62%, #1d1a33)`;
+  const who = (i: number) => ([38, 31, 24, 39].includes(i) ? 1 : [37, 40, 32].includes(i) ? 2 : 0);
+  return (
+    <div className="absolute inset-0" style={backdropStyle(theme, false)}>
+      {[0, 1].map((k) => (
+        <span key={k} className="absolute grid justify-items-center content-center gap-[6%] rounded-[0.5rem] border-std border-border" style={{ left: pctX(k ? 1003 : 37), top: pctY(204), width: pctX(161), height: pctY(120), background: k === 0 ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 2px 0 #000' }}>
+          <img src={discs[k]} alt="" className="w-[38%] aspect-square object-contain" />
+          <span className="text-[0.55rem] leading-none" style={{ fontFamily: 'var(--font-display)', textTransform: 'uppercase' }}>Player {k + 1}</span>
+        </span>
+      ))}
+      {[0, 1].map((side) => (
+        <span key={side} className="absolute" style={{ left: pctX(side ? 883 : 278), top: pctY(780), width: pctX(39), height: pctY(62), background: shade, border: '2px solid #000', borderTop: 0, borderRadius: '0 0 6px 6px' }} />
+      ))}
+      <div className="absolute grid grid-cols-7 grid-rows-6 p-[2.9%] rounded-[0.9rem]" style={{ left: pctX(232), top: pctY(172), width: pctX(736), height: pctY(636), border: '3px solid #000', ...pieceFill(theme, 'board', FR_SKY), boxShadow: `0 4px 0 ${shade}` }}>
+        {Array.from({ length: 42 }, (_, i) => (
+          <span key={i} className="relative grid place-items-center min-w-0 min-h-0">
+            <span className="rounded-full h-[78%] aspect-square" style={{ background: 'var(--paper)', border: '2px solid #000' }} />
+            {who(i) > 0 && <img src={discs[who(i) - 1]} alt="" className="absolute h-[86%] aspect-square object-contain" />}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const REAL: Record<string, (p: { theme: GameTheme; size?: number }) => JSX.Element> = {
+  bowling: BowlingLane,
+  'match-three': MatchThreeReal,
+  'four-in-a-row': FourInARowReal,
+};
+
+function board(theme: GameTheme) {
+  switch (theme.gameId) {
     case 'farm-grow':
       return (
         <div className="grid grid-cols-5 gap-2 items-end w-full p-2 rounded-input" style={{ background: pieceColor(theme, 'soil', '#b98a5e') }}>

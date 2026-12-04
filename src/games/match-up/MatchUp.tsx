@@ -13,7 +13,6 @@ import { t } from '../../i18n';
 import { GameTopRow, SettingsPanel } from '../../settings/SettingsPanel';
 import { useSettings } from '../../settings/SettingsContext';
 import { useGamePool } from '../../student/session';
-import { pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import { ChoiceRow } from '../../ui/fields';
 import GameWelcome from '../GameWelcome';
@@ -120,7 +119,7 @@ export default function MatchUp() {
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="match-up" />
       <GameTopRow hint="match-up" onSettings={() => setSettingsOpen(true)} />
       {phase === 'welcome' && (
-        <GameWelcome game={matchUpManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={matchUpManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <HandTap weight="fill" size={22} />, text: t('mu.how1') },
           { icon: <LinkSimple weight="bold" size={22} />, text: t('mu.how2') },
           { icon: <Timer weight="bold" size={22} />, text: t('mu.how3') },

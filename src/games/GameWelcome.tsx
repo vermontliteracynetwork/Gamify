@@ -14,7 +14,8 @@ export interface HowStep { icon: ReactNode; text: string }
 // The cover welcome screen every game opens on: the cover picture, the
 // game's name, how it's played (mode), three picture steps, and one big
 // button into the setup pages.
-// `cover` is no longer shown (kept so callers need no change).
+// The cover is always the standard Gamify cover (no theme cover piece, owner
+// 2026-12-04); `cover` is ignored (one game still passes it).
 export default function GameWelcome({ game, steps, onStart }: { game: GameManifest; steps: HowStep[]; cover?: string; onStart: () => void }) {
   // From Create an Activity the start screen never shows (owner, 2026-12-04).
   const [skip] = useState(activityStartOnce);

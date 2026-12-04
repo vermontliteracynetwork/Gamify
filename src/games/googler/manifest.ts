@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 import { SHAPES } from './googler';
 
 // Kept apart from the game so the game list loads without loading every game.
@@ -19,7 +20,8 @@ export const googlerManifest: GameManifest = {
     // Every shape designed on its own (teacher: "users can design the blocks
     // (all shapes individually)"): one square unit, used for every unit of that shape.
     ...SHAPES.map((s) => ({ id: `block-${s.id}`, label: `${s.name} block`, width: 128, height: 128, hint: `One square of the ${s.name.toLowerCase()} shape`, color: s.color })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   rounds: { label: 'Drops before questions', min: 2, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },

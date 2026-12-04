@@ -7,14 +7,15 @@ import type { GameTheme } from '../theme/types';
 import { CatArt, MouseArt, PoofArt, RoomArt } from './territory/art';
 import { ClassicPiece } from './match-three/pieces';
 import { CrayonBlock, StillEye } from './googler/art';
-import { CrayonDieFace, CrayonPawn, INK, PARK_BG, PK, QUIET_MAT } from './castle-quest/park';
+import { CrayonDieFace, INK, PARK_BG, PK } from './castle-quest/park';
+import { TEAM_COLORS } from '../engine/turns';
 import { BUBBLE_COLORS } from './bubble-pop/manifest';
 import { PATTERNS } from '../brand/PatternProposal';
 import { Hamburger, Cat, Dog, Fish, Rocket, Sun, Crown, Heart, IceCream, Pizza, Sparkle, Star, Trophy, type Icon } from '@phosphor-icons/react';
 
 // Cover art for each game, drawn in code (no bought art), so every game card
-// and welcome screen has a picture a pre-reader recognizes. Class-made and
-// library covers can replace these through the Theme Builder.
+// and welcome screen has a picture a pre-reader recognizes. A theme never
+// uploads its own cover (owner, 2026-12-04): it retextures these (GameCover theme=).
 
 function Scatter({ icons, colors }: { icons: Icon[]; colors: string[] }) {
   const spots = [[8, 14, -12], [70, 8, 10], [40, 52, -6], [78, 58, 14], [14, 62, 8], [52, 6, -16]];
@@ -307,14 +308,15 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
         </div>
       );
     case 'castle-quest': {
-      // The approved park (batch 7, 2026-11-24): the board on its quiet mat in
-      // the paper-craft park, pastel squares with no dots or numbers, the ink
-      // Lose a turn and paper Roll again squares, crayon pawns and the die.
+      // The approved park (batch 7, 2026-11-24): the squares straight on the
+      // paper-craft park (owner, 2026-12-04: no board panel behind the
+      // squares), pastel squares with no dots or numbers, the ink Lose a turn
+      // and paper Roll again squares, two round team pieces and the die.
       const P4 = [PK.lavender, PK.crystal, PK.blush, PK.butter];
       const path: [number, number][] = [...Array.from({ length: 7 }, (_, i) => [i, 0] as [number, number]), [6, 1], ...Array.from({ length: 7 }, (_, i) => [6 - i, 2] as [number, number]), [0, 3], ...Array.from({ length: 7 }, (_, i) => [i, 4] as [number, number])];
       return (
         <div className={base} style={{ background: `${PARK_BG} center / cover` }} aria-hidden="true">
-          <div className={`${BOARD_BOX} rounded-[7%] border-[0.2rem] border-[#1d1a33] shadow-[0_0.2rem_0_#1d1a33]`} style={QUIET_MAT}>
+          <div className={BOARD_BOX}>
             <svg className="absolute inset-0 w-full h-full" viewBox="0 -7 80 64">
               {path.map(([c, r], i) => {
                 const x = 4 + c * 10.4, y = 3.5 + r * 9;
@@ -329,9 +331,16 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
               })}
               <path d="M7.4 5.6 l3 1.8 -3 1.8 Z" fill={INK} />
             </svg>
-            {/* Pawns stand centered on their own squares (owner, 2026-11-26): square 2 and square 12. */}
-            <span className="absolute w-[10%]" style={{ left: '23.4%', top: '27.3%', transform: 'translate(-50%, -86%)' }}><CrayonPawn color={PK.pink} size="100%" /></span>
-            <span className="absolute w-[10%]" style={{ left: '49.4%', top: '55.5%', transform: 'translate(-50%, -86%)' }}><CrayonPawn color="#6a45f0" size="100%" /></span>
+            {/* Round team pieces centered on their own squares (owner, 2026-11-26: square 2 and square 12;
+                2026-12-04: every Classic player piece is a circle, never a pawn), the game's Team 1 and Team 2. */}
+            {[[Star, '23.4%', '27.3%', 0], [Heart, '49.4%', '55.5%', 1]].map(([I, left, top, k]) => {
+              const Badge = I as Icon;
+              return (
+                <span key={k as number} className="absolute w-[8.5%] aspect-square rounded-full grid place-items-center border-[0.16rem] border-[#1d1a33]" style={{ left: left as string, top: top as string, transform: 'translate(-50%, -50%)', background: TEAM_COLORS[k as number], boxShadow: '0 0.12rem 0 #1d1a33' }}>
+                  <Badge weight="fill" className="w-[58%] h-[58%]" color="#241c3d" />
+                </span>
+              );
+            })}
           </div>
           {/* The die rests on the grass beside the board, clear of the finish square (owner, 2026-11-26). */}
           <span className="absolute right-[1.5%] bottom-[5%] w-[9.5%] rotate-6"><CrayonDieFace value={3} size="100%" /></span>
@@ -378,63 +387,23 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
   }
 }
 
-// Covers for Gamify's designed themes (teacher, 2026-10-31): each shows the
-// theme's own art in a small scene of its game.
-// A theme's cover: its art only. Never a game-name label on a cover image
-// (owner, 2026-11-26: "dont ever have a label of the game name on the images").
+// A designed theme's cover: the one standard cover format retextured with the
+// theme (owner, 2026-12-04: "no cover image piece in any game", covers are the
+// standard cover retextured with the theme; 2026-11-30: one cover format). A
+// room theme (the Question Tracker's Pet Room) keeps its room with a few pets.
+// Never a game-name label on a cover image (owner, 2026-11-26).
 export function ThemeCover({ theme, className = '' }: { theme: GameTheme; className?: string }) {
-  return <ThemeCoverArt theme={theme} className={className} />;
-}
-
-function ThemeCoverArt({ theme, className = '' }: { theme: GameTheme; className?: string }) {
-  const base = `relative overflow-hidden ${className}`;
-  const bg = theme.colors.background;
-  if (theme.discs?.length) {
-    // Four in a Row pieces: a board with the theme's pieces dropped in.
-    const d = theme.discs;
+  const room = theme.pieces.background?.image;
+  if (theme.itemImages?.length && room) {
     return (
-      <div className={base} style={{ background: bg }} aria-hidden="true">
-        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 62">
-          <rect x="18" y="6" width="64" height="44" rx="5" fill={theme.pieces.board?.color ?? '#4f8fd6'} stroke="#000" strokeWidth="1.2" />
-          {Array.from({ length: 15 }, (_, i) => {
-            const cx = 26 + (i % 5) * 12, cy = 15 + Math.floor(i / 5) * 13;
-            const pick = [2, 6, 10, 14].includes(i) ? 0 : [5, 11, 12, 7].includes(i) ? 1 : -1;
-            return pick < 0 ? <circle key={i} cx={cx} cy={cy} r="5" fill="#fff" stroke="#000" strokeWidth="1" /> : <image key={i} href={d[(pick * 3) % d.length].image} x={cx - 5.5} y={cy - 5.5} width="11" height="11" />;
-          })}
-        </svg>
-      </div>
-    );
-  }
-  if (theme.itemImages?.length && theme.pieces.background?.image) {
-    // A room theme (Question Tracker Pet Room): the room with a few pets in it.
-    return (
-      <div className={base} style={{ background: `${bg} center / cover url("${theme.pieces.background.image}")` }} aria-hidden="true">
+      <div className={`relative overflow-hidden ${className}`} style={{ background: `${theme.colors.background} center / cover url("${room}")` }} aria-hidden="true">
         {theme.itemImages.slice(0, 4).map((src, i) => (
           <img key={src} src={src} alt="" className="absolute w-[17%] object-contain" style={{ left: `${12 + i * 21}%`, bottom: `${8 + (i % 2) * 10}%`, imageRendering: theme.pixelArt ? 'pixelated' : undefined }} />
         ))}
       </div>
     );
   }
-  const tiles = [0, 1, 2, 3, 4, 5].map((k) => theme.pieces[`tile-${k}`]).filter((p) => p?.image);
-  if (tiles.length) {
-    // Match Three pieces: a board of the theme's pieces with a match lit up.
-    return (
-      <div className={base} style={{ background: bg }} aria-hidden="true">
-        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid slice">
-          <g transform="rotate(-6 50 31)">
-            <rect x="16" y="3" width="68" height="56" rx="5" fill={theme.pieces.board?.color ?? '#fff'} stroke="#000" strokeWidth="1.2" />
-            {[[0, 2, 4, 3, 5], [3, 1, 1, 1, 0], [5, 4, 2, 0, 3], [2, 0, 5, 4, 1]].map((row, r) => row.map((k, c) => {
-              const x = 19 + c * 12.8, y = 6 + r * 13, lit = r === 1 && c >= 1 && c <= 3;
-              const p = tiles[k % tiles.length]!;
-              return <g key={`${r}-${c}`}><rect x={x} y={y} width="11.8" height="11.8" rx="2.4" fill={lit ? '#fdfd94' : p.color ?? '#eee'} stroke={lit ? '#000' : 'none'} strokeWidth="0.8" /><image href={p.image} x={x} y={y} width="11.8" height="11.8" /></g>;
-            }))}
-          </g>
-        </svg>
-      </div>
-    );
-  }
-  const cover = theme.pieces.cover?.image;
-  return <div className={base} style={{ background: cover ? `${bg} center / contain no-repeat url("${cover}")` : bg }} aria-hidden="true" />;
+  return <GameCover gameId={theme.gameId} theme={theme} className={className} />;
 }
 
 // A game card's cover: a game with Gamify's designed themes shows them

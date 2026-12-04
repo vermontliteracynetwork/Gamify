@@ -27,7 +27,7 @@ export const HOUSE_THEMES: GameTheme[] = [
   // every right answer (teacher, 2026-10-31).
   house('star-quiz', 'pet-room', 'Pet Room', () => ({
     colors: { background: '#e9c79a', backgroundText: '#000000' } as GameTheme['colors'],
-    pieces: { background: { image: '/themes/pets/room.webp' }, cover: { image: '/themes/pets/room.webp', color: '#e9c79a' } },
+    pieces: { background: { image: '/themes/pets/room.webp' } },
     itemImages: ['/themes/pets/black_and_white_tuxedo_cat.webp', '/themes/pets/corgi_sitting.webp', '/themes/pets/budgie_on_a_perch_stand.webp', '/themes/pets/black_kitten_peeking_out_of_a_cardboard_box.webp', '/themes/pets/dachshund.webp', '/themes/pets/guinea_pig.webp', '/themes/pets/calico_kitten_playing_with_a_ball_of_yarn.webp', '/themes/pets/dalmatian_puppy.webp', '/themes/pets/hamster_eating_a_seed.webp', '/themes/pets/fluffy_white_persian_cat.webp', '/themes/pets/fluffy_white_poodle.webp', '/themes/pets/little_turtle.webp', '/themes/pets/grey_cat_sleeping_curled_up.webp', '/themes/pets/golden_retriever_lying_down.webp', '/themes/pets/lop_eared_bunny.webp', '/themes/pets/orange_tabby_cat_sitting.webp', '/themes/pets/husky_puppy.webp', '/themes/pets/siamese_cat.webp', '/themes/pets/pug.webp', '/themes/pets/shiba_inu.webp'],
     room: { floor: 57 },
     pixelArt: true,
@@ -40,7 +40,6 @@ export const HOUSE_THEMES: GameTheme[] = [
     pieces: {
       board: { image: '/themes/beachside/table.webp', color: '#1f8fbf' },
       bumper: { image: '/themes/beachside/bumper.webp', color: '#ffffff' },
-      cover: { image: '/themes/beachside/play.webp', color: '#1f8fbf' },
     },
   })),
 ];

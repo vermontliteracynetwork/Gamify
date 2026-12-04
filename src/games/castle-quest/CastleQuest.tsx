@@ -2,7 +2,7 @@ import HintButton from '../../engine/HintButton';
 import { NO_STEAL_ABILITIES } from '../../engine/powerUps';
 import { impact } from '../../engine/impact';
 import { playClip, POWER_SOUNDS } from '../../engine/music';
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CPU_THINK_MS, pace, POP_IN } from '../../engine/pace';
 import TapOk from '../../engine/TapOk';
 import { AnimatePresence, motion } from 'motion/react';
@@ -17,7 +17,7 @@ import { makeDeck } from '../../engine/picker';
 import ResultsModal from '../../engine/ResultsModal';
 import ShareQuestion from '../../engine/ShareQuestion';
 import TeamSetup from '../../engine/TeamSetup';
-import { TeamArt, TeamBadge } from '../../engine/TeamBadge';
+import { TeamBadge } from '../../engine/TeamBadge';
 import { current, nextTurn, setScores, startTurns, TEAM_COLORS, type CpuLevel, type TurnPlayer, type TurnState } from '../../engine/turns';
 import { PowerUpTray, roleOf, useHeldPowerUps } from '../../engine/HeldPowerUps';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
@@ -43,7 +43,7 @@ import ShareHow from '../ShareHow';
 import { useHostTeams, useSavedSetup } from '../useSavedSetup';
 import { castleQuestManifest } from './manifest';
 import { BoardArt, boardGround, C, CHICLE, Die2D, matPad, PARTY_COLORS, SQUARE_COLORS, WOBBLE } from './boardArt';
-import { CrayonPawn, ParkScene, PK } from './park';
+import { ParkScene, PK } from './park';
 import { layout, placePowers, POWERS, roll, spaceKinds, tornadoSpots, TRAIL_SPACES, trailOf, TRAILS, type Layout, type Power, type SpaceKind } from './board';
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
@@ -382,7 +382,7 @@ export default function CastleQuest() {
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="castle-quest" />
       {phase !== 'play' && phase !== 'end' && <GameTopRow hint="castle-quest" onSettings={() => setSettingsOpen(true)} />}
       {phase === 'welcome' && (
-        <GameWelcome game={castleQuestManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={castleQuestManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <CheckCircle weight="fill" size={22} />, text: t('cq.how1') },
           { icon: <DiceFive weight="fill" size={22} />, text: t('cq.how2') },
           { icon: <FlagCheckered weight="fill" size={22} />, text: t('cq.how3') },
@@ -409,7 +409,7 @@ export default function CastleQuest() {
       {(phase === 'play' || phase === 'end') && turns && (
         <div ref={stageRef} className="relative play-fill overflow-hidden grid grid-rows-[auto_auto] content-evenly lg:content-stretch lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,19rem)]" style={pieceImage(theme, 'background') ? boardGround(theme) : { background: PK.sky }}>
           {/* Classic's world: the paper-craft park (approved mockup, 2026-11-24). */}
-          {!pieceImage(theme, 'background') && <ParkScene w={stage.w} h={stage.h} still={still} />}
+          {!pieceImage(theme, 'background') && <ParkScene w={stage.w} h={stage.h} />}
           <h1 className="sr-only"><Title text={castleQuestManifest.name} /></h1>
           {/* The side panel (teacher, 2026-11-24: "stack in this order: leaderboard
               players, power up, die. remove how many squares to go"): the player
@@ -438,8 +438,8 @@ export default function CastleQuest() {
               const per = fan ? same.length : Math.ceil(Math.sqrt(same.length)), lines = fan ? 1 : Math.ceil(same.length / per);
               const step = fan ? L.size * 0.3 : (L.size * 0.84) / Math.max(per, lines);
               const tok = fan ? L.size * 0.6 : same.length > 1 ? step * 1.02 : L.size * 0.72;
-              // A pawn stands on its square, its foot a little above the middle (mockup).
-              const lift = fan ? L.size * 0.2 : same.length > 1 ? L.size * 0.1 : L.size * 0.24;
+              // A round piece sits in the middle of its square (owner, 2026-12-04: every Classic piece is a circle, never a pawn).
+              const lift = fan ? L.size * 0.04 : same.length > 1 ? 0 : L.size * 0.04;
               const off = same.length > 1 ? { x: ((slot % per) - (per - 1) / 2) * step, y: (Math.floor(slot / per) - (lines - 1) / 2) * step + (fan ? (slot % 2 ? -L.size * 0.06 : L.size * 0.06) : 0) } : { x: 0, y: 0 };
               const sp = at(here);
               const sw = swirl && swirl.lifted[i] ? swirl : null;
@@ -504,9 +504,9 @@ export default function CastleQuest() {
   );
 }
 
-// A player's piece: a bright crayon pawn in their team color (approved
-// mockup, 2026-11-24) on a little shadow, hopping; a theme's team piece or the
-// player's own picture wins (one picture, the same on the board and the rows).
+// A player's piece: a round team piece (owner, 2026-12-04: circles, never pawns)
+// on a little shadow, hopping; the player's own picture wins (one picture, the
+// same on the board and the rows).
 function Token({ player, on, shield, still, hopKey, hopMs }: { player: TurnPlayer; on: boolean; shield: boolean; still: boolean; hopKey: number; hopMs: number }) {
   const [size, setSize] = useState(40);
   const ref = useRef<HTMLDivElement>(null);
@@ -517,7 +517,7 @@ function Token({ player, on, shield, still, hopKey, hopMs }: { player: TurnPlaye
       <motion.div key={hopKey} className="absolute inset-0 grid place-items-center" initial={false}
         animate={!still && hopKey ? { y: ['0%', `-${45 + ((hopKey * 37) % 20)}%`, '0%', '0%'], rotate: [0, ((hopKey * 53) % 15) - 7, 0, 0], scaleY: [1, 1.08, 0.82, 1], scaleX: [1, 0.94, 1.12, 1] } : { y: '0%' }}
         transition={{ duration: Math.max(0.08, hopMs / 1000), times: [0, 0.45, 0.8, 1], ease: 'easeOut' }} style={{ transformOrigin: '50% 100%' }}>
-        {/* Whose turn: the pawn glows Lemon (mockup), the row beside the board is Butter. */}
+        {/* Whose turn: the piece glows Lemon (mockup), the row beside the board is Butter. */}
         <motion.span className="grid place-items-center" animate={on && !still ? { filter: [`drop-shadow(0 0 4px ${PK.lemon}) drop-shadow(0 0 8px ${PK.lemon})`, `drop-shadow(0 0 7px ${PK.lemon}) drop-shadow(0 0 16px ${PK.lemon})`, `drop-shadow(0 0 4px ${PK.lemon}) drop-shadow(0 0 8px ${PK.lemon})`] } : { filter: on ? `drop-shadow(0 0 6px ${PK.lemon})` : 'drop-shadow(0 0 0 rgba(0,0,0,0))' }}
           transition={on && !still ? { duration: 1.4, repeat: Infinity } : { duration: 0.2 }}>
           <Piece player={player} size={size} />
@@ -528,12 +528,12 @@ function Token({ player, on, shield, still, hopKey, hopMs }: { player: TurnPlaye
   );
 }
 
-// The player's picture: their own art, a theme's team piece, or Classic's crayon pawn.
+// The player's picture: their own art, else the round team piece (a theme's
+// team piece, or Classic's circle): every Classic player piece is a circle,
+// never a pawn (owner, 2026-12-04; 2026-11-08), like every other game.
 function Piece({ player, size }: { player: TurnPlayer; size: number }) {
-  const themed = useContext(TeamArt)[player.colorIndex % 10];
   if (player.art) return <img src={player.art} alt="" aria-hidden="true" className="object-contain shrink-0" style={{ width: size, height: size }} />;
-  if (themed) return <TeamBadge colorIndex={player.colorIndex} size={size} />;
-  return <CrayonPawn color={TEAM_COLORS[player.colorIndex % TEAM_COLORS.length]} size={size} />;
+  return <TeamBadge colorIndex={player.colorIndex} size={size} />;
 }
 
 // The player rows beside the board (Brand Kit scoreboard row, teacher
