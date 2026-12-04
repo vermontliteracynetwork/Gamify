@@ -399,12 +399,12 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
         <div className="min-h-0 flex flex-col gap-3 lg:self-center" style={previewH ? { height: previewH } : undefined}>
           {blocked && <LimitNote><span className="flex items-center gap-2"><LockSimple weight="fill" size={20} />{blocked}</span></LimitNote>}
           {!blocked && (
-          <Panel className="flex-1 min-h-0 flex flex-col gap-3 !p-4">
-            <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className={`@container flex-1 min-h-0 overflow-y-auto grid gap-3 p-1.5 -m-1.5 ${tab === 'download' ? 'content-stretch grid-rows-[1fr_auto]' : 'content-start'}`}>
+          <Panel className={`${tab === 'download' ? 'lg:flex-1' : 'flex-1'} min-h-0 flex flex-col gap-3 !p-4`}>
+            <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className={`@container ${tab === 'download' ? 'lg:flex-1' : 'flex-1'} min-h-0 overflow-y-auto grid gap-3 p-1.5 -m-1.5 ${tab === 'download' ? 'content-start lg:content-stretch lg:grid-rows-[1fr_auto]' : 'content-start'}`}>
               {tab === 'download' && (
                 <>
                   {/* Stacked, filling the panel (owner, 2026-12-04: "stacked instead of side by side"). */}
-                  <div className="grid grid-rows-2 gap-3 min-h-0">
+                  <div className="grid lg:grid-rows-2 gap-3 min-h-0">
                     <div className="rounded-input border-std border-border p-4 sm:p-5 grid gap-3 content-center">
                       <p className="font-display text-lg flex items-center gap-2"><Printer weight="fill" size={22} aria-hidden="true" />{t('builder.dl.print')}</p>
                       <p className="text-sm font-semibold">{t('builder.dl.printText')}</p>
