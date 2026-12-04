@@ -20,6 +20,8 @@ export const AFFILIATE = {
   // Active (owner, 2026-12-04): at least 3 paid sign-ups in the first 30 days
   // to qualify as an affiliate going forward, then at least 1 paid sign-up
   // every 30 days to stay active (and keep free Pro).
+  // Sales are the only measure (owner, 2026-12-04: "affiliates can not have
+  // other scales"): no required post count.
   qualifyPaid: 3,
   qualifyDays: 30,
   activePaid: 1,
