@@ -4,7 +4,8 @@ import { TIERS } from '../config';
 import { data } from '../data';
 import { useTier } from '../data/hooks';
 import { useSettings } from '../settings/SettingsContext';
-import { backdropStyle, themesFor } from './library';
+import { backdropStyle, questionGroundStyle, themesFor } from './library';
+import { QuestionGround } from '../engine/questionGround';
 import { useMadeThemes } from './made';
 import { TeamArt } from '../engine/TeamBadge';
 import { setSoundPack } from '../engine/feedback';
@@ -62,7 +63,7 @@ export function ThemedPage({ theme, children, menu = false }: { theme: GameTheme
       ['--color-accent' as string]: theme.colors.accent,
       ['--color-accent-ink' as string]: theme.colors.accentText,
     }}>
-      <TeamArt.Provider value={Array.from({ length: 10 }, (_, k) => theme.pieces[`team-${k + 1}`]?.image)}>{children}</TeamArt.Provider>
+      <TeamArt.Provider value={Array.from({ length: 10 }, (_, k) => theme.pieces[`team-${k + 1}`]?.image)}><QuestionGround.Provider value={questionGroundStyle(theme, settings.backgrounds === 'plain')}>{children}</QuestionGround.Provider></TeamArt.Provider>
     </div>
   );
 }

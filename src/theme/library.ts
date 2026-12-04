@@ -27,6 +27,26 @@ export function pieceFill(theme: GameTheme | undefined, piece: string, fallback:
   return { background: image ? `${color} center / cover no-repeat url("${image}")` : color };
 }
 
+// Patterns drawn with gradients over a color.
+function patternStyle(bg: string, pattern: 'dots' | 'stripes' | 'waves' | 'checks'): React.CSSProperties {
+  const ink = pattern === 'dots' ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.35)';
+  switch (pattern) {
+    case 'dots': return { backgroundColor: bg, backgroundImage: `radial-gradient(${ink} 1.5px, transparent 1.6px), radial-gradient(${ink} 1px, transparent 1.1px)`, backgroundSize: '46px 46px, 23px 23px', backgroundPosition: '0 0, 11px 17px' };
+    case 'checks': return { backgroundColor: bg, backgroundImage: `linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%), linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%)`, backgroundSize: '48px 48px', backgroundPosition: '0 0, 24px 24px' };
+    case 'stripes': return { backgroundColor: bg, backgroundImage: `repeating-linear-gradient(135deg, ${ink} 0 14px, transparent 14px 28px)` };
+    case 'waves': return { backgroundColor: bg, backgroundImage: `radial-gradient(circle at 50% 120%, ${ink} 30%, transparent 31%)`, backgroundSize: '60px 30px' };
+  }
+}
+
+// The question screen's background (owner, 2026-12-04: "a solid color that is
+// selected by the theme designer. It can also be a simple pattern"), never the
+// game itself. Themes that pick none wear their own background color.
+export function questionGroundStyle(theme: GameTheme, plain: boolean): { style: React.CSSProperties; frame?: string } {
+  const g = theme.questionGround;
+  const color = g?.color ?? theme.colors.background;
+  return { style: !plain && g?.pattern ? patternStyle(color, g.pattern) : { background: color }, frame: plain ? undefined : theme.pieces['question-frame']?.image };
+}
+
 // CSS for a theme's backdrop. Patterns are drawn with gradients (no files).
 export function backdropStyle(theme: GameTheme, plain: boolean, calm = false): React.CSSProperties {
   const bg = theme.colors.background;
@@ -37,11 +57,5 @@ export function backdropStyle(theme: GameTheme, plain: boolean, calm = false): R
     return p ? { backgroundColor: bg, ...p.make(calm) } : { background: bg };
   }
   if (theme.backdrop.kind === 'image') return { background: theme.backdrop.tile ? `${bg} 0 0 / 240px repeat url("${theme.backdrop.src}")` : `${bg} center / cover no-repeat url("${theme.backdrop.src}")` };
-  const ink = theme.backdrop.pattern === 'dots' ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.35)';
-  switch (theme.backdrop.pattern) {
-    case 'dots': return { backgroundColor: bg, backgroundImage: `radial-gradient(${ink} 1.5px, transparent 1.6px), radial-gradient(${ink} 1px, transparent 1.1px)`, backgroundSize: '46px 46px, 23px 23px', backgroundPosition: '0 0, 11px 17px' };
-    case 'checks': return { backgroundColor: bg, backgroundImage: `linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%), linear-gradient(45deg, ${ink} 25%, transparent 25%, transparent 75%, ${ink} 75%)`, backgroundSize: '48px 48px', backgroundPosition: '0 0, 24px 24px' };
-    case 'stripes': return { backgroundColor: bg, backgroundImage: `repeating-linear-gradient(135deg, ${ink} 0 14px, transparent 14px 28px)` };
-    case 'waves': return { backgroundColor: bg, backgroundImage: `radial-gradient(circle at 50% 120%, ${ink} 30%, transparent 31%)`, backgroundSize: '60px 30px' };
-  }
+  return patternStyle(bg, theme.backdrop.pattern);
 }

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import HintButton from '../../engine/HintButton';
 import { CPU_THINK_MS, pace, POP_IN } from '../../engine/pace';
-import TapOk from '../../engine/TapOk';
 import { playClip, useGameMusic } from '../../engine/music';
 
 // Game Show's own sounds (teacher uploads, 2026-11-01; ledger: Pixabay).
@@ -9,7 +8,7 @@ const GS = '/sounds/game-show/';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocation } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { CheckCircle, Trophy, UsersThree, X } from '@phosphor-icons/react';
+import { CheckCircle, Trophy, UsersThree } from '@phosphor-icons/react';
 import { data, newId } from '../../data';
 import { useMySets } from '../../data/hooks';
 import { LIBRARY } from '../../data/library';
@@ -94,6 +93,9 @@ export default function GameShow() {
   const [step, setStep] = useState<'turn' | 'answer' | 'pick'>('turn');
   const [chosen, setChosen] = useState<number | null>(null);
   const [reveal, setReveal] = useState<{ card: CardKind; choosing: boolean } | null>(null);
+  // A tap in the first moment does not close the prize, so the show is seen.
+  const revealAt = useRef(0);
+  useEffect(() => { if (reveal) revealAt.current = Date.now(); }, [reveal?.card]); // eslint-disable-line react-hooks/exhaustive-deps
   // The card being turned over in 3D before its prize box opens.
   const [flipping, setFlipping] = useState<number | null>(null);
   // More to play for on the cards board (teacher, 2026-11-01): a lucky card
@@ -462,14 +464,15 @@ export default function GameShow() {
           </div>
           <section className="relative grid justify-items-center gap-[0.6rem] min-w-0 @container">
             {/* Bonus toasts: full row or column, hot streak. */}
-            <div className={`fixed inset-0 z-[70] grid place-content-center justify-items-center gap-3 ${toasts.length ? 'bg-black/35' : 'pointer-events-none'}`} role="status">
+            <div className={`fixed inset-0 z-[70] grid place-content-center justify-items-center gap-3 ${toasts.length ? 'bg-black/35 cursor-pointer' : 'pointer-events-none'}`} role="status" onClick={() => setToasts([])}>
               <AnimatePresence>
                 {toasts.map((x) => (
                   <motion.p key={x.id} className="font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-6 py-2" style={{ boxShadow: 'var(--shadow-sticker-lg)' }}
                     initial={settings.motion === 'still' ? false : { y: -40, opacity: 0, scale: 0.6 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ opacity: 0, y: -20 }} transition={settings.motion === 'still' ? { duration: 0.01 } : POP_IN}>{x.text}</motion.p>
                 ))}
               </AnimatePresence>
-              {toasts.length > 0 && <TapOk onTap={() => setToasts([])} />}
+              {/* Tap anywhere closes it (owner, 2026-12-04): no Continue button, no words about it. */}
+              {toasts.length > 0 && <button type="button" autoFocus onClick={() => setToasts([])} className="sr-only">{t('tap.goOn')}</button>}
             </div>
             {/* The computer thinks out loud before it picks (teacher, 2026-11-24). */}
             {cpuTurn && step === 'pick' && !question && !reveal && flipping === null && player && (
@@ -577,7 +580,8 @@ export default function GameShow() {
             )}
           </section>
 
-          <div className="min-w-0 grid lg:self-center">
+          {/* The scoreboard's top lines up with the board's top (owner, 2026-12-04). */}
+          <div className="min-w-0 grid lg:self-start lg:mt-[var(--sb-top)]" style={{ ['--sb-top' as string]: `calc(${METER_H}px + 0.6rem)` }}>
           <ScoreBoard turns={turns} playing={phase === 'play'} />
           </div>
           </div>
@@ -588,7 +592,10 @@ export default function GameShow() {
       {phase === 'play' && step === 'turn' && player && !reveal && <TurnCard key={player.id} player={player} onStart={turnStarted} />}
 
       {reveal && turns && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45" role="dialog" aria-modal="true" aria-label={revealText(reveal.card)}>
+        // Tap anywhere closes the prize (owner, 2026-12-04: "dont show x or continue
+        // buttons. just tap screen anwhere to close"); team buttons still work while choosing.
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 cursor-pointer" role="dialog" aria-modal="true" aria-label={revealText(reveal.card)}
+          onClick={(e) => { if (reveal.choosing && (e.target as HTMLElement).closest('button')) return; if (Date.now() - revealAt.current < 500) return; closeReveal(); }}>
           <DialogFocus />
           {/* Bigger prizes, bigger show: sun rays behind the box for big ones. */}
           {(reveal.card.kind === 'points' || prizeTier(reveal.card) > 1) && (
@@ -611,10 +618,6 @@ export default function GameShow() {
                 <Doodle kind={k} color={c} size={`${sz}rem`} />
               </motion.span>
             ))}
-            {/* Always a way out (teacher, 2026-10-31): X closes it; a swap or steal not chosen yet is skipped. */}
-            {(current(turns).kind !== 'cpu' || !reveal.choosing) && (
-              <button type="button" onClick={closeReveal} aria-label={t('class.close')} className="absolute top-3 right-3 w-11 h-11 rounded-full flex items-center justify-center" style={{ background: STUDIO.paper, border: `2px solid ${STUDIO.ink}`, boxShadow: `0 3px 0 ${STUDIO.ink}` }}><X weight="bold" size={20} /></button>
-            )}
             {reveal.card.kind === 'power' ? (
               <>
                 <motion.span className="relative w-32 h-32 grid place-items-center" initial={settings.motion === 'still' ? false : { scale: 0.3, rotate: -12 }} animate={{ scale: [0.3, 1.2, 1], rotate: [-12, 8, 0] }} transition={{ duration: 0.8, ease: 'easeOut' }}>
@@ -655,7 +658,7 @@ export default function GameShow() {
             {picksTeam(reveal.card) && !reveal.choosing && turns.players.filter((p) => p.id !== current(turns).id && p.score > 0).length === 0 && (
               <p className="font-bold">{t('tb.nobodyToPick')}</p>
             )}
-            {!reveal.choosing && <TapOk onTap={closeReveal} label={t('tap.goOn')} className="relative mt-1" />}
+            {!reveal.choosing && <button type="button" onClick={closeReveal} className="sr-only">{t('tap.goOn')}</button>}
           </motion.div>
         </div>
       )}

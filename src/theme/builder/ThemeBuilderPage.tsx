@@ -274,7 +274,9 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   // Tall screens show more pieces a page, so there is no empty space.
   const [tall, setTall] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-height: 860px)').matches);
   useEffect(() => { const m = window.matchMedia('(min-height: 860px)'); const on = () => setTall(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
-  const shownPieces = game.themePieces.filter((p) => !find.trim() || `${p.label} ${p.hint}`.toLowerCase().includes(find.trim().toLowerCase()));
+  // Every game's question frame (owner, 2026-12-04): a picture around the question card, its middle left empty.
+  const allPieces = [...game.themePieces, { id: 'question-frame', label: t('builder.qFrame'), width: 1920, height: 1080, hint: t('builder.qFrameHint') }];
+  const shownPieces = allPieces.filter((p) => !find.trim() || `${p.label} ${p.hint}`.toLowerCase().includes(find.trim().toLowerCase()));
   const items = game.items ? fixedItems(game.items, draft.items) : [];
   const shownItems = items.map((it, i) => ({ it, i })).filter(({ it, i }) => !find.trim() || `${it.name} ${game.items?.classic.filter(allowedItem)[i]?.name ?? ''}`.toLowerCase().includes(find.trim().toLowerCase()));
   const [drawingItem, setDrawingItem] = useState<number | null>(null);
@@ -430,6 +432,20 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
                   <div className="flex flex-wrap items-center gap-2">
                     <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('builder.findPiece')} aria-label={t('builder.findPiece')}
                       className="min-h-8 px-3 rounded-input border-std border-border font-bold text-sm flex-1 min-w-40" />
+                  </div>
+                  {/* The question background (owner, 2026-12-04): one solid color, or a simple pattern on it. */}
+                  <div className="rounded-input border-std border-border p-3 grid gap-2" role="group" aria-label={t('builder.qGround')}>
+                    <p className="font-bold text-sm m-0">{t('builder.qGround')}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input type="color" aria-label={t('builder.qGroundColor')} value={draft.questionGround?.color ?? draft.colors.background}
+                        onChange={(e) => { touched.current = true; const color = e.target.value; setDraft((d) => ({ ...d, questionGround: { ...d.questionGround, color } })); }}
+                        className="w-11 h-11 rounded-full border-std border-border cursor-pointer bg-white p-0.5" />
+                      {([undefined, 'dots', 'stripes', 'checks', 'waves'] as const).map((pt) => (
+                        <button key={pt ?? 'solid'} type="button" aria-pressed={(draft.questionGround?.pattern) === pt}
+                          onClick={() => { touched.current = true; setDraft((d) => ({ ...d, questionGround: { color: d.questionGround?.color ?? d.colors.background, pattern: pt } })); }}
+                          className={`min-h-9 px-3 rounded-pill border-std text-xs font-bold hover-pop ${(draft.questionGround?.pattern) === pt ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>{t(`builder.qPattern.${pt ?? 'solid'}` as 'builder.qPattern.solid')}</button>
+                      ))}
+                    </div>
                   </div>
                   {shownPieces.length === 0 && shownItems.length === 0 && <p className="font-bold text-sm text-muted">{t('builder.noPieces')}</p>}
                   <Pages key={`edit-${find}`} per={tall ? 12 : 8} tall={shownPieces.length} items={[

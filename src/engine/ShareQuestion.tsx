@@ -3,7 +3,7 @@ import { ANSWER_SOUNDS, playClip } from './music';
 import { CPU_THINK_MS, pace, POP_IN } from './pace';
 import TapOk from './TapOk';
 import { GearButton, SettingsPanel } from '../settings/SettingsPanel';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, SpeakerHigh, X } from '@phosphor-icons/react';
 import type { MultipleChoiceQuestion } from '../data/types';
 import { t } from '../i18n';
@@ -17,6 +17,7 @@ import { CPU_ACCURACY, type CpuLevel, type TurnPlayer } from './turns';
 import DialogFocus from '../ui/DialogFocus';
 import PopText from '../ui/PopText';
 import { mirrorSend } from '../live/mirror';
+import { QuestionFrame, useQuestionGround } from './questionGround';
 
 import { answerScale, BADGE_COLORS, LETTERS, qfpx, qpx, qStep, TILE_COLORS } from './questionCard';
 
@@ -43,6 +44,7 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
 }) {
   const answerSound = (right: boolean) => { const set = sounds ?? ANSWER_SOUNDS; playClip(right ? set.right : set.wrong, settings); };
   const { settings } = useSettings();
+  const ground = useQuestionGround();
   const q = useMemo(() => shuffleChoices(question), [question]);
   // Rotating answerer (market research, 2026-10-31): on a team made from the
   // class list, a different student answers each turn, so one loud voice
@@ -70,6 +72,16 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
   const [done, setDone] = useState<boolean | null>(null);
   const [sent, setSent] = useState(false);
   const goOn = () => { if (done === null || sent) return; setSent(true); onResult(done); };
+  // The result message pops in, plays, then goes away, and only then Continue
+  // shows (owner, 2026-12-04: "remove the 'you got it' after it does the
+  // animation, then show the continue button", every game; the computer's and
+  // another device's answer the same way).
+  const [said, setSaid] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const id = window.setTimeout(() => setSaid(true), settings.motion === 'still' ? 900 : 1600);
+    return () => window.clearTimeout(id);
+  }, [shown, picked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Little readers hear every question and its answers once it opens.
   useEffect(() => {
@@ -111,13 +123,15 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
     // THE question card over the game (Universal views 10, approved
     // 2026-11-25): the same card as the solo question screen, read from the
     // back of the room, with the game still showing around it.
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-[rgba(29,26,51,0.28)]" role="dialog" aria-modal="true" aria-label={q.prompt}>
+    // The theme's own question background, never the game (owner, 2026-12-04).
+    <div className={`fixed inset-0 z-50 flex items-center justify-center p-3 ${ground ? '' : 'bg-[rgba(29,26,51,0.28)]'}`} style={ground?.style} role="dialog" aria-modal="true" aria-label={q.prompt}>
       <DialogFocus />
+      <QuestionFrame src={ground?.frame} />
       <motion.div
         key={q.id}
         initial={still ? false : { scale: 0.94, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.55, ease: 'easeOut' }}
-        className="q-card max-w-full max-h-full overflow-y-auto bg-white border-heavy border-border flex flex-col"
+        className="q-card relative max-w-full max-h-full overflow-y-auto bg-white border-heavy border-border flex flex-col"
         style={{ width: qpx('--q-w'), padding: qpx('--q-pad'), gap: qpx('--q-gap-y'), borderRadius: qpx('--q-radius'), boxShadow: '0 6px 0 var(--ink)' }}
       >
         <div className="flex flex-wrap items-center" style={{ gap: qpx('--q-gap') }}>
@@ -187,16 +201,26 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
         </div>
 
         <div className="min-h-[3.5rem] -mb-1 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-        {cpu ? (
-          <p className="font-display text-2xl font-bold text-center" role="status" aria-live="polite">
-            {t(cpu === 'thinking' ? 'share.cpuThinking' : cpu === 'right' ? 'share.cpuRight' : 'share.cpuMiss', { name: player.name })}
-          </p>
-        ) : (
-          <p className="font-display text-2xl font-bold text-center" role="status" aria-live="polite">
-            {picked === null ? '' : <PopText key={`${picked}-${chance?.n ?? 0}`} text={picked === q.correctIndex ? t('share.tapRight') : chance && chance.n < chance.total ? t('share.tryAnother') : t('share.tapMiss')} gold={picked === q.correctIndex} />}
-          </p>
-        )}
-        {done !== null && !sent && <TapOk onTap={goOn} label={t('tap.goOn')} />}
+        {/* The message stays for screen readers; on screen it pops, plays and fades out. */}
+        <p className="sr-only" role="status" aria-live="polite">
+          {cpu ? t(cpu === 'thinking' ? 'share.cpuThinking' : cpu === 'right' ? 'share.cpuRight' : 'share.cpuMiss', { name: player.name })
+            : picked === null ? '' : picked === q.correctIndex ? t('share.tapRight') : chance && chance.n < chance.total ? t('share.tryAnother') : t('share.tapMiss')}
+        </p>
+        <AnimatePresence mode="wait">
+          {cpu === 'thinking' ? (
+            <motion.p key="think" aria-hidden="true" className="font-display text-2xl font-bold text-center" exit={{ opacity: 0, transition: { duration: 0.15 } }}>{t('share.cpuThinking', { name: player.name })}</motion.p>
+          ) : shown && !said ? (
+            <motion.p key={`said-${picked}-${chance?.n ?? 0}`} aria-hidden="true" className="font-display text-3xl font-bold text-center"
+              exit={still ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.7, y: -10, transition: { duration: 0.25 } }}>
+              <PopText text={cpu ? t(cpu === 'right' ? 'share.cpuRight' : 'share.cpuMiss', { name: player.name }) : picked === q.correctIndex ? t('share.tapRight') : chance && chance.n < chance.total ? t('share.tryAnother') : t('share.tapMiss')}
+                gold={cpu ? cpu === 'right' : picked === q.correctIndex} />
+            </motion.p>
+          ) : done !== null && said && !sent ? (
+            <motion.span key="go" initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={POP_IN}>
+              <TapOk onTap={goOn} label={t('tap.goOn')} />
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
         </div>
       </motion.div>
     </div>
@@ -218,8 +242,9 @@ export function TurnCard({ player, avatar, answerer, onStart }: { player: TurnPl
       <DialogFocus />
       <motion.div className="grid justify-items-center gap-4"
         initial={still ? false : { scale: 0.3, opacity: 0, rotate: -10 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={POP_IN}>
-      {/* The picture is a tap target too; the OK below is the named button. */}
-      <div onClick={start} aria-hidden="true" className="relative grid justify-items-center gap-4 p-6 rounded-full cursor-pointer">
+      {/* The picture is the button: no "Tap to start" label (owner, 2026-12-04:
+          "It's not needed. We know that we need to tap", every game). */}
+      <button type="button" onClick={start} aria-label={t('share.turnStart')} className="relative grid justify-items-center gap-4 p-6 rounded-full cursor-pointer focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white">
         {/* A glow that spins clockwise behind the icon, which bobs and
             gently grows and shrinks (teacher, 2026-11-06). */}
         {/* Always on, slow and soft, so it shows even with calm motion settings
@@ -230,9 +255,8 @@ export function TurnCard({ player, avatar, answerer, onStart }: { player: TurnPl
           style={{ filter: 'drop-shadow(0 0 18px #fff1b8) drop-shadow(0 0 36px rgba(255,241,184,0.7))' }}>
           {avatar ? <img src={avatar} alt="" className="w-[min(18rem,42vh)] h-[min(18rem,42vh)] object-contain" /> : <TeamBadge colorIndex={player.colorIndex} size={220} />}
         </motion.span>
-      </div>
+      </button>
         {answerer && <span className="relative font-display text-2xl sm:text-3xl text-center rounded-pill border-bold border-border bg-mint-soft px-5 py-1">{t('share.answerer', { name: answerer })}</span>}
-      <TapOk onTap={start} label={t('share.turnStart')} className="relative" />
       </motion.div>
     </div>
   );

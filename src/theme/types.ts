@@ -146,6 +146,10 @@ export interface GameTheme {
   challengeDay?: string;
   challengeTrack?: 'hand' | 'studio';
   permissionOnFile?: boolean;
+  // The question screen's background (owner, 2026-12-04): a solid color the
+  // designer picks, or a simple pattern on it. A frame picture around the card
+  // is the piece 'question-frame' (pieces); nothing is ever designed behind the card.
+  questionGround?: { color: string; pattern?: 'dots' | 'stripes' | 'waves' | 'checks' };
 }
 
 export const GALLERY_REASONS = ['hard-to-read', 'brand', 'unfinished', 'other'] as const;

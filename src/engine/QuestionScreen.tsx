@@ -14,6 +14,8 @@ import { GearButton, SettingsPanel } from '../settings/SettingsPanel';
 import DialogFocus from '../ui/DialogFocus';
 
 import { answerScale, BADGE_COLORS, LETTERS, qfpx as fpx, qpx as px, qStep, TILE_COLORS } from './questionCard';
+import PopText from '../ui/PopText';
+import { QuestionFrame, useQuestionGround } from './questionGround';
 
 export interface AnswerResult { tapped: string; tries: string[]; right: boolean; ms: number }
 
@@ -85,9 +87,11 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
   // (data-game-ground), else the stage's own background. A whole-picture
   // background that may have a board drawn in is zoomed to its top-left
   // corner, a part the board does not cover.
+  const themed = useQuestionGround();
   const [ground, setGround] = useState<React.CSSProperties | null>(null);
   useLayoutEffect(() => {
-    if (framed) return;
+    // The theme designer's question background wins (owner, 2026-12-04).
+    if (framed || themed) return;
     const el = document.querySelector<HTMLElement>('[data-game-ground]') ?? document.querySelector<HTMLElement>('.game-stage:not(.brand-menu)');
     if (!el) return;
     const cs = getComputedStyle(el);
@@ -104,14 +108,15 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
     // One card over the game, the game still showing around it (teacher,
     // 2026-11-24: "the question card is a bit smaller so more theme background
     // shows around it"); `framed` games (their scene is the frame) skip the dim.
-    <div className={`fixed inset-0 z-50 flex items-center justify-center p-3 ${framed || ground ? '' : 'bg-[rgba(29,26,51,0.28)]'}`} style={ground ?? undefined} role="dialog" aria-modal="true" aria-label={q.prompt}>
+    <div className={`fixed inset-0 z-50 flex items-center justify-center p-3 ${framed || ground || themed ? '' : 'bg-[rgba(29,26,51,0.28)]'}`} style={(!framed && themed?.style) || ground || undefined} role="dialog" aria-modal="true" aria-label={q.prompt}>
       <DialogFocus />
+      {!framed && <QuestionFrame src={themed?.frame} />}
       <motion.div
         key={q.id}
         initial={reduce ? false : { scale: 0.92, opacity: 0, y: 12 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={POP_IN}
-        className={`q-card ${framed ? "q-framed" : ""} max-w-full max-h-full overflow-y-auto bg-white border-heavy border-border flex flex-col`}
+        className={`q-card relative ${framed ? "q-framed" : ""} max-w-full max-h-full overflow-y-auto bg-white border-heavy border-border flex flex-col`}
         style={{ width: px('--q-w'), padding: px('--q-pad'), gap: px('--q-gap-y'), borderRadius: px('--q-radius'), boxShadow: '0 6px 0 var(--ink)' }}
       >
         <div className="flex flex-wrap items-center" style={{ gap: px('--q-gap') }}>
@@ -186,7 +191,7 @@ export default function QuestionScreen({ question, progress, player, onAnswer, f
         <p className="min-h-7 -mb-1 font-display text-xl font-bold text-center" role="status" aria-live="polite">
           {picked === null
             ? wrongTries.length ? `${t('q.tryAgain')} ${t('q.triesLeft', { count: settings.triesPerQuestion - wrongTries.length })}` : ''
-            : picked === q.correctIndex ? t('q.right') : t('q.miss')}
+            : <PopText key={picked} text={picked === q.correctIndex ? t('q.right') : t('q.miss')} gold={picked === q.correctIndex} />}
         </p>
       </motion.div>
     </div>

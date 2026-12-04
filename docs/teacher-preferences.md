@@ -632,3 +632,24 @@ line that fits, and add each new preference the same turn she says it.
   a big-newspaper edition (the week Sunday to Saturday plus Saturday's news),
   more detail behind expanders. Departments present like a board meeting;
   not everyone presents. The daily stays quick.
+- From Create an Activity a game opens straight to play (owner, 2026-12-04:
+  "it's redundant, time-consuming"): no start screen, theme screen or setup
+  pages again.
+- Players and Teams pages (owner, 2026-12-04, universal): more space between
+  cards; no name on default (an empty white pill tag, "Type a name"; an empty
+  tag plays as Team 1 / Player 1); name tags are white pills like the Back
+  button with the dice inside on the right, never on the picture; the picture
+  picker never shows the player's name; the class choice is one white pill,
+  the box opens only once a class is picked.
+- No "Tap to start" label on the turn card, every game: "We know that we need
+  to tap." The picture is the button.
+- Question screens (owner, 2026-12-04, replaces 2026-11-30): the background is
+  a solid color the theme designer picks, or a simple pattern on it, never the
+  game. Custom themes may add a frame around the card (Theme Builder piece
+  "Question frame"); nothing is designed behind the card.
+- Answer messages, every game: "You got it" (and the computer's or another
+  device's answer) pops in, plays, then goes away, and only then Continue
+  shows. Never two messages stacked: the card first, then the achievement.
+- Prize and bonus pop-ups: no X, no Continue or OK; tap anywhere closes, and
+  no text says so.
+- Game Show: the scoreboard's top lines up with the board's top.
