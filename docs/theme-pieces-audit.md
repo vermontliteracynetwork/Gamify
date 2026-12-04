@@ -4,6 +4,11 @@ Every part of a listed game a theme can redesign, what was added in this
 pass, and what stays drawn in code on purpose. Listed games only (teacher,
 2026-10-26: question-interruption games for now).
 
+Update 2026-12-04 (owner): no game has a cover piece any more (covers are the
+standard cover retextured with the theme); every game has a question
+background in its place. Game Show has no grid square (the category grid wears
+the card back, "pattern only").
+
 | Game | Designable pieces | Added in this pass | Power-ups (Classic) | Still drawn in code, on purpose |
 |---|---|---|---|---|
 | Game Show | background, card back, grid square, team 1-10, trophy, cover | (power-ups, 2026-10-26) | Double Star, Swap Spinner, Sneaky Magnet, Prize Bag | Card faces after flipping (they show text) |

@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const fourInARowManifest: GameManifest = {
@@ -15,7 +16,8 @@ export const fourInARowManifest: GameManifest = {
     { id: 'piece-1', label: 'Player 1 piece', width: 128, height: 128, hint: 'The first player\'s round piece' },
     { id: 'piece-2', label: 'Player 2 piece', width: 128, height: 128, hint: 'The second player\'s round piece' },
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   // Power-ups (Golden Rule pass, 2026-10-31): a right answer may bring one;
   // it waits for the player's next turn under the scores.

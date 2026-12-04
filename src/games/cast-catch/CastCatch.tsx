@@ -233,7 +233,7 @@ export default function CastCatch() {
         : <GameTopRow hint="cast-catch" onSettings={() => setSettingsOpen(true)} />}
 
       {phase === 'welcome' && (
-        <GameWelcome game={castCatchManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={castCatchManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <HandGrabbing weight="fill" size={22} />, text: t('cc.how1') },
           { icon: <Question weight="bold" size={22} />, text: t('cc.how2') },
           { icon: <FishIcon weight="fill" size={22} />, text: t('cc.how3') },
@@ -264,19 +264,19 @@ export default function CastCatch() {
         // small controls sit on top of the scene (teacher, 2026-10-31).
         <section className="relative play-fill">
           <div ref={scene} className="relative overflow-hidden select-none h-full" style={sceneBackground(theme)}>
-            {/* The water moves a little (teacher, 2026-10-31): soft ripples drift and the shimmer lines glide. */}
+            {/* The lake background is still (owner, 2026-12-04: backgrounds are never animated in any game): soft ripples and shimmer lines sit still; only the fish swim. */}
             {!theme.pieces.background?.image && <span className="absolute inset-x-0 bottom-0 top-[20%] pointer-events-none cc-water" aria-hidden="true" />}
-            {!still && [0, 1, 2, 3].map((i) => (
-              <span key={i} className="absolute h-1.5 rounded-pill bg-white/45" style={{ top: `${26 + i * 16}%`, width: `${14 + (i % 2) * 6}%`, animation: `cc-swim-right ${9 + i * 3}s linear ${-i * 4}s infinite` }} aria-hidden="true" />
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="absolute h-1.5 rounded-pill bg-white/45" style={{ top: `${26 + i * 16}%`, left: `${[12, 58, 30, 72][i]}%`, width: `${14 + (i % 2) * 6}%` }} aria-hidden="true" />
             ))}
-            <Sky theme={theme} still={still} />
+            <Sky theme={theme} still />
             {/* Real fish swim by under the water at different depths and speeds (teacher, 2026-11-13). */}
             {!still && SWIMMERS.map((f, i) => (
               <span key={`f${i}`} className="absolute pointer-events-none" style={{ top: `${f.top}%`, animation: `${f.dir > 0 ? 'cc-swim-right' : 'cc-swim-left'} ${f.secs}s linear ${-f.delay}s infinite`, opacity: f.top > 70 ? 0.8 : 0.95 }} aria-hidden="true">
                 <span className="block" style={{ transform: f.dir > 0 ? 'scaleX(-1)' : 'none' }}><span className="block cc-fish-wiggle" style={{ animationDelay: `${-i * 0.3}s` }}><FishArt fish={FISH[f.kind % FISH.length]} size={f.size} theme={theme} /></span></span>
               </span>
             ))}
-            <LakeFloor theme={theme} still={still} />
+            <LakeFloor theme={theme} still />
             <BoatAndRod theme={theme} aspect={aspect} still={still} />
             <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {lineOut && <motion.line x1={tipAt.x} y1={tipAt.y + (reeling ? 2 : 0)} initial={false} animate={{ x2: bob.x, y2: bob.y }} transition={{ duration: still || !reeling ? 0 : 0.8, ease: [0.5, 0, 0.3, 1] }} stroke={reeling ? '#3b2a1a' : '#000'} strokeWidth={reeling ? 2.6 : 1.5} vectorEffect="non-scaling-stroke" className={reeling && !still ? 'cc-tense' : ''} />}

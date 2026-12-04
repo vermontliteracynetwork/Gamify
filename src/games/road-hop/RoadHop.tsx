@@ -19,7 +19,7 @@ import ScoreBoard from '../../engine/ScoreBoard';
 import { GameTopRow, SettingsPanel } from '../../settings/SettingsPanel';
 import { useSettings } from '../../settings/SettingsContext';
 import { useGamePool } from '../../student/session';
-import { pieceFill, pieceImage } from '../../theme/library';
+import { pieceFill } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import { ChoiceRow, Slider } from '../../ui/fields';
 import GameWelcome from '../GameWelcome';
@@ -188,7 +188,7 @@ export default function RoadHop() {
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="road-hop" />
       <GameTopRow hint="road-hop" onSettings={() => setSettingsOpen(true)} />
       {phase === 'welcome' && (
-        <GameWelcome game={roadHopManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={roadHopManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <CheckCircle weight="fill" size={22} />, text: t('rh.how1') },
           { icon: <ArrowFatUp weight="fill" size={22} />, text: t('rh.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('rh.how3') },

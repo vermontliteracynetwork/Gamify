@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const lunchRushManifest: GameManifest = {
@@ -17,7 +18,8 @@ export const lunchRushManifest: GameManifest = {
     { id: 'food-carrot', label: 'Food 4 (carrot)', width: 256, height: 256, hint: 'The fourth food guests order', color: '#9bd35a' },
     ...[1, 2, 3].map((n) => ({ id: `guest-${n}`, label: `Guest ${n}`, width: 256, height: 320, hint: 'A guest at the counter, head and shoulders' })),
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   rounds: { label: 'Questions', min: 2, max: 15, default: 6 },
   items: {

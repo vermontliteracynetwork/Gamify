@@ -172,7 +172,7 @@ export default function LunchRush() {
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="lunch-rush" />
       <GameTopRow hint="lunch-rush" onSettings={() => setSettingsOpen(true)} />
       {phase === 'welcome' && (
-        <GameWelcome game={lunchRushManifest} cover={pieceImage(theme, 'cover')} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={lunchRushManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <CheckCircle weight="fill" size={22} />, text: t('lr.how1') },
           { icon: <HandTap weight="fill" size={22} />, text: t('lr.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('lr.how3') },

@@ -644,10 +644,20 @@ line that fits, and add each new preference the same turn she says it.
   the box opens only once a class is picked.
 - No "Tap to start" label on the turn card, every game: "We know that we need
   to tap." The picture is the button.
-- Question screens (owner, 2026-12-04, replaces 2026-11-30): the background is
-  a solid color the theme designer picks, or a simple pattern on it, never the
-  game. Custom themes may add a frame around the card (Theme Builder piece
-  "Question frame"); nothing is designed behind the card.
+- Question screens (owner, 2026-12-04, replaces 2026-11-30 and the earlier
+  "Question frame" piece): the background is the theme's "question background",
+  an upload card like every other piece in every game's Theme Builder, with a
+  "Question" preview showing a question box over it at real size; a theme with
+  none keeps its color. Never the game behind the card. Say "question
+  background", never "question frame".
+- Theme Builder previews (owner, 2026-12-04): every game's preview is a 1200 x
+  900 screen of the real game scaled down: the same background, the board and
+  panels where play puts them, at their real relative size. Game Show's preview
+  shows every card face down (no flipped +30 cards) and the scoreboard; the
+  Board Game's shows round team pieces, no mat, the still park.
+- Fixed black outline scope (owner, 2026-12-04): finish lines, spinner arrows
+  and the timer only. The Board Game's Finish square is a theme piece and
+  stays themable.
 - Answer messages, every game: "You got it" (and the computer's or another
   device's answer) pops in, plays, then goes away, and only then Continue
   shows. Never two messages stacked: the card first, then the achievement.

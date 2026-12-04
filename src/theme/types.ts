@@ -155,9 +155,9 @@ export interface GameTheme {
   challengeDay?: string;
   challengeTrack?: 'hand' | 'studio';
   permissionOnFile?: boolean;
-  // The question screen's background (owner, 2026-12-04): a solid color the
-  // designer picks, or a simple pattern on it. A frame picture around the card
-  // is the piece 'question-frame' (pieces); nothing is ever designed behind the card.
+  // Themes saved before the question background became an upload (owner,
+  // 2026-12-04): a color, or a simple pattern on it. New themes upload the
+  // piece 'question-background' like every other piece.
   questionGround?: { color: string; pattern?: 'dots' | 'stripes' | 'waves' | 'checks' };
 }
 

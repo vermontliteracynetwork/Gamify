@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // The Classic bubbles in the brand brights (approved mockup, owner 2026-11-24):
 // Lemon drop, Pink punch, Kelly green, Sky, Grape, Orange paloma.
@@ -19,7 +20,8 @@ export const bubblePopManifest: GameManifest = {
     { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board', covered: [{ x: 0.354, y: 0.271, w: 0.291, h: 0.505 }], safe: { x: 0.239, y: 0.197, w: 0.521, h: 0.605 } },
     { id: 'board', label: 'Board', width: 1000, height: 1300, hint: 'Behind the bubbles', color: BOARD_COLOR },
     ...BUBBLE_COLORS.map((color, i) => ({ id: `bubble-${i}`, label: `Bubble ${i + 1}`, width: 128, height: 128, hint: 'One of the six bubbles you match', color })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   rounds: { label: 'Question breaks', min: 1, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },

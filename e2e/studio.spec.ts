@@ -9,11 +9,11 @@ test('Theme Builder studio: draw, fill, sticker search, use the picture', async 
   page.on('pageerror', (e) => problems.push(e.message));
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
-  await page.getByRole('button', { name: /^Draw the Cover/ }).click();
-  const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Question background/ }));
+  await page.getByRole('button', { name: /^Draw the Question background/ }).click();
+  const studio = page.getByRole('dialog', { name: 'Draw: Question background' });
   await expect(studio).toBeVisible();
-  const canvas = studio.getByLabel(/^Drawing of the Cover/);
+  const canvas = studio.getByLabel(/^Drawing of the Question background/);
   const box = (await canvas.boundingBox())!;
   const at = (fx: number, fy: number) => [box.x + box.width * fx, box.y + box.height * fy] as const;
 
@@ -43,7 +43,7 @@ test('Theme Builder studio: draw, fill, sticker search, use the picture', async 
   const c1 = (await crown.boundingBox())!;
   expect(c1.x).toBeGreaterThan(c0.x + 20);
   // Dragged near the middle, it snaps to the exact center.
-  const cv = (await studio.getByLabel(/^Drawing of the Cover/).boundingBox())!;
+  const cv = (await studio.getByLabel(/^Drawing of the Question background/).boundingBox())!;
   await page.mouse.move(c1.x + c1.width / 2, c1.y + c1.height / 2);
   await page.mouse.down();
   await page.mouse.move(cv.x + cv.width / 2 + 3, cv.y + cv.height / 2 - 4, { steps: 6 });
@@ -65,7 +65,7 @@ test('Theme Builder studio: draw, fill, sticker search, use the picture', async 
   await studio.getByRole('button', { name: 'Redo' }).click();
   await studio.getByRole('button', { name: 'Use this picture' }).click();
   await expect(studio).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Add a picture for Cover' }).locator('img')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Add a picture for Question background' }).locator('img')).toHaveCount(1);
   expect(problems).toEqual([]);
 });
 
@@ -80,21 +80,21 @@ test('studio: drag a sticker from the shelf onto the picture', async ({ page }, 
   test.skip(info.project.name !== 'laptop', 'mouse drag; iPads tap to place');
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
-  await page.getByRole('button', { name: /^Draw the Cover/ }).click();
-  const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Question background/ }));
+  await page.getByRole('button', { name: /^Draw the Question background/ }).click();
+  const studio = page.getByRole('dialog', { name: 'Draw: Question background' });
   await studio.getByRole('radio', { name: 'Stickers' }).click();
-  await studio.getByRole('button', { name: 'rocket', exact: true }).dragTo(studio.getByLabel(/^Drawing of the Cover/));
+  await studio.getByRole('button', { name: 'rocket', exact: true }).dragTo(studio.getByLabel(/^Drawing of the Question background/));
   await expect(studio.getByRole('button', { name: 'Move rocket' })).toBeVisible();
 });
 
 test('studio: flip a piece, and a warning for words that are hard to read', async ({ page }) => {
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
-  await page.getByRole('button', { name: /^Draw the Cover/ }).click();
-  const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
-  const box = (await studio.getByLabel(/^Drawing of the Cover/).boundingBox())!;
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Question background/ }));
+  await page.getByRole('button', { name: /^Draw the Question background/ }).click();
+  const studio = page.getByRole('dialog', { name: 'Draw: Question background' });
+  const box = (await studio.getByLabel(/^Drawing of the Question background/).boundingBox())!;
   // Fill the whole picture yellow, then yellow words on it.
   await studio.getByRole('button', { name: '#fdd835', exact: true }).click();
   await studio.getByRole('radio', { name: 'Fill' }).click();
@@ -116,10 +116,10 @@ test('studio: flip a piece, and a warning for words that are hard to read', asyn
 test('studio: two colors, shape outlines, and a made color joins the list', async ({ page }, info) => {
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Edit' }).click();
-  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
-  await page.getByRole('button', { name: /^Draw the Cover/ }).click();
-  const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
-  const box = (await studio.getByLabel(/^Drawing of the Cover/).boundingBox())!;
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Question background/ }));
+  await page.getByRole('button', { name: /^Draw the Question background/ }).click();
+  const studio = page.getByRole('dialog', { name: 'Draw: Question background' });
+  const box = (await studio.getByLabel(/^Drawing of the Question background/).boundingBox())!;
   await studio.getByRole('button', { name: '#fdd835', exact: true }).click();
   await studio.getByRole('button', { name: /^Second color/ }).click();
   await studio.getByRole('button', { name: '#e53935', exact: true }).click();
@@ -158,22 +158,22 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
     return k.toDataURL('image/png').split(',')[1];
   }, [color, plain] as const), 'base64');
   const upload = async (color: string, plain = false) => {
-    await showPiece(page, page.getByRole('button', { name: 'Add a picture for Cover' }));
+    await showPiece(page, page.getByRole('button', { name: 'Add a picture for Question background' }));
     const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Add a picture for Cover' }).click();
+    await page.getByRole('button', { name: 'Add a picture for Question background' }).click();
     await (await chooser).setFiles({ name: `${color.slice(1)}.png`, mimeType: 'image/png', buffer: await png(color, plain) });
   };
-  const thumb = page.getByRole('button', { name: 'Add a picture for Cover' }).locator('img');
+  const thumb = page.getByRole('button', { name: 'Add a picture for Question background' }).locator('img');
   const center = () => thumb.evaluate(async (img: HTMLImageElement) => {
     await img.decode();
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(img, 0, 0);
     return Array.from(x.getImageData(c.width >> 1, c.height >> 1, 1, 1).data.slice(0, 3));
   });
-  const studio = page.getByRole('dialog', { name: 'Draw: Cover' });
+  const studio = page.getByRole('dialog', { name: 'Draw: Question background' });
   const rub = async (tool: string) => {
     await studio.getByRole('radio', { name: tool }).click();
-    const box = (await studio.getByLabel(/^Drawing of the Cover/).boundingBox())!;
+    const box = (await studio.getByLabel(/^Drawing of the Question background/).boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5, { steps: 8 });
@@ -184,22 +184,22 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
 
   await upload('#e53935');
   await expect.poll(async () => isRed(await center())).toBe(true);
-  // Erase across the middle: the cover is solid, so the hole turns white.
-  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
-  await page.getByRole('button', { name: /^Draw the Cover/ }).click();
+  // Erase across the middle: the question background is solid, so the hole turns white.
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Question background/ }));
+  await page.getByRole('button', { name: /^Draw the Question background/ }).click();
   await rub('Eraser');
   await studio.getByRole('button', { name: 'Use this picture' }).click();
   await expect.poll(async () => isWhite(await center())).toBe(true);
   // Reopen: Restore paints the upload back.
-  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
-  await page.getByRole('button', { name: /^Draw the Cover/ }).click();
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Question background/ }));
+  await page.getByRole('button', { name: /^Draw the Question background/ }).click();
   await rub('Restore');
   await page.screenshot({ path: `test-results/studio-restore-${info.project.name}.png` });
   await studio.getByRole('button', { name: 'Use this picture' }).click();
   await expect.poll(async () => isRed(await center())).toBe(true);
   // Erase again, then Start over from my upload.
-  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
-  await page.getByRole('button', { name: /^Draw the Cover/ }).click();
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Question background/ }));
+  await page.getByRole('button', { name: /^Draw the Question background/ }).click();
   await rub('Eraser');
   await studio.getByRole('button', { name: 'Start over from my upload' }).click();
   await studio.getByRole('button', { name: 'Use this picture' }).click();
@@ -208,11 +208,11 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
   // picture with no white at all keeps its colors.
   await upload('#1e88e5', true);
   await expect.poll(async () => { const p = await center(); return p[2] > 200 && p[0] < 80; }).toBe(true);
-  await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
-  await page.getByRole('button', { name: /^Draw the Cover/ }).click();
+  await showPiece(page, page.getByRole('button', { name: /^Draw the Question background/ }));
+  await page.getByRole('button', { name: /^Draw the Question background/ }).click();
   // The studio paints its canvas a moment after it opens: wait for it.
   await expect.poll(async () => {
-    const p = await studio.getByLabel(/^Drawing of the Cover/).evaluate((c: HTMLCanvasElement) => Array.from(c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 1, 1).data.slice(0, 3)));
+    const p = await studio.getByLabel(/^Drawing of the Question background/).evaluate((c: HTMLCanvasElement) => Array.from(c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 1, 1).data.slice(0, 3)));
     return p[2] > 200 && p[0] < 80;
   }).toBe(true);
   await studio.getByRole('button', { name: 'Cancel' }).click();

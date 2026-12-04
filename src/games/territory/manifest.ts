@@ -1,4 +1,5 @@
 import type { GameManifest } from '../types';
+import { questionBackgroundPiece } from '../../theme/questionBackground';
 
 // Territory (teacher, 2026-11-24): a live invasion game. Pieces are named by
 // their job so a theme can turn the cats and mice into anything (ships and
@@ -16,7 +17,8 @@ export const territoryManifest: GameManifest = {
     { id: 'entrance', label: 'Entrance', width: 200, height: 180, hint: 'Where invaders come in (a mouse hole, a portal). Sits on the floor line, right of center' },
     ...[1, 2, 3].map((n) => ({ id: `defender-${n}`, label: `Defender ${n}`, width: 256, height: 256, hint: 'One defender, feet at the bottom edge (a cat, a spaceship)' })),
     ...[1, 2, 3].map((n) => ({ id: `invader-${n}`, label: `Invader ${n}`, width: 256, height: 256, hint: 'One invader facing left, feet at the bottom edge (a mouse, an alien)' })),
-    { id: 'cover', label: 'Cover', width: 600, height: 600, hint: 'The picture on the game card' },
+    // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
+    questionBackgroundPiece,
   ],
   hasCpu: false,
 };
