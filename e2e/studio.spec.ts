@@ -210,9 +210,11 @@ test('Theme Builder studio: Restore brush and Start over use the last upload', a
   await expect.poll(async () => { const p = await center(); return p[2] > 200 && p[0] < 80; }).toBe(true);
   await showPiece(page, page.getByRole('button', { name: /^Draw the Cover/ }));
   await page.getByRole('button', { name: /^Draw the Cover/ }).click();
-  const shown = await studio.getByLabel(/^Drawing of the Cover/).evaluate((c: HTMLCanvasElement) => Array.from(c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 1, 1).data.slice(0, 3)));
-  expect(shown[2]).toBeGreaterThan(200);
-  expect(shown[0]).toBeLessThan(80);
+  // The studio paints its canvas a moment after it opens: wait for it.
+  await expect.poll(async () => {
+    const p = await studio.getByLabel(/^Drawing of the Cover/).evaluate((c: HTMLCanvasElement) => Array.from(c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 1, 1).data.slice(0, 3)));
+    return p[2] > 200 && p[0] < 80;
+  }).toBe(true);
   await studio.getByRole('button', { name: 'Cancel' }).click();
   expect(problems).toEqual([]);
 });

@@ -39,13 +39,18 @@ test('Googler: a cleared eye flies in one smooth arc and lands in the eye bar', 
     // Watch this drop for a flight.
     const seen = await flight.first().waitFor({ state: 'attached', timeout: 2600 }).then(() => true).catch(() => false);
     if (!seen) continue;
-    const xs: number[] = [];
-    for (let k = 0; k < 6; k++) {
-      const box = await flight.first().boundingBox({ timeout: 300 }).catch(() => null);
-      if (box) xs.push(box.y);
-      await page.screenshot({ path: `test-results/googler-flight-${k}.png` });
-      await page.waitForTimeout(120);
-    }
+    // Sample the flying eye every animation frame inside the page (screenshots
+    // are too slow on CI runners to catch more than a frame or two).
+    const xs: number[] = await page.evaluate(() => new Promise<number[]>((done) => {
+      const ys: number[] = []; const t0 = performance.now();
+      const tick = () => {
+        const el = document.querySelector('[data-gg-flights] > span');
+        if (el) ys.push(el.getBoundingClientRect().y);
+        if (!el || performance.now() - t0 > 3000) done(ys); else requestAnimationFrame(tick);
+      };
+      tick();
+    }));
+    await page.screenshot({ path: 'test-results/googler-flight.png' });
     // The eye keeps moving one way along its arc: no jump back to the board.
     expect(xs.length).toBeGreaterThan(2);
     await expect(flight).toHaveCount(0, { timeout: 4000 });
