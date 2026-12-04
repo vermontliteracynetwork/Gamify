@@ -1,5 +1,10 @@
 # Gamify -- Development Standards
 
+**Read `docs/working-agreement.md` first, every session** (owner, 2026-12-04):
+mission, defined language, expectations, procedure, definition of done and
+consequences (the push gate `scripts/ready-for-main.sh`, the repeat log
+`docs/repeat-log.md`). Every reply to the owner starts with "Miss Kayden,".
+
 Standalone K-12 educational gamification platform (Vermont Literacy
 Network). See `docs/product-plan.md` for the commercial product plan
 (newest), `docs/platform-spec.md` for the original spec, and

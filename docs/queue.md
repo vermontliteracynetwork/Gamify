@@ -838,3 +838,22 @@ Public pages (owner 2026-12-04):
     recategorization forms (see `docs/school-networks.md`) so new-domain and
     Games-category blocks do not hit beta schools on day one. Recheck the
     category a week later.
+
+## M. Audit 2026-12-04 fix list (docs/audit-2026-12-04.md), top priority
+
+- [ ] 182 XP ticks up with the shared TickNumber in every game; remove every "+N" pop-up (audit A1)
+- [ ] 183 Power-up pop-up closes on a tap anywhere, no X, no OK, one shared card (A2)
+- [ ] 184 One shared game message pop-up in every game (A3)
+- [ ] 185 One question screen for solo and share, the same header with the player's piece (A4)
+- [ ] 186 Question Tracker question background: no night sky, no hint bulb over it (A5)
+- [ ] 187 One shared scoreboard shell (Four in a Row, Bowling) (A6)
+- [ ] 188 Bubble Pop (and Googler, to confirm) on the solo standard: XP in the meter, move stars, centered board (A7)
+- [ ] 189 Territory uses the shared meter (A8)
+- [ ] 190 Power-up setup card text never cut off (Bowling at 1190x540) (A9)
+- [ ] 191 Theme Builder says "question background"; it shows as an upload card with a question box preview, every game (A10, A11)
+- [ ] 192 No cover image piece in any game; covers are the standard cover retextured (A12)
+- [ ] 193 Theme Builder previews match the real games at real relative size (A13)
+- [ ] 194 How to Play power-up lists match what plays (A14)
+- [ ] 195 Options card rows line up (A15)
+- [ ] 196 Retire the read-first copy in the blog and reports (A16)
+- [ ] 197 Board Game: circle Classic pieces, no mat behind the squares, flat background; Game Show: no grid square piece, card back "Pattern only"; spinner arrows, timer and finish line fixed black outline (single-game list in the audit)
