@@ -172,7 +172,7 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
                         <button key={c.id} type="button" aria-pressed={owner === i} title={c.name}
                           aria-label={owner >= 0 && owner !== i ? t('teams.characterTaken', { animal: c.name, name: nameOf(owner) }) : c.name}
                           onClick={() => pickCharacter(i, k)}
-                          className={`grid justify-items-center rounded-input p-1 border-heavy ${owner === i ? 'border-border bg-mint' : 'border-transparent bg-surface-2'} ${owner >= 0 && owner !== i ? 'opacity-45' : ''} motion-safe:hover:scale-105 motion-safe:transition-transform`}>
+                          className={`grid justify-items-center p-1 ${owner === i ? '[filter:drop-shadow(0_0_6px_rgba(250,190,55,1))_drop-shadow(0_0_14px_rgba(250,190,55,0.8))]' : ''} ${owner >= 0 && owner !== i ? 'opacity-45' : ''} motion-safe:hover:scale-105 motion-safe:transition-[transform,filter]`}>
                           <img src={c.image} alt="" className="w-[min(4.5rem,12vh)] aspect-square object-contain" />
                           <span className="text-xs font-bold leading-tight">{c.name}</span>
                         </button>
@@ -191,18 +191,19 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
                   <h3 className="font-display text-2xl font-bold text-left">{t('teams.pickHeadingIcon')}</h3>
                   <button type="button" autoFocus onClick={() => setPicking(null)} aria-label={t('tell.close')} className="w-11 h-11 rounded-full border-bold border-border bg-white flex items-center justify-center"><X weight="bold" size={20} /></button>
                 </div>
-              <div role="group" aria-label={t('teams.pickIcon', { name: nameOf(i) })} className="grid grid-cols-5 justify-items-center gap-3">
-                {TEAM_ICONS.map((_, k) => {
+              <div role="group" aria-label={t('teams.pickIcon', { name: nameOf(i) })} className="grid grid-cols-5 justify-items-center gap-1 sm:gap-3">
+                {/* Five across on every screen: the pictures shrink to fit a phone (Quality check, 2026-12-04). */}
+                {(() => { const pickSize = Math.max(40, Math.min(96, Math.floor((Math.min(window.innerWidth - 32, 768) - 40 - 4 * (window.innerWidth < 640 ? 4 : 12)) / 5) - 12)); return TEAM_ICONS.map((_, k) => {
                   const owner = slots.findIndex((_x, j) => iconOf(j) === k);
                   return (
                     <button key={k} type="button" aria-pressed={owner === i}
                       aria-label={owner >= 0 && owner !== i ? t('teams.iconTaken', { n: k + 1, name: nameOf(owner) }) : t('teams.iconN', { n: k + 1 })}
                       onClick={() => pickIcon(i, k)}
-                      className={`rounded-full p-1.5 border-heavy ${owner === i ? 'border-border bg-mint' : 'border-transparent'} ${owner >= 0 && owner !== i ? 'opacity-50' : ''} motion-safe:hover:scale-105 motion-safe:transition-transform`}>
-                      <TeamBadge colorIndex={k} size={96} />
+                      className={`rounded-full p-1.5 ${owner === i ? '[filter:drop-shadow(0_0_6px_rgba(250,190,55,1))_drop-shadow(0_0_14px_rgba(250,190,55,0.8))]' : ''} ${owner >= 0 && owner !== i ? 'opacity-50' : ''} motion-safe:hover:scale-105 motion-safe:transition-[transform,filter]`}>
+                      <TeamBadge colorIndex={k} size={pickSize} />
                     </button>
                   );
-                })}
+                }); })()}
               </div>
               </div>
               </div>
