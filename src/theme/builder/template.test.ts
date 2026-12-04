@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardZones, codeBits, outlineBox, PAGE } from './template';
+import { boardZones, codeBits, outlineBox, pageSize, sideways } from './template';
 import { homography, project } from './scan';
 
 describe('board zones on backgrounds (teacher, 2026-12-04)', () => {
@@ -36,12 +36,20 @@ describe('board zones on backgrounds (teacher, 2026-12-04)', () => {
 describe('theme template', () => {
   it('fits each piece outline inside the page at its own shape', () => {
     for (const p of [{ width: 1920, height: 1080 }, { width: 128, height: 128 }, { width: 300, height: 220 }]) {
-      const b = outlineBox(p);
+      const b = outlineBox(p), pg = pageSize(sideways(p));
       expect(b.width / b.height).toBeCloseTo(p.width / p.height, 5);
       expect(b.x).toBeGreaterThan(0);
-      expect(b.x + b.width).toBeLessThan(PAGE.width);
-      expect(b.y + b.height).toBeLessThan(PAGE.height);
+      expect(b.x + b.width).toBeLessThan(pg.width);
+      expect(b.y + b.height).toBeLessThan(pg.height);
     }
+  });
+
+  it('prints wide scenes on a sideways page that they fill', () => {
+    expect(sideways({ id: 'background', width: 1920, height: 1080 })).toBe(true);
+    expect(sideways({ id: 'dice', width: 1200, height: 200 })).toBe(false);
+    expect(sideways({ id: 'card-back', width: 300, height: 220 })).toBe(false);
+    const b = outlineBox({ id: 'background', width: 1280, height: 720 });
+    expect(b.width).toBeGreaterThan(1800); // was 1400 on an upright page
   });
 
   it('writes page numbers as five bits', () => {

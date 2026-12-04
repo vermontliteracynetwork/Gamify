@@ -1,6 +1,6 @@
 import type { ThemePieceSpec } from '../types';
 import { clipToShape, hasShape } from './shapes';
-import { checkCell, cutBox, MARKER, markerCenters, PAGE } from './template';
+import { checkCell, cutBox, MARKER, markerCenters, PAGE, pageSize } from './template';
 
 // Reads photos (or scans) of printed theme template pages and cuts out the
 // art inside each piece's outline. Steps: find the four corner squares,
@@ -143,10 +143,18 @@ export function project(h: number[], x: number, y: number): Pt {
 }
 
 // Flattens the photo onto a clean page and whitens gray paper.
-function straighten(img: CanvasImageSource & { width: number; height: number }, corners: Pt[]): HTMLCanvasElement {
-  const W = PAGE.width, H = PAGE.height;
+// A page photographed is upright or sideways by its own shape: the corner
+// squares go round from the hollow one (the page's top left), so a long top
+// edge is a sideways page, however the photo was turned.
+export function isSidewaysPage(corners: Pt[]) {
+  const d = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  return d(corners[0], corners[1]) + d(corners[3], corners[2]) > d(corners[0], corners[3]) + d(corners[1], corners[2]);
+}
+
+function straighten(img: CanvasImageSource & { width: number; height: number }, corners: Pt[], land = false): HTMLCanvasElement {
+  const { width: W, height: H } = pageSize(land);
   const out = canvas(W, H), octx = ctx2d(out);
-  const h = homography(markerCenters(), corners);
+  const h = homography(markerCenters(land), corners);
   const sc = Math.min(1, 3200 / Math.max(img.width, img.height));
   const sw = Math.round(img.width * sc), sh = Math.round(img.height * sc);
   const src = canvas(sw, sh), sctx = ctx2d(src);
@@ -177,9 +185,10 @@ function paperShare(d: Uint8ClampedArray) {
   return n ? white / n : 1;
 }
 
-function cutPiece(page: HTMLCanvasElement, piece: ThemePieceSpec, round: boolean): string | null {
-  // Just inside the outline, at exactly the piece's proportions.
-  const { x, y, width: w, height: h } = cutBox(piece);
+function cutPiece(page: HTMLCanvasElement, piece: ThemePieceSpec, round: boolean, land = false): string | null {
+  // Just inside the outline, at exactly the piece's proportions (an older
+  // upright background page still reads, at its upright place).
+  const { x, y, width: w, height: h } = cutBox(piece, land);
   const crop = canvas(Math.round(w), Math.round(h)), cctx = ctx2d(crop);
   cctx.drawImage(page, x, y, w, h, 0, 0, crop.width, crop.height);
   // The printed gray checks and their black outline come out first, then the
@@ -357,7 +366,7 @@ export async function cutPhotoForPiece(file: File, piece: ThemePieceSpec, round:
   let bmp: ImageBitmap;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new Error('That picture could not be opened.'); }
   const corners = findMarkers(bmp);
-  if (corners) return cutPiece(straighten(bmp, corners), piece, round);
+  if (corners) { const land = isSidewaysPage(corners); return cutPiece(straighten(bmp, corners, land), piece, round, land); }
   return cutDrawing(bmp, piece, round, solid);
 }
 
