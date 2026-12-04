@@ -48,7 +48,7 @@ test('play: the question picture sits above the question and answer pictures bes
   expect((await sky.boundingBox())!.y).toBeLessThan((await dialog.getByRole('heading', { level: 2 }).boundingBox())!.y);
   // The cat's picture stays with the word cat, wherever it lands.
   await expect(dialog.getByRole('button', { name: /cat$/ }).getByRole('img', { name: 'an orange cat' })).toBeVisible();
-  await expect(dialog.getByText('Read the question')).toBeHidden({ timeout: 8000 });
+  await expect(dialog.getByText('Read the question')).toHaveCount(0);
   await page.screenshot({ path: `test-results/pictures-play-${info.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
 });

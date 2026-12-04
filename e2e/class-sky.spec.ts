@@ -1,17 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { LIBRARY } from '../src/data/library';
-
-const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.trim(), q.choices[q.correctIndex]] as const)));
-
-async function answerRight(page: Page) {
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Read the question')).toBeHidden({ timeout: 8000 });
-  const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-  const buttons = dialog.getByRole('button', { name: /^[A-D] / });
-  const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
-  await buttons.nth(labels.findIndex((l) => l.endsWith(answers.get(prompt)!))).click();
-  await expect(dialog.getByRole('heading', { level: 2, name: prompt, exact: true })).toHaveCount(0, { timeout: 8000 });
-}
+import { answerSolo } from './setup';
 
 // Question Tracker with the class: each student's stars in their own color
 // fill one sky on the big screen; first to 2 right ends it.
@@ -42,12 +30,12 @@ test('Question Tracker class sky: star colors, first to a number right ends it',
   await expect(kid).toHaveURL(/\/games\/star-quiz\?set=/);
   // Live students go straight into play: no welcome or setup (2026-10-31).
   await expect(kid.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0);
-  await answerRight(kid);
+  await answerSolo(kid);
   await expect(page.getByRole('img', { name: '1 stars in the class sky' })).toBeVisible({ timeout: 8000 });
   await page.screenshot({ path: `test-results/sky-host-${info.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
   await kid.screenshot({ path: `test-results/sky-kid-${info.project.name}.png` });
-  await answerRight(kid);
+  await answerSolo(kid);
   await expect(page.getByRole('heading', { name: 'The Winners' })).toBeVisible({ timeout: 8000 });
   expect(problems).toEqual([]);
 });

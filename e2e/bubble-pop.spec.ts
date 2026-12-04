@@ -1,9 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { LIBRARY } from '../src/data/library';
-import { finishSetup, openSetup, noPowerUps } from './setup';
-
-
-const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt, q.choices[q.correctIndex]] as const)));
+import { answerSolo, finishSetup, openSetup, noPowerUps } from './setup';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
@@ -16,12 +12,7 @@ test('Bubble Pop: a right answer loads bubbles; aim, shoot, and the bubble lands
   page.on('pageerror', (e) => problems.push(e.message));
   await openSetup(page, '/games/bubble-pop');
   await finishSetup(page);
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Read the question')).toBeHidden({ timeout: 8000 });
-  const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-  const buttons = dialog.getByRole('button', { name: /^[A-D] / });
-  const labels = await buttons.allInnerTexts();
-  await buttons.nth(labels.findIndex((l) => l.trim().endsWith(answers.get(prompt)!))).click();
+  await answerSolo(page);
   // No Shoot button (teacher, 2026-11-16): a click on the board shoots.
   await expect(page.getByRole('img', { name: '3 bubbles left' })).toBeVisible({ timeout: 8000 });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
