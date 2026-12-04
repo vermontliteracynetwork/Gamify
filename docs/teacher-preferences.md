@@ -564,3 +564,10 @@ line that fits, and add each new preference the same turn she says it.
   social results and trends, sales forecast), and on Sunday mornings "a full
   comprehensive report of the prior week, Sunday to Saturday". To be
   automated. Spec: docs/morning-brief.md.
+- 2026-12-04 (owner): The Morning Brief is an interactive, highly visual
+  artifact with charts and bulleted lists, easy to scan. Her to-dos: red
+  headers and star icons, never emojis; urgent: an exclamation mark icon.
+  Also in the Developer Portal. Emailed every day at 7 am Eastern. Sunday is
+  a big-newspaper edition (the week Sunday to Saturday plus Saturday's news),
+  more detail behind expanders. Departments present like a board meeting;
+  not everyone presents. The daily stays quick.

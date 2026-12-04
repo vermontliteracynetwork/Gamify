@@ -1010,6 +1010,7 @@ export const en = {
   'owner.path': 'Development path',
   'owner.focus': 'Do first',
   'owner.todo': 'To do',
+  'owner.brief': 'Morning Brief',
   'owner.directory': 'Agent directory',
   'owner.checklists': 'Checklists',
   'owner.drafts': 'Drafts',

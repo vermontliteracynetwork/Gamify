@@ -2,7 +2,7 @@ import DashEmpty from './DashEmpty';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ProductionLine from './ProductionLine';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckSquare, FileText, ListChecks, ChartLineUp, ChatCircleDots, CreditCard, Crown, CurrencyDollar, Eye, Handshake, Megaphone, MoonStars, Notebook, PaintBrush, SquaresFour, Robot, Star, Ticket, UsersThree } from '@phosphor-icons/react';
+import { CheckSquare, FileText, Newspaper, ListChecks, ChartLineUp, ChatCircleDots, CreditCard, Crown, CurrencyDollar, Eye, Handshake, Megaphone, MoonStars, Notebook, PaintBrush, SquaresFour, Robot, Star, Ticket, UsersThree } from '@phosphor-icons/react';
 import { data } from '../data';
 import { useAsync } from '../data/hooks';
 import type { FeedbackReport } from '../data/types';
@@ -40,6 +40,7 @@ import AstroCard from './AstroCard';
 import AffiliatesCard from './AffiliatesCard';
 import BetaSpec from './BetaSpec';
 import BooksCard from './books/BooksCard';
+import BriefCard from './BriefCard';
 import { AccessCard, PlanPreviewCard, SubsCard, useOwnerStats } from './DevCards';
 
 export const OWNER_PIN_KEY = 'owner-pin-hash';
@@ -65,11 +66,13 @@ export default function OwnerPage(_props: { view?: 'line' } = {}) {
   return inner;
 }
 
-type SectionId = 'todo' | 'path' | 'focus' | 'checklists' | 'drafts' | 'overview' | 'ceo' | 'team' | 'release' | 'forecast' | 'stripe' | 'waiting' | 'feedback' | 'subs' | 'growth' | 'usage' | 'income' | 'books' | 'access' | 'preview' | 'gallery' | 'beta' | 'marketing' | 'astro' | 'affiliates';
+type SectionId = 'brief' | 'todo' | 'path' | 'focus' | 'checklists' | 'drafts' | 'overview' | 'ceo' | 'team' | 'release' | 'forecast' | 'stripe' | 'waiting' | 'feedback' | 'subs' | 'growth' | 'usage' | 'income' | 'books' | 'access' | 'preview' | 'gallery' | 'beta' | 'marketing' | 'astro' | 'affiliates';
 const SECTIONS: { id: SectionId; label: StringKey; icon: typeof Star; group: NavGroup }[] = [
   { id: 'overview', label: 'owner.dashboard', icon: SquaresFour, group: 'home' },
   // One To do for everything only she can do (owner, 2026-11-30); the old
   // ids (path, focus, checklists, waiting, release) open its tabs.
+  // The Morning Brief (owner, 2026-12-04), first under Now.
+  { id: 'brief', label: 'owner.brief', icon: Newspaper, group: 'today' },
   { id: 'todo', label: 'owner.todo', icon: ListChecks, group: 'today' },
   { id: 'feedback', label: 'owner.feedback', icon: ChatCircleDots, group: 'today' },
   { id: 'subs', label: 'owner.subs', icon: CreditCard, group: 'money' },
@@ -109,6 +112,7 @@ function Desktop() {
   const owner = useOwnerStats();
   const current = SECTIONS.find((x) => x.id === section)!;
   const body: Record<SectionId, ReactNode> = {
+    brief: <BriefCard />,
     todo: <TodoCard start={(OLD[asked] ?? 'now') as 'now'} everything={<WaitingCard />} />,
     path: null,
     focus: null,
@@ -163,7 +167,7 @@ function Desktop() {
           <h1 id="dash-title" className="dash-title">{t(current.label)}</h1>
           <p className="dash-sub">{section === 'overview' ? t('owner.subtitle') : new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
         </header>
-        <div className={section === 'overview' || section === 'forecast' || section === 'stripe' || section === 'todo' ? 'dash-body' : 'dash-body dash-panel'}>{body[section]}</div>
+        <div className={section === 'overview' || section === 'brief' || section === 'forecast' || section === 'stripe' || section === 'todo' ? 'dash-body' : 'dash-body dash-panel'}>{body[section]}</div>
       </section>
     </main>
   );

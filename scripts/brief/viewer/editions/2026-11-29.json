@@ -1,0 +1,67 @@
+{
+ "date": "2026-11-29", "kind": "sunday", "covers": "Sunday, November 22 to Saturday, November 28",
+ "bottomLine": [
+  "A big build week: 418 changes, every game board matched to its approved mockup, and Googler joined the line-up.",
+  "The business side didn't move: social accounts, Stripe and beta invites are still waiting, so launch posts can't go out."
+ ],
+ "todos": [
+  { "text": "Open the 4 social accounts", "why": "Launch posts were planned for today and need them.", "dept": "Social and marketing", "minutes": 30, "urgent": true },
+  { "text": "Make the beta code and send the invites", "why": "Real classrooms are the next big test.", "dept": "Beta", "minutes": 20 },
+  { "text": "Answer the 5 upgrade strategy calls", "why": "The welcome screen and trial wait on them.", "dept": "Sales and finance", "minutes": 10 }
+ ],
+ "scorecard": [
+  { "label": "Changes shipped", "value": "418", "goal": "steady", "status": "on", "source": "Code history" },
+  { "label": "Paying teachers", "value": "0", "goal": "after Stripe", "status": "na", "source": "Stripe, not connected yet" },
+  { "label": "Beta classrooms", "value": "0", "goal": "2 to 4", "status": "off", "source": "Waiting on you" },
+  { "label": "New asks for you", "value": "45", "goal": "fewer", "status": "off", "source": "Waiting on you, still open" },
+  { "label": "Posts ready", "value": "41", "goal": "approved", "status": "off", "source": "Marketing planner" }
+ ],
+ "charts": {
+  "shipped": [{"date":"2026-11-15","n":8},{"date":"2026-11-16","n":13},{"date":"2026-11-17","n":1},{"date":"2026-11-18","n":3},{"date":"2026-11-19","n":5},{"date":"2026-11-20","n":0},{"date":"2026-11-21","n":0},{"date":"2026-11-22","n":27},{"date":"2026-11-23","n":88},{"date":"2026-11-24","n":119},{"date":"2026-11-25","n":51},{"date":"2026-11-26","n":91},{"date":"2026-11-27","n":39},{"date":"2026-11-28","n":3}],
+  "waiting": { "setup": 15, "decide": 14, "money": 6, "legal": 7, "people": 3 },
+  "posts": [{"date":"2026-11-29","n":10},{"date":"2026-11-30","n":2},{"date":"2026-12-01","n":3},{"date":"2026-12-02","n":2},{"date":"2026-12-03","n":4},{"date":"2026-12-04","n":3},{"date":"2026-12-05","n":1}],
+  "postStatus": { "needs-ok": 41, "drafting": 1 }
+ },
+ "saturday": { "headline": "Saturday, November 28: your design calls went in", "points": [
+  "Home: bigger game covers and wider scrapbook papers",
+  "Every game-board cover now uses Match Three's board box",
+  "Theme Builder: only pictures and power-ups change; one Edit tab and a My themes tab",
+  "Create an Activity order: game, questions, who, how, start",
+  "Refer-a-friend needs a 6+ month sign-up",
+  "No \"UDL\" wording anywhere"
+ ] },
+ "board": [
+  { "dept": "Product and build", "who": "Claudia, QA, Playtest Lead", "status": "on",
+    "headline": "Every game board now matches its approved mockup.",
+    "points": ["Batch 7: Four in a Row, Match Three, Game Show, Board Game, Bowling, Bubble Pop, Question Tracker", "Googler added: falling blocks that send googly eyes to the eye bar", "Report button beside every gear, the top bar and results"],
+    "more": ["Game Lab review fixes on Word Search, Crossword, Track Race, Snakes and Ladders, Bingo and more", "Free plan plays every game", "Slow-device check: every page paints under 3.4 s on school wifi", "Help guides rewritten to match how Gamify works now"] },
+  { "dept": "Design and themes", "who": "Design Chair, Classic Art Director", "status": "on",
+    "headline": "The new look reached every page.",
+    "points": ["Teacher portal pages built to the approved mockups", "Art Director rounds 2 to 4: palette team colors, crayon power-ups everywhere", "Design reference audit on the Brand page"],
+    "more": ["Purple ground on public pages", "Shared menu entrance on every start menu"] },
+  { "dept": "Sales and finance", "who": "Affiliate Chair", "status": "na",
+    "headline": "Affiliate program built; payouts will run through Stripe Connect.",
+    "points": ["You chose Stripe for payouts", "3 affiliate decisions still open"],
+    "more": ["25% for creators is set", "Refer-a-friend: 2 months free for both"] },
+  { "dept": "Social and marketing", "who": "Marketing Director", "status": "off",
+    "headline": "Launch posts are ready but can't post without the accounts.",
+    "points": ["41 posts checked and waiting for your OK", "Launch plan c-launch: posts p-0007 to p-0027"],
+    "more": ["First monthly trend check due Dec 1"] },
+  { "dept": "Admin and legal", "who": "Chief of Staff, Vermont Business Advisor", "status": "off",
+    "headline": "You chose a new single-member Gamify LLC (Nov 26).",
+    "points": ["Next: assignment of Gamify to the LLC, trade name, then Stripe, domain and bank", "Theme Building Challenge rules drafted for the attorney"],
+    "more": ["Beta photo release form drafted (Nov 27)", "Community theme guidelines drafted (Nov 26)"] }
+ ],
+ "quiet": ["Beta: the plan is written; invites not sent"],
+ "forecast": { "headline": "No forecast until the first paying teacher. What each step is worth:", "prices": { "plus": 76.8, "pro": 144 } },
+ "week": {
+  "summary": ["418 changes shipped across 7 days", "Your design calls from Saturday went straight into the build", "45 new asks landed on you, most of them setup and decisions"],
+  "wins": ["Every game board matches its approved mockup", "Googler joined the games", "Report button everywhere", "Affiliate program and payouts plan built", "Help guides match the site"],
+  "misses": ["Social accounts not opened, so the launch teasers were skipped", "Beta invites not sent", "Asks for you grew faster than they closed"],
+  "promises": [],
+  "priorities": [ { "text": "Open the social accounts and approve launch posts", "owner": "You, with the Marketing Director" }, { "text": "Make the beta code and send invites", "owner": "You, with the Beta Lead" }, { "text": "Start the LLC filing", "owner": "You, with the Vermont Business Advisor" } ],
+  "decisions": [ { "date": "2026-11-26", "text": "A new single-member Gamify LLC" }, { "date": "2026-11-26", "text": "Launch as Gamify on learngamify.com" }, { "date": "2026-11-27", "text": "Stripe for affiliate payouts" }, { "date": "2026-11-28", "text": "Theme Builder: pictures and power-ups only" } ],
+  "deadlines": [ { "date": "2026-12-01", "text": "First monthly trend check" }, { "date": "2026-12-15", "text": "Re-check Pantone and Pinterest 2027 before themes lock" }, { "date": "2026-12-31", "text": "Launch sale ends" } ]
+ },
+ "question": "Asks for you grew by 45 this week. Should the Chief of Staff cap new asks at 10 a week and hold the rest?"
+}

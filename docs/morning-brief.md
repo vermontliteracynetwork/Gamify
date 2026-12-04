@@ -12,8 +12,7 @@ forward? ... a forecast in the sales ... something professional ... on Sunday
 mornings, I want a full comprehensive report of the prior week, Sunday to
 Saturday." She wants it automated later; this file is the spec the automated
 run follows. Brainstorm page with a sample brief:
-https://claude.ai/artifact/4G7cYLYcBLvwhovCw1ECpa. Status: DRAFT until she answers the open calls
-at the end.
+https://claude.ai/artifact/4G7cYLYcBLvwhovCw1ECpa. Status: live from 2026-12-05.
 
 The lesson from teams that run AI briefs: the first brief is mediocre and the
 agent does not learn between runs; quality comes from this written spec,
@@ -89,10 +88,74 @@ updated after every piece of her feedback. Add her feedback here the same turn.
 | Beta | /owner Beta test (Supabase) | read access for the run |
 | Themes to review | community library queue | community library public |
 
-## Open calls (her answers go here; nothing below is decided)
+## Her decisions (owner, 2026-12-04, second message)
 
-1. Where it arrives (Developer Portal card, a Claude Doc page per day, phone
-   push, email; WhatsApp later via Kapso).
-2. What time, and Monday to Saturday daily plus Sunday weekly, or weekdays only.
-3. Which departments and rows stay; anything to add (astrology timing line?).
-4. Length: one screen or a full page.
+Her words: "I want the brief to be an artifact, and I want it to be
+interactive in navigation. I want it to be highly visual. I want charts. I
+want it to be easy to visually scan ... lots of like bulleted lists. If it's
+some things that I need to do, I want it to have like red headers and ...
+star icons, don't use emojis ... If it's something urgent, I want like an
+urgent icon or exclamation mark ... I want it to be in the developer portal
+... emailed to me every morning ... 7 a.m. Eastern ... the Sunday review ...
+think about like the New York Times ... the big newspaper, and there's also
+news from the prior day ... the departments to be the main goal ... like
+you're presenting at a board meeting. Not everybody needs to present. The
+daily brief should be quick. The Sunday review, I want to have more details
+... I can expand things, or I can click things more ... but I don't need to."
+
+- The brief is one artifact: https://claude.ai/artifact/4G7cYLYcBLvwhovCw1ECpa
+  (slug 1a67a5d5-9700-48c8-a288-c28dce671e5b). Files: `index.html` (the
+  viewer, source in `scripts/brief/viewer/`), `editions/index.json` (list,
+  newest first) and one `editions/YYYY-MM-DD.json` per day. Edition picker,
+  older/newer buttons and section chips; `#eYYYY-MM-DD` opens one edition.
+- Her to-dos: red header, red star icons (SVG, never emoji); urgent ones add
+  a red exclamation mark and an "Urgent" badge.
+- Charts: work shipped (14 days), asks by kind, posts in the next 7 days,
+  where the posts stand, the sales forecast.
+- The board: departments present like a board meeting; only departments with
+  news present, the rest are one "Not presenting" line. Each has a "More"
+  expander.
+- Daily (Monday to Saturday) is quick. Sunday is the Sunday Edition: a
+  newspaper masthead, the week Sunday to Saturday, and Saturday's news as
+  "Yesterday's news" on the front page; detail sits in expanders.
+- Delivery: emailed (and a phone notification) every day around 7 am
+  Eastern by a scheduled task; the Developer Portal has a Morning Brief page
+  (`/owner?s=brief`, src/owner/BriefCard.tsx) with live to-dos and the link.
+  Texting by WhatsApp waits on Kapso (Waiting on you).
+
+## Edition file (what `scripts/brief/check.mjs` enforces)
+
+`date`, `kind` (daily or sunday; Sundays are sunday), `covers`,
+`bottomLine` (1 to 3), `todos` (max 3, Sunday 5: text, why, dept, minutes,
+urgent, link), `scorecard` (label, value, goal, status on|off|na, source;
+unconnected sources show 0, $0 or a dash), `charts` (shipped, waiting,
+posts, postStatus from facts.mjs), `board` (dept, who, status, headline,
+points, more), `quiet`, `forecast` (headline, prices from src/config.ts
+PRICES_USD_PER_YEAR plus and pro), `question` (ends with ?). Sunday adds
+`saturday` (headline, points) and `week` (summary, wins, misses, promises,
+priorities with owner, decisions with date, deadlines with date). No emojis.
+
+## Run steps (the scheduled task follows these every morning)
+
+1. Get the repo: attach vermontliteracynetwork/Gamify with add_repo, clone
+   it, and use the newest of `main` and `claude/sweet-euler-5pcgup` that has
+   `scripts/brief/facts.mjs`.
+2. Today's date in Eastern time decides the edition (Sunday = sunday).
+3. `node scripts/brief/facts.mjs --date <today>` for the facts. Read this
+   file, the last 30 lines of docs/teacher-preferences.md, and the dev plan
+   doc (Claude Docs) when the connector is there.
+4. Read the artifact's `editions/index.json` and the last edition (artifact
+   read_file), so yesterday's to-dos and question can be checked: done
+   (gone from Waiting on you) or still open. On Sunday, last Sunday's
+   priorities become this week's `promises`.
+5. Write `editions/<today>.json` as each department head would present it:
+   short, plain words, bullets, every number from the facts or marked not
+   connected. Run `node scripts/brief/check.mjs` until it says ready.
+6. Publish with publish_files to the slug above, patch mode: the new edition
+   and the updated `editions/index.json` (base_version from get_artifact).
+   Never change other files, never push commits, never approve, post or spend.
+7. The final message is the email. Plain text, no emojis:
+   "Gamify Morning Brief, <weekday, date>" (or "The Gamify Sunday Edition"),
+   the bottom line, "TO DO" lines (urgent ones start "URGENT !"), one line
+   per presenting department, the question, then the brief link and the
+   portal link https://gamify-nine-inky.vercel.app/owner?s=brief.

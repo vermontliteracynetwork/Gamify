@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-04", "kind": "daily", "covers": "Thursday, December 3",
+ "bottomLine": [
+  "Gamify is built and waiting on business setup. No sales yet: Stripe isn't open, and Stripe waits on the LLC.",
+  "Best 20 minutes today: send the beta photo release to the attorney, then OK today's 3 posts."
+ ],
+ "todos": [
+  { "text": "Send the beta photo release draft to the attorney", "why": "Real class photos for Pricing and posts can't be used until it's signed off.", "dept": "Admin and legal", "minutes": 10, "urgent": true, "link": "/owner?s=drafts" },
+  { "text": "OK or change today's 3 posts", "why": "TikTok at 4 pm, Facebook at 7 pm, Pinterest at 8 pm.", "dept": "Social and marketing", "minutes": 10, "link": "/owner?s=marketing" },
+  { "text": "Pick how to form the LLC", "why": "It unblocks the EIN, bank account, Stripe and the domain.", "dept": "Admin and legal", "minutes": 5 }
+ ],
+ "scorecard": [
+  { "label": "Paying teachers", "value": "0", "goal": "after Stripe", "status": "na", "source": "Stripe, not connected yet" },
+  { "label": "Revenue this month", "value": "$0", "goal": "after Stripe", "status": "na", "source": "Stripe, not connected yet" },
+  { "label": "Beta classrooms", "value": "0", "goal": "2 to 4", "status": "off", "source": "Waiting on you: invites not sent" },
+  { "label": "Posts waiting for your OK", "value": "41", "goal": "today's 3", "status": "off", "source": "Marketing planner" },
+  { "label": "Post reach", "value": "—", "goal": "not connected", "status": "na", "source": "Social accounts, not connected yet" },
+  { "label": "Open asks for you", "value": "57", "goal": "urgent first", "status": "off", "source": "Waiting on you" },
+  { "label": "Days since last ship", "value": "4", "goal": "under 7", "status": "on", "source": "Code history" }
+ ],
+ "charts": {
+  "shipped": [{"date":"2026-11-20","n":0},{"date":"2026-11-21","n":0},{"date":"2026-11-22","n":27},{"date":"2026-11-23","n":88},{"date":"2026-11-24","n":119},{"date":"2026-11-25","n":51},{"date":"2026-11-26","n":91},{"date":"2026-11-27","n":39},{"date":"2026-11-28","n":3},{"date":"2026-11-29","n":0},{"date":"2026-11-30","n":13},{"date":"2026-12-01","n":0},{"date":"2026-12-02","n":0},{"date":"2026-12-03","n":0}],
+  "waiting": { "setup": 19, "decide": 16, "money": 9, "legal": 8, "people": 5 },
+  "posts": [{"date":"2026-12-04","n":3},{"date":"2026-12-05","n":1},{"date":"2026-12-06","n":3},{"date":"2026-12-07","n":3},{"date":"2026-12-08","n":2},{"date":"2026-12-09","n":1},{"date":"2026-12-10","n":2}],
+  "postStatus": { "needs-ok": 41, "drafting": 1 }
+ },
+ "board": [
+  { "dept": "Admin and legal", "who": "Chief of Staff, Vermont Business Advisor", "status": "off",
+    "headline": "The LLC is the first domino. Everything with money waits on it.",
+    "points": ["Order: LLC, EIN, bank account, Stripe, domain", "Attorney packet ready: Terms, Privacy, beta agreement, photo release", "4 database updates still to run (0013, 0014, 0015, 0019)"],
+    "more": ["Vermont reminders: trade name if needed, myVTax account and sales tax question, annual report, student privacy agreement, breach plan", "Theme Building Challenge rules need the attorney before Jan 21, 2027", "Insurance: ask whether the policy covers software, plus cyber cover"] },
+  { "dept": "Social and marketing", "who": "Marketing Director, Trend Researcher", "status": "off",
+    "headline": "41 posts are written and checked, none approved yet.",
+    "points": ["Today: TikTok 'Friday review', Facebook launch sale, Pinterest clay game pieces", "No results to report: the accounts aren't connected to the team", "Trend: Pantone 2027 color and Pinterest Predicts 2027 land this month"],
+    "more": ["15 posts planned from today to Dec 10", "Re-check trends on Dec 15 before the challenge themes lock", "Pinterest still needs its 4 calls before the first pins"] },
+  { "dept": "Sales and finance", "who": "Affiliate Chair, Books", "status": "na",
+    "headline": "No sales yet. Two money calls are ready for a yes or no.",
+    "points": ["Player One Sale first-term prices", "3 affiliate decisions left"],
+    "more": ["Yearly prices: Plus $76.80 ($6.40 a month), Pro $144 ($12 a month)", "Books is ready to log expenses"] },
+  { "dept": "Design and themes", "who": "Design Chair, Theme Reviewer", "status": "na",
+    "headline": "No community themes to review: the library isn't public yet.",
+    "points": ["Classic approvals are on Do first, game by game", "Open: Brand Kit approval and the community theme guidelines"],
+    "more": ["Territory cats and mice: upload them again for the Classic Art Director"] }
+ ],
+ "quiet": ["Product and build: nothing shipped yesterday; last ship Nov 30", "Beta: no change"],
+ "forecast": { "headline": "The forecast starts with the first paying teacher. Until then, here is what each step is worth.", "prices": { "plus": 76.8, "pro": 144 } },
+ "question": "Forming the LLC unblocks money. Should the Vermont Business Advisor put the filing steps on Monday's brief as one 30-minute task?"
+}
