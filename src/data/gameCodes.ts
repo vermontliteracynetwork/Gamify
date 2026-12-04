@@ -120,7 +120,9 @@ export async function findGameCode(code: string): Promise<GameCode | undefined> 
   if (made) return made;
   const mine = (await withTimeout(listGameCodes()).catch(() => [] as GameCode[])).find((c) => c.code === code.toUpperCase());
   if (mine || !supabase) return mine;
-  const { data: rows } = await supabase.rpc('game_by_code', { c: code });
+  const { data: rows, error } = await supabase.rpc('game_by_code', { c: code });
+  // A blocked or offline network is not a wrong code (queue 175): say so.
+  if (error && !rows) throw new Error('unreachable');
   const r = (rows as { code: string; game_id: string; set_id: string; kind: string; set_snapshot: QuestionSet; roster_class: string | null; created_at: string }[] | null)?.[0];
   if (!r) return undefined;
   if (r.set_snapshot?.id) rememberSet(r.set_snapshot);

@@ -2908,6 +2908,7 @@ export const en = {
   'join.title': 'Join the game',
   'join.sub': 'Type the code from your teacher.',
   'join.code': 'Game code',
+  'join.unreachable': 'Gamify cannot connect on this network. Ask your teacher (teachers: see learngamify.com/it).',
   'join.wrong': 'That code did not match. Check it with your teacher.',
   'join.go': 'Go',
   'gate.title': 'Sign in to play',

@@ -786,7 +786,7 @@ Public pages (owner 2026-12-04):
     marker theme at three devices: Game Show grid square 300 x 220 (was
     300 x 180), Match Up tiles 450 x 150 (was 400 x 160), Cast and Catch rod
     270 x 300 (was 300 x 300); every other token, card, tile and item matched.
-175. [ ] **Join screen: "can't reach Gamify" instead of "wrong code"** (from 170).
+175. [x] **Join screen: "can't reach Gamify" instead of "wrong code"** (from 170).
     When the cloud address is blocked, `game_by_code` fails and every student
     sees "That code does not work" (`code.problem.unknown`). Tell a network
     failure apart from a missing code and show a picture-first "Ask your

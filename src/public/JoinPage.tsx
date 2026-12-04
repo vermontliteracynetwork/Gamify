@@ -4,7 +4,7 @@ import { lobbyPickFor } from '../data/gameCodes';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight, DiceFive, GearSix, SpeakerHigh, UserCircle } from '@phosphor-icons/react';
+import { ArrowRight, DiceFive, GearSix, SpeakerHigh, UserCircle, WifiSlash } from '@phosphor-icons/react';
 import CodeBoxes from '../ui/CodeBoxes';
 import { SettingsPanel } from '../settings/SettingsPanel';
 import { useReducedMotion } from '../ui/useReducedMotion';
@@ -32,6 +32,8 @@ export default function JoinPage() {
   const { code: fromLink = '' } = useParams();
   const [code, setCode] = useState(fromLink.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5));
   const [wrong, setWrong] = useState(false);
+  // The school network (or no internet) stops the code check: not the student's fault.
+  const [unreachable, setUnreachable] = useState(false);
   const [game, setGame] = useState<GameCode | null>(null);
   const [name, setName] = useState(() => rollName());
   const [typed, setTyped] = useState('');
@@ -56,7 +58,8 @@ export default function JoinPage() {
   async function check(c: string) {
     if (waitUntil > Date.now()) return;
     const upper = c.trim().toUpperCase();
-    const g = await findGameCode(upper);
+    let g: GameCode | undefined;
+    try { g = await findGameCode(upper); setUnreachable(false); } catch { setUnreachable(true); return; }
     if (g) { setReady({ code: upper, go: () => openGame(g) }); return; }
     misses.current += 1;
     if (misses.current >= 5) { misses.current = 0; setWaitUntil(Date.now() + 30000); setNow(Date.now()); }
@@ -176,7 +179,7 @@ export default function JoinPage() {
       {/* No Hear my code; Go appears only once the code works (owner 2026-11-26).
           One slot holds the message or Go, so there is no empty band and nothing jumps. */}
       <div className="min-h-16 flex items-center justify-center">
-        <p className={go ? 'sr-only' : 'font-bold'} role="status" aria-live="polite">{waiting ? t('join.tooMany', { seconds: waiting }) : wrong ? t('join.wrong') : ''}</p>
+        <p className={go ? 'sr-only' : 'font-bold inline-flex items-center gap-2'} role="status" aria-live="polite">{unreachable && !go && <WifiSlash weight="bold" size={28} aria-hidden="true" />}{waiting ? t('join.tooMany', { seconds: waiting }) : unreachable ? t('join.unreachable') : wrong ? t('join.wrong') : ''}</p>
         {go && (
           <motion.button key={go.code} type="button" onClick={() => void go.go()}
             initial={reduce ? false : { scale: 0.4, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }}
