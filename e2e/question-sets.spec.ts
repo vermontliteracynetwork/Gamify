@@ -226,8 +226,7 @@ test('sets: folders, filters, first-try results and Use', async ({ page }, info)
   await expect(page.getByLabel('Question 2', { exact: true })).toHaveValue('Comma there?');
   await expect(page.getByText('No one picked a wrong answer.')).toBeVisible();
   await page.screenshot({ path: `test-results/set-editor-results-${info.project.name}.png` });
-  // Use starts Create an Activity with the set filled in.
-  await page.getByRole('button', { name: 'Use in an Activity' }).click();
-  await expect(page).toHaveURL(/\/teacher\/activity\?set=f1/);
+  // No Use in an Activity button in the editor (owner, 2026-12-04).
+  await expect(page.getByRole('button', { name: 'Use in an Activity' })).toHaveCount(0);
   expect(problems).toEqual([]);
 });

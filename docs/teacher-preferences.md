@@ -678,3 +678,9 @@ line that fits, and add each new preference the same turn she says it.
   button left of Download CSV.
 - Templates, universal (2026-12-04): every background template marks the area
   the game board covers in solid black, so drawings are never hidden.
+- Question set builder (2026-12-04): no "Saved" tag and no Use in an Activity
+  button; Upload CSV, Download CSV and Copy to Google Sheets sit right-aligned
+  beside the set title; an easy-to-read question tracker on the left; one
+  column for the question, laid out like a simple table (a Question row, then
+  one row per answer with the letter cell marking the right one); Set Details
+  at the bottom, the same width as that column.
