@@ -135,3 +135,81 @@ policy, non-affiliation, ending a partner, disclosure duty, the free Pro as
 compensation), and whether a public-school employee may take commissions.
 For the accountant: W-9 timing, the 2026 1099-NEC threshold, whether PayPal
 payments are reported by PayPal instead (1099-K), and how free Pro is booked.
+
+## 5. Post requirements: platforms and how often (2026-12-04)
+
+Owner, 2026-12-04: "i need more research on industry standard for post
+requirements and such (platform, frequency)." She wants posting on social
+media and TikTok to be required.
+
+**How researched.** Web search only. The page fetch tool was blocked again
+(ftc.gov, ads.tiktok.com, printful.com, wevideo.com and rewardful.com all
+failed to resolve), so **no page was opened**; every line is the search
+engine's reading of the page named, on 2026-12-04. Confirm before any of it
+goes into the agreement or the public page.
+
+### What programs ask for (seen in search)
+
+| Program (type) | What they give | Posting rule | Source |
+|---|---|---|---|
+| Printful (print on demand, paid ambassador) | Perks beyond commission | **2 Instagram posts and 2 Instagram stories a month** | printful.com/brand-ambassador (official) |
+| SimpleStudy (study app, student TikTok ambassadors) | 5 months free Premium, a small fee per sign-up, prize challenges | A **minimum video count to renew free Premium** (number not public); "you will not be pressured to post more" | simplestudy.com/gb/ambassadors (official) |
+| WeVideo (classroom video tool, educator ambassadors) | Product and recognition | **1 challenge or assignment idea a month**, 3 quarterly meetings a year; no post count | wevideo.com/ambassadors and its program PDF (official) |
+| ASSISTments, Teacher-Powered Schools (educator ambassadors) | Recognition, community | **Hours, not posts**: 2-5 and 5-8 hours a month | assistments.org/ambassadors; teacherpowered.org (official) |
+| TeacherTalk NZ (teacher brand advocates) | Product | Public Instagram and/or TikTok; 6-month terms; no count found | teachertalk.org.nz/pages/brand-ambassador-collabs (official) |
+| Udemy, ELSA (commission affiliates) | Commission only | "Active presence on social media"; ELSA: share tips during a 12-month status. **No count** | partnersupport.udemy.com; elsanow.io/en/affiliates (official) |
+| Agency blogs (not a standard) | Paid ambassadors | 2-4 posts a month for small creators, 4-12 across platforms | inbeat.agency, influencerfee.com, creatorflow.so (vendor blogs) |
+
+What this shows:
+1. **Post counts come with pay.** Fixed quotas show up where the brand pays
+   or gives a real perk (Printful, SimpleStudy). Commission-only programs ask
+   for "an active presence" and no count (Udemy, ELSA). One guide calls a
+   commission-only "ambassador" deal with a quota "an affiliate arrangement
+   with a content quota attached" (influencerfee.com, vendor blog).
+2. **Educator programs measure contribution, not posts** (WeVideo,
+   ASSISTments): ideas, hours, meetings.
+3. **Inactivity is handled by time, not by count.** Sample clauses end an
+   affiliate after 6 or 12 months without a commission (lawinsider.com
+   samples); platforms let the owner set the days (Hotmart, with a warning
+   about 37 days ahead). Rewardful's 2026 report says about 10% of
+   affiliates bring a program's affiliate revenue (rewardful.com, seen in
+   search), so most will miss any strict sales quota.
+4. **Story versus feed.** Stories vanish in 24 hours; feed posts and Reels
+   keep working. Where a quota exists it counts both (Printful 2 + 2).
+5. **Disclosure is the same on every platform.** TikTok's Branded Content
+   Policy counts a commission from an affiliate link or promo code as
+   branded content and requires the content disclosure toggle; undisclosed
+   videos may lose For You reach (ads.tiktok.com help, seen in search).
+   Instagram's paid partnership label works on Feed, Stories, Reels and Live
+   (help.instagram.com, seen in search). The FTC says the disclosure goes in
+   the video itself and the platform tool is in addition to your own, never
+   instead ("Disclosures 101", ftc.gov, seen in search, not opened).
+6. **Usage rights.** Content belongs to the creator by default, so the
+   agreement needs a license. 30 days is the usual start, 90 an extension;
+   ad use (whitelisting, partnership ads) is a separate, priced right
+   (vendor blogs, no standard).
+
+### Options
+
+| | A. Light floor (pick) | B. Ambassador quota | C. Sales rule only |
+|---|---|---|---|
+| Rule | 2 disclosed posts a month on the affiliate's main platform, at least 1 a short video (TikTok or Reels); Gamify link in bio while active | TikTok required plus Instagram: 4 a month (2 videos, 2 stories) | No count; the decided sales rule decides free Pro |
+| First post | Reviewed by the team before it goes up | Every post approved | First post reviewed |
+| Missed month | Reminder; 2 months missed pauses free Pro; earned commission always paid | Warning, then out | n/a |
+| Fits | Commission plus free Pro (what we give) | A paid retainer we do not offer | Pure commission |
+| Risk | Light to monitor; pool stays wide | Few teachers say yes; more posts for us to check (we are liable) | Silent affiliates keep a slot |
+
+Usage rights for all three: Gamify may reshare with credit on its own
+accounts for 90 days; any paid boost needs separate written OK and the
+paid-partnership label (already decided).
+
+**Pick: A.** It asks for steady posting without a quota that only paid
+ambassadors carry. Requiring TikTok for everyone would turn away homeschool
+bloggers, Facebook group leaders and newsletter writers, whose readers are
+often the buyers; make TikTok or Reels the video requirement, not TikTok
+alone. **To confirm with the owner; not written into the terms.** The
+attorney words the post rule and the usage license in the agreement.
+
+**Her question:** free Pro already depends on 1 paid sign-up every 30 days.
+Should the post floor be added on top (both needed), or count as another way
+to stay active (either one)?
