@@ -60,7 +60,7 @@ function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string 
         <ClassicPiece piece={piece} gameId={gameId} />
       </svg>
       {/* Where the game board goes on a background (teacher, 2026-12-04). */}
-      <ZonesOverlay piece={piece} note={false} />
+      <ZonesOverlay piece={piece} note={false} labels={false} opacity={0.6} />
       <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
     </span>
   );

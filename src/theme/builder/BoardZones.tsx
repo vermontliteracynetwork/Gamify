@@ -73,6 +73,9 @@ export function ZonesSvg({ piece, box, note = true, noteMin = 8, labels = true, 
   const words = zoneWords(covered);
   return (
     <g aria-hidden="true">
+      {/* The dashed line first, so the black areas and their words sit over it and it never crosses a label (Quality Reviewer, 2026-12-04). */}
+      {safe && halo && <rect x={safe.x} y={safe.y} width={safe.width} height={safe.height} fill="none" stroke="#fff" strokeOpacity={0.85} strokeWidth={line * 2.4} />}
+      {safe && <rect x={safe.x} y={safe.y} width={safe.width} height={safe.height} fill="none" stroke={ink} strokeWidth={line} strokeDasharray={dash} />}
       {covered.map((z, i) => z.round
         ? <ellipse key={i} cx={z.x + z.width / 2} cy={z.y + z.height / 2} rx={z.width / 2} ry={z.height / 2} fill="#000" />
         : <rect key={i} x={z.x} y={z.y} width={z.width} height={z.height} rx={words[i].joined ? 0 : Math.min(z.width, z.height) * 0.04} fill="#000" />)}
@@ -86,9 +89,6 @@ export function ZonesSvg({ piece, box, note = true, noteMin = 8, labels = true, 
           </text>
         );
       })}
-      {/* The dashed line goes over the black too, so its whole shape shows. */}
-      {safe && halo && <rect x={safe.x} y={safe.y} width={safe.width} height={safe.height} fill="none" stroke="#fff" strokeOpacity={0.85} strokeWidth={line * 2.4} />}
-      {safe && <rect x={safe.x} y={safe.y} width={safe.width} height={safe.height} fill="none" stroke={ink} strokeWidth={line} strokeDasharray={dash} />}
       {spot && <text x={spot.x} y={spot.y} fontSize={noteSize} fontWeight={700} fill={ink} {...edge}>{crop}</text>}
     </g>
   );

@@ -29,8 +29,9 @@ export function TemplateSheet({ gameName, piece, page, total }: { gameName: stri
   const dash = `${OUTLINE_STROKE * 3.4} ${OUTLINE_STROKE * 2.2}`;
   const bottom = box.y + box.height;
   const roomy = piece.id === 'dice' || bottom + 70 <= 1995;
-  const sizeY = piece.id === 'dice' ? bottom + 130 : roomy ? bottom + 60 : 2028;
-  const noteY = roomy ? 2030 : 2070, footY = roomy ? 2085 : 2112;
+  // A tall piece keeps a clear gap between its outline and the caption (Quality Reviewer, 2026-12-04).
+  const sizeY = piece.id === 'dice' ? bottom + 130 : roomy ? bottom + 60 : Math.max(2028, bottom + 52);
+  const noteY = roomy ? 2030 : sizeY + 40, footY = roomy ? 2085 : sizeY + 82;
   const outline = { fill: 'none', stroke: ink, strokeWidth: OUTLINE_STROKE, strokeDasharray: dash };
   return (
     <svg viewBox={`0 0 ${PAGE.width} ${PAGE.height}`} className="template-sheet" role="img" aria-label={t('builder.sheet', { n: page, piece: piece.label })}
@@ -84,7 +85,12 @@ export default function TemplatePage({ guide = false }: { guide?: boolean }) {
   const gameId = gameIdFromSlug(useParams().gameId);
   const game = [...GAMES].find((g) => g.id === gameId);
   const access = useTemplateAccess(gameId ?? '');
-  if (!game) return null;
+  // A game not released yet: a way back, never a blank page.
+  if (!game) return (
+    <main className="max-w-xl mx-auto p-6 grid gap-4 justify-items-start">
+      <Link to={guide ? '/blog/themes' : '/teacher/themes'} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.all' : 'builder.backToBuilder')}</Link>
+    </main>
+  );
   const pages = templatePieces(game);
   const back = guide ? `/blog/themes/${gameSlug(game.id)}` : `/teacher/themes/${gameSlug(game.id)}`;
   if (access !== 'ok') {

@@ -30,7 +30,7 @@ const GAME_PREVIEWS = Object.fromEntries(Object.entries(import.meta.glob<{ defau
 // `size:<n>` is the Board Game's number of squares or Match Three's grid.
 export type PreviewView = 'game' | 'pick' | 'powers' | `size:${number}`;
 const SIZE_VIEWS: Record<string, { n: number; label: string }[]> = {
-  'castle-quest': Object.entries(TRAIL_SPACES).map(([k, n]) => ({ n, label: `${{ short: 'Short', medium: 'Medium', long: 'Long', xlong: 'Extra long' }[k as keyof typeof TRAIL_SPACES]} board` })),
+  'castle-quest': Object.entries(TRAIL_SPACES).map(([k, n]) => ({ n, label: `${{ short: 'Short', medium: 'Medium', long: 'Long', xlong: 'Extra long' }[k as keyof typeof TRAIL_SPACES]}` })),
   'match-three': [6, 7, 8].map((n) => ({ n, label: `${n} by ${n} board` })),
 };
 export function previewViews(gameId: string, hasItems: boolean): { id: PreviewView; label: string }[] {

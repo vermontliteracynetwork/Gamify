@@ -10,7 +10,7 @@ export const pinballManifest: GameManifest = {
   questionKinds: ['mc'],
   themePieces: [
     // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
-    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the table', covered: [{ x: 0.12, y: 0.04, w: 0.65, h: 0.93 }, { x: 0.75, y: 0.04, w: 0.13, h: 0.32 }, { x: 0.23, y: 0, w: 0.53, h: 0.07 }], safe: { x: 0.24, y: 0.2, w: 0.52, h: 0.6 } },
+    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the table', covered: [{ x: 0.12, y: 0.04, w: 0.65, h: 0.93 }, { x: 0.75, y: 0.04, w: 0.13, h: 0.32 }, { x: 0.23, y: 0, w: 0.53, h: 0.07 }] },
     { id: 'board', label: 'Table', width: 1000, height: 1300, hint: 'The pinball table', color: '#314677' },
     { id: 'ball', label: 'Ball', width: 128, height: 128, hint: 'The pinball', color: '#e7ecf5' },
     { id: 'pocket', label: 'Pocket', width: 128, height: 128, hint: 'A scoring pocket (its points show on top)', color: '#fdfd94' },

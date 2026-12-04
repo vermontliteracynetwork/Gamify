@@ -10,7 +10,7 @@ export const fourInARowManifest: GameManifest = {
   questionKinds: ['mc'],
   themePieces: [
     // covered/safe measured in the real game (2026-12-04, every this-device way at 1440x900, 1190x540, 820x1180, 1180x820)
-    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the board', covered: [{ x: 0.19, y: 0.19, w: 0.62, h: 0.73 }, { x: 0.79, y: 0.2, w: 0.19, h: 0.29 }, { x: 0.02, y: 0.21, w: 0.19, h: 0.28 }], safe: { x: 0.24, y: 0.2, w: 0.52, h: 0.6 } },
+    { id: 'background', label: 'Background', width: 1600, height: 1200, hint: 'Behind the board', covered: [{ x: 0.19, y: 0.19, w: 0.62, h: 0.73 }, { x: 0.79, y: 0.2, w: 0.19, h: 0.29 }, { x: 0.02, y: 0.21, w: 0.19, h: 0.28 }] },
     { id: 'board', label: 'Board', width: 1000, height: 860, hint: 'The frame with holes', color: '#4f8fe0' },
     { id: 'piece-1', label: 'Player 1 piece', width: 128, height: 128, hint: 'The first player\'s round piece' },
     { id: 'piece-2', label: 'Player 2 piece', width: 128, height: 128, hint: 'The second player\'s round piece' },
