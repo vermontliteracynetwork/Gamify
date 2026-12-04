@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 // box, card or game screen can cut it off (teacher, 2026-11-01: "ALWAYS show
 // hover text as top layer so nothing gets cut off"). It sits above the item,
 // or below when there is no room, and always stays inside the window. Long
-// text wraps. Mouse hover and keyboard focus show it; touch does not.
+// text wraps. Mouse hover and keyboard focus show it; touch does not, except on an
+// info eye marked data-tip-tap, which a tap opens.
 export default function HoverTips() {
   const [tip, setTip] = useState<{ text: string; el: HTMLElement } | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -23,16 +24,28 @@ export default function HoverTips() {
       if (el && el.matches(':focus-visible')) setTip({ text: el.dataset.tip ?? '', el });
     };
     const hide = () => setTip(null);
+    // A tap on an info eye (data-tip-tap) shows its tip; a second tap or a tap elsewhere hides it.
+    const down = (e: PointerEvent) => {
+      const el = find(e.target);
+      if (el?.hasAttribute('data-tip-tap')) { if (e.pointerType !== 'mouse') setTip((cur) => (cur?.el === el ? null : { text: el.dataset.tip ?? '', el })); return; }
+      hide();
+    };
+    const click = (e: MouseEvent) => {
+      const el = find(e.target);
+      if (el?.hasAttribute('data-tip-tap') && e.detail > 0) setTip({ text: el.dataset.tip ?? '', el });
+    };
     document.addEventListener('pointerover', over);
     document.addEventListener('focusin', focus);
     document.addEventListener('focusout', hide);
-    document.addEventListener('pointerdown', hide);
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('click', click);
     window.addEventListener('scroll', hide, true);
     return () => {
       document.removeEventListener('pointerover', over);
       document.removeEventListener('focusin', focus);
       document.removeEventListener('focusout', hide);
-      document.removeEventListener('pointerdown', hide);
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('click', click);
       window.removeEventListener('scroll', hide, true);
     };
   }, []);

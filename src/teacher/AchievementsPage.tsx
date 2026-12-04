@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Sticker } from '@phosphor-icons/react';
 import { STARTER, StickerArt } from '../brand/Stickers';
@@ -11,6 +12,7 @@ import { loadMadeThemes } from '../theme/made';
 import { buttonClasses, PageHeader, Panel } from '../ui/kit';
 import Meter from '../ui/Meter';
 import TeacherNav from '../ui/TeacherNav';
+import StickerSpotlight from './StickerSpotlight';
 
 // Achievements (approved /brand teacher portal mockup 8, teacher 2026-11-25:
 // "apply the new mockups that are in the brand page to the main site").
@@ -62,6 +64,8 @@ export default function AchievementsPage() {
   const board = useRef<HTMLDivElement>(null);
   const done = (id: string) => { const p = progress?.[id]; return !!p && p.have >= p.need; };
   const earned = progress ? STARTER.filter((s) => done(s.id)).length : 0;
+  const [open, setOpen] = useState<string | null>(null);
+  const shown = STARTER.find((s) => s.id === open);
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-24">
@@ -90,7 +94,8 @@ export default function AchievementsPage() {
               const got = done(s.id);
               return (
                 <li key={s.id} className="grid justify-items-center content-start text-center gap-1.5">
-                  <span className="block w-full max-w-[8.5rem] aspect-square"><StickerArt s={s} size="100%" locked={!got} /></span>
+                  {/* Tap a sticker to see it big (teacher, 2026-12-04). */}
+                  <button type="button" onClick={() => setOpen(s.id)} aria-label={t('ach.open', { name: s.earn })} className="block w-full max-w-[8.5rem] aspect-square rounded-full hover-pop cursor-pointer bg-transparent border-0 p-0"><StickerArt s={s} size="100%" locked={!got} /></button>
                   <span className="text-sm font-bold leading-snug text-balance">{s.earn}</span>
                   <span className={`min-h-7 px-2.5 rounded-pill text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap ${got ? 'bg-mint-soft' : 'bg-surface-2'}`}>
                     {got ? <><Check weight="bold" size={12} />{t('ach.earned')}</>
@@ -102,6 +107,7 @@ export default function AchievementsPage() {
           </ul>
         </Panel>
       </div>
+      <AnimatePresence>{shown && <StickerSpotlight key={shown.id} s={shown} locked={!done(shown.id)} onClose={() => setOpen(null)} />}</AnimatePresence>
     </main>
   );
 }

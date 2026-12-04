@@ -57,37 +57,65 @@ export function BlogCycler() {
 }
 
 // One row of game covers, each wearing a different theme: the games played
-// lately first ("Recently played"), then the rest ("You may like").
+// lately first ("Recently played"), then the rest ("You may like"). A slider
+// gallery (teacher, 2026-12-04: "recommended themes ... a slider kind of
+// gallery ... a left and right arrow button inside the card shape ... 5
+// recommended themes at a time instead of 6"). Fewer per page on small screens.
+const perPage = (w: number) => (w >= 1280 ? 5 : w >= 640 ? 3 : 2);
 export function ThemeRow({ log }: { log: QuestionLogEntry[] }) {
   const { themes: made } = useMadeThemes();
+  const reduce = useReducedMotion();
+  const [per, setPer] = useState(() => perPage(typeof window === 'undefined' ? 1280 : window.innerWidth));
+  const [start, setStart] = useState(0);
+  const [dir, setDir] = useState(1);
+  useEffect(() => {
+    const on = () => setPer(perPage(window.innerWidth));
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
   const items = useMemo(() => {
     const recent = [...new Set([...log].sort((a, b) => b.at.localeCompare(a.at)).map((e) => e.gameId))];
     const order = [...recent, ...GAMES.map((g) => g.id).filter((id) => !recent.includes(id))].filter((id) => GAMES.some((g) => g.id === id));
-    return order.slice(0, 6).map((id, k) => {
+    return order.map((id, k) => {
       const looks = showcaseThemes(id, made);
       // A designed theme when the game has one (not Classic), so each card shows something new.
       const look = looks.find((l) => l.kind !== 'classic') ?? looks[0];
       return { id, name: GAMES.find((g) => g.id === id)!.name, theme: look.theme, tag: recent.includes(id) ? 'recent' : look.kind !== 'classic' && k % 2 ? 'new' : 'like' };
     });
   }, [log, made]);
+  const n = items.length;
+  const many = n > per;
+  const shown = many ? Array.from({ length: per }, (_, k) => items[(start + k) % n]) : items;
+  const go = (d: number) => { setDir(d); setStart((x) => (x + d * per + n * per) % n); };
+  const arrow = 'w-10 h-10 shrink-0 self-center rounded-full border-std border-border bg-white grid place-items-center hover-pop disabled:opacity-40';
   return (
     <section aria-labelledby="th-themes" className={`${card} p-4 grid gap-3 min-w-0`}>
       <div className="flex items-center gap-2"><h2 id="th-themes" className="font-heading font-bold text-lg m-0 flex-1">{t('home.themesTitle')}</h2><Link to="/teacher/themes" className="text-sm font-bold text-text">{t('home.themesAll')}</Link></div>
-      {/* Every card fits on the row, never a side scroll (owner, 2026-11-30). */}
-      <ul className="list-none m-0 p-0 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3" aria-label={t('home.themesTitle')}>
-        {items.map((x) => (
-          <li key={x.id} className="min-w-0">
-            <Link to={`/games/${x.id}?theme=${encodeURIComponent(x.theme.id)}`} className="hover-pop block rounded-input border-std border-border overflow-hidden no-underline text-text bg-white">
-              <GameScene theme={x.theme} className="w-full" />
-              <span className="grid px-2.5 py-2 gap-0.5">
-                <b className="text-sm leading-tight break-words">{x.theme.name}</b>
-                <span className="text-xs font-semibold text-muted leading-snug break-words">{x.name}</span>
-                <span className="justify-self-start mt-0.5 px-2 min-h-5 inline-flex items-center rounded-pill bg-butter border-thin border-border text-[0.68rem] font-bold">{t(`home.tag.${x.tag}` as 'home.tag.recent')}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="flex items-stretch gap-2 min-w-0">
+        {many && <button type="button" onClick={() => go(-1)} aria-label={t('home.themesPrev')} data-tip={t('home.themesPrev')} className={arrow}><CaretLeft weight="bold" size={18} /></button>}
+        <div className="flex-1 min-w-0 overflow-hidden">
+          <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+            <motion.ul key={start} custom={dir}
+              initial={reduce ? false : { opacity: 0, x: dir * 60 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: dir * -60 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+              className="list-none m-0 p-0 grid gap-3" style={{ gridTemplateColumns: `repeat(${per}, minmax(0, 1fr))` }} aria-label={t('home.themesTitle')}>
+              {shown.map((x) => (
+                <li key={x.id} className="min-w-0">
+                  <Link to={`/games/${x.id}?theme=${encodeURIComponent(x.theme.id)}`} className="hover-pop block rounded-input border-std border-border overflow-hidden no-underline text-text bg-white">
+                    <GameScene theme={x.theme} className="w-full" />
+                    <span className="grid px-2.5 py-2 gap-0.5">
+                      <b className="text-sm leading-tight break-words">{x.theme.name}</b>
+                      <span className="text-xs font-semibold text-muted leading-snug break-words">{x.name}</span>
+                      <span className="justify-self-start mt-0.5 px-2 min-h-5 inline-flex items-center rounded-pill bg-butter border-thin border-border text-[0.68rem] font-bold">{t(`home.tag.${x.tag}` as 'home.tag.recent')}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </motion.ul>
+          </AnimatePresence>
+        </div>
+        {many && <button type="button" onClick={() => go(1)} aria-label={t('home.themesNext')} data-tip={t('home.themesNext')} className={arrow}><CaretRight weight="bold" size={18} /></button>}
+      </div>
     </section>
   );
 }

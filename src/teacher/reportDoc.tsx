@@ -186,7 +186,6 @@ export default function ReportDoc(input: ReportInput) {
   const stat = [
     [t('rp.right'), `${d.rightPct}%`],
     [t('rp.firstTry'), `${d.firstTryPct}%`],
-    [t('rp.kept'), d.kept.checked ? `${percent(d.kept.kept, d.kept.checked)}%` : t('rp.notYet')],
     [t('rp.minutes'), d.minutes],
   ] as [string, string | number][];
   // At a glance in plain sentences, every one from the numbers in this report.

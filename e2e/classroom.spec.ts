@@ -22,12 +22,8 @@ test('Homeschool: the teacher adds students (no class), assigns a set, sets supp
   await expect(page.getByText('2 of 10 students')).toBeVisible();
   await page.screenshot({ path: `test-results/class-students-${info.project.name}.png`, fullPage: true });
 
-  // Supports for Ava, behind the teacher PIN (chosen here the first time).
+  // Supports for Ava open straight away: no teacher PIN (teacher, 2026-12-04).
   await page.getByRole('button', { name: 'Supports for Ava' }).click();
-  for (const _ of [0, 1]) {
-    await page.locator('input[autocomplete="one-time-code"]').last().fill('1357');
-    await page.waitForTimeout(250);
-  }
   const dialog = page.getByRole('dialog', { name: 'Supports for Ava' });
   await dialog.getByRole('slider', { name: 'Time to read before answering' }).fill('0');
   await dialog.getByRole('button', { name: 'Save supports' }).click();

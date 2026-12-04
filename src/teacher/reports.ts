@@ -62,7 +62,7 @@ export const percent = (n: number, of: number) => (of ? Math.round((n / of) * 10
 
 export function toCsv(rows: ReportRow[], groupLabel: string): string {
   const esc = (v: string | number) => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const head = [groupLabel, 'Questions', 'Right', 'Right %', 'Right on first try', 'Left early', 'Average seconds', 'Most common wrong answer'];
+  const head = [groupLabel, 'Questions', 'Right', 'Accuracy %', 'Accuracy on first try', 'Left early', 'Average seconds', 'Most common wrong answer'];
   return [head, ...rows.map((r) => [r.label, r.asked, r.right, percent(r.right, r.asked), r.firstTry, r.left, r.avgSeconds, r.topWrong ?? ''])].map((l) => l.map(esc).join(',')).join('\n');
 }
 

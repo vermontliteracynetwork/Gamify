@@ -603,3 +603,16 @@ line that fits, and add each new preference the same turn she says it.
   board); answer letters in Grow Year, black; no double ring on icon buttons.
 - 2026-11-30: In play there is no site bar; the Gamify logo sits top left and
   opens the teacher Home dashboard.
+- 2026-12-04: Say "Accuracy" and "Accuracy on first try", never "Right" or
+  "Right on first try", in reports and teacher pages.
+- 2026-12-04: No "Remembered a week later", "Played at least 3 days", "Time
+  on task and who played" or live game locks in Reports. "Frequently missed
+  questions", not "most missed".
+- 2026-12-04: No teacher PIN anywhere. Student supports open straight away.
+- 2026-12-04: Galleries on Home are sliders with left and right arrows inside
+  the card (Recommended themes shows 5 at a time on a laptop).
+- 2026-12-04: Info eyes must work on hover, focus and tap.
+- 2026-12-04: Tapping an achievement sticker opens it big: quick clockwise
+  spins on the vertical axis, a stomp facing the viewer, a circling sparkle
+  halo, its description bouncing in letter by letter in Grow Year, a small
+  close X far right, and a foggy cream wash over the page behind it.

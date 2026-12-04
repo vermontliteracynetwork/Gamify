@@ -11,7 +11,6 @@ import { LIBRARY } from '../data/library';
 import { ALL_MODES, type PlayMode, type QuestionLogEntry, type SetAssignment, type Student } from '../data/types';
 import { ModeBadge, SHOWN_MODES } from '../games/ModeBadge';
 import { t } from '../i18n';
-import PinGate from '../settings/PinGate';
 import { DEFAULT_SETTINGS } from '../settings/settings';
 import { avatarOf, isUploadedAvatar, newPicturePassword, PICTURES } from '../student/pictures';
 import Avatar from '../student/Avatar';
@@ -124,9 +123,7 @@ function StudentsTab({ classroomId, students, reload, log }: { classroomId: stri
   const tier = useTier();
   const limit = TIERS[tier].studentsPerClassroom;
   const [names, setNames] = useState('');
-  const [unlocked, setUnlocked] = useState(false);
   const [editing, setEditing] = useState<Student | null>(null);
-  const [asking, setAsking] = useState<Student | null>(null);
   const [picking, setPicking] = useState<Student | null>(null);
   // The paste box waits behind Add students once the class has names
   // (approved /brand "3b", 2026-11-25); an empty class shows it right away.
@@ -150,7 +147,8 @@ function StudentsTab({ classroomId, students, reload, log }: { classroomId: stri
     setAdding(false);
     reload();
   }
-  function openSettings(s: Student) { if (unlocked) setEditing(s); else setAsking(s); }
+  // No teacher PIN (teacher, 2026-12-04: "universally remove the teacher pin").
+  function openSettings(s: Student) { setEditing(s); }
 
   return (
     <div className="grid gap-4 mb-4">
@@ -225,11 +223,6 @@ function StudentsTab({ classroomId, students, reload, log }: { classroomId: stri
         if (students.length === 0) return <Panel>{box}</Panel>;
         return adding && <Dialog title={t('class.addStudentsShort')} onClose={() => setAdding(false)}>{box}</Dialog>;
       })()}
-      {asking && (
-        <Dialog title={t('class.supportsFor', { name: asking.name })} onClose={() => setAsking(null)}>
-          <PinGate onUnlock={() => { setUnlocked(true); setEditing(asking); setAsking(null); }} />
-        </Dialog>
-      )}
       {editing && <SupportsDialog student={editing} onClose={() => { setEditing(null); reload(); }} />}
       {picking && <AvatarDialog student={picking} others={students.filter((x) => x.id !== picking.id)} look={look} onClose={() => { setPicking(null); reload(); }} />}
     </div>
