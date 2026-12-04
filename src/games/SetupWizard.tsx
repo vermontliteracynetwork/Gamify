@@ -1,4 +1,4 @@
-import { Children, createContext, Fragment, isValidElement, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { Children, createContext, Fragment, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import JoinCodeCard from './JoinCodeCard';
 import { ArrowLeft, ArrowRight, Play } from '@phosphor-icons/react';
@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import Title from '../ui/Title';
 import { PowerUpCards } from '../engine/PowerUpSwitches';
 import { themeSkip } from './ThemeScreen';
+import { fromActivity } from './fromActivity';
 
 // Card-choice steps start unpicked (teacher, 2026-11-24: "dont select either
 // card option for game type at first. the user must click, then the setting on
@@ -59,14 +60,23 @@ export function decidedPages(search: string): string[] {
 }
 
 export default function SetupWizard(props: { pages: SetupPage[]; onBack: () => void; onPlay: () => void; playLabel?: string; share?: { gameId: string; setId?: string } }) {
-  const decided = decidedPages(useLocation().search);
-  const pages = props.pages.filter((p) => !decided.includes(p.id));
+  const search = useLocation().search;
+  const decided = decidedPages(search);
+  const pages = fromActivity(search) ? [] : props.pages.filter((p) => !decided.includes(p.id));
   // Playing ends the skip: the next start screen opens the steps afresh.
-  const onPlay = () => { themeSkip.back = false; props.onPlay(); };
-  useLayoutEffect(() => { if (!pages.length) onPlay(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const latest = useRef(props.onPlay);
+  latest.current = props.onPlay;
+  const onPlay = () => { themeSkip.back = false; latest.current(); };
+  // useEffect, not useLayoutEffect: the hidden pages' own effects report
+  // their defaults first (children run before parents).
+  // A moment later (React renders those defaults in a later task), so the
+  // game's own start handler sees them.
+  useEffect(() => { if (!pages.length) { const id = window.setTimeout(onPlay, 150); return () => window.clearTimeout(id); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // A way picked in Create an Activity (?way=solo) still sets the game up:
   // the way step stays mounted out of sight, and its cards pick that way.
-  const hiddenWay = new URLSearchParams(window.location.search).has('way') ? props.pages.filter((p) => p.id === 'way') : [];
+  // From an activity every page stays mounted out of sight, so each setting
+  // still reports its default (teams, board, rounds) without being shown.
+  const hiddenWay = fromActivity(search) ? props.pages : new URLSearchParams(window.location.search).has('way') ? props.pages.filter((p) => p.id === 'way') : [];
   const hidden = hiddenWay.length ? <div hidden aria-hidden="true">{hiddenWay.map((p) => <div key={p.id}>{p.content}</div>)}</div> : null;
   if (!pages.length) return hidden;
   return <>{hidden}<Wizard {...props} pages={pages} onPlay={onPlay} /></>;

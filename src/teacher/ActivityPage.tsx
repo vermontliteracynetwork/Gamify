@@ -142,8 +142,8 @@ export default function ActivityPage() {
       setCode(made2);
       return;
     }
-    if (how === 'here') { navigate(`/games/${game.id}?set=${set.id}&way=${game.modes.includes('solo') ? 'solo' : 'versus'}${themeId ? `&theme=${themeId}` : ''}`); return; }
-    if (how === 'screen') { navigate(`/games/${game.id}?set=${set.id}&teams=${teams}${themeId ? `&theme=${themeId}` : ''}`); return; }
+    if (how === 'here') { navigate(`/games/${game.id}?from=activity&set=${set.id}&way=${game.modes.includes('solo') ? 'solo' : 'versus'}${themeId ? `&theme=${themeId}` : ''}`); return; }
+    if (how === 'screen') { navigate(`/games/${game.id}?from=activity&set=${set.id}&teams=${teams}${themeId ? `&theme=${themeId}` : ''}`); return; }
     if (how === 'each') { const made = await makeLobbyCode({ classId, all: { gameId: game.id, setId: set.id }, plan }, limits); await keep('each', made, { gameId: game.id, ...(themeId ? { themeIds: [themeId] } : {}) }); setCode(made); return; }
     if (how === 'lobby') { navigate(`/teacher/live/${(await makeGameCode(game.id, set.id, 'live', undefined, themeId ? { themeId } : {})).code}?mode=${together}${themeId ? `&theme=${themeId}` : ''}`); return; }
     const made = await makeGameCode(game.id, set.id, 'play', undefined, { ...limits, ...(themeId ? { themeId } : {}) });

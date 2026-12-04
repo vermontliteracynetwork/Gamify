@@ -1,3 +1,4 @@
+import { fromActivity } from './fromActivity';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockSimple, X } from '@phosphor-icons/react';
 import { t } from '../i18n';
@@ -21,7 +22,8 @@ export default function ThemeScreen({ gameName, current, themes, playable, onCho
   // this step is skipped (owner, 2026-11-30: "theme if given option").
   const given = (() => { try { const q = new URLSearchParams(window.location.search).get('theme'); return !!q && themes.some((th) => th.id === q); } catch { return false; } })();
   // Coming back from the setup steps goes on back to the start screen.
-  useLayoutEffect(() => { if (!given) return; if (themeSkip.back) { themeSkip.back = false; onBack(); } else { themeSkip.back = true; onNext(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // From an activity the theme is decided: straight on, every time.
+  useLayoutEffect(() => { if (fromActivity()) { onNext(); return; } if (!given) return; if (themeSkip.back) { themeSkip.back = false; onBack(); } else { themeSkip.back = true; onNext(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [preview, setPreview] = useState<GameTheme | null>(null);
   // Every theme card fits on screen, as big as the space allows (teacher,
   // 2026-11-06: "you cant even see it all").

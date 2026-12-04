@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { activityStartOnce } from './fromActivity';
 import { motion } from 'motion/react';
 import { Play } from '@phosphor-icons/react';
 import { t } from '../i18n';
@@ -15,6 +16,9 @@ export interface HowStep { icon: ReactNode; text: string }
 // button into the setup pages.
 // `cover` is no longer shown (kept so callers need no change).
 export default function GameWelcome({ game, steps, onStart }: { game: GameManifest; steps: HowStep[]; cover?: string; onStart: () => void }) {
+  // From Create an Activity the start screen never shows (owner, 2026-12-04).
+  const [skip] = useState(activityStartOnce);
+  useLayoutEffect(() => { if (skip) onStart(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { settings } = useSettings();
   // Centered top to bottom in the space under the menu bar; the corner
   // buttons move down with it so they stay level with the title.
@@ -43,6 +47,7 @@ export default function GameWelcome({ game, steps, onStart }: { game: GameManife
     window.addEventListener('resize', fit);
     return () => { ro.disconnect(); window.removeEventListener('resize', fit); main.style.removeProperty('--menu-offset'); };
   }, []);
+  if (skip) return null;
   return (
     // Fills the whole stage (teacher, 2026-11-06), and the cover is always
     // shown whole at its own shape, never cropped.
