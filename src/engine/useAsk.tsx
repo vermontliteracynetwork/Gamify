@@ -15,7 +15,10 @@ import { liveAnswered, liveAsked } from '../live/session';
 
 // `turn`: the player whose turn it is on a shared device; their icon-only
 // turn card comes first (teacher, 2026-11-01), then the question.
-export interface AskOptions { count?: number; player?: string; turn?: { player: TurnPlayer; avatar?: string } }
+// The question header then shows that player's piece and name, the same way
+// as the Share question (one question screen, owner 2026-11-23); `piece` is the
+// piece as the game draws it (Four in a Row's disc).
+export interface AskOptions { count?: number; player?: string; turn?: { player: TurnPlayer; avatar?: string; piece?: ReactNode } }
 
 interface Active {
   question: MultipleChoiceQuestion;
@@ -37,8 +40,8 @@ export function isGuessing(history: { at: number; ms: number; right: boolean }[]
 // The one hook games use to ask questions. A game calls `await ask()` (or
 // ask({ count: 3 }) for a 3-question break) and renders `element` once. The
 // promise resolves true after the right answers, false if the student left.
-export function useAsk({ gameId, mode, pool, classroomId, studentId, framed = false }: {
-  gameId: string; mode: PlayMode; pool: PoolSet[]; classroomId?: string; studentId?: string; framed?: boolean;
+export function useAsk({ gameId, mode, pool, classroomId, studentId }: {
+  gameId: string; mode: PlayMode; pool: PoolSet[]; classroomId?: string; studentId?: string;
 }) {
   const [active, setActive] = useState<Active | null>(null);
   const [breathing, setBreathing] = useState(false);
@@ -118,14 +121,13 @@ export function useAsk({ gameId, mode, pool, classroomId, studentId, framed = fa
   const cancel = useCallback(() => { const a = activeRef.current; if (!a) return; a.resolve(false); setActive(null); setBreathing(false); }, []);
 
   const element: ReactNode = breathing ? <BreathBreak onDone={() => setBreathing(false)} /> : active ? (
-    active.turn && active.n === 1 && !turnShown ? <TurnCard player={active.turn.player} avatar={active.turn.avatar} onStart={() => setTurnShown(true)} /> :
+    active.turn && active.n === 1 && !turnShown ? <TurnCard player={active.turn.player} avatar={active.turn.avatar} piece={active.turn.piece} onStart={() => setTurnShown(true)} /> :
     <QuestionScreen
       question={active.question}
       progress={{ n: active.n, total: active.total }}
-      player={active.player}
+      who={active.turn ? { name: active.turn.player.name, piece: active.turn.piece, avatar: active.turn.avatar, colorIndex: active.turn.player.colorIndex } : active.player ? { name: active.player } : undefined}
       onAnswer={onAnswer}
       onClose={onClose}
-      framed={framed}
     />
   ) : null;
 

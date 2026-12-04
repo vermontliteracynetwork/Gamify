@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import HintButton from '../../engine/HintButton';
 import { impact } from '../../engine/impact';
 import { pace } from '../../engine/pace';
@@ -39,6 +39,7 @@ import { COLS, cpuMove, drop, emptyBoard, isFull, popBottom, ROWS, winningLine, 
 import { usePowerUps } from '../../engine/usePowerUps';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { PowerUpTray, useHeldPowerUps } from '../../engine/HeldPowerUps';
+import { ScoreRows } from '../../engine/ScoreBoard';
 import Title from '../../ui/Title';
 
 
@@ -165,7 +166,7 @@ export default function FourInARow() {
       const timer = window.setTimeout(() => { if (live) place(target); }, wait);
       return () => { live = false; window.clearTimeout(timer); window.clearTimeout(settle); };
     }
-    void ask({ player: player.name, count: setup.perTurn, turn: { player, avatar: discs.length >= 2 ? discs[picks[turn]]?.image : pieceImage(theme, `piece-${turn + 1}`) } }).then((ok) => {
+    void ask({ player: player.name, count: setup.perTurn, turn: { player, avatar: discs.length >= 2 ? discs[picks[turn]]?.image : pieceImage(theme, `piece-${turn + 1}`), piece: <Disc who={(turn + 1) as 1 | 2} size="100%" /> } }).then((ok) => {
       if (!live) return;
       if (!ok) { setPhase('setup'); return; }
       setRights((r) => r.map((n, i) => (i === turn ? n + 1 : n)));
@@ -248,20 +249,29 @@ export default function FourInARow() {
   // The rack fills the space it is given and never scrolls (teacher, 2026-10-24):
   // one cell size `s` from the room left beside (or under) the player cards.
   const playing = phase === 'play' || phase === 'end';
-  // Wide screens measure the room between the cards; tall ones measure the
-  // whole stage less the cards under the rack, so rack and cards sit centered together.
   const stage = useRef<HTMLDivElement>(null), area = useRef<HTMLDivElement>(null), cards = useRef<HTMLDivElement>(null);
   const [s, setS] = useState(48);
+  // The scoreboard's top sits level with the rack's top (teacher, 2026-11-16).
+  const rack = useRef<HTMLDivElement>(null);
+  const [rackTop, setRackTop] = useState(0);
+  useLayoutEffect(() => {
+    const r = rack.current, c = cards.current, row = c?.parentElement;
+    if (!r || !c || !row) return;
+    const top = Math.max(0, Math.round(r.getBoundingClientRect().top - row.getBoundingClientRect().top - parseFloat(getComputedStyle(row).paddingTop)));
+    if (top !== rackTop) setRackTop(top);
+  });
   useEffect(() => {
     const el = area.current, out = stage.current, under = cards.current;
     if (!playing || !el || !out || !under) return;
     const fit = () => {
       let w: number, h: number;
-      if (window.matchMedia('(orientation: portrait)').matches) {
-        const cs = getComputedStyle(out), o = out.getBoundingClientRect();
-        w = o.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        h = o.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 0) - under.getBoundingClientRect().height;
-      } else ({ width: w, height: h } = el.getBoundingClientRect());
+      const cs = getComputedStyle(out), o = out.getBoundingClientRect();
+      w = o.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      h = o.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      // Tall screens: the scoreboard sits under the rack. Wide ones: right
+      // beside it, the two centered together (teacher, 2026-11-16).
+      if (window.matchMedia('(orientation: portrait)').matches) h -= (parseFloat(cs.rowGap) || 0) + under.getBoundingClientRect().height;
+      else w -= (parseFloat(cs.columnGap) || 0) + under.getBoundingClientRect().width;
       setS(Math.max(18, Math.floor(Math.min(w / 7.6, h / 8.15))));
     };
     fit();
@@ -379,7 +389,7 @@ export default function FourInARow() {
             <CloseGameButton />
           </div>
 
-          <div ref={area} className="relative min-w-0 min-h-0 landscape:flex-1 landscape:self-stretch flex items-center justify-center">
+          <div ref={area} className="relative min-w-0 min-h-0 landscape:flex-none landscape:self-stretch flex items-center justify-center">
             <div className="relative isolate" style={{ width: 7 * s + 2 * (pad + edge), paddingBottom: Math.round(s * 0.3) }}>
               {/* The next piece waits over its column and follows the pointer
                   (feedforward: a tap's result shows before it happens). */}
@@ -393,7 +403,7 @@ export default function FourInARow() {
                   </motion.div>
                 )}
               </div>
-              <div className="relative" style={{ padding: pad, border: `${edge}px solid var(--ink)`, borderRadius: s * 0.42, ...pieceFill(theme, 'board', SKY), boxShadow: `0 ${Math.round(s * 0.09)}px 0 ${rackShade}` }}>
+              <div ref={rack} className="relative" style={{ padding: pad, border: `${edge}px solid var(--ink)`, borderRadius: s * 0.42, ...pieceFill(theme, 'board', SKY), boxShadow: `0 ${Math.round(s * 0.09)}px 0 ${rackShade}` }}>
                 <div className="relative" style={{ width: 7 * s, height: 6 * s }}>
                   {/* Where a tap will drop: a soft light band down the waiting piece's column. */}
                   {anyPick && (
@@ -468,32 +478,20 @@ export default function FourInARow() {
             </div>
           </div>
 
-          {/* The two player cards: left and right of the rack on wide screens,
-              side by side under it on tall ones. */}
-          <div ref={cards} className="grid grid-cols-2 gap-3 w-full self-center landscape:contents" style={{ maxWidth: 7.6 * s }} aria-label={t('share.scores')} role="list">
-            {[0, 1].map((i) => {
-              const p = players[i];
-              if (!p) return null;
-              const on = phase === 'play' && turn === i;
-              return (
-                <div key={p.id} role="listitem" className={`min-w-0 flex flex-col items-center gap-2.5 landscape:self-center landscape:h-[calc(var(--s)*8.05)] landscape:w-[clamp(7.5rem,16vw,13rem)] landscape:shrink-0 landscape:pt-[calc(var(--s)*1.5)] ${i === 0 ? 'landscape:order-first' : 'landscape:order-last'}`}>
-                  <div aria-current={on ? 'true' : undefined} className="w-full grid justify-items-center gap-1 text-center rounded-[1.25rem] border-[3px] border-[var(--ink)] px-2 py-2.5 landscape:py-3"
-                    style={{ background: on ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 4px 0 var(--ink)' }}>
-                    <motion.span className="flex items-center justify-center" style={{ width: 'clamp(2.5rem, calc(var(--s) * 0.95), 5.25rem)', height: 'clamp(2.5rem, calc(var(--s) * 0.95), 5.25rem)' }}
-                      animate={on && !still ? { y: [0, -4, 0] } : { y: 0 }} transition={on && !still ? { repeat: Infinity, duration: 1.4, ease: 'easeInOut' } : { duration: 0.2 }}>
-                      <Disc who={(i + 1) as 1 | 2} size="100%" />
-                    </motion.span>
-                    <b className="title-bubble leading-none max-w-full break-words" style={{ color: 'var(--ink)', fontSize: 'clamp(1.05rem, calc(var(--s) * 0.4), 2.2rem)' }}><Title text={p.name} /></b>
-                  </div>
-                  {/* This player's held power-ups, on the top layer (queue, 2026-11-24). */}
-                  {on && <PowerUpTray manifest={fourInARowManifest} items={held.held} onUse={useItem} disabled={step !== 'pick' || player?.kind === 'cpu' || remoteTurn} />}
-                  {on && step === 'pop' && <p className="bg-[var(--butter)] border-std border-border rounded-input px-3 py-1.5 font-bold text-center text-sm" role="status">{t('fr.popPick')}</p>}
-                  {on && (remoteTurn || p.kind === 'cpu') && (
-                    <p className="bg-[var(--paper)] border-std border-border rounded-input px-3 py-1.5 font-bold text-sm text-center" role="status">{remoteTurn ? t('fr.waitingFor', { name: p.name }) : t('fr.cpuThinking', { name: p.name })}</p>
-                  )}
-                </div>
-              );
-            })}
+          {/* THE shared scoreboard (owner, 2026-12-04: one scoreboard in every
+              game), right beside the rack with its top level with the rack's
+              top (teacher, 2026-10-31, 2026-11-16), each player's own piece on
+              their row, Butter for whose turn it is; the held power-ups and
+              any note under it. Tall screens: one row under the rack. */}
+          <div ref={cards} className="grid gap-2.5 justify-items-center w-full self-center landscape:w-[clamp(10rem,17vw,15rem)] landscape:shrink-0 landscape:self-start landscape:justify-items-stretch landscape:mt-[var(--rack-top)]" style={{ ['--rack-top' as string]: `${rackTop}px` }}>
+            <ScoreRows players={players} now={phase === 'play' && player ? player.id : null} scores={false}
+              piece={(_, i) => <Disc who={(i + 1) as 1 | 2} size="100%" />} className="max-w-full" />
+            {/* This player's held power-ups, on the top layer (queue, 2026-11-24). */}
+            {phase === 'play' && player && <PowerUpTray manifest={fourInARowManifest} items={held.held} onUse={useItem} disabled={step !== 'pick' || player.kind === 'cpu' || remoteTurn} />}
+            {phase === 'play' && step === 'pop' && <p className="bg-[var(--butter)] border-std border-border rounded-input px-3 py-1.5 font-bold text-center text-sm" role="status">{t('fr.popPick')}</p>}
+            {phase === 'play' && player && (remoteTurn || player.kind === 'cpu') && (
+              <p className="bg-[var(--paper)] border-std border-border rounded-input px-3 py-1.5 font-bold text-sm text-center" role="status">{remoteTurn ? t('fr.waitingFor', { name: player.name }) : t('fr.cpuThinking', { name: player.name })}</p>
+            )}
           </div>
           {phase === 'play' && player && <p className="sr-only" aria-live="polite">{t('share.whoseTurn', { name: player.name })}</p>}
 

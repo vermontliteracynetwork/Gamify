@@ -9,6 +9,7 @@ import { pieceImage } from '../../theme/library';
 import { pieceFor } from './looks';
 import type { LivePlayer } from '../../live/protocol';
 import Title from '../../ui/Title';
+import Meter from '../../ui/Meter';
 import { CatArt, INK, MouseArt, PoofArt, RoomArt, SIDE_COLOR, SIDE_PASTEL, useRoomFit, type RoomFit } from './art';
 import { LEAVE_MS, SPOTS, add, competeRight, stagePieces, count, newRights, newRoom, sweep, tick, togetherDone, togetherRight, winner, type CompeteRule, type Pace, type Piece, type Room, type Side } from './logic';
 
@@ -144,18 +145,15 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
         {mode === 'together' ? (
           <>
             <span className="font-display text-2xl tabular-nums whitespace-nowrap" aria-label={t('territory.goal', { n: Math.min(room.caught, goal), goal })}>{Math.min(room.caught, goal)}/{goal}</span>
-            <span className="flex-1 h-[22px] rounded-pill bg-[#bfdff3] border-[2.5px] border-[#1d1a33] overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(room.caught, goal)} aria-label={t('territory.goalBar')}>
-              <motion.span className="block h-full bg-[#22b04a]" initial={false} animate={{ width: `${Math.min(100, (room.caught / goal) * 100)}%` }} transition={{ duration: still ? 0 : 0.6, ease: 'easeOut' }} />
-            </span>
+            {/* THE shared meter (Brand Kit, teacher 2026-11-24: one meter design for every tracker). */}
+            <span className="flex-1 min-w-0 flex" role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(room.caught, goal)} aria-label={t('territory.goalBar')}><Meter segments={1} done={room.caught >= goal ? 1 : 0} part={Math.min(1, room.caught / goal)} label={t('territory.goalBar')} /></span>
           </>
         ) : (
           <>
             <span className="font-display text-2xl tabular-nums" aria-label={t('territory.catsIn', { n: summary.defenders })}>{summary.defenders}</span>
-            {/* Tug of war: each side's share of the room. */}
-            <span className="flex-1 h-[22px] rounded-pill border-[2.5px] border-[#1d1a33] overflow-hidden flex" aria-hidden="true">
-              <motion.span className="block h-full" style={{ background: SIDE_COLOR.defender }} initial={false} animate={{ width: `${summary.defenders + summary.invaders ? (summary.defenders / (summary.defenders + summary.invaders)) * 100 : 50}%` }} transition={{ duration: still ? 0 : 0.6 }} />
-              <span className="block h-full flex-1" style={{ background: SIDE_COLOR.invader }} />
-            </span>
+            {/* Tug of war: each side's share of the room, on the shared meter. */}
+            <span className="flex-1 min-w-0 flex"><Meter label={t('territory.roomCompete', { cats: summary.defenders, mice: summary.invaders })} still={still}
+              tug={{ share: summary.defenders + summary.invaders ? summary.defenders / (summary.defenders + summary.invaders) : 0.5, left: SIDE_COLOR.defender, right: SIDE_COLOR.invader }} /></span>
             <span className="font-display text-2xl tabular-nums" aria-label={t('territory.miceIn', { n: summary.invaders })}>{summary.invaders}</span>
           </>
         )}

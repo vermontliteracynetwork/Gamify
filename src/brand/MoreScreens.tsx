@@ -305,7 +305,6 @@ const ACCESS: [string, ReactNode][] = [
   ['Text size', <span key="t" className="flex gap-1.5">{['A', 'A', 'A'].map((a, i) => <span key={i} className="w-11 h-11 rounded-[10px] grid place-items-center font-bold" style={{ fontSize: 14 + i * 5, background: i === 1 ? PP.lavender : '#ffffff', border: `2px solid ${I}` }}>{a}</span>)}</span>],
   ['High contrast', <Toggle key="h" />], ['Color-blind friendly colors', <Toggle key="c" on />], ['Extra space between letters and lines', <Toggle key="e" />],
   ['Tap only (no dragging or holding)', <Toggle key="tp" on />], ['Left-handed layout', <Toggle key="l" />],
-  ['Time to read before answering', <span key="r" className="flex items-center gap-2"><span className="relative w-28 h-3 rounded-full" style={{ background: '#e3e2ea', border: `2px solid ${I}` }}><span className="absolute inset-y-0 left-0 w-1/2 rounded-full" style={{ background: PP.grape }} /><span className="absolute -top-2 left-[calc(50%-10px)] w-5 h-5 rounded-full bg-white" style={{ border: `2px solid ${I}` }} /></span><b className="text-[15px]">3 s</b></span>],
 ];
 function SettingsView() {
   const { phone, portrait, px } = useK();

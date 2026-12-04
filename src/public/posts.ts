@@ -105,7 +105,7 @@ export const POSTS: Post[] = [
     body: [
       'Teaching several ages at once is the everyday puzzle of homeschooling. Game night is a good place to solve it, because everyone wants to play anyway.',
       'Give each child their own set: letter sounds for the younger one, multiplication for the older one. Each child signs in with their own name and picture, so the game asks each of them their own questions.',
-      'Supports are free and set per child: read-aloud, a few extra seconds to read first, more tries per question, and calm mode. A younger sibling can play right alongside an older one without anyone waiting or feeling rushed.',
+      'Supports are free and set per child: read-aloud, more tries per question, and calm mode. A younger sibling can play right alongside an older one without anyone waiting or feeling rushed.',
       'For a whole-family round, put Game Show on one device with one shared set and play as a team against the computer.',
     ],
     tryIt: [

@@ -102,7 +102,7 @@ function StudentPlay() {
   const { theme } = useGameTheme('territory');
   const { state, me } = useLiveRoom();
   const game = useGamePool([]);
-  const { ask, cancel, element, asking } = useAsk({ gameId: 'territory', mode: 'live', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId, framed: true });
+  const { ask, cancel, element, asking } = useAsk({ gameId: 'territory', mode: 'live', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reward, setReward] = useState(false);
   const [stopped, setStopped] = useState(false);
