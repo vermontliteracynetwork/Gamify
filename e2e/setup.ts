@@ -6,18 +6,43 @@ const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt.
 // Taps an answer on the big team question: the right one, or a wrong one.
 export async function answerShare(page: Page, right = true) {
   await startTurn(page);
-  const dialog = page.getByRole('dialog');
-  const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-  const buttons = dialog.getByRole('button', { name: /^[A-D] / });
+  await answerOpen(page, right);
+}
+
+// Answers the solo question card (QuestionScreen, used by useAsk) on this page:
+// the right answer or a wrong one. There is no read-first countdown (owner,
+// 2026-12-04): the answer's message plays, then Continue shows, and the game
+// goes on only when Continue is tapped. A miss's message waits for a tap on it
+// first (teacher, 2026-12-04), the same flow as the team question.
+export async function answerSolo(page: Page, right = true) {
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 10_000 });
+  await answerOpen(page, right);
+}
+
+// The question card that is up now: tap an answer, then tap through to Continue.
+async function answerOpen(page: Page, right: boolean) {
+  const card = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: /^[A-D] / }) }).last();
+  const prompt = (await card.getByRole('heading', { level: 2 }).first().innerText()).trim();
+  const answer = answers.get(prompt);
+  if (answer === undefined) throw new Error(`No answer known for the question "${prompt}"`);
+  const buttons = card.getByRole('button', { name: /^[A-D] / });
   const labels = (await buttons.allInnerTexts()).map((l) => l.trim());
-  const correct = labels.findIndex((l) => l.endsWith(answers.get(prompt)!));
+  const correct = labels.findIndex((l) => l.endsWith(answer));
+  expect(correct, `the right answer "${answer}" is on the card`).toBeGreaterThanOrEqual(0);
   await buttons.nth(right ? correct : (correct + 1) % labels.length).click();
   // The answer stays up until it is tapped (teacher, 2026-11-24). A miss
-  // message goes away when it is tapped, then Continue shows (teacher, 2026-12-04).
-  const go = dialog.getByRole('button', { name: 'Continue', exact: true });
-  if (!right) { await go.first().waitFor({ state: 'attached' }); await go.first().dispatchEvent('click'); }
+  // message goes away when it is tapped (its hidden Continue), then the real
+  // Continue shows (teacher, 2026-12-04).
+  const go = card.getByRole('button', { name: 'Continue', exact: true });
+  if (!right) {
+    await go.first().waitFor({ state: 'attached' });
+    await go.first().dispatchEvent('click');
+    // The message's hidden Continue can linger while the message fades out;
+    // wait for the big one (a real tap target), not the 1px screen-reader one.
+    await expect.poll(async () => (await go.count()) === 1 ? (await go.boundingBox())?.width ?? 0 : 0, { timeout: 5000 }).toBeGreaterThan(20);
+  }
   await go.click();
-  await expect(page.getByRole('heading', { level: 2, name: prompt, exact: true })).toHaveCount(0, { timeout: 5000 });
+  await expect(page.getByRole('heading', { level: 2, name: prompt, exact: true })).toHaveCount(0, { timeout: 8000 });
 }
 
 // The turn card (2026-10-31): tap to start the team's question.

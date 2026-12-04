@@ -1,8 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { LIBRARY } from '../src/data/library';
-import { finishSetup, openSetup } from './setup';
-
-const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt, q.choices[q.correctIndex]] as const)));
+import { answerSolo, finishSetup, openSetup } from './setup';
 
 test('Cast and Catch: cast, answer while the bobber floats, reel in a fish', async ({ page }, info) => {
   test.setTimeout(90_000);
@@ -17,12 +14,7 @@ test('Cast and Catch: cast, answer while the bobber floats, reel in a fish', asy
   await page.getByRole('button', { name: 'Cast', exact: true }).click({ force: true });
   await expect(page.getByRole('meter')).toHaveCount(0);
   if (info.project.name === 'ipad-portrait') for (let f = 0; f < 5; f++) { await page.screenshot({ path: `test-results/cast-frame-${f}.png` }); await page.waitForTimeout(140); }
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Read the question')).toBeHidden({ timeout: 8000 });
-  const prompt = (await dialog.getByRole('heading', { level: 2 }).innerText()).trim();
-  const buttons = dialog.getByRole('button', { name: /^[A-D] / });
-  const labels = await buttons.allInnerTexts();
-  await buttons.nth(labels.findIndex((l) => l.trim().endsWith(answers.get(prompt)!))).click();
+  await answerSolo(page);
   // Frame check: a fish shadow swims to the bobber; reeling pulls it in.
   if (info.project.name === 'ipad-landscape') for (let f = 0; f < 4; f++) { await page.screenshot({ path: `test-results/cast-swim-${f}.png` }); await page.waitForTimeout(350); }
   await page.getByRole('button', { name: 'Reel it in!' }).click({ timeout: 8000 });

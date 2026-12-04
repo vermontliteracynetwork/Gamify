@@ -25,10 +25,12 @@ test('Homeschool: the teacher adds students (no class), assigns a set, sets supp
   // Supports for Ava open straight away: no teacher PIN (teacher, 2026-12-04).
   await page.getByRole('button', { name: 'Supports for Ava' }).click();
   const dialog = page.getByRole('dialog', { name: 'Supports for Ava' });
-  await dialog.getByRole('slider', { name: 'Time to read before answering' }).fill('0');
+  // No read-first countdown in any game (owner, 2026-12-04): its slider is gone.
+  await expect(dialog.getByRole('slider', { name: 'Time to read before answering' })).toHaveCount(0);
+  await dialog.getByRole('slider', { name: 'Tries on each question' }).fill('3');
   await dialog.getByRole('button', { name: 'Save supports' }).click();
   // Supports show as chips in the roster table (teacher portal 3b).
-  await expect(page.getByRole('cell', { name: '0s to read first' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '3 tries' })).toBeVisible();
 
   // Assignments (owner, 2026-11-30): no Groups, Report, Assigned sets or Ways to play tabs.
   await expect(page.getByRole('tab', { name: 'Assigned sets' })).toHaveCount(0);
@@ -50,7 +52,7 @@ test('Homeschool: the teacher adds students (no class), assigns a set, sets supp
   await page.goto('/games/game-show');
   await expect(page.getByRole('heading', { name: 'Ask for a Code' })).toBeVisible();
 
-  // Star Quiz with Ava's no-wait support (no assigned set: sets are picked in Create an Activity, 2026-11-30).
+  // Star Quiz for Ava: no read-first countdown in any game, owner 2026-12-04 (no assigned set: sets are picked in Create an Activity, 2026-11-30).
   await openSetup(page, '/games/star-quiz');
   await finishSetup(page);
   const q = page.getByRole('dialog');
