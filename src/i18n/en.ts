@@ -4544,7 +4544,7 @@ export const en = {
   'affPage.d.offer': 'Your followers get',
   'affPage.d.offerV': '{offer} off their first term with your link or code. It does not stack with another sale.',
   'affPage.d.pro': 'For you',
-  'affPage.d.proV': 'Gamify Pro free while you are an active partner.',
+  'affPage.d.proV': 'Gamify Pro free while you are active: 3 paid sign-ups in your first 30 days to qualify, then at least 1 paid sign-up every 30 days.',
   'affPage.friendTitle': 'Not a creator? Refer a friend',
   'affPage.friendText': 'Every Gamify teacher gets a refer-a-friend link in Account. When a friend signs up for 6+ months with it, you both get {friend} months free added.',
   'affPage.rule.1': 'Say it in every post: "#ad" or "I\'m a paid Gamify partner", out loud and on screen, plus the app\'s paid partnership label.',

@@ -17,6 +17,15 @@ export const AFFILIATE = {
   followerOffer: 0.1,    // followers get 10% off their first term (never stacked with another sale)
   minFollowers: 1000,    // or a smaller community that is clearly engaged (a group, a newsletter)
   proWhileActive: true,  // affiliates get Pro free while they are active, and say so in posts
+  // Active (owner, 2026-12-04): at least 3 paid sign-ups in the first 30 days
+  // to qualify as an affiliate going forward, then at least 1 paid sign-up
+  // every 30 days to stay active (and keep free Pro).
+  qualifyPaid: 3,
+  qualifyDays: 30,
+  activePaid: 1,
+  activeDays: 30,
+  ownSchoolCommission: false, // owner 2026-12-04: no commission for the affiliate's own school
+  payouts: 'stripe' as const, // owner 2026-12-04: "if stripe then stripe"
   referAFriend: true,    // owner 2026-11-27: every Gamify teacher also gets a refer-a-friend link
   friendMonths: 2,       // owner 2026-11-27: both the teacher who shares and the friend who joins get 2 free months
   friendMinMonths: 6,    // owner 2026-11-28: "sign up for 6+ months" to get anything added

@@ -63,3 +63,7 @@ Things only Kayden can do (money, accounts, legal, going live). The same list sh
 
 
 
+
+## Update 2026-12-04 (answers in)
+- Answered: Territory early access; 14-day Plus trial; tester offer $61.44 kept; 5-10 beta classrooms; no Vermont footer line; Classic art licensed or her own; affiliate "active" rule, own-school rule and Stripe payouts; public challenge voting; strike 3 loses theme-making; strike process; beta = all features in month 1; board rebuilds follow the brand package; Pinterest parked.
+- Still open: affiliate "something else" who, required posts a month and the paid-ads rule; publish the theme guidelines; send docs/challenge-rules-draft.md to the attorney; beta application criteria and launch numbers.

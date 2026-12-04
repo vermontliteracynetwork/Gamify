@@ -738,3 +738,34 @@ Public pages (owner 2026-12-04):
     1190x540, 820x1180 and 1180x820); the printed page, digital PDF, guide,
     drawing studio and upload card draw them; the photo reader paints the
     black area over from the art around it.
+
+## L. Owner requests 2026-12-04 (second batch)
+
+169. [ ] **Welcome to Gamify animation and guided tour** (owner: "a welcome to
+    Gamify animation similar to the achievement stickers ... on first launch of
+    an account (even free) and show a guided tutorial of the platform and the
+    features they have access to. always end it with 'Upgrade to - to gain
+    access to -' and show in the guided tutorial (required to go through) some
+    features for the upgraded plan than have a simple motion of the upgrade
+    button and make it really easy to upgrade right then"). Sticker-style
+    celebration, then a required step-by-step tour of what their plan has, a
+    few locked features from the next plan, ending on "Upgrade to {plan} to
+    gain access to {features}" with a gently moving Upgrade button that opens
+    checkout in one tap. Replaces the welcome screen guesses.
+170. [ ] **School network fixes before the beta** (owner: "Every school network
+    block should have a recommended fix based on the games we reference before
+    we launch for beta"): for every host, font, sound and API each game loads,
+    list what school filters (Securly, GoGuardian, Lightspeed, Cisco Umbrella,
+    Fortinet, iboss) commonly block and the exact allowlist entry or fallback,
+    on the IT page.
+171. [ ] **Cut-off areas as a gray checkered pattern with a solid black
+    outline** on every background template (owner: "include gray checkered
+    area on all areas that will be cut off with solid black outline"):
+    measure each game's real crop on 16:9, 4:3 and iPad portrait, and replace
+    the dashed safe line with the checkered cut-off area.
+172. [ ] **Board rebuilds follow the new brand package** (owner: "do what is
+    synonymous to the new brand package. game show is fine with pink"): the six
+    mockup-vs-old-rule spots resolve to the Brand Kit; Game Show keeps pink.
+173. [ ] **Welcome tour, beta: every feature** (owner: "the beta test is all
+    features and all features must be interacted with within the first month");
+    the beta checklist tracks first use of every feature in month 1.
