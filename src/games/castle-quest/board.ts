@@ -17,32 +17,75 @@ export const trailOf = (v: string | undefined): Trail => ((TRAILS as readonly st
 export type Rnd = () => number;
 export const roll = (rnd: Rnd = Math.random) => 1 + Math.floor(rnd() * 6);
 
-export interface Cell { x: number; y: number; dir: 'r' | 'l' | 'd' }
+export interface Cell { x: number; y: number; dir: 'r' | 'l' | 'd' | 'u' }
 export interface Layout { cols: number; rows: number; cells: Cell[]; size: number }
 
-// Lay `n` squares out as a snake: a full row, one square down at the end,
-// the next row back the other way. The column count is the one that gives the
-// biggest squares in a w x h box, so the board always fills the screen.
-export function layout(n: number, w: number, h: number): Layout {
+// Curvy pathways (owner, 2026-12-05: "keep the board game tiles square but i
+// want the pattern of the board (pathway i guess) to be curvier, more squiggle
+// variety to the lines. make sure each pattern for each game board length is
+// different"). The squares stay square on a grid; the path runs across the
+// board in bands, and inside a band it waves up and down (its profile: the
+// row it sits on in each column), then drops to the next band and comes back
+// the other way. Each band can wave differently.
+export type Profile = (k: number) => number;
+export interface PathPattern { band: number; gap: number; profiles: Profile[] }
+const wave = (vals: number[], phase = 0): Profile => (k) => vals[(k + phase) % vals.length];
+export const PATTERNS = {
+  snake: { band: 1, gap: 1, profiles: [() => 0] },
+  // Short: gentle rolling hills, or deep slow waves.
+  'short-a': { band: 3, gap: 1, profiles: [wave([0, 0, 1, 2, 2, 2, 1, 0])] },
+  'short-b': { band: 4, gap: 1, profiles: [wave([0, 1, 2, 3, 3, 2, 1, 0, 0])] },
+  // Medium: a hill then a valley, or quick ripples then a smooth swell.
+  'medium-a': { band: 3, gap: 1, profiles: [wave([0, 1, 2, 2, 1, 0, 0]), wave([2, 1, 0, 0, 1, 2, 2])] },
+  'medium-b': { band: 3, gap: 1, profiles: [wave([0, 0, 1, 1]), wave([0, 1, 2, 1])] },
+  // Long: long swells, or a zigzag with resting flats.
+  'long-a': { band: 3, gap: 1, profiles: [wave([0, 0, 0, 1, 2, 2, 2, 1])] },
+  'long-b': { band: 3, gap: 1, profiles: [wave([0, 1, 2, 1, 0, 0]), wave([2, 1, 0, 1, 2, 2])] },
+  // Extra long: three different waves in turn, or ripples and dashes.
+  'xlong-a': { band: 3, gap: 1, profiles: [wave([0, 0, 1, 1]), wave([0, 1, 2, 2, 1, 0]), wave([2, 2, 1, 0, 0, 1])] },
+  'xlong-b': { band: 2, gap: 1, profiles: [wave([0, 1, 1, 0]), () => 0, wave([1, 0, 0, 1])] },
+} satisfies Record<string, PathPattern>;
+export type PatternId = keyof typeof PATTERNS;
+
+function walk(n: number, cols: number, pat: PathPattern): Cell[] {
+  const cells: Cell[] = [];
+  const add = (x: number, y: number, dir: Cell['dir']) => { if (cells.length < n) cells.push({ x, y, dir }); };
+  let band = 0;
+  const p0 = pat.profiles[0](0);
+  add(0, p0, 'r');
+  let y = p0;
+  while (cells.length < n) {
+    const right = band % 2 === 0;
+    const prof = pat.profiles[band % pat.profiles.length];
+    const base = band * (pat.band + pat.gap);
+    const X = (k: number) => (right ? k : cols - 1 - k);
+    for (let k = 1; k < cols && cells.length < n; k++) {
+      add(X(k), y, right ? 'r' : 'l');
+      // The last column only drops to the next band, so it never crosses itself.
+      if (k === cols - 1) break;
+      const want = base + prof(k);
+      while (y !== want && cells.length < n) { const down = want > y; y += down ? 1 : -1; add(X(k), y, down ? 'd' : 'u'); }
+    }
+    band++;
+    const next = pat.profiles[band % pat.profiles.length];
+    const want = band * (pat.band + pat.gap) + next(0);
+    while (y < want && cells.length < n) { y++; add(X(cols - 1), y, 'd'); }
+  }
+  return cells;
+}
+
+// Lay `n` squares out along the pattern. The column count is the one that
+// gives the biggest squares in a w x h box, so the board always fills the screen.
+export function layout(n: number, w: number, h: number, pattern: PatternId = 'snake'): Layout {
+  const pat: PathPattern = PATTERNS[pattern];
   let best: Layout | null = null;
   for (let cols = 4; cols <= 22; cols++) {
-    const lanes = Math.ceil((n + 1) / (cols + 1));
-    const rows = lanes * 2 - 1;
+    const cells = walk(n, cols, pat);
+    const rows = Math.max(...cells.map((c) => c.y)) + 1;
     const size = Math.min(w / cols, h / rows);
-    if (!best || size > best.size) best = { cols, rows, size, cells: [] };
+    if (!best || size > best.size) best = { cols, rows, size, cells };
   }
-  const L = best!;
-  const cells: Cell[] = [];
-  let lane = 0;
-  while (cells.length < n) {
-    const right = lane % 2 === 0;
-    for (let k = 0; k < L.cols && cells.length < n; k++) cells.push({ x: right ? k : L.cols - 1 - k, y: lane * 2, dir: right ? 'r' : 'l' });
-    if (cells.length < n) cells.push({ x: right ? L.cols - 1 : 0, y: lane * 2 + 1, dir: 'd' });
-    lane++;
-  }
-  // Trim unused rows so a short last lane never leaves an empty band.
-  const rows = Math.max(...cells.map((c) => c.y)) + 1;
-  return { ...L, rows, size: Math.min(w / L.cols, h / rows), cells };
+  return best!;
 }
 
 // Lose-a-turn and roll-again squares, scattered (never side by side, never

@@ -1096,7 +1096,7 @@ export const en = {
   'owner.galleryEntry': 'Challenge entry',
   'builder.downloadTitle': 'Download',
   'builder.editTitle': 'Edit',
-  'builder.downloadHint': 'Pick how your class will design. Every set comes blank. To see what each piece is, open this game\'s theme guide.',
+  'builder.downloadHint': 'Pick how your class will design. Every set comes blank. To see what each piece is, open this game\'s How-to guide.',
   'builder.dl.guide': 'How-to guide',
   'builder.dl.print': 'Physical design',
   'builder.dl.printText': 'Paint, collage, sculpt or build each piece. Print the pages at 100%, then photo or scan your work.',

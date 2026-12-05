@@ -14,8 +14,8 @@ export const castleQuestManifest: GameManifest = {
   // Everything is designable (teacher, 2026-11-08): each kind of square, all
   // six sides of the die on one page, the background and every power-up.
   themePieces: [
-    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): covered is the UNION of where the board's own shape sits in the real game, measured with a test background in every way to play at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180, 1180x820 and, where the game runs on phones, 390x844 (never scoreboards, trackers, dice or meters). Everything else on the page is plain space to design on.
-    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board', covered: [{ x: 0.037, y: 0.167, w: 0.739, h: 0.672 }] },
+    // No board zone (owner, 2026-12-05: "with the new board game squares not having a defined space, remove the black game board space holder from the theme builder templates. now the whole background should be designed").
+    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Design the whole page: the squares can sit anywhere.' },
     // Four regular squares that take turns along the board, like Classic's
     // four colors (teacher, 2026-11-16).
     { id: 'space', label: 'Regular square 1', width: 256, height: 256, hint: 'Regular squares take turns 1, 2, 3, 4 along the board. Square, 1 to 1.' },

@@ -38,7 +38,7 @@ export const codeBits = (page: number) => Array.from({ length: CODE.bits }, (_, 
 // On a sideways page the drawing sits right under the heading and runs edge
 // to edge between the corner squares.
 const AREA = { x: 150, y: 420, width: 1400, height: 1580 };
-const AREA_LAND = { x: 160, y: 318, width: 1880, height: 1058 };
+const AREA_LAND = { x: 160, y: 300, width: 1880, height: 1190 }; // taller, so a sideways 4:3 drawing is really bigger (Quality Reviewer, 2026-12-05)
 export const OUTLINE_STROKE = 10;
 
 export function outlineBox(piece: Sized, land = sideways(piece)) {

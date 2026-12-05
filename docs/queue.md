@@ -879,3 +879,4 @@ Public pages (owner 2026-12-04):
 - [ ] 208 "note that all default power ups are required to be on the theme builder"
 - [ ] 209 "community public themes MUST have all items rethemed (renaming is not required) to qualify for public"
 - [ ] 210 Reviewer FAIL on 202: sideways 4:3 drawings must actually be bigger (taller drawing area on sideways pages); downloadHint says How-to guide; space under the preview chips on phones.
+- [ ] 211 Board Game: "with the new board game squares not having a defined space, remove the black game board space holder from the theme builder templates. now the whole background should be designed"

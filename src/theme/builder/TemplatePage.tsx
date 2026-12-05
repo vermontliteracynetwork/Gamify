@@ -34,8 +34,8 @@ export function TemplateSheet({ gameName, piece, page, total }: { gameName: stri
   const bottom = box.y + box.height;
   const roomy = piece.id === 'dice' || bottom + 70 <= 1995;
   // A tall piece keeps a clear gap between its outline and the caption (Quality Reviewer, 2026-12-04).
-  const sizeY = land ? bottom + 58 : piece.id === 'dice' ? bottom + 130 : roomy ? bottom + 60 : Math.max(2028, bottom + 52);
-  const noteY = land ? sizeY + 54 : roomy ? 2030 : sizeY + 40, footY = land ? P.height - 100 : roomy ? 2085 : sizeY + 82;
+  const sizeY = land ? bottom + 44 : piece.id === 'dice' ? bottom + 130 : roomy ? bottom + 60 : Math.max(2028, bottom + 52);
+  const noteY = land ? sizeY + 44 : roomy ? 2030 : sizeY + 40, footY = land ? noteY + 44 : roomy ? 2085 : sizeY + 82;
   const titleY = land ? 212 : 240, hintY = land ? 262 : 300;
   const outline = { fill: 'none', stroke: ink, strokeWidth: OUTLINE_STROKE, strokeDasharray: dash };
   return (

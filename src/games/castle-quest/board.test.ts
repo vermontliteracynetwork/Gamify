@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layout, placePowers, spaceKinds, tornadoSpots, TRAIL_SPACES } from './board';
+import { layout, PATTERNS, placePowers, spaceKinds, tornadoSpots, TRAIL_SPACES, type PatternId } from './board';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
@@ -9,6 +9,18 @@ describe('Board Game board', () => {
       const L = layout(n, w, h);
       expect(L.cells).toHaveLength(n);
       for (let i = 1; i < n; i++) expect(Math.abs(L.cells[i].x - L.cells[i - 1].x) + Math.abs(L.cells[i].y - L.cells[i - 1].y)).toBe(1);
+      expect(L.cols * L.size).toBeLessThanOrEqual(w + 0.01);
+      expect(L.rows * L.size).toBeLessThanOrEqual(h + 0.01);
+    }
+  });
+  it('every curvy pattern is one unbroken path that never crosses itself and fits the box', () => {
+    for (const pat of Object.keys(PATTERNS) as PatternId[]) for (const n of Object.values(TRAIL_SPACES)) for (const [w, h] of [[1000, 600], [600, 900], [1400, 700], [1200, 500]]) {
+      const L = layout(n, w, h, pat);
+      expect(L.cells).toHaveLength(n);
+      const seen = new Set(L.cells.map((c) => `${c.x},${c.y}`));
+      expect(seen.size, `${pat} ${n} ${w}x${h}`).toBe(n);
+      for (let i = 1; i < n; i++) expect(Math.abs(L.cells[i].x - L.cells[i - 1].x) + Math.abs(L.cells[i].y - L.cells[i - 1].y)).toBe(1);
+      for (const c of L.cells) { expect(c.x).toBeGreaterThanOrEqual(0); expect(c.x).toBeLessThan(L.cols); expect(c.y).toBeGreaterThanOrEqual(0); expect(c.y).toBeLessThan(L.rows); }
       expect(L.cols * L.size).toBeLessThanOrEqual(w + 0.01);
       expect(L.rows * L.size).toBeLessThanOrEqual(h + 0.01);
     }

@@ -59,6 +59,9 @@ describe('theme template', () => {
     expect(sideways({ id: 'card-back', width: 300, height: 220 })).toBe(false);
     expect(sideways({ id: 'background', width: 1280, height: 960 })).toBe(true);
     expect(sideways({ id: 'background', width: 1000, height: 1300 })).toBe(false);
+    // Sideways only when the drawing really grows (Quality Reviewer, 2026-12-05).
+    const area = (b: { width: number; height: number }) => b.width * b.height;
+    expect(area(outlineBox({ id: 'background', width: 1280, height: 960 }, true))).toBeGreaterThan(1.15 * area(outlineBox({ id: 'background', width: 1280, height: 960 }, false)));
     const b = outlineBox({ id: 'background', width: 1280, height: 720 });
     expect(b.width).toBeGreaterThan(1800); // was 1400 on an upright page
   });
