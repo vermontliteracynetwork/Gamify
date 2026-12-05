@@ -122,9 +122,10 @@ export default function GameShow() {
   const cardBack = pieceFill(theme, 'card-back', STUDIO.butter);
   const cardBackArt = !!pieceImage(theme, 'card-back');
   const bulbs = Math.max(8, Math.min(26, Math.round((gridBox.w || box.w * 0.6) / (box.rem * 2.3))));
-  // The brass intro when play starts, then the music fades in: one track for
-  // the cards board, another for the category grid (teacher, 2026-11-01).
-  useGameMusic(phase === 'play', board === 'grid' ? `${GS}music-categories.mp3` : `${GS}music-cards.mp3`, settings, `${GS}intro.mp3`);
+  // The brass intro when play starts, then the music fades in. One track for
+  // both boards: the Surprise cards music plays on Categories too (owner,
+  // 2026-12-05; was a second track for the grid, teacher 2026-11-01).
+  useGameMusic(phase === 'play', `${GS}music-cards.mp3`, settings, `${GS}intro.mp3`);
   const flipTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(flipTimer.current), []);
   const [missed, setMissed] = useState<MultipleChoiceQuestion[]>([]);

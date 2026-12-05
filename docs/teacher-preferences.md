@@ -746,3 +746,4 @@ line that fits, and add each new preference the same turn she says it.
   STRIPES"): never add stripes, marks or changes to the pictures she sends.
   Match Three's line piece is her green gem as is, for rows and columns.
 - Match Three special pieces (owner, 2026-12-05): they look exactly as she uploaded them, are used like power-ups (tap to set off) and go off when a piece next to them is matched.
+- Game Show music (owner, 2026-12-05): "the background music thats on suprise should be on category mode too". Both boards play the Surprise cards track.
