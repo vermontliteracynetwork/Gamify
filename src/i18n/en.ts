@@ -77,6 +77,8 @@ export const en = {
   'sets.notPlayed': 'Not played yet',
   'sets.use': 'Use',
   'sets.useN': 'Use {name} in an Activity',
+  // The yellow button on a question set card just says Play (owner, 2026-12-05).
+  'sets.play': 'Play',
   'sets.playN': 'Play or share {name}',
   'sets.editN': 'Edit {name}',
   'sets.noStandardChip': 'No standard',
@@ -3459,7 +3461,7 @@ export const en = {
   'activity.go.pairs': 'Make the pairs code',
   'activity.go.homework': 'Make the homework link',
   'start.step.activity': 'Create an activity',
-  'start.step.play': 'Try a game: tap Play or share on a ready-made set',
+  'start.step.play': 'Try a game: tap Play on a ready-made set',
   'start.step.class': 'Make your class',
   'start.step.students': 'Add your students',
   'start.step.signin': 'Have a student join and play',

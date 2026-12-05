@@ -285,7 +285,7 @@ function SetRow({ set: s, stats, confirming, onEdit, onMove, onUse, onHost, onDe
       </span>
     ) : (
       <>
-        <Button size="sm" variant="primary" className="flex-1 justify-center" onClick={onHost} aria-label={t('sets.playN', { name })}><Play weight="fill" size={14} />{t('host.open')}</Button>
+        <Button size="sm" variant="primary" className="flex-1 justify-center" onClick={onHost} aria-label={t('sets.playN', { name })}><Play weight="fill" size={14} />{t('sets.play')}</Button>
         <IconButton label={t('sets.useN', { name })} onClick={onUse}><RocketLaunch weight="bold" size={15} /></IconButton>
         <IconButton label={t('sets.editN', { name })} onClick={onEdit}><PencilSimple weight="bold" size={15} /></IconButton>
         <IconButton label={t('sets.moveN', { name })} onClick={onMove}><FolderSimple weight="bold" size={15} /></IconButton>
@@ -359,7 +359,7 @@ function Library({ atLimit, startTag, onCopied, onHost }: { atLimit: boolean; st
         <ul className="list-none m-0 p-0 columns-1 @[30rem]:columns-2 @[46rem]:columns-3 @[62rem]:columns-4 @[78rem]:columns-5 gap-3">
           {shown.map((s) => (
             <SetCard key={s.id} set={s} to={`/teacher/library/${s.id}`} label={`${t('sets.preview')}: ${s.name}`} actions={<>
-              <Button size="sm" variant="primary" className="flex-1 justify-center" onClick={() => onHost(s)}><Play weight="fill" size={14} />{t('host.open')}</Button>
+              <Button size="sm" variant="primary" className="flex-1 justify-center" onClick={() => onHost(s)} aria-label={t('sets.playN', { name: s.name })}><Play weight="fill" size={14} />{t('sets.play')}</Button>
               <Link to={`/teacher/library/${s.id}`} aria-label={`${t('sets.preview')}: ${s.name}`} data-tip={t('sets.preview')} className={buttonClasses('secondary', 'w-11 h-11 !p-0 justify-center rounded-full')}><Eye weight="bold" size={15} /></Link>
               <IconButton label={`${t('sets.copy')}: ${s.name}`} disabled={atLimit} onClick={async () => {
                 const copy = { ...newSet(s.name, s.questions.map((q) => ({ ...q, id: newId('q'), choices: [...q.choices] }))),
