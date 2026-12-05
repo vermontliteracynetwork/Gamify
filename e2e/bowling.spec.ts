@@ -82,7 +82,7 @@ test('Bowling Solo: the Wheel spins over Bowling power-ups, then you play the on
   await answerSolo(page);
   await tapAway(page, page.getByRole('dialog', { name: /^(Double Star|Shield)$/ }));
   await useHeld(page, 'Wheel');
-  const wheel = page.getByRole('dialog', { name: 'Wheel' });
+  const wheel = page.getByRole('dialog', { name: 'Wheel' }).filter({ hasText: /Spinning|You get/ });
   await expect(wheel).toBeVisible();
   if (info.project.name === 'ipad-landscape') for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/bowling-wheel-${f}.png` }); await page.waitForTimeout(500); }
   await expect(wheel.getByText(/^You get (Double Star|Shield)!$/)).toBeVisible({ timeout: 8000 });
@@ -104,8 +104,10 @@ test('Bowling Solo: the Potion plays Double Star and Shield at once', async ({ p
   await tapAway(page, page.getByRole('dialog', { name: RESULT }));
   await startTurn(page);
   await answerSolo(page);
+  // Another Potion comes (only Potions are on): it waits for the next turn.
+  await tapAway(page, page.getByRole('dialog', { name: 'Potion' }));
   await useHeld(page, 'Potion');
-  const potion = page.getByRole('dialog', { name: 'Potion' });
+  const potion = page.getByRole('dialog', { name: 'Potion' }).filter({ hasText: 'Two power-ups at once!' });
   await expect(potion.getByText('Double Star')).toBeVisible();
   await expect(potion.getByText('Shield')).toBeVisible();
   await page.screenshot({ path: `test-results/bowling-potion-${info.project.name}.png` });
