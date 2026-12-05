@@ -170,7 +170,8 @@ export default function CastleQuest() {
   const L: Layout = useMemo(() => {
     // Under the side-panel width (iPad portrait), the board stays a wide
     // rectangle like the mockup, so the last lane never leaves a tall empty mat.
-    const h = narrow ? Math.max(200, Math.min(box.w * 0.85, stage.h - 330)) : box.h;
+    // Portrait fills the height left above the score row (Quality Reviewer, 2026-12-05).
+    const h = narrow ? Math.max(200, Math.min(box.w * 1.1, stage.h - 300)) : box.h;
     const fitIn = (pad: number) => layout(n, Math.max(100, box.w - pad * 2), Math.max(100, h - pad * 2 - 6));
     const first = fitIn(22);
     return fitIn(matPad(first.size) + 10);
@@ -525,7 +526,7 @@ export default function CastleQuest() {
             style={{ ['--cq-board-top' as string]: `${Math.round((boardRef.current?.offsetTop ?? 20) + oy + L.size * 0.05)}px` }}>
             {/* THE shared scoreboard rows (owner, 2026-12-04) with each player's XP. */}
             <ScoreRows players={turns.players} now={phase === 'play' ? turns.players[turns.turn]?.id ?? null : null} compact={turns.players.length > 4}
-              className={`min-w-0 shrink lg:shrink-0 max-lg:flex-1 max-lg:max-w-[30rem] ${turns.players.length > 4 ? '[&>ol]:!grid [&>ol]:!grid-cols-2 [&_.font-score]:!text-xl [&_.font-score]:!min-w-0' : ''} ${turns.players.length > 6 ? 'lg:[&>ol]:!grid-cols-2' : turns.players.length > 4 ? 'lg:[&>ol]:!grid-cols-1' : ''}`}
+              className={`min-w-0 shrink lg:shrink-0 max-lg:w-fit max-lg:max-w-[30rem] ${turns.players.length > 4 ? '[&>ol]:!grid [&>ol]:!grid-cols-2 [&_.font-score]:!text-xl [&_.font-score]:!min-w-0' : ''} ${turns.players.length > 6 ? 'lg:[&>ol]:!grid-cols-2' : turns.players.length > 4 ? 'lg:[&>ol]:!grid-cols-1' : ''}`}
               piece={(p, i) => <RowPiece player={p} shield={shield[i] ? itemFor('shield') : undefined} frozen={frozen[i] ? itemFor('freeze') : undefined} />}
               detail={(p) => { const i = turns.players.indexOf(p); return shield[i] || frozen[i] ? <span className="sr-only">{shield[i] && <span role="img" aria-label={t('cq.shielded')} />}{frozen[i] && <span role="img" aria-label={t('cq.frozen')} />}</span> : null; }} />
             {/* Held power-ups wait here until they are tapped (teacher, 2026-11-24); always the top layer. */}

@@ -87,7 +87,7 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
         {cards.map((c, i) => (
           <button key={c.id} type="button" role="switch" aria-checked={c.on} onClick={() => onChange(c.id, !c.on)}
             aria-label={c.hint ? `${c.name}: ${c.hint}` : c.name}
-            className={`relative rounded-[1.25rem] border-[3px] border-border tile-wiggle px-2 py-1.5 overflow-hidden grid justify-items-center content-center gap-0.5 text-center motion-safe:transition-all motion-safe:active:scale-95 shrink-0 ${c.on ? 'bg-surface' : 'border-dashed bg-[#f6f0e4]'}`}
+            className={`relative rounded-[1.25rem] border-[3px] border-border tile-wiggle px-2 pt-3 pb-2 overflow-hidden grid grid-rows-[auto_auto_auto] justify-items-center content-center gap-0.5 text-center motion-safe:transition-all motion-safe:active:scale-95 shrink-0 ${c.on ? 'bg-surface' : 'border-dashed bg-[#f6f0e4]'}`}
             style={{ width: w, minHeight: h, ...(c.on ? { boxShadow: '0 5px 0 var(--ink)' } : {}) }}>
             {/* Each icon wiggles on its own beat, never all in sync (owner, 2026-12-05). */}
             <span className={`grid place-items-center ${c.on ? 'pu-bob' : 'grayscale opacity-50'}`} style={{ width: art, height: art, animationDuration: `${1.55 + (i % 4) * 0.22}s`, animationDelay: `${-((i * 0.61) % 1.8)}s` }}>
@@ -95,7 +95,10 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
             </span>
             <span data-fit className="max-w-full font-bold leading-tight text-balance" style={{ fontSize: nameSize }}>{c.name}</span>
             {/* What it does, small and quiet (teacher, 2026-11-13). */}
-            {c.hint && <span data-fit className="max-w-full font-semibold leading-snug text-muted text-balance" style={{ fontSize: hintSize }}>{c.hint}</span>}
+            {/* The hint row always holds two lines, so pictures and names line up
+                across a row and a two-line hint never pushes a picture to the
+                edge (Quality Reviewer, 2026-12-05). "power-ups" never splits. */}
+            {c.hint && <span data-fit className="max-w-full font-semibold leading-snug text-muted text-balance" style={{ fontSize: hintSize, minHeight: `${2 * 1.375}em` }}>{c.hint.replace(/-/g, '\u2011')}</span>}
             {/* On: a Kelly check in the corner. Off: an x. */}
             <span className={`absolute top-1 right-1 w-7 h-7 rounded-full border-[3px] border-border flex items-center justify-center ${c.on ? 'bg-kelly' : 'bg-surface'}`} aria-hidden="true">
               {c.on ? <Check weight="bold" size={14} /> : <X weight="bold" size={12} />}
