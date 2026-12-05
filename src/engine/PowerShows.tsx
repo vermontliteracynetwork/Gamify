@@ -1,0 +1,150 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { PopCard, PowerUpFace } from './PowerUpPop';
+import ItemArt from '../theme/ItemArt';
+import type { ThemeItem } from '../theme/types';
+import { useSettings } from '../settings/SettingsContext';
+import { playEffect } from './feedback';
+import { t } from '../i18n';
+import { chestChoices, potionPair, wheelChoices } from './powerSpec';
+
+// The shared power-up shows (owner, 2026-12-05 chart): the Wheel, the Prize
+// Chest, the Potion and the Double Star slam look and move the same in every
+// game. Each calls back with what it gave; the game plays the action.
+
+const WEDGE = ['#fff1b8', '#ffd3e6', '#d6f5e3', '#ddd6ff', '#ffd9b3'];
+
+// Wheel: a spinner of 3 to 5 of the game's power-ups. It spins with weight,
+// slows, ticks past the last few and lands on one. A tap after it lands goes on.
+export function WheelSpin({ items, onDone, rand = Math.random }: { items: ThemeItem[]; onDone: (it: ThemeItem | null) => void; rand?: () => number }) {
+  const { settings } = useSettings();
+  const still = settings.motion === 'still';
+  const choices = useMemo(() => wheelChoices(items, rand), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const win = useMemo(() => Math.floor(rand() * Math.max(1, choices.length)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [landed, setLanded] = useState(still);
+  const n = Math.max(1, choices.length), slice = 360 / n;
+  // The winning wedge ends under the pointer at the top.
+  const turn = 360 * 5 + (360 - (win * slice + slice / 2)) + (rand() - 0.5) * slice * 0.5;
+  useEffect(() => { if (!choices.length) onDone(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (landed) playEffect('win', settings); }, [landed]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!choices.length) return null;
+  const got = choices[win];
+  const grad = `conic-gradient(${choices.map((_, i) => `${WEDGE[i % WEDGE.length]} ${i * slice}deg ${(i + 1) * slice}deg`).join(', ')})`;
+  return (
+    <PopCard label={t('pw.wheel')} onClose={() => landed && onDone(got)} dismiss={landed} rays={landed ? 'soft' : undefined}>
+      <span className="relative font-display text-3xl">{landed ? got.name : t('pw.wheel')}</span>
+      <span className="relative w-[min(60vw,16rem)] aspect-square">
+        <span aria-hidden="true" className="absolute left-1/2 -top-3 -ml-3 z-10 w-0 h-0" style={{ borderLeft: '0.75rem solid transparent', borderRight: '0.75rem solid transparent', borderTop: '1.4rem solid var(--ink, #1d1a33)' }} />
+        <motion.span className="absolute inset-0 rounded-full border-[3px] border-[var(--ink,#1d1a33)]" style={{ background: grad, boxShadow: '0 5px 0 var(--ink, #1d1a33)' }}
+          initial={{ rotate: 0 }} animate={{ rotate: still ? turn : turn }} transition={still ? { duration: 0 } : { duration: 3.6, ease: [0.12, 0.7, 0.2, 1] }}
+          onAnimationComplete={() => setLanded(true)}>
+          {choices.map((it, i) => {
+            const a = (i * slice + slice / 2) * (Math.PI / 180);
+            return (
+              <span key={it.id} className="absolute w-[28%] aspect-square grid place-items-center" style={{ left: `${50 + Math.sin(a) * 31 - 14}%`, top: `${50 - Math.cos(a) * 31 - 14}%`, transform: `rotate(${i * slice + slice / 2}deg)` }}>
+                <ItemArt item={it} size={52} still />
+              </span>
+            );
+          })}
+        </motion.span>
+        <span aria-hidden="true" className="absolute left-1/2 top-1/2 -ml-4 -mt-4 w-8 h-8 rounded-full bg-white border-[3px] border-[var(--ink,#1d1a33)]" />
+      </span>
+      <span className="relative font-bold text-lg min-h-[1.6em]">{landed ? t('pw.wheelGot', { name: got.name }) : t('pw.wheelSpin')}</span>
+    </PopCard>
+  );
+}
+
+// Prize Chest: it opens to show 3 power-ups and you choose one. The computer
+// chooses by itself after a short pause.
+export function ChestPick({ items, onPick, cpu = false, rand = Math.random }: { items: ThemeItem[]; onPick: (it: ThemeItem | null) => void; cpu?: boolean; rand?: () => number }) {
+  const { settings } = useSettings();
+  const still = settings.motion === 'still';
+  const choices = useMemo(() => chestChoices(items, rand), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const done = useRef(false);
+  const pick = (it: ThemeItem | null) => { if (done.current) return; done.current = true; onPick(it); };
+  useEffect(() => { if (!choices.length) pick(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!cpu || !choices.length) return;
+    const id = window.setTimeout(() => pick(choices[Math.floor(rand() * choices.length)]), still ? 400 : 1800);
+    return () => window.clearTimeout(id);
+  }, [cpu]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!choices.length) return null;
+  return (
+    <PopCard label={t('pw.chest')} onClose={() => undefined} dismiss={false} go={false} wide rays="gold">
+      <span className="relative font-display text-3xl">{t('pw.chest')}</span>
+      <span className="relative font-bold text-lg">{cpu ? t('pw.chestCpu') : t('pw.chestPick')}</span>
+      <span className="relative flex flex-wrap justify-center gap-3">
+        {choices.map((it, i) => (
+          <motion.button key={it.id} type="button" disabled={cpu} onClick={() => pick(it)}
+            className="w-[7.5rem] aspect-square rounded-[16px] border-[2.5px] border-border bg-[var(--paper,#fffaf0)] grid grid-rows-[1fr_auto] justify-items-center gap-1 px-1.5 py-2 disabled:cursor-default"
+            style={{ boxShadow: '0 0 0 3px var(--butter), 0 3px 0 var(--color-border)' }}
+            initial={still ? false : { y: 40, scale: 0.3, opacity: 0, rotate: -12 + i * 12 }} animate={{ y: 0, scale: 1, opacity: 1, rotate: 0 }}
+            transition={still ? { duration: 0.01 } : { delay: 0.35 + i * 0.15, type: 'spring', stiffness: 220, damping: 12 }}
+            whileHover={still || cpu ? undefined : { scale: 1.07 }} whileTap={still || cpu ? undefined : { scale: 0.94 }}>
+            <span className="grid place-items-center min-h-0"><ItemArt item={it} size={56} still={still} /></span>
+            <span className="text-[13px] font-bold leading-[1.1] text-center min-h-[2.3em] grid place-items-center">{it.name}</span>
+          </motion.button>
+        ))}
+      </span>
+    </PopCard>
+  );
+}
+
+// Potion: super rare. Two good power-ups at once, shown side by side.
+export function PotionShow({ potion, items, onDone, rand = Math.random }: { potion: ThemeItem; items: ThemeItem[]; onDone: (pair: ThemeItem[]) => void; rand?: () => number }) {
+  const pair = useMemo(() => potionPair(items, rand), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const still = useSettings().settings.motion === 'still';
+  return (
+    <PopCard label={potion.name} onClose={() => onDone(pair)} rays="gold" tone="gold" wide>
+      <PowerUpFace item={potion} title={potion.name} text={t('pw.potion')} />
+      <span className="relative flex gap-4 justify-center">
+        {pair.map((it, i) => (
+          <motion.span key={it.id} className="grid justify-items-center gap-1" initial={still ? false : { scale: 0, y: -30 }} animate={{ scale: 1, y: 0 }}
+            transition={still ? { duration: 0.01 } : { delay: 0.9 + i * 0.25, type: 'spring', stiffness: 240, damping: 11 }}>
+            <ItemArt item={it} size={64} still={still} />
+            <span className="font-bold text-sm">{it.name}</span>
+          </motion.span>
+        ))}
+      </span>
+    </PopCard>
+  );
+}
+
+// Double Star slam: your XP shows, a copy slides out beside it, the two slam
+// together in the middle, flash to the total, and then the score ticks up
+// (the game adds the XP in onDone, so TickNumber does the ticking).
+export function DoubleSlam({ xp, name, onDone }: { xp: number; name: string; onDone: () => void }) {
+  const { settings } = useSettings();
+  const still = settings.motion === 'still';
+  const [stage, setStage] = useState<'apart' | 'slam' | 'sum'>(still ? 'sum' : 'apart');
+  useEffect(() => {
+    if (still) return;
+    const a = window.setTimeout(() => setStage('slam'), 900);
+    const b = window.setTimeout(() => { setStage('sum'); playEffect('win', settings); }, 1350);
+    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const num = 'font-display text-6xl sm:text-7xl tabular-nums';
+  return (
+    <PopCard label={name} onClose={onDone} dismiss={stage === 'sum'} tone="gold" rays={stage === 'sum' ? 'gold' : undefined} wide>
+      <span className="relative font-display text-3xl">{name}</span>
+      <span className="relative h-28 w-full grid place-items-center">
+        <AnimatePresence>
+          {stage !== 'sum' && [-1, 1].map((side) => (
+            <motion.span key={side} className={`${num} absolute`} initial={{ x: 0, opacity: side < 0 ? 1 : 0 }}
+              animate={stage === 'apart' ? { x: `${side * 5}rem`, opacity: 1 } : { x: 0, opacity: 1, scale: 1.25 }} exit={{ opacity: 0 }}
+              transition={stage === 'apart' ? { duration: 0.5, ease: 'easeOut' } : { duration: 0.18, ease: 'easeIn' }}>
+              {xp}
+            </motion.span>
+          ))}
+          {stage === 'sum' && (
+            <motion.span key="sum" className={num} initial={still ? false : { scale: 1.8, opacity: 0 }} animate={{ scale: [1.8, 0.9, 1.08, 1], opacity: 1 }} transition={{ duration: 0.6 }}
+              style={{ textShadow: '0 0 1.2rem #fff' }}>
+              {xp * 2}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
+      <span className="relative font-bold text-lg">{t('pw.doubled', { from: xp, to: xp * 2 })}</span>
+    </PopCard>
+  );
+}

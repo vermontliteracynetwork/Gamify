@@ -1,3 +1,4 @@
+import { POTION_CHANCE } from './powerSpec';
 import type { ThemeItem } from '../theme/types';
 
 // Power-ups in question-break games (teacher, 2026-10-26: questions interrupt
@@ -28,7 +29,11 @@ export function makeDealer(rand: () => number = Math.random, chance = POWER_UP_C
     if (!bag.some((id) => ids.has(id))) bag = shuffle([...ids]);
     const inBag = bag.filter((id) => ids.has(id));
     // A fresh bag may start with the one just dealt; take another if there is one.
-    const id = inBag.find((x) => x !== last && x !== lastFor.get(who)) ?? inBag.find((x) => x !== last) ?? (ids.size > 1 ? [...ids].find((x) => x !== last)! : inBag[0]);
+    // The Potion is super rare (owner, 2026-12-05): when it comes up it is
+    // kept only now and then, else the next one in the bag comes instead.
+    const rare = new Set(items.filter((it) => it.ability === 'potion').map((it) => it.id));
+    const ok = (x: string) => !rare.has(x) || ids.size === rare.size || rand() < POTION_CHANCE;
+    const id = inBag.find((x) => x !== last && x !== lastFor.get(who) && ok(x)) ?? inBag.find((x) => x !== last && !rare.has(x)) ?? inBag.find((x) => x !== last) ?? (ids.size > 1 ? [...ids].find((x) => x !== last)! : inBag[0]);
     const at = bag.indexOf(id);
     if (at >= 0) bag.splice(at, 1);
     last = id; lastFor.set(who, id);
@@ -67,5 +72,10 @@ export const amountOf = (it: ThemeItem, fallback: number) => it.amount ?? fallba
 // Nothing stacked against another player either (owner, 2026-11-27): Castle
 // Quest's Tornado moved every other player, so it is gone, and with it the
 // Shield that only guarded against it.
-export const NO_STEAL_ABILITIES = new Set(['swap', 'steal', 'swipe', 'pop', 'wheel', 'tornado', 'shield']);
+// The chart (owner, 2026-12-05) brings Tornado and Shield back to the Board
+// Game with new actions: Tornado moves every player to new squares spread
+// evenly (it moves everyone, nothing is taken), and the Shield is kept all
+// game against Lightning and Tornado. The old 'wheel' (sends another player
+// back) stays gone; the new Wheel is the 'spinner'.
+export const NO_STEAL_ABILITIES = new Set(['swap', 'steal', 'swipe', 'pop', 'wheel']);
 export const allowedItem = (it: { ability?: string }) => !NO_STEAL_ABILITIES.has(it.ability ?? '');
