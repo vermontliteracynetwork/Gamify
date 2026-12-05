@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import type { StringKey } from '../i18n/en';
 import type { GameTheme, ThemeItem } from '../theme/types';
 import PowerUpPop from './PowerUpPop';
-import { roleOf } from './HeldPowerUps';
+import { hintOf } from './HeldPowerUps';
 import { amountOf, makeDealer } from './powerUps';
 import { themeItems } from '../theme/items';
 
@@ -26,7 +26,7 @@ export function usePowerUps(manifest: GameManifest, theme: GameTheme, on: boolea
   function grant(later = false, allow?: (it: ThemeItem) => boolean, who?: string, everyone?: string[]): ThemeItem | null {
     if (!on) return null;
     const it = dealer.current.deal(allow ? items.filter(allow) : items, who, everyone);
-    if (it) setPop({ id: Date.now(), item: it, text: later ? t('pu.later', { role: roleOf(manifest, it) }) : t(`pu.${manifest.id}.${it.ability}` as StringKey, { n: amount(it) }) });
+    if (it) setPop({ id: Date.now(), item: it, text: later ? t('pu.later', { role: hintOf(manifest, it) }) : t(`pu.${manifest.id}.${it.ability}` as StringKey, { n: amount(it) }) });
     return it;
   }
   return { grant, amount, element: <PowerUpPop pop={pop} onDone={() => setPop(null)} /> };

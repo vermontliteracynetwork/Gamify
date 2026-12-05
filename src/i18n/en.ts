@@ -3599,7 +3599,7 @@ export const en = {
   'bp.answer': 'Answer to load more bubbles!',
   'bp.flying': 'Pop!',
   'bp.mixed': 'Tornado! The bubbles are all mixed up.',
-  'pu.bubble-pop.tornado': 'Tornado!',
+  'pu.bubble-pop.tornado': 'Saved in your tray. Tap it to mix up every bubble.',
   'bp.next': 'Next',
   'bp.shots': '{count} bubbles left',
   'bp.shotsMade': '{done} of {count} bubbles shot before the next question',

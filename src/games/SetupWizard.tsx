@@ -212,7 +212,7 @@ function Wizard({ pages: given, onBack, onPlay, playLabel, share }: { pages: Set
       <ShareChoice.Provider value={share ? { want: wantCode, setWant: setWantCode } : null}>
       <FooterSlot.Provider value={slot}>
       <ChoicePicked.Provider value={!choice}>
-      <div ref={body} data-setup-body="" onClickCapture={(e) => { if (choice && (e.target as HTMLElement).closest('[role="radio"]')) setPicked((p) => new Set(p).add(page.id)); }} data-unpicked={choice ? '' : undefined} style={cols(bw) === 2 ? { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', maxWidth: '64rem', marginInline: 'auto', width: '100%' } : undefined} className={`relative px-6 sm:px-8 grid gap-5 min-h-0 ${cardsOnly || twoUp ? 'content-center items-start' : 'content-start'} pt-2 pb-4 flex-1 text-base ${tall && page.id !== 'questions' ? 'overflow-y-auto' : 'overflow-hidden'}`}>
+      <div ref={body} data-setup-body="" onClickCapture={(e) => { if (choice && (e.target as HTMLElement).closest('[role="radio"]')) setPicked((p) => new Set(p).add(page.id)); }} data-unpicked={choice ? '' : undefined} style={cols(bw) === 2 ? { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', maxWidth: '64rem', marginInline: 'auto', width: '100%' } : undefined} className={`relative px-6 sm:px-8 grid gap-5 min-h-0 ${cardsOnly || twoUp ? '[align-content:safe_center] items-start' : 'content-start'} pt-2 pb-4 flex-1 text-base ${tall && page.id !== 'questions' ? 'overflow-y-auto' : 'overflow-hidden'}`}>
         {items.map((it, k) => (
           // Settings on other parts stay mounted (so nothing resets) but out of sight.
           // Centered with wide side margins, like a game-show settings page (teacher, 2026-11-06).

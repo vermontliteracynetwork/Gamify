@@ -29,6 +29,10 @@ export function useHeldPowerUps() {
 
 // Each item's role: what it does in Classic, which a theme can dress up
 // but never changes (e.g. "2x points: Earn double points").
+// What a power-up does, without its name (the pop card's title already shows the name).
+export function hintOf(manifest: GameManifest, it: ThemeItem) {
+  return manifest.items?.abilities.find((x) => x.id === it.ability)?.hint ?? '';
+}
 export function roleOf(manifest: GameManifest, it: ThemeItem) {
   const a = manifest.items?.abilities.find((x) => x.id === it.ability);
   return a ? `${a.label}: ${a.hint}` : '';

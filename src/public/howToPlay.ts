@@ -78,7 +78,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
       { name: 'Category grid', what: 'A second board: up to five question sets as columns, with 100 to 500 point squares.' },
       { name: 'Scores', what: 'Every team with its icon and points. Whose turn it is glows.' },
     ],
-    powerNote: 'About one card in five hides a power-up. It plays the moment its card turns over: a Wheel spins for another power-up, a Prize Chest lets you choose one of three, a Tornado whirls the closed cards to new spots, Freeze skips your next turn and Lightning takes a little of your own XP. Bag O\' Gems is never in Versus. No power-up ever takes points from another team.',
+    powerNote: 'About one card in five hides a power-up. It plays the moment its card turns over: a Wheel spins for another power-up, a Prize Chest lets you choose one of three, a Tornado whirls the closed cards to new spots, Freeze skips your next turn and Lightning takes a little of your own XP. Bag O\' Gems is never in Solo. No power-up ever takes points from another team.',
     rules: ['Up to 10 teams, or two players in Versus.', 'One question per turn to earn a card (the teacher can allow 3 tries or unlimited).', 'Most points wins; ties share the win.'],
     settings: ['Way to play: teams on this device, or Versus.', 'Board: surprise cards or category grid.', 'Question set (up to five for the category grid).', 'Tries for each turn: one (the default), three or unlimited.', 'Card grid size.', 'Each power-up on or off.', 'Teams: you make them, random teams, the whole class against the computer or against you.'],
     tips: ['Use the category grid for a unit review across several sets.', 'Teaching on a video call? Turn on Number the spots in the gear so students can call out a card.'],

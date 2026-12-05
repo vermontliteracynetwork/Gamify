@@ -82,13 +82,13 @@ export function ChestPick({ items, onPick, cpu = false, rand = Math.random }: { 
       <span className="relative flex flex-wrap justify-center gap-3">
         {choices.map((it, i) => (
           <motion.button key={it.id} type="button" disabled={cpu} onClick={() => pick(it)}
-            className="w-[7.5rem] aspect-square rounded-[16px] border-[2.5px] border-border bg-[var(--paper,#fffaf0)] grid grid-rows-[1fr_auto] justify-items-center gap-1 px-1.5 py-2 disabled:cursor-default"
+            className="w-[7.5rem] min-h-[7.5rem] rounded-[16px] border-[2.5px] border-border bg-[var(--paper,#fffaf0)] grid grid-rows-[auto_auto] content-center justify-items-center gap-1 px-1.5 py-2 disabled:cursor-default"
             style={{ boxShadow: '0 0 0 3px var(--butter), 0 3px 0 var(--color-border)' }}
             initial={still ? false : { y: 40, scale: 0.3, opacity: 0, rotate: -12 + i * 12 }} animate={{ y: 0, scale: 1, opacity: 1, rotate: 0 }}
             transition={still ? { duration: 0.01 } : { delay: 0.35 + i * 0.15, type: 'spring', stiffness: 220, damping: 12 }}
             whileHover={still || cpu ? undefined : { scale: 1.07 }} whileTap={still || cpu ? undefined : { scale: 0.94 }}>
-            <span className="grid place-items-center min-h-0"><ItemArt item={it} size={56} still={still} /></span>
-            <span className="text-[12px] font-bold leading-[1.1] text-center min-h-[2.3em] grid place-items-center break-words [overflow-wrap:anywhere]">{it.name}</span>
+            <span className="grid place-items-center w-[3.25rem] h-[3.25rem] [&>*]:!w-full [&>*]:!h-full"><ItemArt item={it} size={56} still={still} /></span>
+            <span className="text-[12px] font-bold leading-[1.1] text-center min-h-[2.3em] grid place-items-center break-words">{it.name}</span>
           </motion.button>
         ))}
       </span>

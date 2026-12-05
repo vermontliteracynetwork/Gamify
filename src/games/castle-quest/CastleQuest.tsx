@@ -348,7 +348,7 @@ export default function CastleQuest() {
     switch (it.ability as Power) {
       case 'double': case 'dice':
         held.earn(p.id, it);
-        await popCard(it, t('pu.later', { role }));
+        await popCard(it, t('pu.later', { role: hint }));
         return false;
       case 'shield':
         shieldRef.current = shieldRef.current.map((v, k) => (k === who ? true : v)); setShield(shieldRef.current);
