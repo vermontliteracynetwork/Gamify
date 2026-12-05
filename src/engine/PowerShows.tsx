@@ -5,6 +5,8 @@ import ItemArt from '../theme/ItemArt';
 import type { ThemeItem } from '../theme/types';
 import { useSettings } from '../settings/SettingsContext';
 import { playEffect } from './feedback';
+import { playClip, POWER_SOUNDS } from './music';
+import PlayOnMount from '../ui/motion/PlayOnMount';
 import { t } from '../i18n';
 import { chestChoices, potionPair, wheelChoices } from './powerSpec';
 
@@ -32,8 +34,10 @@ export function WheelSpin({ items, onDone, rand = Math.random }: { items: ThemeI
   if (!choices.length) return null;
   const got = choices[win];
   const grad = `conic-gradient(${choices.map((_, i) => `${WEDGE[i % WEDGE.length]} ${i * slice}deg ${(i + 1) * slice}deg`).join(', ')})`;
+  // PlayOnMount: shown mid-game, the page's AnimatePresence would otherwise
+  // jump the spin to its end and onAnimationComplete never fires (2026-12-05).
   return (
-    <PopCard label={t('pw.wheel')} onClose={() => landed && onDone(got)} dismiss={landed} rays={landed ? 'soft' : undefined}>
+    <PlayOnMount><PopCard label={t('pw.wheel')} onClose={() => landed && onDone(got)} dismiss={landed} rays={landed ? 'soft' : undefined}>
       <span className="relative font-display text-3xl">{landed ? got.name : t('pw.wheel')}</span>
       <span className="relative w-[min(60vw,16rem)] aspect-square">
         <span aria-hidden="true" className="absolute left-1/2 -top-3 -ml-3 z-10 w-0 h-0" style={{ borderLeft: '0.75rem solid transparent', borderRight: '0.75rem solid transparent', borderTop: '1.4rem solid var(--ink, #1d1a33)' }} />
@@ -52,7 +56,7 @@ export function WheelSpin({ items, onDone, rand = Math.random }: { items: ThemeI
         <span aria-hidden="true" className="absolute left-1/2 top-1/2 -ml-4 -mt-4 w-8 h-8 rounded-full bg-white border-[3px] border-[var(--ink,#1d1a33)]" />
       </span>
       <span className="relative font-bold text-lg min-h-[1.6em]">{landed ? t('pw.wheelGot', { name: got.name }) : t('pw.wheelSpin')}</span>
-    </PopCard>
+    </PopCard></PlayOnMount>
   );
 }
 
@@ -72,7 +76,7 @@ export function ChestPick({ items, onPick, cpu = false, rand = Math.random }: { 
   }, [cpu]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!choices.length) return null;
   return (
-    <PopCard label={t('pw.chest')} onClose={() => undefined} dismiss={false} go={false} wide rays="gold">
+    <PlayOnMount><PopCard label={t('pw.chest')} onClose={() => undefined} dismiss={false} go={false} wide rays="gold">
       <span className="relative font-display text-3xl">{t('pw.chest')}</span>
       <span className="relative font-bold text-lg">{cpu ? t('pw.chestCpu') : t('pw.chestPick')}</span>
       <span className="relative flex flex-wrap justify-center gap-3">
@@ -84,20 +88,23 @@ export function ChestPick({ items, onPick, cpu = false, rand = Math.random }: { 
             transition={still ? { duration: 0.01 } : { delay: 0.35 + i * 0.15, type: 'spring', stiffness: 220, damping: 12 }}
             whileHover={still || cpu ? undefined : { scale: 1.07 }} whileTap={still || cpu ? undefined : { scale: 0.94 }}>
             <span className="grid place-items-center min-h-0"><ItemArt item={it} size={56} still={still} /></span>
-            <span className="text-[13px] font-bold leading-[1.1] text-center min-h-[2.3em] grid place-items-center">{it.name}</span>
+            <span className="text-[12px] font-bold leading-[1.1] text-center min-h-[2.3em] grid place-items-center break-words [overflow-wrap:anywhere]">{it.name}</span>
           </motion.button>
         ))}
       </span>
-    </PopCard>
+    </PopCard></PlayOnMount>
   );
 }
 
 // Potion: super rare. Two good power-ups at once, shown side by side.
 export function PotionShow({ potion, items, onDone, rand = Math.random }: { potion: ThemeItem; items: ThemeItem[]; onDone: (pair: ThemeItem[]) => void; rand?: () => number }) {
   const pair = useMemo(() => potionPair(items, rand), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const still = useSettings().settings.motion === 'still';
+  const { settings } = useSettings();
+  const still = settings.motion === 'still';
+  // Her heal-restore sound (owner, 2026-12-05: "use this for potion").
+  useEffect(() => { playClip(POWER_SOUNDS.potion, settings); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <PopCard label={potion.name} onClose={() => onDone(pair)} rays="gold" tone="gold" wide>
+    <PlayOnMount><PopCard label={potion.name} onClose={() => onDone(pair)} rays="gold" tone="gold" wide>
       <PowerUpFace item={potion} title={potion.name} text={t('pw.potion')} />
       <span className="relative flex gap-4 justify-center">
         {pair.map((it, i) => (
@@ -108,7 +115,7 @@ export function PotionShow({ potion, items, onDone, rand = Math.random }: { poti
           </motion.span>
         ))}
       </span>
-    </PopCard>
+    </PopCard></PlayOnMount>
   );
 }
 

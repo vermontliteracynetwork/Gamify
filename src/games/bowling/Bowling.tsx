@@ -1,4 +1,5 @@
 import HintButton from '../../engine/HintButton';
+import { playClip, POWER_SOUNDS } from '../../engine/music';
 import Title from '../../ui/Title';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
@@ -138,7 +139,8 @@ export default function Bowling() {
   const zapFor = (state: TurnState, id: string) => lightningAmount(state.players.find((p) => p.id === id)?.score ?? 0, state.players.filter((p) => p.id !== id).map((p) => p.score));
   function zap(state: TurnState, id: string, n: number) {
     setT(addPoints(state, id, -n));
-    playEffect('miss', settings); buzz(60, settings);
+    playClip(POWER_SOUNDS.lightning, settings); // her magic spell (owner, 2026-12-05)
+    buzz(60, settings);
     if (!still && settings.screenShake) { setShake(true); later(() => setShake(false), 350); }
   }
   function earned(from: TurnState) {

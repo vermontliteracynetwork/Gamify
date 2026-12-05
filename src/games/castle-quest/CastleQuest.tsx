@@ -363,7 +363,7 @@ export default function CastleQuest() {
         const zap = shieldRef.current[who] ? null : lightningAmount(p.score, s.players.filter((_, k) => k !== who).map((x) => x.score));
         if (zap === null) return false;
         addXp({ [p.id]: -zap });
-        playEffect('miss', settings); buzz(60, settings); impact(settings);
+        buzz(60, settings); impact(settings); // the pop card plays her Lightning sound
         await popCard(it, t('pw.lightning', { points: zap }));
         return false;
       }

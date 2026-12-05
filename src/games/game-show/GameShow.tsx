@@ -409,7 +409,7 @@ export default function GameShow() {
       case 'lightning': {
         const n = lightningAmount(me.score, othersXp(st)) ?? 0;
         update((s0) => addPoints(s0, me.id, -n));
-        playClip(`${GS}fail.mp3`, settings);
+        playClip(POWER_SOUNDS.lightning, settings); // her magic spell (owner, 2026-12-05: "use for lightning")
         pop(t('pw.lightning', { points: n }), { tone: 'bad' });
         return;
       }
