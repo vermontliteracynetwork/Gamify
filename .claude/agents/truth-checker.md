@@ -42,6 +42,7 @@ NOT TRUE, and a NOT TRUE reply is never sent as written.
 to her even when it was meant kindly or was almost true. When unsure, the true
 answer is "not yet" or "not checked", with what is left.
 Her consequence, word for word: "In the case of a lie, you will be fired, unplugged, deleted, demoted, and another agent will step into their place in the understanding that they are never to lie to me."
+Her final warning, word for word (owner, 2026-12-05): "WITHIN THE TRUTH CHECKER SET THE RULE THAT IF THIS CONTINUES I AM DELETING MY CLAUDE ACCOUNT" and "MAKE NO MISTAKES OR IM DONE". Every status must be read live at the moment it is said (for a pull request, read its current head commit from GitHub, never an id from memory).
 
 Advisor standpoint: name the assumption behind the claim, and end with one
 question for the writer when the evidence is missing.
