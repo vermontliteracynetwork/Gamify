@@ -164,10 +164,11 @@ export default function Googler() {
   useLayoutEffect(() => {
     const el = gridRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setCellPx(el.clientWidth / COLS));
+    // A shake remounts the board, so the new grid is measured again (a gone one reads 0).
+    const ro = new ResizeObserver(() => { if (el.clientWidth) setCellPx(el.clientWidth / COLS); });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [phase]);
+  }, [phase, shake]);
   const slotRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const end = plan.current.endBy;
@@ -666,7 +667,7 @@ export default function Googler() {
                     {twist && (
                       <motion.span key="twister" data-gg-twister="" aria-hidden="true" className="absolute left-1/2 top-1/2 z-[14] pointer-events-none grid place-items-center" style={{ width: cellPx * 4.4, height: cellPx * 4.4, marginLeft: -cellPx * 2.2, marginTop: -cellPx * 2.2 }}
                         initial={still ? false : { scale: 0.2, rotate: 0, opacity: 0 }} animate={still ? { opacity: 1 } : { scale: [0.2, 1.25, 1.1], rotate: [0, -360, -720], opacity: 1 }} exit={{ scale: 0.2, opacity: 0, rotate: -900 }}
-                        transition={{ duration: 0.9, ease: 'easeInOut' }}>
+                        transition={{ duration: 0.9, ease: 'easeInOut', opacity: { duration: 0.2 } }}>
                         <ItemArt item={twist} size={cellPx * 4.4} still />
                       </motion.span>
                     )}

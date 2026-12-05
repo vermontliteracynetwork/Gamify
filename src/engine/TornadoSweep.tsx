@@ -23,7 +23,7 @@ export default function TornadoSweep({ item, onDone, ms = 1600 }: { item: ThemeI
         <motion.div className="absolute" style={{ width: s, height: s, top: size.h / 2 - s * 0.55 }}
           initial={{ left: -s, opacity: 0 }}
           animate={{ left: [-s, size.w * 0.15, size.w / 2 - s / 2, size.w * 0.65, size.w + s * 0.2], opacity: [0, 1, 1, 1, 0], rotate: [0, -8, 8, -6, 0], scale: [0.7, 1.1, 1.25, 1.1, 0.8] }}
-          transition={{ duration: ms / 1000, ease: 'easeInOut' }} onAnimationComplete={onDone}>
+          transition={{ duration: ms / 1000, ease: 'easeInOut' }} onAnimationComplete={onDone} onAnimationStart={() => ((window as any).__tw ??= []).push('start ' + Math.round(performance.now()))} onUpdate={(v) => ((window as any).__tw ??= []).push(String(v.left))}>
           <motion.span className="block w-full h-full" animate={{ scaleX: [1, -1, 1] }} transition={{ duration: 0.45, repeat: Infinity }}>
             <ItemArt item={item} size={s} still />
           </motion.span>
