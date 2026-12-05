@@ -27,6 +27,16 @@ describe('Board Game board', () => {
       if (pat !== 'snake') expect(L.cells[n - 1], `${pat} ${n} ${w}x${h}`).toMatchObject({ x: L.cols - 1, y: L.rows - 1 });
     }
   });
+  it('Short and Medium follow her drawn shapes: start on the left, finish bottom right, never touching', () => {
+    for (const [shape, n] of [['short-loop', TRAIL_SPACES.short], ['medium-zig', TRAIL_SPACES.medium]] as const) for (const [w, h] of [[1000, 600], [600, 900], [1400, 700], [1200, 500], [900, 640]]) {
+      const L = layout(n, w, h, shape);
+      expect(L.cells, `${shape} ${w}x${h}`).toHaveLength(n);
+      expect(L.cells[0].x, `${shape} ${w}x${h} start`).toBe(0);
+      expect(L.cells[n - 1], `${shape} ${w}x${h} finish`).toMatchObject({ x: L.cols - 1, y: L.rows - 1 });
+      for (let i = 1; i < n; i++) expect(Math.abs(L.cells[i].x - L.cells[i - 1].x) + Math.abs(L.cells[i].y - L.cells[i - 1].y)).toBe(1);
+    }
+  });
+
   it('keeps special squares apart and off the ends', () => {
     const k = spaceKinds(40, seeded(3));
     k.forEach((v, i) => { if (v !== 'regular') { expect(i).toBeGreaterThan(2); expect(i).toBeLessThan(37); expect(k[i + 1]).toBe('regular'); } });

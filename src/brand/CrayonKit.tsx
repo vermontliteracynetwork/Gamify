@@ -171,12 +171,13 @@ export type PowerId =
   | 'gem-pouch' | 'rainbow-fish' | 'boot';
 
 // A cut gem (table on top, point below) centered on 0 0, about 24 wide.
-function Gem({ x, y, s = 1, r = 0, color }: { x: number; y: number; s?: number; r?: number; color: string }) {
+// shine: the kit has one shine per piece, so only the biggest gem keeps one.
+function Gem({ x, y, s = 1, r = 0, color, shine = true }: { x: number; y: number; s?: number; r?: number; color: string; shine?: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
       <Wax d="M-12 -4 L-6 -12 H6 L12 -4 L0 13 Z" color={color} width={3.8} />
       <Line d="M-12 -4 H12 M-3 -4 L0 13 M3 -4 L0 13" color={ND.ink} w={1.8} />
-      <Line d="M-6 -8 L-4 -10" color="#ffffff" w={2.6} />
+      {shine && <Line d="M-6 -8 L-4 -10" color="#ffffff" w={2.6} />}
     </g>
   );
 }
@@ -192,6 +193,8 @@ function RainbowBody() {
       <g clipPath={`url(#${clip})`}>
         {bands.map((c, k) => <path key={c} d={`M${20 + k * 13} 20 C${15 + k * 13} 40 ${15 + k * 13} 64 ${20 + k * 13} 84 H${40 + k * 13} V20 Z`} fill={c} />)}
         <path d="M20 20 C15 40 15 64 20 84 H-10 V20 Z" fill={ND.pink} />
+        {/* The kit's crayon scribble over every band (Classic Art Director, 2026-12-05). */}
+        <path d={SCRIBBLE} stroke={ND.ink} strokeWidth="1.6" opacity={0.09} fill="none" strokeLinejoin="round" />
       </g>
       {bands.slice(1).map((_, k) => <path key={k} d={`M${33 + k * 13} 24 C${28 + k * 13} 42 ${28 + k * 13} 62 ${33 + k * 13} 80`} fill="none" stroke={ND.ink} strokeWidth={2} strokeLinecap="round" clipPath={`url(#${clip})`} />)}
       <path d={body} fill="none" stroke={ND.ink} strokeWidth={4.8} strokeLinejoin="round" />
@@ -341,14 +344,18 @@ const ART: Record<PowerId, () => ReactNode> = {
   </>),
   // Gems for All (Game Show, owner 2026-12-05: Classic power-ups wear the kit):
   // a Gamify purple drawstring pouch, round and soft (never the boxy Prize
-  // Chest), with Sky, Pink and Kelly gems heaped in its mouth and one spilled out.
+  // Chest), with Sky, Pink and Kelly gems heaped in its mouth and a Pink bow
+// on its neck (Classic Art Director, 2026-12-05: no spread tails that read as legs).
   'gem-pouch': () => (<>
     <Wax d="M36 52 C22 58 12 68 13 80 C14 90 28 95 50 95 C72 95 86 90 87 80 C88 68 78 58 64 52 Z" color={ND.purple} />
-    <Gem x={27} y={38} s={1.2} r={-20} color={ND.pink} />
-    <Gem x={73} y={38} s={1.2} r={18} color={ND.green} />
+    <Gem x={27} y={38} s={1.2} r={-20} color={ND.pink} shine={false} />
+    <Gem x={73} y={38} s={1.2} r={18} color={ND.green} shine={false} />
     <Gem x={50} y={27} s={1.55} color={ND.cobalt} />
     <Wax d="M28 54 C22 50 23 44 27 43 C36 47 64 47 73 43 C77 44 78 50 72 54 C62 58 38 58 28 54 Z" color={ND.purple} width={4.4} />
-    <Line d="M62 62 C66 68 64 72 68 77 M62 62 C58 68 60 72 56 77" color={ND.pink} w={4.5} ink />
+    <Wax d="M64 55 C56 47 51 55 58 59 Z" color={ND.pink} width={3.6} />
+    <Wax d="M64 55 C72 47 77 55 70 59 Z" color={ND.pink} width={3.6} />
+    <Line d="M62 59 C61 62 62 64 60 66 M66 59 C67 62 66 64 68 66" color={ND.pink} w={3.5} ink />
+    <Wax d={circ(64, 56, 3.5)} color={ND.pink} width={3} />
     <Shine d="M23 76 C23 70 26 66 31 63" />
   </>),
   // Rainbow Fish (Cast and Catch): a plump fish in palette bands, Grape tail
@@ -370,7 +377,8 @@ const ART: Record<PowerId, () => ReactNode> = {
     <Wax d={rr(16, 76, 80, 14, 6)} color={ND.paper} edge={ND.ink} hatch={0} width={4} />
     <Wax d={rr(24, 8, 38, 12, 5)} color="#ddd6ff" edge={ND.violetDeep} width={4} />
     <Line d="M36 30 L50 34 M36 40 L50 44 M36 50 L50 54" color={ND.paper} w={4} />
-    <Line d="M60 14 C68 20 62 28 70 34 C74 37 72 42 76 46" color={ND.green} w={4.5} ink />
+    <Line d="M60 14 C68 20 62 28 70 34 C72 36 72 37 72 38" color={ND.green} w={4.5} ink />
+    <Wax d="M70 34 C76 30 80 32 78 36 Z" color={ND.green} width={3} />
     <Wax d="M84 30 C86 34 88 36 88 39 C88 41.5 86 43 84 43 C82 43 80 41.5 80 39 C80 36 82 34 84 30 Z" color={ND.cobalt} width={3} />
     <Wax d="M10 52 C12 56 14 58 14 61 C14 63.5 12 65 10 65 C8 65 6 63.5 6 61 C6 58 8 56 10 52 Z" color={ND.cobalt} width={3} />
     <Shine d="M33 22 V34" />

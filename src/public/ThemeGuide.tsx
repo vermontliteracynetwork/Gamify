@@ -162,10 +162,10 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
                   <li key={it.id} className="bg-surface border-bold border-border rounded-panel p-4 grid grid-cols-[84px_1fr] gap-3 items-center" style={{ boxShadow: 'var(--shadow-sticker)' }}>
                     <span className="relative w-20 h-20 flex items-center justify-center bg-surface-2 rounded-input border-std border-border-soft select-none" aria-hidden="true" onContextMenu={(e) => e.preventDefault()}>
                       <span className="pointer-events-none"><ItemArt item={it} size={64} still /></span>
-                      <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
                     </span>
                     <span className="grid gap-1">
-                      <span className="font-display text-xl">{it.name}</span>
+                      {/* The Example tag sits by the name, never over the art (Classic Art Director, 2026-12-05). */}
+                      <span className="flex flex-wrap items-center gap-2"><span className="font-display text-xl">{it.name}</span><span className="px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span></span>
                       <span className="text-sm font-bold">{ability?.label}{ability?.hint ? `: ${ability.hint}` : ''}</span>
                     </span>
                   </li>

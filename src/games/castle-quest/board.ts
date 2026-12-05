@@ -77,6 +77,56 @@ function walk(n: number, cols: number, pat: PathPattern): Cell[] {
 
 // Lay `n` squares out along the pattern. The column count is the one that
 // gives the biggest squares in a w x h box, so the board always fills the screen.
+// Drawn shapes for Short and Medium (owner, 2026-12-05): start on the left,
+// finish in the bottom right corner. Short: "one loop towards the right, loop
+// back to the left, and then it should end on the right". Medium: "a curvy
+// squiggle line from left to right on the top, and then ... back to the left
+// bottom corner on a diagonal, and then back up to the right on a diagonal,
+// and then straight down, ending on the bottom right corner". Each shape is
+// waypoints in fractions of the board; `a` and `b` (0 to 1) stretch it a
+// little so some grid fits the exact number of squares.
+type Pt = [number, number];
+export const SHAPES: Record<string, (a: number, b: number) => Pt[]> = {
+  'short-loop': (a, b) => { const r = 0.7 + a * 0.2, t = 0.2 + b * 0.15; return [[0, 0], [r, 0], [1, t], [r, 0.5], [1 - r, 0.5], [0, 1 - t], [1 - r, 1], [1, 1]]; },
+  'medium-zig': (a, b) => { const hi = 0.3 + a * 0.1, low = 0.6 + b * 0.15, run = 0.25 + b * 0.25, up = 0.55 + a * 0.15;
+    return [[0, 0.15], [0.25, 0], [0.5, 0.15], [0.75, 0], [1, 0.15], [1, hi], [0, low], [0, 1], [run, 1], [1, up], [1, 1]]; },
+};
+// The squares along the waypoints on a cols x rows grid, one step at a time
+// (a diagonal becomes a staircase). Null when the path would touch itself.
+export function trace(pts: Pt[], cols: number, rows: number): Cell[] | null {
+  const P = pts.map(([x, y]) => [Math.round(x * (cols - 1)), Math.round(y * (rows - 1))]);
+  const cells: Cell[] = [{ x: P[0][0], y: P[0][1], dir: 'r' }];
+  for (let i = 1; i < P.length; i++) {
+    const a = cells[cells.length - 1], [bx, by] = P[i], dx = bx - a.x, dy = by - a.y;
+    let x = a.x, y = a.y;
+    while (x !== bx || y !== by) {
+      const fx = dx ? Math.abs((x - a.x) / dx) : 1, fy = dy ? Math.abs((y - a.y) / dy) : 1;
+      if (x !== bx && (y === by || fx <= fy)) { x += Math.sign(dx); cells.push({ x, y, dir: dx > 0 ? 'r' : 'l' }); }
+      else { y += Math.sign(dy); cells.push({ x, y, dir: dy > 0 ? 'd' : 'u' }); }
+    }
+  }
+  // A gap between lines: no two squares side by side unless they follow on.
+  const at = new Map(cells.map((c, i) => [`${c.x},${c.y}`, i]));
+  if (at.size !== cells.length) return null;
+  for (let i = 0; i < cells.length; i++) for (const [ox, oy] of [[1, 0], [0, 1]]) {
+    const j = at.get(`${cells[i].x + ox},${cells[i].y + oy}`);
+    if (j !== undefined && Math.abs(j - i) > 1) return null;
+  }
+  return cells;
+}
+function shapeLayout(n: number, w: number, h: number, shape: (a: number, b: number) => Pt[]): Layout | null {
+  let best: Layout | null = null;
+  for (let cols = 4; cols <= 24; cols++) for (let rows = 4; rows <= 16; rows++) {
+    const size = Math.min(w / cols, h / rows);
+    if (best && size <= best.size) continue;
+    for (let a = 0; a <= 1; a += 0.25) for (let b = 0; b <= 1; b += 0.25) {
+      const cells = trace(shape(a, b), cols, rows);
+      if (cells && cells.length === n) { best = { cols, rows, size, cells }; a = b = 2; }
+    }
+  }
+  return best;
+}
+
 // The finish is always at the bottom right (owner, 2026-12-05: "I always want
 // the finish to be on the bottom right side, not the left"). A path that ends
 // anywhere else is turned end over end (spun half a turn and walked
@@ -90,8 +140,10 @@ export function finishRight(cells: Cell[], cols: number): Cell[] {
   return back.map((c, i) => ({ ...c, dir: i === 0 ? dirOf(c, back[1] ?? c) : dirOf(back[i - 1], c) }));
 }
 
-export function layout(n: number, w: number, h: number, pattern: PatternId = 'snake'): Layout {
-  const pat: PathPattern = PATTERNS[pattern];
+export type PathId = PatternId | keyof typeof SHAPES;
+export function layout(n: number, w: number, h: number, pattern: PathId = 'snake'): Layout {
+  if (pattern in SHAPES) { const L = shapeLayout(n, w, h, SHAPES[pattern]); if (L) return L; pattern = pattern === 'short-loop' ? 'short-a' : 'medium-a'; }
+  const pat: PathPattern = PATTERNS[pattern as PatternId];
   let best: Layout | null = null;
   for (let cols = 4; cols <= 22; cols++) {
     const cells = pattern === 'snake' ? walk(n, cols, pat) : finishRight(walk(n, cols, pat), cols);
