@@ -1,6 +1,6 @@
 import { shapePath } from './shapes';
 import { Carrot, Hamburger, IceCream, Pizza, Smiley, Star, Trophy } from '@phosphor-icons/react';
-import { TEAM_ICONS } from '../../engine/TeamBadge';
+import { CLASSIC_TEAM_ART } from '../../engine/TeamBadge';
 import { TEAM_COLORS } from '../../engine/turns';
 import { PICTURES } from '../../student/pictures';
 import { classicTheme } from '../classic';
@@ -71,7 +71,7 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
   }
   if (id.startsWith('team-')) {
     const k = Number(id.slice(5)) - 1;
-    return <g><circle cx={w / 2} cy={h / 2} r={m / 2 - line} fill={TEAM_COLORS[k % TEAM_COLORS.length]} stroke={INK} strokeWidth={line} />{icon(TEAM_ICONS[k % TEAM_ICONS.length], '#241c3d', m * 0.55)}</g>;
+    return <image href={CLASSIC_TEAM_ART[k % CLASSIC_TEAM_ART.length]} x={(w - m) / 2} y={(h - m) / 2} width={m} height={m} />;
   }
   // A Bowling ball: a round ball in the player's color with finger holes.
   if (id.startsWith('ball-')) {

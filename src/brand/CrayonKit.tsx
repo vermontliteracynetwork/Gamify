@@ -233,11 +233,10 @@ const ART: Record<PowerId, () => ReactNode> = {
     <Wax d="M54 42.6 L83.5 31 Q86 30.2 86 33 V70 Q86 72.4 83.6 73.4 L55 86.2 Q52 87.5 52 84.5 V45.5 Q52 43.4 54 42.6 Z" color={ND.cobalt} />
     <Shine d="M23 44 C22.5 50 22.5 56 23 61" />
   </>),
-  // The Lucky Key, drawn like Lightning: one closed silhouette, thick, tilted, one shine.
+  // The Lucky Key, drawn like Lightning: one closed silhouette, thick, tilted, no shine (owner, 2026-12-05).
   key: () => (<g transform="translate(1 -7) rotate(38 50 50)">
     <Wax rule="evenodd" color={ND.yellow}
       d="M42.7 43 H94 C96 43 97 44 97 46 V68 C97 70 96 71 94 71 H86 C84 71 83 70 83 68 V57 H79 V64 C79 66 78 67 76 67 H71 C69 67 68 66 68 64 V57 H42.7 A20 20 0 1 1 42.7 43 Z M32.5 49.5 a8.5 8 0 1 0 -17 0 a8.5 8 0 1 0 17 0 Z" />
-    <Shine d="M12 43 C14 39 17 37 20.5 36.5" />
   </g>),
   'extra-time': () => (<>
     <Wax d="M42 6 H58 V20 H42 Z" color={ND.tangerine} />
