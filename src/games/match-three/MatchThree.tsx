@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import HintButton from '../../engine/HintButton';
 import { impact } from '../../engine/impact';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { ArrowsLeftRight, Cookie, Diamond, Question, Sparkle } from '@phosphor-icons/react';
 import { PUZZLE_PACK_CLEARED } from '../../config';
@@ -24,7 +24,7 @@ import { matchThreeManifest } from './manifest';
 import { useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
-import { PowerUpTray, useHeldPowerUps } from '../../engine/HeldPowerUps';
+import ItemArt from '../../theme/ItemArt';
 import SoloLayout, { SoloMeter, SoloScore } from '../../engine/SoloStrip';
 import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
 import { PATTERNS } from '../../brand/PatternProposal';
@@ -38,7 +38,7 @@ import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import ThemeScreen from '../ThemeScreen';
 
-import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, mixGrid, pointsFor, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
+import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, mixGrid, pickCorner, pointsFor, touchedCorners, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
 
 
 // Classic look (approved mockup, teacher 2026-11-24): six bold shapes in six
@@ -51,6 +51,7 @@ const pattern = (id: string, calm: boolean) => PATTERNS.find((p) => p.id === id)
 const STAR_WON = '#fabe37', STAR_EMPTY = '#ddd6ff';
 const SPARK_KINDS: DoodleKind[] = ['sparkle', 'star', 'dot', 'sparkle'];
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
+type Badge = { id: number; item: ThemeItem; corner: Pos };
 // The star goal: points for 1, 2 and 3 stars, from the moves in the game
 // and the board size (bigger boards chain more). Tuned so a careful player
 // earns 3 and most players earn 1 or 2 (Claudia's simulation, 2026-10-31).
@@ -107,10 +108,16 @@ export default function MatchThree() {
   const loop = settings.motion === 'full';
   // Power-ups after a question break (power-up chart, owner 2026-12-05):
   // Double Star (your next match scores double) or Tornado (mixes the board).
-  // Held power-ups (teacher, 2026-10-31): one earned at a question break is
-  // ready for the next round, listed under the score, and gone after it.
+  // On the board, never in a cell (owner, 2026-12-05: "no power ups should sit
+  // inside the cell as if they are match pieces themselves. if a match is made
+  // in a square that is touching the power up, then the power up engages"):
+  // one earned at a question break sits on a corner where 4 squares meet; a
+  // match in any of those squares sets it off. Unused, it is gone after the round.
   const powers = usePowerUps(matchThreeManifest, theme, setup.powerUps, setup.powerOff ?? []);
-  const held = useHeldPowerUps();
+  const [badges, setBadgesState] = useState<Badge[]>([]);
+  const badgesNow = useRef<Badge[]>([]);
+  const setBadges = (b: Badge[]) => { badgesNow.current = b; setBadgesState(b); };
+  const [bursts, setBursts] = useState<{ id: number; corner: Pos }[]>([]);
   const doubleNext = useRef(false);
   const [twister, setTwister] = useState<{ id: number; item: ThemeItem } | null>(null);
   const wait = (ms: number) => new Promise((r) => window.setTimeout(r, still ? Math.min(ms, 80) : ms));
@@ -121,36 +128,53 @@ export default function MatchThree() {
     setGrid(createGrid(ROWS, COLS));
     setScore(0); setRound(1); setMoves(MOVES_PER_ROUND); setNote(''); setSelected(null);
     doubleNext.current = false;
-    held.reset();
+    setBadges([]); setBursts([]);
     setPhase('play');
   }
 
-  // Use a held power-up: its Classic role happens now.
-  async function applyItem(i: number) {
-    if (busy) return;
-    const it = held.use(i);
-    if (!it) return;
+  // A match touched these power-ups: each goes off with a burst at its corner
+  // and leaves the board.
+  function engage(cleared: Set<string>) {
+    const now = badgesNow.current;
+    const hit = touchedCorners(now.map((b) => b.corner), cleared);
+    if (!hit.length) return [];
+    const gone = hit.map((i) => now[i]);
+    setBadges(now.filter((_, i) => !hit.includes(i)));
     playEffect('win', settings);
-    // Double Star: your next match scores double.
-    if (it.ability === 'double') { doubleNext.current = true; setNote(t('bm.doubleReady')); }
-    // Tornado: the pieces on the board mix up and fly to new spots under it.
-    if (it.ability === 'tornado') {
-      setBusy(true);
-      playClip(POWER_SOUNDS.tornado, settings);
-      if (!still) { setTwister({ id: Date.now(), item: it }); await wait(450); }
-      setGrid((g) => mixGrid(g));
-      setNote(t('m3.mixed'));
-      await wait(1150);
-      setTwister(null);
-      setBusy(false);
+    buzz(30, settings);
+    if (!still) {
+      const id = Date.now();
+      setBursts((b) => [...b, ...gone.map((x, k) => ({ id: id + k / 10, corner: x.corner }))]);
+      window.setTimeout(() => setBursts((b) => b.filter((x) => x.id < id || x.id >= id + 1)), 700);
     }
+    return gone.map((b) => b.item);
+  }
+
+  // The engaged power-ups play once the matches have settled. Double Star:
+  // your next match scores double. Tornado: the pieces mix up and fly to new
+  // spots while the twister sweeps over.
+  async function play(items: ThemeItem[], g: Grid): Promise<Grid> {
+    for (const it of items) {
+      if (it.ability === 'double') { doubleNext.current = true; setNote(t('bm.doubleReady')); }
+      if (it.ability === 'tornado') {
+        playClip(POWER_SOUNDS.tornado, settings);
+        if (!still) { setTwister({ id: Date.now(), item: it }); await wait(450); }
+        g = mixGrid(g);
+        setGrid(g);
+        setNote(t('m3.mixed'));
+        await wait(1150);
+        setTwister(null);
+      }
+    }
+    return g;
   }
 
   // Pop a clear, then keep going while new matches form (a cascade). Special
   // pieces fire beams and bursts; each link in the chain scores more.
-  async function runClears(start: Grid, first: Clear | null, swapped: Pos[], mult: number): Promise<{ g: Grid; gained: number }> {
+  async function runClears(start: Grid, first: Clear | null, swapped: Pos[], mult: number): Promise<{ g: Grid; gained: number; engaged: ThemeItem[] }> {
     let g = start;
     let gained = 0;
+    const engaged: ThemeItem[] = [];
     for (let cascade = 1; cascade <= 12; cascade++) {
       const res = first ?? (findMatches(g).size ? resolveMatches(g, cascade === 1 ? swapped : []) : null);
       first = null;
@@ -163,6 +187,7 @@ export default function MatchThree() {
         setFx(res.fired.map((f, k) => ({ id: id + k / 100, special: f.special, row: f.pos.row, col: f.pos.col })));
         setSparks([...res.cleared].slice(0, 40).map((k, n) => { const [row, col] = k.split(',').map(Number); const kind = g[row][col].kind; return { id: id + n / 1000, seed: n * 1.7 + cascade, row, col, color: kind < 0 || kind > 5 ? '#fabe37' : PIECE_COLORS[kind] }; }));
       }
+      engaged.push(...engage(res.cleared));
       const pts = (pointsFor(res.cleared.size, cascade) + res.fired.length * 20) * mult;
       // One outline around each run of 3 or more (no "+30" pop-up: the XP ticks up).
       setOutlines(matchRuns(g, res.cleared).map((o, k) => ({ id: `${id}-${k}`, ...o })));
@@ -180,7 +205,7 @@ export default function MatchThree() {
       await wait(340);
     }
     setFx([]); setSparks([]);
-    return { g, gained };
+    return { g, gained, engaged };
   }
 
   async function reshuffleIfStuck(g: Grid) {
@@ -210,21 +235,21 @@ export default function MatchThree() {
     const mult = doubleNext.current ? 2 : 1;
     doubleNext.current = false;
     const run = await runClears(g, rainbowSwap(g, a, b), [a, b], mult);
-    g = run.g;
+    g = await play(run.engaged, run.g);
     await reshuffleIfStuck(g);
     const left = moves - 1;
     setMoves(left);
     if (left === 0) {
       setNote(t('bm.answerToGo'));
-      held.endTurn(); // unused power-ups are gone after the round
+      setBadges([]); // unused power-ups are gone after the round
       await wait(500);
       const done = await ask({ count: plan.current.perBreak });
       if (!done || round >= plan.current.rounds) { finish(); setBusy(false); return; }
       setRound((r) => r + 1);
-      const it = powers.grant(true);
+      const it = powers.grant();
       setMoves(MOVES_PER_ROUND);
-      if (it) held.earn('solo', it);
-      held.beginTurn('solo');
+      const corner = it ? pickCorner(ROWS, COLS, badgesNow.current.map((x) => x.corner)) : null;
+      if (it && corner) setBadges([...badgesNow.current, { id: Date.now(), item: it, corner }]);
       setNote('');
     }
     setBusy(false);
@@ -309,7 +334,7 @@ export default function MatchThree() {
             <CloseGameButton />
           </span>}
           meter={<SoloMeter score={score} label={t('bm.round', { n: round, total: plan.current.rounds })} meterLabel={t('bm.moves', { count: moves })} starsLabel={t('m3.movesMade', { done: MOVES_PER_ROUND - Math.min(moves, MOVES_PER_ROUND), count: MOVES_PER_ROUND })} round={round} rounds={plan.current.rounds} perRound={MOVES_PER_ROUND} left={Math.min(moves, MOVES_PER_ROUND)} />}
-          score={<SoloScore><PowerUpTray manifest={matchThreeManifest} items={held.held} onUse={(i) => void applyItem(i)} disabled={busy || phase !== 'play'} /></SoloScore>}
+          score={<SoloScore />}
           board={
           <div className="relative w-full h-full p-[2.2%] rounded-[1.5rem] border-[4px] border-border" style={{ ...(classicBoard ? { background: 'var(--paper)' } : pieceFill(theme, 'board', '#ffffff')), boxShadow: '0 6px 0 var(--color-border)' }}>
             {note && <p className="absolute left-1/2 -top-4 -translate-x-1/2 z-10 max-w-[90%] text-center rounded-pill border-std border-border bg-surface px-3 py-0.5 text-sm font-bold" role="status">{note}</p>}
@@ -384,6 +409,36 @@ export default function MatchThree() {
               {outlines.map((o) => (
                 <motion.span key={o.id} className="absolute rounded-full border-[4px] border-border" style={{ left: `calc(${(o.c0 / COLS) * 100}% + 2px)`, top: `calc(${(o.r0 / ROWS) * 100}% + 2px)`, width: `calc(${((o.c1 - o.c0 + 1) / COLS) * 100}% - 4px)`, height: `calc(${((o.r1 - o.r0 + 1) / ROWS) * 100}% - 4px)`, background: 'rgba(255, 241, 184, 0.55)', boxShadow: '0 0 0 4px var(--lemon)' }}
                   initial={still ? false : { scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }} />
+              ))}
+            </div>
+            {/* Power-ups on the board's corners, over the pieces, never in a cell. */}
+            <div className="absolute inset-0 pointer-events-none z-[15]">
+              <AnimatePresence>
+                {badges.map((b) => (
+                  <motion.span key={b.id} role="img" data-badge={`${b.corner.row},${b.corner.col}`}
+                    aria-label={t('m3.badge', { name: b.item.name, r: b.corner.row, r1: b.corner.row + 1, c: b.corner.col, c1: b.corner.col + 1 })}
+                    className="absolute rounded-full border-[3px] border-border bg-[var(--paper)] grid place-items-center"
+                    style={{ left: `${(b.corner.col / COLS) * 100}%`, top: `${(b.corner.row / ROWS) * 100}%`, width: `${62 / COLS}%`, aspectRatio: '1', x: '-50%', y: '-50%', boxShadow: '0 3px 0 var(--color-border), 0 0 0 4px var(--lemon)' }}
+                    initial={still ? false : { scale: 0, rotate: -40 }}
+                    animate={still ? { scale: 1 } : { scale: 1, rotate: 0, y: ['-50%', '-62%', '-50%'] }}
+                    exit={still ? { opacity: 0 } : { scale: 1.9, opacity: 0, rotate: 30 }}
+                    transition={still ? { duration: 0 } : { scale: { type: 'spring', stiffness: 420, damping: 15 }, rotate: { duration: 0.4 }, y: { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }, opacity: { duration: 0.35 } }}>
+                    <span className="w-[78%] h-[78%] grid place-items-center [&>*]:!w-full [&>*]:!h-full [&_img]:object-contain [&_svg]:!w-full [&_svg]:!h-full"><ItemArt item={b.item} size={48} still /></span>
+                  </motion.span>
+                ))}
+              </AnimatePresence>
+              {/* The engage moment: a Lemon ring and doodle sparkles burst from the corner. */}
+              {bursts.map((b) => (
+                <span key={b.id} className="absolute" style={{ left: `${(b.corner.col / COLS) * 100}%`, top: `${(b.corner.row / ROWS) * 100}%` }}>
+                  <motion.span className="absolute rounded-full border-[5px] border-[#fabe37]" style={{ width: '10rem', height: '10rem', left: '-5rem', top: '-5rem' }}
+                    initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />
+                  {[0, 1, 2, 3, 4, 5].map((k) => (
+                    <motion.span key={k} className="absolute" style={{ marginLeft: -11, marginTop: -11 }}
+                      initial={{ x: 0, y: 0, opacity: 1, scale: 0.5 }} animate={{ x: Math.cos((k / 6) * Math.PI * 2) * 70, y: Math.sin((k / 6) * Math.PI * 2) * 70, opacity: 0, scale: 1.2, rotate: 120 }} transition={{ duration: 0.65, ease: 'easeOut' }}>
+                      <Doodle kind={k % 2 ? 'star' : 'sparkle'} color="#fabe37" size={22} />
+                    </motion.span>
+                  ))}
+                </span>
               ))}
             </div>
             {twister && <TornadoSweep key={twister.id} item={twister.item} />}

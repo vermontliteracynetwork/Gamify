@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, mixGrid, pointsFor, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Grid } from './matchThree';
+import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, cornerSquares, isAdjacent, mixGrid, pickCorner, pointsFor, touchedCorners, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Grid } from './matchThree';
 
 const g = (kinds: number[][]): Grid => kinds.map((row) => row.map((kind, i) => ({ id: i + kind * 100 + Math.random(), kind })));
 
@@ -21,6 +21,35 @@ describe('match three', () => {
       expect([...ids(mixed)].sort()).toEqual([...ids(grid)].sort());
       expect(ids(mixed)).not.toEqual(ids(grid));
     }
+  });
+  it('a power-up on a corner touches the 4 squares that meet there', () => {
+    expect(cornerSquares({ row: 3, col: 4 })).toEqual([{ row: 2, col: 3 }, { row: 2, col: 4 }, { row: 3, col: 3 }, { row: 3, col: 4 }]);
+  });
+  it('a match engages every power-up whose corner touches one of its squares', () => {
+    const corners = [{ row: 2, col: 2 }, { row: 4, col: 4 }, { row: 5, col: 2 }];
+    // A row of 3 along row 3, columns 3 to 5: touches the corner at (4, 4) only.
+    expect(touchedCorners(corners, new Set(['3,3', '3,4', '3,5']))).toEqual([1]);
+    // A column of 3 down column 1, rows 1 to 3: touches (2, 2) through square (1, 1).
+    expect(touchedCorners(corners, new Set(['1,1', '2,1', '3,1']))).toEqual([0]);
+    // Diagonal neighbours of a corner's squares do not count.
+    expect(touchedCorners(corners, new Set(['0,0', '0,1', '0,2']))).toEqual([]);
+    // One clear can touch two corners at once.
+    expect(touchedCorners(corners, new Set(['4,1', '4,2', '4,3']))).toEqual([1, 2]);
+  });
+  it('a new power-up corner is inside the board, off the edges and away from others', () => {
+    for (let i = 0; i < 50; i++) {
+      const taken = [{ row: 3, col: 3 }];
+      const c = pickCorner(7, 7, taken)!;
+      expect(c.row).toBeGreaterThanOrEqual(2); expect(c.row).toBeLessThanOrEqual(5);
+      expect(c.col).toBeGreaterThanOrEqual(2); expect(c.col).toBeLessThanOrEqual(5);
+      expect(Math.max(Math.abs(c.row - 3), Math.abs(c.col - 3))).toBeGreaterThanOrEqual(2);
+    }
+    // A crowded board still finds a free corner, never a taken one.
+    const full = [];
+    for (let r = 1; r < 3; r++) for (let c = 1; c < 3; c++) full.push({ row: r, col: c });
+    const last = pickCorner(3, 3, full.slice(1))!;
+    expect(last).toEqual({ row: 1, col: 1 });
+    expect(pickCorner(3, 3, full)).toBeNull();
   });
   it('finds rows and columns of 3+', () => {
     const grid = g([[1, 1, 1, 2], [3, 4, 5, 2], [0, 5, 4, 2]]);
