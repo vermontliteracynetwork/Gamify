@@ -37,4 +37,8 @@ describe('pin action', () => {
     expect(r.down).not.toContain(0);
     expect(r.frames.length).toBeGreaterThan(20);
   });
+  it('the Shield\'s bumpers keep the ball out of the gutter', async () => {
+    const { simulateRoll, fullRack } = await import('./lane');
+    for (let k = 0; k < 30; k++) expect(simulateRoll(fullRack(), { aim: 1, hook: 1, bumpers: true }).gutter).toBe(false);
+  });
 });

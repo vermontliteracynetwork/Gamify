@@ -626,13 +626,13 @@ want in the carosel and promotional otherwise."
     this device. Built; to check.
 140. [ ] **No click or going-back sound** on the public site, teacher portal
     and developer portal. Built; to check.
-141. [ ] **Class page**: Students and Assignments only (no Groups, Report,
+141. [ ] **(Owner 2026-12-05: the tab is Homework, see 296; per-student sets removed, see 297; choice boards for game type and themes stay)** **Class page**: Students and Assignments only (no Groups, Report,
     Progress report, Assigned sets, assigned themes, Ways to play); support
     chips one per tool with a +N chip, nothing cut off; Reports lose Small
     groups. Assignments lists everything made for the class in Create an
     Activity (homework, assigned games, a game for each student, choice boards)
     with game, questions, theme, dates, code and Copy link. Built; to check.
-142. [ ] **Quality Reviewer** agent on staff (.claude/agents/quality-reviewer.md):
+142. [x] **Quality Reviewer** agent on staff (.claude/agents/quality-reviewer.md):
     PASS at every size before main.
 143. [ ] **Question set preview** (owner 2026-11-30): smaller left panel, no
     cover, no grade anywhere, round buttons, clickable tags only, question cards
@@ -778,7 +778,7 @@ Public pages (owner 2026-12-04):
     back to paper); blank checked bands stay paper, since filling them from
     the art left streaks on a colored test page. Game Show's board zone was
     measured with the top progress bar still in; re-measure once it is gone.
-172. [ ] **Board rebuilds follow the new brand package** (owner: "do what is
+172. [x] **(Replaced by 210 and the Classic redesign 202-218, owner 2026-12-05)** **Board rebuilds follow the new brand package** (owner: "do what is
     synonymous to the new brand package. game show is fine with pink"): the six
     mockup-vs-old-rule spots resolve to the Brand Kit; Game Show keeps pink.
 173. [ ] **Welcome tour, beta: every feature** (owner: "the beta test is all
@@ -898,6 +898,83 @@ Public pages (owner 2026-12-04):
 - [x] 226 "push the rest to main" (2026-12-05)
 - [ ] 227 "I want each one of the images to have one kind of general action within all of the games" (one symbol = one action everywhere; dictionary to approve first)
 - [ ] 228 Match Three: "the match 3 base theme will be gems ... a specific gem that will correspond with the action" (waiting on her answer to the advice: special gems carry the universal symbol mark)
+- [ ] 229 "Let's look at Blookit and Bamboozle. What kind of power up actions do they have? We can also have like power ups that have like negative action on, the player's XP score ... as long as there's no stealing points, I think we're okay with others." (research given 2026-12-05; new actions wait on her picks)
+- [ ] 230 Power-up picture actions: "Remove old boot from general. One more entirely. Two dice ... they're rolling 2 dice ... the sum is added ... Let's make lightning a negative power up. A lucky key to have a different action. What is the true difference between freeze and pocket watch? Potion, I don't like any of the actions ... I need a bulleted list of just actions I can think about." (list given; build waits on her picks)
+- [ ] 231 "remove Pocket Watch entirely. I don't want any time-based power-ups ... none of the power-ups can actually change the question sets, nor can they give hints ... nor can they eliminate answers. So anything that's like that needs to be removed." (chart done; games follow the chart: Cast and Catch's Pocket Watch, Match Three's Pocket Watch)
+- [ ] 232 "move prize chest to the far right ... remove Lunch Rush and Farm Grow and Pinball ... remove Rainbow Fish, remove Old Boot, remove one more ... I don't want to see them in my chart" (chart done 2026-12-05; the chart is the spec for all games)
+- [ ] 233 "Change gems for all to Bag O' Gems ... a surprise amount ... always ... positive ... divided by the number of players ... the number ticks up for each of the players for the divided amount" (chart done; build in the shared power-up code + XP counter)
+- [ ] 234 Double Star: "the total number of XP is shown in text ... duplicate that number, showing side by side, left and right ... slam together in the middle ... the number flashes to the total sum ... that number gets ticked up within their XP" (shared animation, every game; motion mockup first)
+- [ ] 235 "bowling should only be 1 turn ... the default number of frames should be 10 ... 1 to 30" (built on the branch; Bowling, powerups-games and how-to-play e2e 15 passed; waiting on the full run and reviewer)
+- [ ] 236 Bag O' Gems: "round down to divide evenly. No [Bag O' Gems] in solo ... can be added to board game, and bowling" + chart ways-to-play toggles and small icons
+- [ ] 237 Universal language: "It's confusing when you have language like the team when it's also solo. So can we say something like score doubles or XP doubles?" (Game Show power-ups, setup cards, Crayon kit, chart; checked in every game)
+- [ ] 238 "spin wheel needs to be called just wheel ... a power-up spinner, never amount of points ... 3 to 5 power-ups on it, not XP amounts." "Wheel can be for all games." (chart done; build in the shared power-up code)
+- [ ] 239 "Mystery box should only ever be XP ... can be for all games ... classic power-ups cannot have different names ... remove all of the names from every one of the green and blue boxes" (chart done; games: rename every Classic power-up to its one name)
+- [ ] 240 Power-up spec per game (Double Star, Mystery Box, Wheel, Bag O' Gems, Two Dice, Freeze, Tornado, Magnet removed, Shield), her words in teacher-preferences.md 2026-12-05 (chart done; games follow the chart)
+- [ ] 241 Lightning: takes XP right away (5-100 steps, never below 0 or 25% of the player just ahead; hidden if even 5 would), Game Show, Board Game, Bowling only (her words in teacher-preferences.md 2026-12-05)
+- [ ] 242 Remove the Lucky Key and Potion actions as they are now (Googler five spots, Board Game double rolls); new actions once she picks (teacher-preferences.md 2026-12-05)
+- [ ] 243 Prize Chest: choose 1 of 3 power-ups, in Game Show, Board Game and Googler (teacher-preferences.md 2026-12-05)
+- [ ] 244 Potion: super rare, 2 random positive power-ups at once, in Game Show, Board Game and Bowling (teacher-preferences.md 2026-12-05)
+- [ ] 245 Remove the Lucky Key entirely (teacher-preferences.md 2026-12-05)
+- [ ] 246 Match Three: power-ups sit on the board between squares (never in a cell, never a match piece); a match in a square touching one engages it (teacher-preferences.md 2026-12-05)
+- [ ] 247 Player icons = team avatars: her 10 crayon circles (assets/player-icons) in every game, bare with a glow on the picked one; the team setup name is a white input (teacher-preferences.md 2026-12-05; mockup waiting on her OK)
+- [ ] 248 Name input: bare randomizer die, no placeholder text; no turn banner anywhere (teacher-preferences.md 2026-12-05)
+- [x] 249 Chart: "the little note of whether or not I've uploaded a sound for each of the power-ups, and then a background song for each of the game" (song in the left column, sound note at the bottom of the yellow row)
+- [x] 250 Tornado sound: her "kid blowing into the microphone" ("use this for tornado")
+- [x] 251 "never allow me to upload the same sound effect to multiple power ups, or background songs to the same games" (music.test.ts guards it; Territory no longer borrows Game Show's song)
+- [x] 252 Lightning sound: her elemental magic spell ("use for lightning"), in Game Show, Board Game and Bowling
+- [x] 253 Potion sound: her heal-restore ("use this for potion"), in the shared Potion show
+- [x] 254 Freeze sound: a sad trombone ("play this for freeze"); her second pick, Benboncan "Sad Trombone" (CC BY 4.0), is in
+- [x] 255 Lightning sound: replaced ("replace the licgning sound"); her pick jalastram "Comedy_Music_Samples_053" (CC0) is in ("use for lightning")
+- [x] 256 Wheel sound: her LittleRobotSoundFactory "Jingle_Achievement_00" ("use for wheel"), plays when the Wheel lands in every game
+- [x] 257 Double Star sound: her violin riff, "at the same volume as all others" (all power-up sounds evened to about -18 LUFS)
+- [x] 258 Bag O' Gems sound: her magic wand sparkle ("this for bag o gems")
+- [x] 259 Tornado sound replaced: her DZeDeNZ "result-8" ("replace this for tornado")
+- [x] 260 Turn card: "play this sound on click of the player turn icon thing here" (her Whoop, every game, shared TurnCard)
+- [x] 261 Songs: "Splash Song is for Bubble Pop. Funny Song is for Googler." (play during the game, music volume setting)
+- [x] 262 Songs: "Happy is for board game, cheerful is for 4 in a row."
+- [x] 263 Bowling sounds: "Add the ball rolling and the D6 file, which is the pins crushing, to the bowling game for sound effects. This won't be the background."
+- [x] 264 Song: Tropical Cruise "for cast and catch"
+- [x] 265 Song: Funny music (orchestra) "add to bowling"
+- [x] 266 Song: HipHopPiano "match thee"
+- [ ] 267 "shrink the team cards so all 10 fit" (shared TeamSetup; checked at four sizes, no scroll, every Remove reachable)
+- [ ] 268 "add all the music and sound effects to real games" (every power-up clip in every game, songs during play; then main)
+- [ ] 269 Power-up cards: bigger pictures and names, short hints, no "never in Solo" tag, Bag O' Gems left out of Solo, universal
+- [ ] 270 Sound levels: Music and Sound effects out of 3 (Low, Medium, High), start on Medium; Music High = old Game Show 1/5; music dips under every sound effect
+- [x] 271 Game Show: no team icon in the corner of won cards (both boards)
+- [x] 272 Game Show: no "3 right in a row" message
+- [ ] 273 "everything that's currently ready to be pushed to main", plus a list of what is being worked on and not done (both chats)
+- [ ] 274 "for prize chest pop up on all games, make the white backround larger. have a prize chest icon in top center of space. then the text "Prize Chest" enter to new line "Select a power up" improve the spacing of the pictures by pixel and sight." (built in the shared ChestPick; browser-checked in Game Show and Googler at 820x1180, 1180x820, 1440x900, 1190x540; reviewer pending)
+
+### Homework and Create an Activity (owner, 2026-12-05: "Do not do this, just add it to the queue"; her screenshot of How Will They Play? with "Due")
+- [ ] 275 **Homework dates.** Homework has a start date and an end date, never "Due" ("Homework should be able to have a start and end date, so don't say due"). Create an Activity, How step: Start and End fields; the "until the due date" line reworded.
+- [ ] 276 **No "look at your teacher".** Homework never shows a "look at your teacher" screen or heads-up ("there is absolutely no ability for them to look up and see the teacher").
+- [ ] 277 **Homework done screen: background.** When homework ends: a full screen on the regular purple Gamify background of the public pages.
+- [ ] 278 **Homework done screen: title.** Center middle: "You've completed your homework!" in Grow Year, black, all capitals, with an animation like the "You got it" text on the question screen.
+- [ ] 279 **Homework done screen: next step.** Under it, small Inclusive Sans text like "Have another assignment?" and a Join button that returns to the join page.
+- [ ] 280 **How homework ends: teacher picks.** Create an Activity, homework: a drop-down "How the game ends" with four choices: (a) finish the question set or a number of questions, (b) reach an accuracy percentage, (c) at a certain time, (d) reach a game XP. Choosing one shows the field to set it (number of questions, percent, time, XP). Replaces "Every game ends in" and "End at a score".
+- [ ] 281 **Homework link made once.** Bug: pressing "Make the homework link" twice makes 2 different codes. One activity = one code; a second press shows the same link.
+- [ ] 282 **Homework link: loading.** A small loading animation while the homework link is being made.
+- [ ] 283 **Homework join: straight to loading.** "serious note": opening a homework link joins automatically. No join code shown filled in: a loading screen, then Who's Playing.
+- [ ] 284 **Who's Playing: centered.** Student names are centered on the screen, never left aligned.
+- [ ] 285 **Game choice: even rows.** After a student taps their name, the games sit in even rows (4 games = 2 and 2, never 3 and 1).
+- [ ] 286 **Homework: tap a game, then Play.** After choosing the game, the student only presses Play. Pick a Theme shows only if the teacher gave theme choices.
+- [ ] 287 **Homework: no Share or Solo.** Students never see Share or Solo on homework. It is always Solo: one player, or the student against the computer for 2-player games.
+- [ ] 288 **All game settings in Create an Activity.** Every setup choice a game has (board length, exact roll to win, rounds, frames and the rest, as each game needs) is set by the teacher in Create an Activity for every game, because students never set them.
+- [ ] 289 **Homework player screen.** The student sees their name filled in as Player 1 and picks their own picture; a picture that is left goes to the computer player, which has a silly random name already filled in.
+- [ ] 290 **Computer level set by the teacher.** The computer player's level is chosen by the teacher in Create an Activity; students never see it.
+- [ ] 291 **No power-up picking for students.** Students never pick power-ups; the teacher sets them in Create an Activity.
+- [ ] 292 **Create an Activity: Additional settings.** Don't overwhelm the teacher: Create an Activity shows defaults, and power-ups and the other game settings sit behind an "Additional settings" button she can open before making the homework or any activity.
+- [ ] 293 "increase frequency of power ups in board game" (now about one square in four)
+- [ ] 294 "no computer is thinking tag ever. reduce the thinking time for computer players by 1.5 seconds and dont have wait think time before dice roll in board game"; "keep thinking tag only on question screen. not game play" (built in the shared pace, every game; reviewer pending)
+- [ ] 295 "For a board game, dice should be shown further down on the screen, like bottom aligned almost. And it should be a little bit larger." (built; reviewer pending)
+- [ ] 296 Class page: "Homework should take over assignments in the tab" (the Assignments tab becomes Homework; her screenshot of George School, 3 "Assigned set" cards)
+- [ ] 297 "remove the sets assigned per student's logic entirely ... There's never going to be sets assigned per student that aren't in a homework assignment ... scrape the whole website for it, make sure that it's removed and that we never use it in the future" (every page, code path, string, test, doc, blog post and help line; homework links are the only "later" way to play)
+- [ ] 298 Owner answers 2026-12-05: "choice boards for game type and themes should still stay. homework must have class; that cant be anyone with link." Homework is made only for a class (Who's Playing lists that class); choice boards (a choice of games and of themes) stay. "A game for each student" lives only inside choice boards (owner 2026-12-05: "game for each student is only within choice boards"); it stays there and nowhere else. Older items 137-181 approved ("confirm remaining"); 172 closed as replaced by 210.
+- [ ] 299 "dont do it, just add to the queue to confirm the grow year license" (she sent the font's More_Info.txt and Read_Me.pdf on 2026-12-05; read both, confirm commercial use for web, app and marketing, and record it in docs/asset-ledger.md)
+- [ ] 300 "yes sound effects high is fine. on default all games sound effects and background music should be medium." (Settings start Music and Sound effects on Medium, level 2 of 3, in every game; already the default in src/settings/settings.ts; to check in each game that no game overrides it)
+- [ ] 301 Fix the real cause of the GitHub failure emails (owner, 2026-12-05: "i want to fix the problem not just silence the emails"): (a) steady the timing-sensitive tests that fail on GitHub's slower machines: engine.spec.ts:7 Star Quiz, engine.spec.ts:103 Question Tracker stars, googler.spec.ts:8, game-show.spec.ts:13 and :135 Share Mirror, match-three.spec.ts:111, keyboard.spec.ts:24; each must pass 10 runs in a row on a slowed CPU; (b) one road to main: every chat merges the newest main and passes the full run before pushing, and (owner's GitHub setting, to confirm) main requires the green check before it accepts a push; (c) watch main's check after every push and fix a red one the same hour.
+- [ ] 302 Email marketing designer in the Developer Portal (owner, 2026-12-05: "add it to the queue after homework"; build after 275-292): drag-and-drop emails in the Brand Kit look with saved templates (newsletter, launch, welcome, beta invite), phone and computer preview, send a test to her, lists of adult sign-ups tagged free/Plus/Pro/beta from sign-ups and Stripe, her Approve before anything sends, marketing bible check, opens/clicks/unsubscribes into marketing lessons, welcome and trial-ending series; sent through Resend from a side address with unsubscribe and the business address (CAN-SPAM). Her inbox is Google Workspace (she buys it).
+
 ## P. Owner requests 2026-12-05 (Classic redesign for launch; numbered on its own branch, so 202-207 here are P202-P207)
 
 - [ ] 202 "develop all of the assets for the classic themes for the currently published games that are in alignment with the texture, colors, and general design feel of the power-ups and everything else listed in the brand page." Start with Game Show: every Theme Builder piece as its own asset (Background, Card back, Team 1-10 icons, Question background, six power-ups). Mockups: docs/mockups/2026-12-05-classic-game-show/ (waiting on her approval).

@@ -6,6 +6,10 @@ import { TEAM_COLORS } from './turns';
 // without reading and color is never the only cue.
 export const TEAM_ICONS: Icon[] = [Star, Heart, Lightning, Moon, Sun, Leaf, Fish, Rocket, Crown, Flower];
 
+// The Classic player icons (owner, 2026-12-05: "Team avatars, player icons,
+// all of those things are literally referring to the same thing"): her ten
+// crayon circles, the same in every game, shown bare with no circle behind.
+
 // Team icons a game's theme designed (pieces team-1 to team-10), set by the
 // themed page so every badge in the game wears them.
 export const TeamArt = createContext<(string | undefined)[]>([]);
@@ -14,6 +18,8 @@ export const TeamArt = createContext<(string | undefined)[]>([]);
 // round icons", tire in place of the bunny): one picture per team, universal in
 // every game that shows team badges. Each is a full circle with its own ink edge.
 export const CLASSIC_TEAM_ART = ['beach-ball', 'donut', 'chicken', 'basketball', 'pizza', 'lemon', 'tire', 'cookie', 'dumpling', 'smiley'].map((n) => `/classic/team/${n}.webp`);
+// The same ten as player icons, Four in a Row pieces and Bowling balls: one list.
+export const PLAYER_ICONS = CLASSIC_TEAM_ART;
 
 export function TeamBadge({ colorIndex, size = 36 }: { colorIndex: number; size?: number }) {
   const Icon = TEAM_ICONS[colorIndex % TEAM_ICONS.length];

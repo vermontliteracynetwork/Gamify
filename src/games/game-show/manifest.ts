@@ -1,5 +1,6 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
+import { chartItems } from '../../engine/powerSpec';
 import { boardBackPiece, scoreboardBackPiece } from '../../theme/colorPieces';
 
 // Kept apart from the game so the game list loads without loading every game.
@@ -22,24 +23,11 @@ export const gameShowManifest: GameManifest = {
     boardBackPiece,
     scoreboardBackPiece,
   ],
-  items: {
-    width: 256, height: 256,
-    abilities: [
-      { id: 'double', label: 'Doubles your points', hint: "The team's score doubles" },
-      { id: 'bonus', label: 'Bonus points', hint: 'A big prize: adds points to your score right away.', amount: { label: 'Points', min: 10, max: 200, step: 10, default: 100 } },
-      // More power-ups (owner, 2026-12-04: "anything that isnt standard point increase would need to be a power up").
-      { id: 'mystery', label: 'Mystery points', hint: 'A spin for a surprise number of points, up to the amount.', amount: { label: 'Up to', min: 20, max: 200, step: 10, default: 100 } },
-      { id: 'extra', label: 'Another turn', hint: 'The team answers again right away.' },
-      { id: 'everyone', label: 'Points for everyone', hint: 'Every team gets the same points. Nobody loses any.', amount: { label: 'Points', min: 10, max: 100, step: 10, default: 20 } },
-    ],
-    classic: [
-      { id: 'classic-double', name: 'Double Star', ability: 'double', motion: 'sparkle', art: 'double-star' },
-      { id: 'classic-bonus', name: 'Prize Chest', ability: 'bonus', amount: 100, motion: 'bob', art: 'prize-bag' },
-      { id: 'classic-spin', name: 'Spin Wheel', ability: 'mystery', amount: 100, motion: 'spin', art: 'spin-wheel' },
-      { id: 'classic-again', name: 'Roll Again', ability: 'extra', motion: 'bob', art: 'two-dice' },
-      { id: 'classic-gems', name: 'Gems for All', ability: 'everyone', amount: 20, motion: 'sparkle', art: 'gem-pouch' },
-    ],
-  },
+  // The power-up chart (owner, 2026-12-05): power-ups are cards on the board
+  // and each plays the moment its card turns over.
+  items: chartItems(['double', 'mystery', 'spinner', 'gems', 'freeze', 'tornado', 'lightning', 'potion', 'chest'], {
+    tornado: 'Closed cards swap spots.',
+  }),
   hasCpu: true,
   borrowedFrom: 'Dashboard team games (Plinko turns) and Baamboozle-style rules, rebuilt',
 };

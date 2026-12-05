@@ -1,5 +1,6 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
+import { chartItems } from '../../engine/powerSpec';
 import { scoreboardBackPiece } from '../../theme/colorPieces';
 
 // Kept apart from the game so the game list loads without loading every game.
@@ -22,28 +23,14 @@ export const bowlingManifest: GameManifest = {
     // The scoreboard back is a color piece in every game with a scoreboard (owner, 2026-12-05).
     scoreboardBackPiece,
   ],
-  rounds: { label: 'Frames', min: 1, max: 10, default: 3 },
-  items: {
-    width: 256, height: 256,
-    // Classic roles (teacher, 2026-10-31): held for the player's next turn,
-    // shown under the scores, gone after that turn. Themes can redraw them.
-    abilities: [
-      { id: 'double', label: 'Double points', hint: 'The pins you knock down on your next roll count double.' },
-      { id: 'magnet', label: 'Pin magnet', hint: 'Your next ball pulls nearby pins toward it, so more of them fall.' },
-      { id: 'twister', label: 'Pin twister', hint: 'The pins shake and wobble right away; any that tip over count as your points.' },
-      { id: 'bumpers', label: 'Bumper rails', hint: 'Rails pop up along both gutters, so your next roll cannot be a gutter ball.' },
-      { id: 'mega', label: 'Mega ball', hint: 'Your next ball is twice as big, so it is much easier to hit lots of pins.' },
-      { id: 'mystery', label: 'Mystery points', hint: 'A surprise: you get from 1 to 10 points right away.' },
-    ],
-    classic: [
-      { id: 'classic-golden-pin', name: 'Golden Pin', ability: 'double', motion: 'sparkle', art: 'golden-pin' },
-      { id: 'classic-pin-magnet', name: 'Pin Magnet', ability: 'magnet', motion: 'wiggle', image: '/classic/powerups/magnet.webp' },
-      { id: 'classic-bumper-rails', name: 'Bumper Rails', ability: 'bumpers', motion: 'bob', image: '/classic/powerups/shield.webp' },
-      { id: 'classic-fireball', name: 'Lightning Ball', ability: 'mega', motion: 'sparkle', image: '/classic/powerups/fireball.webp' },
-      { id: 'classic-pin-twister', name: 'Pin Twister', ability: 'twister', motion: 'spin', image: '/classic/powerups/tornado.webp' },
-      { id: 'classic-mystery-box', name: 'Mystery Box', ability: 'mystery', motion: 'bob', image: '/classic/powerups/mystery.webp' },
-    ],
-  },
+  rounds: { label: 'Frames', min: 1, max: 30, default: 10 },
+  // The power-up chart (owner, 2026-12-05): Classic items from powerSpec, one
+  // name and picture per action in every game. Held ones wait for the player's
+  // next turn under the scores (teacher, 2026-10-31); Lightning strikes right away.
+  items: chartItems(['double', 'spinner', 'shield', 'lightning', 'potion'], {
+    double: 'Your next roll counts double.',
+    shield: 'Bumpers stop gutter balls.',
+  }),
   hasCpu: true,
   borrowedFrom: 'Dashboard src/games/spaceBowling/logic.ts (Bowling), rebuilt flat',
 };

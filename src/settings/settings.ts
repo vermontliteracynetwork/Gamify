@@ -13,8 +13,9 @@ export type Speed = 'slow' | 'normal' | 'fast';
 
 export interface PlayerSettings {
   allSoundOff: boolean;
-  effects: Level;
-  music: Level;
+  effects: Level; // 0 Off, 1 Low, 2 Medium, 3 High
+  music: Level; // 0 Off, 1 Low, 2 Medium, 3 High
+  soundScale?: number; // 3 once effects and music use the Low/Medium/High scale
   voice: Level;
   voiceRate: Speed;
   haptics: boolean;
@@ -50,8 +51,11 @@ export interface PlayerSettings {
 
 export const DEFAULT_SETTINGS: PlayerSettings = {
   allSoundOff: false,
-  effects: 3,
-  music: 1,
+  // Sound effects and Music go Off, Low, Medium, High and start on Medium
+  // (owner, 2026-12-05: "Sound effects should also be out of 3 - So it would
+  // be like low, medium, high. All should start on medium").
+  effects: 2,
+  music: 2,
   voice: 4,
   voiceRate: 'normal',
   haptics: true,
@@ -107,11 +111,28 @@ export function initialSettings(prefersReducedMotion: boolean): PlayerSettings {
 }
 
 // Loudness 0..1 for a sound channel, after the all-off switch.
+// One loudness for every game (owner, 2026-12-05): Music on High is as loud as
+// Game Show's song used to be at 1 of 5 ("the very loudest the background music
+// ever gets"), and every song and clip file is evened to one loudness (songs
+// about -12 LUFS, clips about -18 LUFS), so a level means the same everywhere.
+const MUSIC_GAIN = [0, 0.07, 0.135, 0.2];
+const EFFECTS_GAIN = [0, 0.3, 0.45, 0.6];
+export const SOUND_LEVELS = 3;
 export function volume(s: PlayerSettings, channel: 'effects' | 'music' | 'voice'): number {
-  return s.allSoundOff ? 0 : s[channel] / 5;
+  if (s.allSoundOff) return 0;
+  if (channel === 'voice') return s.voice / 5;
+  const lv = Math.max(0, Math.min(SOUND_LEVELS, s[channel]));
+  return (channel === 'music' ? MUSIC_GAIN : EFFECTS_GAIN)[lv];
 }
 
 // Settings saved before new fields existed still load with defaults.
 export function withDefaults(saved: Partial<PlayerSettings> | undefined): PlayerSettings {
-  return { ...DEFAULT_SETTINGS, ...(saved ?? {}), tools: { ...DEFAULT_SETTINGS.tools, ...(saved?.tools ?? {}) } };
+  const s: PlayerSettings = { ...DEFAULT_SETTINGS, ...(saved ?? {}), tools: { ...DEFAULT_SETTINGS.tools, ...(saved?.tools ?? {}) } };
+  // Saved on the old 0-5 scale: Off stays Off, anything else starts on Medium.
+  if (saved && saved.soundScale !== SOUND_LEVELS) {
+    if (saved.effects !== undefined) s.effects = (saved.effects === 0 ? 0 : 2) as Level;
+    if (saved.music !== undefined) s.music = (saved.music === 0 ? 0 : 2) as Level;
+  }
+  s.soundScale = SOUND_LEVELS;
+  return s;
 }

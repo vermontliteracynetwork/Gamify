@@ -105,8 +105,9 @@ test('settings panel opens from the gear and changes text size', async ({ page }
   await panel.getByRole('tab', { name: 'Calm' }).click();
   await panel.getByRole('switch', { name: 'Calm mode' }).click();
   await panel.getByRole('tab', { name: 'Sound' }).click();
-  await panel.getByLabel('Sound effects').fill('5');
-  await expect(panel.getByText('5', { exact: true })).toBeVisible();
+  // Off, Low, Medium, High (owner, 2026-12-05).
+  await panel.getByLabel('Sound effects').fill('3');
+  await expect(panel.getByText('High', { exact: true }).first()).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'still');
   await page.screenshot({ path: `test-results/settings-${info.project.name}.png` });
   // Quiet room: one tap for soft effects so the class hears the teacher.

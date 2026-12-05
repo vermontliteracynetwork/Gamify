@@ -40,8 +40,20 @@ describe('power-up catches', () => {
   it('does what its ability says', () => {
     expect(itemEffect(boot).points).toBe(-100);
     expect(itemEffect(rainbow).points).toBe(1000);
-    expect(itemEffect({ ...boot, ability: 'time', amount: 15 }).seconds).toBe(15);
     expect(itemEffect({ ...boot, ability: 'double' }).double).toBe(true);
+    expect(itemEffect({ ...boot, ability: 'shield' }).shield).toBe(true);
     expect([-50, 50, 100, 250, 500]).toContain(itemEffect({ ...boot, ability: 'mystery' }, () => 0.99).points);
+  });
+  it('the Shield keeps the boot and a bad bottle from taking XP', () => {
+    const bottle: ThemeItem = { ...boot, ability: 'mystery' };
+    expect(itemEffect(boot, Math.random, true)).toMatchObject({ points: 0, saved: true });
+    expect(itemEffect(bottle, () => 0, true)).toMatchObject({ points: 0, saved: true });
+    expect(itemEffect(bottle, () => 0, false).points).toBe(-50);
+    // A good bottle still gives its XP under the Shield.
+    expect(itemEffect(bottle, () => 0.99, true).points).toBe(500);
+  });
+  it('a setback never takes more XP than you have', () => {
+    expect(itemEffect(boot, Math.random, false, 30).points).toBe(-30);
+    expect(itemEffect(boot, Math.random, false, 0).points).toBe(0);
   });
 });

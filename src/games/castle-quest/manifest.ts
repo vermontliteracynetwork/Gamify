@@ -1,5 +1,6 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
+import { chartItems } from '../../engine/powerSpec';
 
 // Kept apart from the game so the game list loads without loading every game.
 // Board Game (teacher redesign, 2026-11-08): a flat classic board of square
@@ -29,25 +30,14 @@ export const castleQuestManifest: GameManifest = {
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
     questionBackgroundPiece,
   ],
-  // Classic roles (teacher, 2026-11-08): basic in look and action; a theme
-  // can redraw each one.
-  items: {
-    width: 256, height: 256,
-    abilities: [
-      { id: 'double', label: 'Double roll', hint: 'On your next turn you roll twice and move both rolls.' },
-      { id: 'x2', label: '2x', hint: 'On your next turn your roll counts double.' },
-      { id: 'tornado', label: 'Tornado', hint: 'Whoosh! Every player is lifted, swirled and dropped on new squares, evenly spread out.' },
-      { id: 'potion', label: 'Potion', hint: 'Your next two rolls count double.' },
-      { id: 'shield', label: 'Shield', hint: 'From now until your next turn starts, other players\' power-ups cannot touch you.' },
-    ],
-    classic: [
-      { id: 'classic-double', name: 'Double Roll', ability: 'double', motion: 'wiggle', art: 'two-dice' },
-      { id: 'classic-x2', name: '2x', ability: 'x2', motion: 'sparkle', art: 'double-star' },
-      { id: 'classic-tornado', name: 'Tornado', ability: 'tornado', motion: 'wiggle', art: 'twister' },
-      { id: 'classic-potion', name: 'Potion', ability: 'potion', motion: 'bob', art: 'magic-potion' },
-      { id: 'classic-shield', name: 'Shield', ability: 'shield', motion: 'sparkle', art: 'round-shield' },
-    ],
-  },
+  // The owner's power-up chart (2026-12-05) is the spec: one Classic picture
+  // = one action, the same name in every game.
+  items: chartItems(['double', 'spinner', 'gems', 'dice', 'freeze', 'tornado', 'shield', 'lightning', 'potion', 'chest'], {
+    double: 'Your next roll counts double.',
+    freeze: 'Skip a turn and stay put.',
+    tornado: 'Everyone moves to a new square.',
+    shield: 'Safe from Lightning and Tornado.',
+  }),
   hasCpu: true,
   borrowedFrom: 'New (teacher design, 2026-10-31; classic board redesign 2026-11-08)',
 };

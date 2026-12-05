@@ -1,4 +1,5 @@
 import { volume, type PlayerSettings } from '../settings/settings';
+import { duckMusic } from './music';
 import type { SoundPack } from '../theme/types';
 
 // Sound effects (recorded for Classic, generated in code for theme packs),
@@ -100,6 +101,7 @@ export function playEffect(name: Effect, s: PlayerSettings, with_: SoundPack = p
   const quiet = name === 'tap' ? 0.2 : 1;
   const gain = volume(s, 'effects') * 0.25 * p.gain * quiet * (isSpeaking() ? 0.3 : 1);
   if (gain <= 0) return;
+  if (name !== 'tap' && name !== 'swipe') duckMusic(700);
   const ac = audio();
   if (!ac) return;
   if (with_ === 'classic') {

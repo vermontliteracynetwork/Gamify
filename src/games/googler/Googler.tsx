@@ -9,7 +9,7 @@ import { impact } from '../../engine/impact';
 import { useMySets } from '../../data/hooks';
 import { LIBRARY } from '../../data/library';
 import { buzz, playEffect } from '../../engine/feedback';
-import { playClip } from '../../engine/music';
+import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 import ResultsModal from '../../engine/ResultsModal';
 import { usePlayClock } from '../../engine/playClock';
 import { useAsk } from '../../engine/useAsk';
@@ -27,7 +27,9 @@ import { useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { PowerUpTray, roleOf, useHeldPowerUps } from '../../engine/HeldPowerUps';
-import { PowerUpCard } from '../../engine/PowerUpPop';
+import { PowerUpCard, playPowerSound } from '../../engine/PowerUpPop';
+import { ChestPick, WheelSpin } from '../../engine/PowerShows';
+import { CLASSIC } from '../../engine/powerSpec';
 import TickNumber from '../../engine/TickNumber';
 import { useGameMessages } from '../../ui/GameMessage';
 import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
@@ -44,7 +46,7 @@ import ClassPlayOptions, { classPlayQuery, DEFAULT_CLASS_PLAY, type ClassPlay } 
 import { getLive, liveScore, useLiveRoom } from '../../live/session';
 import { googlerManifest } from './manifest';
 import { CrayonBlock, GooglyEye, INK } from './art';
-import { chooseOptions, clearRows, COLS, createBoard, fullRows, newBlock, place, pushRow, risingRow, ROWS, SHAPES, squish, xpFor, type Block, type Board, type Spot } from './googler';
+import { chooseOptions, clearRows, COLS, createBoard, fullRows, newBlock, place, pushRow, risingRow, ROWS, SHAPES, squish, tornadoMix, xpFor, type Block, type Board, type Spot } from './googler';
 import { themeItems } from '../../theme/items';
 
 // Googler (teacher, 2026-11-26): "like tetris, however, it should start out
@@ -90,6 +92,7 @@ export default function Googler() {
   async function openLive() { const q = new URLSearchParams({ drops: String(setup.drops), per: String(setup.perBreak), pu: setup.powerUps ? '1' : '0', off: (setup.powerOff ?? []).join(',') }); navigate(`/teacher/live/${(await makeGameCode('googler', setId, 'live')).code}?${classPlayQuery(classPlay)}&${q}`); }
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS.googler.funny, settings); // her Funny Song (owner, 2026-12-05)
   const live = !!getLive();
   // In Live, the teacher's drops, questions and power-up switches come from the room.
   const room = useLiveRoom();
@@ -107,7 +110,7 @@ export default function Googler() {
   const spots = options.map((o) => o.spot);
   const fallback = useMemo(() => newBlock(Math.random), []);
   const block = options[sel]?.block ?? fallback;
-  const setOptions = (b: Board) => { const o = chooseOptions(b, boosts.current.choices > 0 ? 5 : 3, Math.random); setOptionsState(o); return o; };
+  const setOptions = (b: Board) => { const o = chooseOptions(b, 3, Math.random); setOptionsState(o); return o; };
   const [busy, setBusyState] = useState(false);
   const busyNow = useRef(false);
   const setBusy = (b: boolean) => { busyNow.current = b; setBusyState(b); };
@@ -127,8 +130,16 @@ export default function Googler() {
   const [announce, setAnnounce] = useState<{ id: number; item: ThemeItem; done: () => void } | null>(null);
   const [note, setNote] = useState('');
   const [shake, setShake] = useState(0);
-  const boosts = useRef({ choices: 0, freeze: 0, double: false });
-  const [boostView, setBoostView] = useState({ choices: 0, freeze: 0, double: false });
+  // Power-ups that are on right now (owner's chart, 2026-12-05): Shield holds
+  // back the next new row; Double Star doubles the next rows cleared.
+  const boosts = useRef({ shield: 0, double: false });
+  const [boostView, setBoostView] = useState({ shield: 0, double: false });
+  // The Wheel or the Prize Chest open over the game; then the power-up it gave plays.
+  const [show, setShow] = useState<{ id: number; kind: 'wheel' | 'chest'; done: (it: ThemeItem | null) => void } | null>(null);
+  // The Tornado: while it blows, every piece swirls into a funnel in the middle.
+  const [twist, setTwist] = useState<ThemeItem | null>(null);
+  // The Shield blocking a row: it slams down over the bottom of the board.
+  const [shieldHit, setShieldHit] = useState(0);
   const syncBoosts = () => setBoostView({ ...boosts.current });
   const [endsAt, setEndsAt] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -144,7 +155,9 @@ export default function Googler() {
   const held = useHeldPowerUps();
   const stackItems = useMemo(() => (puOn ? themeItems(googlerManifest.items, theme.items).filter((it) => !puOff.includes(it.id)) : []), [theme, puOn, puOff.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const itemFor = (roll: number) => (stackItems.length ? stackItems[roll % stackItems.length] : undefined);
-  const amount = (it: ThemeItem) => powers.amount(it);
+  // What the Wheel spins over and the Chest offers: the switched-on power-ups,
+  // or every Googler power-up when fewer than three are on (3 to 5 on a wheel).
+  const showItems = useMemo(() => { const all = themeItems(googlerManifest.items, theme.items); const on = all.filter((it) => !puOff.includes(it.id)); return on.filter((it) => !['spinner', 'chest'].includes(it.ability)).length >= 3 ? on : all; }, [theme, puOff.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The board's size in pixels: cells, flights and stack power-ups use it.
   const gridRef = useRef<HTMLDivElement>(null);
@@ -152,10 +165,11 @@ export default function Googler() {
   useLayoutEffect(() => {
     const el = gridRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setCellPx(el.clientWidth / COLS));
+    // A shake remounts the board, so the new grid is measured again (a gone one reads 0).
+    const ro = new ResizeObserver(() => { if (el.clientWidth) setCellPx(el.clientWidth / COLS); });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [phase]);
+  }, [phase, shake]);
   const slotRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const end = plan.current.endBy;
@@ -188,7 +202,7 @@ export default function Googler() {
     setBoard(b);
     xpNow.current = 0; eyesNow.current = 0; eyesFlying.current = 0;
     setXp(0); setEyes(0); setDropsLeft(plan.current.drops); setNote(''); setFlights([]); setPopping(new Set()); setFalling(null);
-    boosts.current = { choices: 0, freeze: 0, double: false }; syncBoosts();
+    boosts.current = { shield: 0, double: false }; syncBoosts();
     held.reset();
     setEndsAt(Date.now() + plan.current.minutes * 60000); setNow(Date.now());
     setBusy(false);
@@ -302,49 +316,50 @@ export default function Googler() {
       // Power-ups caught in the cleared rows go off now, one after another.
       for (const p of res.powers) {
         const it = itemFor(p.power);
-        if (it) b = await firePower(it, b, true);
+        if (it) b = await firePower(it, b, 'stack');
       }
     }
     return b;
   }
 
-  // What each power-up does (its Classic role; themes dress it up).
-  async function firePower(it: ThemeItem, b: Board, fromStack: boolean): Promise<Board> {
-    // A stack power-up going off shows THE power-up card (its own sound) and
-    // waits for a tap; a held one was already shown on its Use it card.
-    if (fromStack) await new Promise<void>((done) => setAnnounce({ id: Date.now(), item: it, done }));
-    else playEffect('win', settings);
-    if (it.ability === 'blast') impact(settings, true);
+  // What each power-up does (the owner's chart, 2026-12-05; themes dress it up).
+  // `from`: a stack power-up shows THE power-up card (its own sound) and waits
+  // for a tap; a held one was already shown on its Use it card; one the Wheel
+  // or the Chest gave was just shown there.
+  async function firePower(it: ThemeItem, b: Board, from: 'stack' | 'held' | 'show'): Promise<Board> {
+    // Her clip plays once: on the stack card, on the tray's Use it, or here
+    // for one the Wheel or the Chest gave.
+    if (from === 'stack') await new Promise<void>((done) => setAnnounce({ id: Date.now(), item: it, done }));
+    else if (from === 'show') playPowerSound(it, settings);
+    if (over()) return b;
     switch (it.ability) {
-      case 'choices': {
-        boosts.current.choices += amount(it); syncBoosts();
-        if (!fromStack) setOptions(b);
-        break;
-      }
-      case 'freeze': boosts.current.freeze += amount(it); syncBoosts(); break;
       case 'double': boosts.current.double = true; syncBoosts(); break;
-      case 'shuffle': if (!fromStack) nextTurn(b); else boosts.current.choices += 1; syncBoosts(); break;
-      case 'magnet': {
-        // The highest eyes in the stack wiggle loose and fly to the counter.
-        const found: { row: number; col: number; eye: number }[] = [];
-        b.forEach((row, r) => row.forEach((x, c) => { if (x?.eye !== undefined) found.push({ row: r, col: c, eye: x.eye }); }));
-        const take = found.slice(0, amount(it));
-        if (take.length) {
-          flyEyes(take);
-          b = b.map((row, r) => row.map((x, c) => (x && take.some((e) => e.row === r && e.col === c) ? { id: x.id, shape: x.shape, ...(x.power !== undefined ? { power: x.power } : {}) } : x)));
-          setBoard(b);
-          addXp(take.length * 15);
-          await wait(500);
-        } else say(t('gg.noEyes'));
-        break;
-      }
-      case 'blast': {
-        setShake((k) => k + 1);
-        b = await resolve(b, [ROWS - 1].filter((r) => b[r].some(Boolean)));
+      case 'shield': boosts.current.shield += 1; syncBoosts(); break;
+      case 'tornado': b = await blowTornado(it, b); break;
+      case 'spinner': case 'chest': {
+        const got = await new Promise<ThemeItem | null>((done) => setShow({ id: Date.now(), kind: it.ability === 'chest' ? 'chest' : 'wheel', done }));
+        if (got && !over()) b = await firePower(got, b, 'show');
         break;
       }
     }
     return b;
+  }
+
+  // Tornado: the board shakes, every piece swirls up into a funnel in the
+  // middle, then each one lands in a new square (eyes and power-ups too).
+  async function blowTornado(it: ThemeItem, b: Board): Promise<Board> {
+    if (!b.some((row) => row.some(Boolean))) return b;
+    impact(settings, true);
+    buzz(60, settings); // her Tornado sound already played as it went off
+    setShake((k) => k + 1);
+    setTwist(it);
+    await wait(900);
+    const mixed = tornadoMix(b, Math.random);
+    setBoard(mixed);
+    setTwist(null);
+    playEffect('swipe', settings);
+    await wait(700);
+    return mixed;
   }
 
   async function spendHeld(i: number) {
@@ -352,9 +367,11 @@ export default function Googler() {
     const it = held.use(i);
     if (!it) return;
     setBusy(true);
-    const b = await firePower(it, boardNow.current, false);
+    const before = boardNow.current;
+    const b = await firePower(it, before, 'held');
     if (over()) { setBusy(false); return; }
-    if (it.ability === 'blast' || it.ability === 'magnet') { setOptions(b); setSel(0); }
+    // The Tornado mixed the board up: fresh spots for the blocks.
+    if (b !== before) { setOptions(b); setSel(0); }
     await flightsDone();
     setBusy(false);
     if (goalMet()) finish();
@@ -378,16 +395,16 @@ export default function Googler() {
     buzz(12, settings);
     await wait(170);
     if (over()) { setBusy(false); return; }
-    // Only a boost that was on for THIS drop is used up (one won in this drop's rows waits for the next).
-    const hadChoices = boosts.current.choices > 0;
     b = await resolve(b);
     if (over()) { setBusy(false); return; }
-    if (hadChoices && boosts.current.choices > 0) { boosts.current.choices -= 1; syncBoosts(); }
-    // A new row rises from the bottom, unless Freeze holds it back.
-    if (boosts.current.freeze > 0) {
-      boosts.current.freeze -= 1; syncBoosts();
-      say(t('gg.frozen'));
-      await wait(400);
+    // A new row rises from the bottom, unless a Shield holds it back.
+    if (boosts.current.shield > 0) {
+      boosts.current.shield -= 1; syncBoosts();
+      setShieldHit(Date.now());
+      playEffect('right', settings);
+      buzz(25, settings);
+      await wait(still ? 60 : 900);
+      setShieldHit(0);
     } else {
       const pushed = pushRow(b, risingRow(COLS, Math.random));
       b = pushed.board;
@@ -436,7 +453,7 @@ export default function Googler() {
     if (phase !== 'play') return;
     const on = (e: KeyboardEvent) => {
       // A message or power-up card on top takes the keys (Enter or Space closes it).
-      if (asking || settingsOpen || msgs.busy || announce || e.target instanceof HTMLInputElement || (e.target as HTMLElement | null)?.closest?.('[role=dialog]')) return;
+      if (asking || settingsOpen || msgs.busy || announce || show || e.target instanceof HTMLInputElement || (e.target as HTMLElement | null)?.closest?.('[role=dialog]')) return;
       const k = e.key.toLowerCase();
       if (k === 'arrowleft' || k === 'a') { e.preventDefault(); step(-1); }
       else if (k === 'arrowright' || k === 'd' || k === 'arrowup' || k === 'w') { e.preventDefault(); step(1); }
@@ -470,6 +487,7 @@ export default function Googler() {
   }
 
   const spot = spots[sel];
+  const shield = showItems.find((it) => it.ability === 'shield') ?? CLASSIC.shield;
   const blockArt = (shape: number) => pieceImage(theme, `block-${SHAPES[shape].id}`);
   const loop = settings.motion === 'full';
 
@@ -587,12 +605,15 @@ export default function Googler() {
                     const pop = popping.has(x.id);
                     const art = blockArt(x.shape);
                     const item = x.power !== undefined ? itemFor(x.power) : undefined;
+                    // Tornado: each piece swirls into a funnel in the middle of the board.
+                    const k = r * COLS + c, ang = k * 2.4, rad = 6 + (k % 9) * 3.2;
+                    const swirl = { top: `${44 - Math.sin(ang) * rad * 0.7 - (k % 5) * 3 + 8}%`, left: `${50 + Math.cos(ang) * rad - 50 / COLS}%`, scale: 0.75, rotate: (c % 2 ? 1 : -1) * 540, opacity: 1 };
                     return (
                       <motion.div key={x.id} aria-hidden="true" className="absolute z-[6]"
                         style={{ width: `${100 / COLS}%`, height: `${100 / ROWS}%` }}
                         initial={still ? false : { top: `${((r + 1) / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, opacity: 1 }}
-                        animate={pop ? { top: `${(r / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, scale: x.eye !== undefined ? [1, 1.6, 1.3, 0] : [1, 1.25, 0], rotate: [0, (c % 2 ? 1 : -1) * 12, 0], opacity: [1, 1, 0] } : { top: `${(r / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, scale: 1, rotate: 0, opacity: 1 }}
-                        transition={pop ? { duration: still ? 0.05 : 0.45 } : { type: 'spring', stiffness: 360, damping: 22, delay: still ? 0 : c * 0.012 }}>
+                        animate={twist && !still ? swirl : pop ? { top: `${(r / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, scale: x.eye !== undefined ? [1, 1.6, 1.3, 0] : [1, 1.25, 0], rotate: [0, (c % 2 ? 1 : -1) * 12, 0], opacity: [1, 1, 0] } : { top: `${(r / ROWS) * 100}%`, left: `${(c / COLS) * 100}%`, scale: 1, rotate: 0, opacity: 1 }}
+                        transition={twist && !still ? { duration: 0.8, ease: [0.5, 0, 0.6, 1], delay: (k % 7) * 0.012 } : pop ? { duration: still ? 0.05 : 0.45 } : { type: 'spring', stiffness: twist === null && !still ? 260 : 360, damping: 20, delay: still ? 0 : c * 0.012 }}>
                         {/* Eyes and power-ups sit alone in their unit, centered, with no block behind
                             (teacher, 2026-11-26); a power-up wiggles gently inside its square. */}
                         {x.eye !== undefined ? <span className="absolute inset-0 grid place-items-center"><GooglyEye eye={x.eye} still={still} className="w-[84%]" /></span>
@@ -643,11 +664,31 @@ export default function Googler() {
                       <Doodle kind={SPARK_KINDS[k % 4]} color={s.color} size={18} />
                     </motion.span>;
                   })}
+                  {/* The Tornado itself spins in the middle while the pieces swirl. */}
+                  <AnimatePresence>
+                    {twist && (
+                      <motion.span key="twister" data-gg-twister="" aria-hidden="true" className="absolute left-1/2 top-1/2 z-[14] pointer-events-none grid place-items-center" style={{ width: cellPx * 4.4, height: cellPx * 4.4, marginLeft: -cellPx * 2.2, marginTop: -cellPx * 2.2 }}
+                        initial={still ? false : { scale: 0.2, rotate: 0, opacity: 0 }} animate={still ? { opacity: 1 } : { scale: [0.2, 1.25, 1.1], rotate: [0, -360, -720], opacity: 1 }} exit={{ scale: 0.2, opacity: 0, rotate: -900 }}
+                        transition={{ duration: 0.9, ease: 'easeInOut', opacity: { duration: 0.2 } }}>
+                        <ItemArt item={twist} size={cellPx * 4.4} still />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                  {/* The Shield slams down over the bottom row: no new row pushes up. */}
+                  <AnimatePresence>
+                    {shieldHit > 0 && (
+                      <motion.span key={shieldHit} data-gg-shield="" aria-hidden="true" className="absolute left-1/2 z-[14] pointer-events-none grid place-items-center" style={{ width: cellPx * 2.8, height: cellPx * 2.8, bottom: cellPx * 0.2, marginLeft: -cellPx * 1.4 }}
+                        initial={still ? false : { y: -cellPx * 6, scale: 1.6, rotate: -20 }} animate={{ y: 0, scale: [1.6, 0.9, 1.05, 1], rotate: 0 }} exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.18 } }}
+                        transition={{ duration: 0.45, ease: [0.5, 0, 0.75, 0] }}>
+                        <ItemArt item={shield} size={cellPx * 2.8} still />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
             </motion.div>
               <div className="w-[7rem] shrink-0 grid gap-3 content-start justify-items-center pt-1 portrait:w-auto portrait:flex portrait:items-center portrait:pt-0">
-                <Boosts view={boostView} items={stackItems} still={still} />
+                <Boosts view={boostView} items={showItems} still={still} />
                 <PowerUpTray manifest={googlerManifest} items={held.held} onUse={(i) => void spendHeld(i)} disabled={busy || phase !== 'play'} />
               </div>
             </div>
@@ -673,6 +714,12 @@ export default function Googler() {
       <AnimatePresence>
         {announce && <PowerUpCard key={announce.id} id={announce.id} item={announce.item} title={t('pu.on', { name: announce.item.name })} text={roleOf(googlerManifest, announce.item)} sound
           onClose={() => { const go = announce.done; setAnnounce(null); go(); }} />}
+      </AnimatePresence>
+      {/* The Wheel spins over Googler's power-ups; the Prize Chest offers 3. */}
+      <AnimatePresence>
+        {show && (show.kind === 'wheel'
+          ? <WheelSpin key={show.id} items={showItems} onDone={(got) => { const go = show.done; setShow(null); go(got); }} />
+          : <ChestPick key={show.id} items={showItems} onPick={(got) => { const go = show.done; setShow(null); go(got); }} />)}
       </AnimatePresence>
       {msgs.element}
 
@@ -746,11 +793,11 @@ function EyeBar({ slots, filled, sheets, eyes, xp, end, plan, timeLeft, still, s
   );
 }
 
-// Boosts that are on right now, under the score: small pictures with a count.
-function Boosts({ view, items, still }: { view: { choices: number; freeze: number; double: boolean }; items: ThemeItem[]; still: boolean }) {
+// Boosts that are on right now, beside the board: small pictures with a count.
+function Boosts({ view, items, still }: { view: { shield: number; double: boolean }; items: ThemeItem[]; still: boolean }) {
   const all = googlerManifest.items!.classic;
   const look = (ability: string) => items.find((i) => i.ability === ability) ?? all.find((i) => i.ability === ability)!;
-  const on = [view.choices > 0 && { it: look('choices'), n: view.choices, tip: t('gg.boost.choices', { count: view.choices }) }, view.freeze > 0 && { it: look('freeze'), n: view.freeze, tip: t('gg.boost.freeze', { count: view.freeze }) }, view.double && { it: look('double'), n: 0, tip: t('gg.boost.double') }].filter(Boolean) as { it: ThemeItem; n: number; tip: string }[];
+  const on = [view.shield > 0 && { it: look('shield'), n: view.shield > 1 ? view.shield : 0, tip: t('gg.boost.shield', { count: view.shield }) }, view.double && { it: look('double'), n: 0, tip: t('gg.boost.double') }].filter(Boolean) as { it: ThemeItem; n: number; tip: string }[];
   if (!on.length) return null;
   return (
     <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={t('gg.boosts')}>

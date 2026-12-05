@@ -48,7 +48,7 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
   // Many teams (7 to 10) in the side column: denser rows, so ten fit beside
   // the board on a short laptop (reviewer, 2026-12-05: 1190 x 540).
   const dense = compact || players.length > 6;
-  const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? 'flex flex-wrap justify-center gap-1.5 p-2' : `flex flex-wrap lg:grid lg:grid-cols-1 gap-1.5 ${dense ? 'lg:gap-1 lg:p-2' : 'lg:gap-2 lg:p-3'}`;
+  const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? 'flex flex-wrap justify-center gap-1.5 p-2' : `flex flex-wrap justify-center lg:grid lg:grid-cols-1 gap-1.5 ${dense ? 'lg:gap-1 lg:p-2' : 'lg:gap-2 lg:p-3'}`;
   const size = dense ? 28 : 44;
   // One rule for every game when the scores are a row (portrait, tall and
   // small screens; reviewer, 2026-12-04): the card is only as wide as its

@@ -251,6 +251,48 @@ export function hasAnyValidMove(grid: Grid): boolean {
   return false;
 }
 
+// The Tornado power-up (power-up chart, owner 2026-12-05: "mixes up all the
+// pieces on the board"): the same pieces, special ones too, land in new spots,
+// keeping their ids so they can be seen flying to them. Like a new board it
+// starts with no run of 3 and at least one move; if no mix works, a new board.
+export function mixGrid(grid: Grid, rand: () => number = Math.random): Grid {
+  const rows = grid.length, cols = grid[0]?.length ?? 0;
+  const tiles = grid.flat();
+  for (let tries = 0; tries < 300; tries++) {
+    const bag = [...tiles];
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    const next: Grid = Array.from({ length: rows }, (_, r) => bag.slice(r * cols, (r + 1) * cols));
+    if (!findMatches(next).size && hasAnyValidMove(next)) return next;
+  }
+  return createGrid(rows, cols, rand);
+}
+
+// Power-ups on the board (owner, 2026-12-05: "no power ups should sit inside
+// the cell as if they are match pieces themselves. if a match is made in a
+// square that is touching the power up, then the power up engages"). A
+// power-up sits on a corner, where 4 squares meet: corner {row, col} is the
+// top-left corner of square (row, col), so it touches squares (row-1, col-1),
+// (row-1, col), (row, col-1) and (row, col). Only inner corners are used.
+export function cornerSquares(corner: Pos): Pos[] {
+  const { row, col } = corner;
+  return [{ row: row - 1, col: col - 1 }, { row: row - 1, col }, { row, col: col - 1 }, { row, col }];
+}
+// The corners (by index in `corners`) that a clear touches.
+export function touchedCorners(corners: Pos[], cleared: Set<string>): number[] {
+  return corners.flatMap((c, i) => (cornerSquares(c).some((p) => cleared.has(`${p.row},${p.col}`)) ? [i] : []));
+}
+// A corner for a new power-up: away from the board's edges and at least two
+// squares from every power-up already there; if none is left, any free inner
+// corner; null when the board has none free.
+export function pickCorner(rows: number, cols: number, taken: Pos[], rand: () => number = Math.random): Pos | null {
+  const all: Pos[] = [];
+  for (let row = 1; row < rows; row++) for (let col = 1; col < cols; col++) all.push({ row, col });
+  const free = all.filter((c) => !taken.some((t) => t.row === c.row && t.col === c.col));
+  const inner = free.filter((c) => c.row >= 2 && c.row <= rows - 2 && c.col >= 2 && c.col <= cols - 2 && taken.every((t) => Math.max(Math.abs(t.row - c.row), Math.abs(t.col - c.col)) >= 2));
+  const pool = inner.length ? inner : free;
+  return pool.length ? pool[Math.floor(rand() * pool.length)] : null;
+}
+
 // Points for one clear: 10 per tile, more for bigger matches and cascades.
 export function pointsFor(cleared: number, cascade: number): number {
   return cleared * 10 * cascade + (cleared >= 5 ? 50 : cleared === 4 ? 20 : 0);

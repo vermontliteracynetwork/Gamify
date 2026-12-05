@@ -78,7 +78,8 @@ describe('default power-ups', () => {
       { id: 'classic-jar', name: 'Jar', ability: 'bonus', motion: 'none' as const },
       { id: 'x-spin', name: 'Wheel', ability: 'mystery', motion: 'none' as const },
     ];
-    expect(savedItems(spec, old).map((it) => it?.name)).toEqual(['Star', 'Chest', 'Wheel', undefined, undefined]);
-    expect(themeItems(spec, old).map((it) => it.name)).toEqual(['Star', 'Chest', 'Wheel', 'Roll Again', 'Gems for All']);
+    // The chart's power-ups (2026-12-05): the old bonus chests match nothing now; the old mystery spin names the Mystery Box.
+    expect(savedItems(spec, old).map((it) => it?.name)).toEqual(['Star', 'Wheel', undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
+    expect(themeItems(spec, old).map((it) => it.name)).toEqual(['Star', 'Wheel', 'Wheel', "Bag O' Gems", 'Freeze', 'Tornado', 'Lightning', 'Potion', 'Prize Chest']);
   });
 });

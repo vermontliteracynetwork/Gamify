@@ -59,6 +59,25 @@ export const filled = (b: Board) => b.rows.reduce((n, row) => n + row.filter((x)
 export const colorsLeft = (b: Board) => [...new Set(b.rows.flat().filter((x): x is number => x !== null))].sort();
 export const lowestRow = (b: Board) => { for (let r = MAX_ROWS - 1; r >= 0; r--) if (b.rows[r].some((x) => x !== null)) return r; return -1; };
 
+// The Tornado power-up (power-up chart, owner 2026-12-05: "mixes up all the
+// bubbles on the board"): the bubbles trade places, so every spot keeps a
+// bubble (nothing is left hanging) but the colors land somewhere new. `from`
+// says, for each spot, where its bubble was, so the mix can be shown.
+export function mixBoard(b: Board, rng: Rng = Math.random): { board: Board; from: Record<string, [number, number]> } {
+  const cells: [number, number][] = [];
+  for (let r = 0; r < MAX_ROWS; r++) for (let c = 0; c < rowLen(b, r); c++) if (get(b, r, c) !== null) cells.push([r, c]);
+  let order = cells.map((_, i) => i);
+  for (let tries = 0; tries < 5; tries++) {
+    order = cells.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    if (cells.length < 2 || order.some((o, i) => o !== i)) break;
+  }
+  const board = copy(b);
+  const from: Record<string, [number, number]> = {};
+  cells.forEach(([r, c], i) => { const [r0, c0] = cells[order[i]]; board.rows[r][c] = get(b, r0, c0); from[`${r},${c}`] = [r0, c0]; });
+  return { board, from };
+}
+
 // A new row slides in at the top (after several shots with no pop).
 export function pushRow(b: Board, colors: number[], rng: Rng = Math.random): Board {
   const nb: Board = { rows: [[]], parity: 1 - b.parity };

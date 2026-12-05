@@ -6,7 +6,7 @@ import { backdropStyle, pieceColor, pieceFill, pieceImage, questionGroundStyle }
 import { PATTERNS } from '../../brand/PatternProposal';
 import { PICTURES } from '../../student/pictures';
 import PictureBadge from '../../student/PictureBadge';
-import { TeamBadge, TeamArt } from '../../engine/TeamBadge';
+import { PLAYER_ICONS, TeamBadge, TeamArt } from '../../engine/TeamBadge';
 import { ScoreBack } from './previews/scores';
 import { type GameTheme, type ThemeItem } from '../types';
 import ItemArt from '../ItemArt';
@@ -16,7 +16,7 @@ import { BoardArt, boardGround, Die2D, matPad, WOBBLE } from '../../games/castle
 import { ParkScene, PK } from '../../games/castle-quest/park';
 import { layout, spaceKinds, TRAIL_SPACES } from '../../games/castle-quest/board';
 import { PIN_XY, toView } from '../../games/bowling/lane';
-import { alley, AlleyDefs, BALL_COLORS, ballUrl, C, CARPET, ClassicPin, FlatBall, INK, PinDeck, ZONES } from '../../games/bowling/alley';
+import { alley, AlleyDefs, C, CARPET, ClassicPin, FlatBall, INK, PinDeck, ZONES } from '../../games/bowling/alley';
 import { themeItems } from '../items';
 
 // Each game's own preview, one file per game in ./previews, named by game id
@@ -80,9 +80,10 @@ export default function ThemePreview({ theme: own, view = 'game', corner, bare }
   );
 }
 
-// Each team's picture as the game shows it: Bowling's balls, else team icons.
+// Each team's picture as the game shows it: Bowling's balls, else team icons
+// (left empty, TeamBadge shows Classic's player icons).
 const teamArt = (theme: GameTheme) => Array.from({ length: 10 }, (_, k) => theme.gameId === 'bowling'
-  ? pieceImage(theme, `ball-${k + 1}`) ?? pieceImage(theme, `team-${k + 1}`) ?? ballUrl(k)
+  ? pieceImage(theme, `ball-${k + 1}`) ?? pieceImage(theme, `team-${k + 1}`)
   : pieceImage(theme, `team-${k + 1}`));
 
 // The Teams page picker, where each team taps its picture (Bowling: its ball).
@@ -251,7 +252,7 @@ function BowlingLane({ theme }: { theme: GameTheme }) {
   const bgArt = pieceImage(theme, 'background');
   const laneColor = pieceColor(theme, 'lane', C.peach), pinColor = pieceColor(theme, 'pin', C.paper), pinArt = pieceImage(theme, 'pin');
   const drawn = pieceImage(theme, 'ball-1') ?? pieceImage(theme, 'team-1') ?? pieceImage(theme, 'ball');
-  const ballFill = pieceColor(theme, 'ball', '') || BALL_COLORS[0];
+  const ballFill = pieceColor(theme, 'ball', '');
   const hN = Math.min(W * 0.235, H * 0.42);
   const A = alley(W, H, Math.round(H * 0.25), false);
   const hwTop = A.edgeAt(A.top), hwBot = A.edgeAt(H), gut = (hw: number) => hw * 0.24;
@@ -296,18 +297,18 @@ function BowlingLane({ theme }: { theme: GameTheme }) {
         })}
         <g transform={`translate(${A.X(0, 0.02)} ${A.Y(0.02) - r})`}>
           <ellipse cx={0} cy={r * 0.92} rx={r * 0.9} ry={r * 0.22} fill={INK} opacity={0.25} />
-          <g transform={`scale(${r / 50})`}>{drawn ? <circle r={47} fill="url(#pv-ball-art)" stroke={INK} strokeWidth={6} /> : <FlatBall color={ballFill} spin={0} />}</g>
+          <g transform={`scale(${r / 50})`}>{drawn ? <circle r={47} fill="url(#pv-ball-art)" stroke={INK} strokeWidth={6} /> : ballFill ? <FlatBall color={ballFill} spin={0} /> : <image href={PLAYER_ICONS[0]} x={-50} y={-50} width={100} height={100} preserveAspectRatio="xMidYMid meet" />}</g>
         </g>
       </svg>
       {/* The team cards at the left, each with its ball. */}
       <ScoreBack theme={theme} className="absolute grid gap-[4px]" style={{ left: `${(13 / W) * 100}%`, top: `${(55 / H) * 100}%`, width: `${(188 / W) * 100}%` }}>
         {[0, 1].map((k) => {
-          // Each team's ball: its drawn one, else Classic's flat ball (drawn here, so no ball picture stands in a preview).
+          // Each team's ball: its drawn one, else its ball color, else Classic's player icon.
           const own = pieceImage(theme, `ball-${k + 1}`) ?? pieceImage(theme, `team-${k + 1}`) ?? pieceImage(theme, 'ball');
           return (
             <span key={k} className="flex items-center gap-[6%] rounded-[0.5rem] border-std border-border px-[5%] py-[4%]" style={{ background: k === 0 ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 2px 0 #000' }}>
               <span className="w-[24%] aspect-square">
-                {own ? <img src={own} alt="" className="w-full h-full rounded-full object-cover border-thin border-border" /> : <svg viewBox="-52 -52 104 104" className="w-full h-full"><FlatBall color={pieceColor(theme, 'ball', '') || BALL_COLORS[k]} spin={0} /></svg>}
+                {own ? <img src={own} alt="" className="w-full h-full rounded-full object-cover border-thin border-border" /> : ballFill ? <svg viewBox="-52 -52 104 104" className="w-full h-full"><FlatBall color={ballFill} spin={0} /></svg> : <img src={PLAYER_ICONS[k]} alt="" className="w-full h-full object-contain" />}
               </span>
               <span className="text-[0.5rem] font-bold leading-none whitespace-nowrap">Team {k + 1}</span>
             </span>
@@ -350,7 +351,7 @@ function MatchThreeReal({ theme, size }: { theme: GameTheme; size?: number }) {
 // rack on its legs in the middle, a few pieces dropped, a player card each side.
 const FR_SKY = '#4ba3e8';
 function FourInARowReal({ theme }: { theme: GameTheme }) {
-  const discs = theme.discs?.length && theme.discs.length >= 2 ? theme.discs.map((d) => d.image) : ['/classic/four-in-a-row/purple-dot.svg', '/classic/four-in-a-row/gold-star.svg'];
+  const discs = theme.discs?.length && theme.discs.length >= 2 ? theme.discs.map((d) => d.image) : PLAYER_ICONS.slice(0, 2);
   const rackBase = theme.pieces.board?.color ?? FR_SKY;
   const shade = rackBase === FR_SKY ? '#1d1a33' : `color-mix(in srgb, ${rackBase} 62%, #1d1a33)`;
   const who = (i: number) => ([38, 31, 24, 39].includes(i) ? 1 : [37, 40, 32].includes(i) ? 2 : 0);

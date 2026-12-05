@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import HintButton from '../../engine/HintButton';
-import { CPU_THINK_MS, pace } from '../../engine/pace';
-import { playClip, useGameMusic } from '../../engine/music';
+import { cpuThink, pace } from '../../engine/pace';
+import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 
 // Game Show's own sounds (teacher uploads, 2026-11-01; ledger: Pixabay).
 const GS = '/sounds/game-show/';
@@ -23,7 +23,7 @@ import ScoreBoard from '../../engine/ScoreBoard';
 import { TeamBadge } from '../../engine/TeamBadge';
 import TeamSetup from '../../engine/TeamSetup';
 import { ChoiceRow, PictureChoice, Slider } from '../../ui/fields';
-import { addPoints, current, leaders, nextTurn, setScores, startTurns, type CpuLevel, type TurnPlayer, type TurnState } from '../../engine/turns';
+import { addPoints, current, leaders, nextTurn, startTurns, type CpuLevel, type TurnPlayer, type TurnState } from '../../engine/turns';
 import { t } from '../../i18n';
 import { FullScreenButton, GameTopRow, GearButton, SettingsPanel } from '../../settings/SettingsPanel';
 import CloseGameButton from '../../engine/CloseGameButton';
@@ -39,7 +39,12 @@ import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import ThemeScreen from '../ThemeScreen';
 
-import { CARD_GRIDS, dealCards, gridFor, GRID_POINTS, linesFilled, type CardKind } from './cards';
+import { CARD_GRIDS, CARD_POINTS, dealCards, gridFor, GRID_POINTS, linesFilled, whirl, type CardKind } from './cards';
+import { ChestPick, PotionShow, WheelSpin } from '../../engine/PowerShows';
+import { gemsBag, gemsShare, lightningAmount } from '../../engine/powerSpec';
+import { POWER_SOUNDS } from '../../engine/music';
+import TornadoSweep from '../../engine/TornadoSweep';
+import PlayOnMount from '../../ui/motion/PlayOnMount';
 import ItemArt from '../../theme/ItemArt';
 import type { ThemeItem } from '../../theme/types';
 import Title from '../../ui/Title';
@@ -52,9 +57,15 @@ import { themeItems } from '../../theme/items';
 
 type Board = 'cards' | 'grid';
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
-interface Card { kind: CardKind; open: boolean; by?: number }
+// Each card and square keeps its own id, so a Tornado can move it on the board.
+interface Card { id: number; kind: CardKind; open: boolean; by?: number }
 // Some squares hide a power-up, shown after a right answer (teacher, 2026-11-06).
-interface Cell { col: number; points: number; used: boolean; power?: ThemeItem }
+interface Cell { id: number; col: number; points: number; used: boolean; power?: ThemeItem }
+// The power-up show that is up now (owner chart, 2026-12-05), and what plays after it.
+type Show = { key: number; item: ThemeItem; rest: ThemeItem[] } & (
+  | { kind: 'pop'; text: string; tone?: 'bad'; gems?: number; whirl?: boolean }
+  | { kind: 'wheel' | 'chest' | 'potion'; pool: ThemeItem[] }
+);
 
 export default function GameShow() {
   const { settings } = useSettings();
@@ -64,7 +75,7 @@ export default function GameShow() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('welcome');
   const hostTeams = useHostTeams();
-  const [setup, change] = useSavedSetup('game-show', { board: 'cards' as Board, setIds: [LIBRARY[0].id], cardCount: 12, powerOff: [] as string[], takeOn: [] as string[], tries: '1' as '1' | '3' | 'all', who: 'versus' as 'teams' | 'versus' }, hostTeams ? { who: 'teams' as const } : undefined);
+  const [setup, change] = useSavedSetup('game-show', { board: 'cards' as Board, setIds: [LIBRARY[0].id], cardCount: 12, powerOff: [] as string[], tries: '1' as '1' | '3' | 'all', who: 'versus' as 'teams' | 'versus' }, hostTeams ? { who: 'teams' as const } : undefined);
   const versus = setup.who === 'versus';
   // Tries per turn (teacher, 2026-10-31): one, three or unlimited; one by default.
   const tries = setup.tries === 'all' ? Infinity : Number(setup.tries ?? '1');
@@ -75,25 +86,48 @@ export default function GameShow() {
   const powers = themeItems(gameShowManifest.items, theme.items);
   // Category squares are worth 100 to 500, so power-up points count ten times.
   const scale = board === 'grid' ? 10 : 1;
-  // Steal and Swap stay off unless the teacher turns them on (market research,
-  // 2026-10-31: teachers say taking points brings out the worst).
-  const takes = (p: { ability: string }) => p.ability === 'steal' || p.ability === 'swap';
-  const powerOn = (p: { id: string; ability: string }) => (takes(p) ? (setup.takeOn ?? []).includes(p.id) : !setup.powerOff.includes(p.id));
+  const powerOn = (p: { id: string }) => !setup.powerOff.includes(p.id);
+  // Bag O' Gems is never in Solo, not even against the computer (owner, 2026-12-05).
+  const soloFor = (n: number) => versus || n < 2;
+  const hintFor = (p: ThemeItem) => gameShowManifest.items?.abilities.find((a) => a.id === p.ability)?.hint ?? '';
   // A set picked with the teacher's Play now button or a game code (?set=).
   const presetSet = new URLSearchParams(useLocation().search).get('set');
   useEffect(() => { if (presetSet && allSets.some((s) => s.id === presetSet)) change({ setIds: [presetSet], board: 'cards' }); }, [presetSet, allSets.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const setIds = setup.setIds.filter((id) => allSets.some((s) => s.id === id));
   const [team, setTeam] = useState<{ players: TurnPlayer[]; level: CpuLevel }>({ players: [], level: 'medium' });
   const [turns, setTurns] = useState<TurnState | null>(null);
+  // The scores right now, for power-ups that play one after another.
+  const turnsNow = useRef<TurnState | null>(null);
+  turnsNow.current = turns;
+  function update(fn: (s: TurnState) => TurnState) {
+    if (!turnsNow.current) return;
+    const next = fn(turnsNow.current);
+    turnsNow.current = next;
+    setTurns(next);
+  }
   const [cpuLevel, setCpuLevel] = useState<CpuLevel>('medium');
   const [cards, setCards] = useState<Card[]>([]);
   const cardsNow = useRef<Card[]>([]);
   cardsNow.current = cards;
   const [cells, setCells] = useState<Cell[]>([]);
+  const cellsNow = useRef<Cell[]>([]);
+  cellsNow.current = cells;
+  const [show, setShow] = useState<Show | null>(null);
+  const handled = useRef(new Set<number>());
+  const once = (key: number, fn: () => void) => { if (handled.current.has(key)) return; handled.current.add(key); fn(); };
+  // Freeze: these players miss their next turn.
+  const frozen = useRef(new Set<string>());
+  // Tornado: the cards are whirling to new spots right now.
+  const [whirling, setWhirling] = useState<ThemeItem | null>(null);
+  // Cards and squares track their spots (Motion layout) so a Tornado moves them.
+  const layoutOn = settings.motion !== 'still';
+  const whirlTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(whirlTimer.current), []);
   const [question, setQuestion] = useState<{ q: MultipleChoiceQuestion; setId?: string; cell?: number; chance: number } | null>(null);
   const [step, setStep] = useState<'turn' | 'answer' | 'pick'>('turn');
   const [chosen, setChosen] = useState<number | null>(null);
-  const [reveal, setReveal] = useState<{ card: CardKind; choosing: boolean } | null>(null);
+  // A points card's prize box (power-up cards play their own show).
+  const [reveal, setReveal] = useState<{ card: CardKind & { kind: 'points' } } | null>(null);
   // Each reveal's sparkle burst lands a little differently.
   const revealSeed = useRef(0);
   useEffect(() => { if (reveal) revealSeed.current = Date.now(); }, [reveal?.card]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -104,10 +138,9 @@ export default function GameShow() {
   // column of your own cards, and +10 for three right answers in a row.
   // A rare golden card (teacher, 2026-11-13): about one game in two hides one; it pays 100.
   const golden = useRef<number | null>(null);
-  const streak = useRef<Record<string, number>>({});
   // Game messages wait for the question, the flip and the prize, then show
   // one at a time until tapped (owner, 2026-12-04).
-  const msgs = useGameMessages(!!reveal || !!question || flipping !== null);
+  const msgs = useGameMessages(!!reveal || !!show || !!whirling || !!question || flipping !== null);
   const toast = (text: string) => msgs.say(text);
   // Every theme plays in the studio (owner, 2026-11-26): Classic wears the
   // approved colors, any other theme the same studio drawn from its own colors,
@@ -129,7 +162,7 @@ export default function GameShow() {
   // The brass intro when play starts, then the music fades in. One track for
   // both boards: the Surprise cards music plays on Categories too (owner,
   // 2026-12-05; was a second track for the grid, teacher 2026-11-01).
-  useGameMusic(phase === 'play', `${GS}music-cards.mp3`, settings, `${GS}intro.mp3`);
+  useGameMusic(phase === 'play', GAME_SONGS['game-show'].cards, settings, `${GS}intro.mp3`);
   const flipTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(flipTimer.current), []);
   const [missed, setMissed] = useState<MultipleChoiceQuestion[]>([]);
@@ -153,17 +186,22 @@ export default function GameShow() {
     setTurns(state);
     used.current.clear();
     setMissed([]);
+    frozen.current.clear();
+    setShow(null);
+    const dealt = (setup as { powerUps?: boolean }).powerUps === false ? [] : powers.filter(powerOn).filter((p) => !(p.ability === 'gems' && soloFor(players.length)));
     if (board === 'cards') {
-      const deck = dealCards(grid.cols * grid.rows, Math.random, powers.filter(powerOn)).map((kind) => ({ kind, open: false }));
+      const deck = dealCards(grid.cols * grid.rows, Math.random, dealt).map((kind, id) => ({ id, kind, open: false }));
+      cardsNow.current = deck;
       setCards(deck);
-      streak.current = {};
       // No hidden golden or lucky cards any more: anything past plain points is a power-up (owner, 2026-12-04).
       golden.current = null;
       startTurn(state, 'cards');
     } else {
       const base = chosenSets.slice(0, 5).flatMap((_, col) => GRID_POINTS.map((points) => ({ col, points, used: false })));
-      const hidden = dealCards(base.length, Math.random, (setup as { powerUps?: boolean }).powerUps === false ? [] : powers.filter(powerOn));
-      setCells(base.map((c, i) => { const h = hidden[i]; return h.kind === 'power' ? { ...c, power: h.item } : c; }));
+      const hidden = dealCards(base.length, Math.random, dealt);
+      const deal = base.map((c, id) => { const h = hidden[id]; return h.kind === 'power' ? { ...c, id, power: h.item } : { ...c, id }; });
+      cellsNow.current = deal;
+      setCells(deal);
       startTurn(state, 'grid');
     }
     setPhase('play');
@@ -188,9 +226,17 @@ export default function GameShow() {
     });
   }
 
-  function finishTurn(state: TurnState, cardsLeft: number) {
-    if (cardsLeft === 0) { end(state); return; }
-    const next = nextTurn(state);
+  function finishTurn(state: TurnState) {
+    const left = board === 'grid' ? cellsNow.current.filter((c) => !c.used).length : cardsNow.current.filter((c) => !c.open).length;
+    if (left === 0) { end(state); return; }
+    let next = nextTurn(state);
+    // Freeze (owner chart, 2026-12-05): a frozen player misses their next turn.
+    for (let k = 0; k < next.players.length && frozen.current.has(current(next).id); k++) {
+      frozen.current.delete(current(next).id);
+      toast(t('pu.game-show.frozen', { name: current(next).name }));
+      next = nextTurn(next);
+    }
+    turnsNow.current = next;
     setTurns(next);
     startTurn(next, board, cardsNow.current);
   }
@@ -218,41 +264,29 @@ export default function GameShow() {
       const cell = cells[question.cell];
       // A square is used up only when it is won; three misses leave it open.
       const nextCells = right ? cells.map((c, i) => (i === question.cell ? { ...c, used: true } : c)) : cells;
+      cellsNow.current = nextCells;
       setCells(nextCells);
       setQuestion(null);
       const scored = right ? addPoints(turns, player.id, cell.points) : turns;
-      // A hidden power-up: its box opens after the points (never one that
-      // takes points when nobody else has any).
-      if (right && cell.power) {
-        const kind: CardKind = { kind: 'power', item: cell.power };
-        const others = scored.players.filter((p) => p.id !== player.id && p.score > 0);
-        if (!picksTeam(kind) || others.length > 0) {
-          setTurns(scored);
-          playEffect('win', settings);
-          if (settings.celebrations !== 'off' && settings.motion !== 'still') void confetti({ particleCount: 60, spread: 90, origin: { y: 0.45 }, disableForReducedMotion: true });
-          setStep('pick');
-          setReveal({ card: kind, choosing: picksTeam(kind) });
-          if (!picksTeam(kind)) applyCard(kind);
-          return;
-        }
+      turnsNow.current = scored;
+      setTurns(scored);
+      // A hidden power-up plays after the points (only one that fits right now).
+      if (right && cell.power && fits(cell.power, scored)) {
+        playEffect('win', settings);
+        if (settings.celebrations !== 'off' && settings.motion !== 'still') void confetti({ particleCount: 60, spread: 90, origin: { y: 0.45 }, disableForReducedMotion: true });
+        play(cell.power);
+        return;
       }
-      finishTurn(scored, nextCells.filter((c) => !c.used).length);
+      finishTurn(scored);
       return;
     }
     setQuestion(null);
-    // Three right answers in a row for a team: a hot streak bonus.
-    streak.current[player.id] = right ? (streak.current[player.id] ?? 0) + 1 : 0;
-    if (right && streak.current[player.id] >= 3) {
-      streak.current[player.id] = 0;
-      const me = player.id;
-      setTurns((s0) => (s0 ? addPoints(s0, me, 10) : s0));
-      toast(t('tb.hotStreak', { name: player.name }));
-    }
+    // No hot-streak message or bonus (owner, 2026-12-05: "remove this from game show. not needed").
     if (right) {
       setStep('pick'); // now pick a card to turn over
     } else {
       setChosen(null);
-      finishTurn(turns, cards.filter((c) => !c.open).length);
+      finishTurn(turnsNow.current ?? turns);
     }
   }
   // The turn card was tapped (or the computer's went away).
@@ -265,7 +299,7 @@ export default function GameShow() {
   // turns the card over.
   // After a right answer, the team picks a closed card and it turns over.
   function chooseCard(i: number) {
-    if (!turns || step !== 'pick' || cards[i].open || reveal || question || flipping !== null) return;
+    if (!turns || step !== 'pick' || cards[i].open || reveal || show || whirling || question || flipping !== null) return;
     setChosen(i);
     setStep('answer');
     openCard(i);
@@ -277,15 +311,15 @@ export default function GameShow() {
     if (!turns) return;
     setChosen(null);
     playEffect('whoosh', settings);
-    // A card that takes or trades points never comes up when no other team
-    // has points yet (teacher, 2026-11-01): it turns over as points instead.
+    // A power-up that does not fit right now (Lightning that may not be shown,
+    // a Double Star with no XP to double) turns over as points instead.
     let kind = cards[i].kind;
-    if (picksTeam(kind) && !turns.players.some((p) => p.id !== current(turns).id && p.score > 0)) {
-      kind = { kind: 'points', points: [10, 20, 30, 40, 50][Math.floor(Math.random() * 5)] };
+    if (kind.kind === 'power' && !fits(kind.item, turnsNow.current ?? turns)) {
+      kind = { kind: 'points', points: CARD_POINTS[Math.floor(Math.random() * CARD_POINTS.length)] };
       const swapped = kind;
-      setCards((cs) => cs.map((c, j) => (j === i ? { ...c, kind: swapped } : c)));
+      cardsNow.current = cardsNow.current.map((c, j) => (j === i ? { ...c, kind: swapped } : c));
+      setCards(cardsNow.current);
     }
-    if (kind.kind === 'power' && kind.item.ability === 'mystery') kind = { ...kind, rolled: rollMystery(powerAmount(kind.item)) * scale };
     playClip(`${GS}page-turn.mp3`, settings);
     if (settings.motion === 'still') { showPrize(i, kind); return; }
     setFlipping(i);
@@ -298,57 +332,131 @@ export default function GameShow() {
     if (isGolden(kind) && settings.celebrations !== 'off' && settings.motion !== 'still') void confetti({ particleCount: 160, spread: 120, origin: { y: 0.45 }, colors: ['#fabe37', '#fff1b8', '#ff9b28', '#fffaf0'], disableForReducedMotion: true });
     // Every prize gets a burst of confetti; bigger prizes get more (teacher, 2026-11-01).
     if (settings.celebrations !== 'off' && settings.motion !== 'still') void confetti({ particleCount: (settings.celebrations === 'big' ? 40 : 25) * tier, spread: 60 + tier * 15, origin: { y: 0.45 }, disableForReducedMotion: true });
-    const me = current(turns);
-    const opened = cards.map((c, j) => (j === i ? { ...c, open: true, by: me.colorIndex } : c));
-    setCards((cs) => cs.map((c, j) => (j === i ? { ...c, open: true, by: me.colorIndex } : c)));
+    const me = current(turnsNow.current ?? turns);
+    const opened = cardsNow.current.map((c, j) => (j === i ? { ...c, open: true, by: me.colorIndex } : c));
+    cardsNow.current = opened;
+    setCards(opened);
     // A full row or column of your own cards: +10 each.
     const lines = linesFilled(opened, grid.cols, i);
     if (lines) {
-      setTurns((s0) => (s0 ? addPoints(s0, me.id, 10 * lines) : s0));
+      update((s0) => addPoints(s0, me.id, 10 * lines));
       toast(t('tb.lineBonus', { name: me.name, n: 10 * lines }));
     }
-    const others = turns.players.filter((p) => p.id !== current(turns).id && p.score > 0);
-    const needsTarget = picksTeam(kind) && others.length > 0;
-    setReveal({ card: kind, choosing: needsTarget });
-    if (!needsTarget && !picksTeam(kind)) applyCard(kind);
-  }
-
-  function applyCard(kind: CardKind, targetId?: string) {
-    setTurns((state) => {
-      if (!state) return state;
-      const me = current(state);
-      let next = state;
-      const ability = kind.kind === 'power' ? kind.item.ability : 'points';
-      if (kind.kind === 'points') next = addPoints(state, me.id, kind.points);
-      else if (ability === 'bonus') next = addPoints(state, me.id, powerAmount(kind.item) * scale);
-      else if (ability === 'double') next = addPoints(state, me.id, me.score);
-      else if (ability === 'mystery') next = addPoints(state, me.id, kind.kind === 'power' ? kind.rolled ?? powerAmount(kind.item) * scale : 0);
-      else if (ability === 'everyone') next = state.players.reduce((st, p) => addPoints(st, p.id, powerAmount(kind.kind === 'power' ? kind.item : ({} as ThemeItem)) * scale), state);
-      else if (ability === 'swap' && targetId) {
-        const other = state.players.find((p) => p.id === targetId)!;
-        if (other.score !== me.score) playClip(`${GS}fail.mp3`, settings); // someone loses points
-        next = setScores(state, { [me.id]: other.score, [other.id]: me.score });
-      } else if (ability === 'steal' && targetId) {
-        const other = state.players.find((p) => p.id === targetId)!;
-        if (other.score > 0) playClip(`${GS}fail.mp3`, settings);
-        const take = Math.min(powerAmount(kind.item) * scale, other.score);
-        next = setScores(state, { [me.id]: me.score + take, [other.id]: other.score - take });
-      }
-      return next;
-    });
-    setReveal((r) => (r ? { ...r, choosing: false } : r));
+    if (kind.kind === 'power') { play(kind.item); return; }
+    const won = kind;
+    update((s0) => addPoints(s0, me.id, won.points));
+    setReveal({ card: won });
   }
 
   function closeReveal() {
-    const again = reveal?.card.kind === 'power' && reveal.card.item.ability === 'extra';
     setReveal(null);
-    // Roll Again: the same team takes another turn.
-    if (turns && again && (board === 'grid' ? cells.some((c) => !c.used) : cards.some((c) => !c.open))) { startTurn(turns, board, cardsNow.current); return; }
-    if (turns) finishTurn(turns, board === 'grid' ? cells.filter((c) => !c.used).length : cards.filter((c) => !c.open).length);
+    if (turnsNow.current) finishTurn(turnsNow.current);
+  }
+
+  // Power-ups (the owner's chart, 2026-12-05). A power-up card plays the moment
+  // it turns over: its own show, then its action, then the turn goes on.
+  // Only power-ups that fit right now come up: Bag O' Gems never in Solo,
+  // Lightning only when lightningAmount allows it, a Double Star only with XP to double.
+  const othersXp = (st: TurnState) => st.players.filter((p) => p.id !== current(st).id).map((p) => p.score);
+  function fits(it: ThemeItem, st: TurnState) {
+    const me = current(st);
+    if (it.ability === 'gems') return !soloFor(st.players.length);
+    if (it.ability === 'lightning') return lightningAmount(me.score, othersXp(st)) !== null;
+    if (it.ability === 'double') return me.score > 0;
+    return true;
+  }
+  const poolFor = (st: TurnState) => powers.filter(powerOn).filter((it) => fits(it, st));
+
+  function play(item: ThemeItem, rest: ThemeItem[] = []) {
+    const st = turnsNow.current;
+    if (!st) return;
+    if (!fits(item, st)) { next(rest); return; }
+    const me = current(st);
+    const key = Date.now() + Math.random();
+    const pop = (text: string, more: { tone?: 'bad'; gems?: number; whirl?: boolean } = {}) => setShow({ key, item, rest, kind: 'pop', text, ...more });
+    switch (item.ability) {
+      case 'double': {
+        // Your XP doubles and the score ticks up (owner, 2026-12-05: no slam yet).
+        const xp = me.score;
+        update((s0) => addPoints(s0, me.id, xp));
+        playClip(POWER_SOUNDS.double, settings); // her violin riff (owner, 2026-12-05)
+        pop(t('pw.doubled', { from: xp, to: xp * 2 }));
+        return;
+      }
+      case 'spinner': setShow({ key, item, rest, kind: 'wheel', pool: poolFor(st) }); return;
+      case 'chest': setShow({ key, item, rest, kind: 'chest', pool: poolFor(st) }); return;
+      case 'potion': setShow({ key, item, rest, kind: 'potion', pool: poolFor(st) }); return;
+      case 'mystery': {
+        // A surprise amount of XP, in tens, up to the Mystery Box's amount.
+        const n = rollMystery(powerAmount(item)) * scale;
+        update((s0) => addPoints(s0, me.id, n));
+        // Her level-win sound when a Mystery Box is earned (owner, 2026-12-05).
+        playClip(POWER_SOUNDS.mystery, settings);
+        pop(t('pu.game-show.mystery', { points: n }));
+        return;
+      }
+      case 'gems': {
+        // A surprise bag split evenly between every player; every score ticks up.
+        const n = gemsShare(gemsBag(), st.players.length);
+        update((s0) => s0.players.reduce((x, p) => addPoints(x, p.id, n), s0));
+        playClip(POWER_SOUNDS.gems, settings); // her magic wand sparkle (owner, 2026-12-05)
+        pop(t('pw.gems', { points: n }), { gems: n });
+        return;
+      }
+      case 'lightning': {
+        const n = lightningAmount(me.score, othersXp(st)) ?? 0;
+        update((s0) => addPoints(s0, me.id, -n));
+        playClip(POWER_SOUNDS.lightning, settings); // her Lightning sound (owner, 2026-12-05)
+        pop(t('pw.lightning', { points: n }), { tone: 'bad' });
+        return;
+      }
+      case 'freeze': frozen.current.add(me.id); playClip(POWER_SOUNDS.freeze, settings); pop(t('pw.freeze'), { tone: 'bad' }); return;
+      case 'tornado': pop(t('pu.game-show.tornado'), { whirl: true }); return;
+      default: next(rest);
+    }
+  }
+  // The next power-up in line (a Potion plays two), or the turn goes on.
+  function next(rest: ThemeItem[]) {
+    if (rest.length) { play(rest[0], rest.slice(1)); return; }
+    setShow(null);
+    if (turnsNow.current) finishTurn(turnsNow.current);
+  }
+  function closeShow(s: Show) {
+    once(s.key, () => {
+      if (s.kind === 'pop' && s.whirl) { setShow(null); tornado(s.item, s.rest); return; }
+      next(s.rest);
+    });
+  }
+  // Tornado (owner chart, 2026-12-05): every card or square not turned over
+  // yet whirls to a new spot, maybe where a card was already won, and takes
+  // that spot's XP; a power-up card keeps its power-up.
+  function tornado(item: ThemeItem, rest: ThemeItem[]) {
+    if (board === 'cards') {
+      const cs = cardsNow.current;
+      const from = whirl(cs.map((c) => !c.open));
+      const moved = from.map((f, j): Card => {
+        const c = cs[f], spot = cs[j];
+        if (c.open) return { ...c, by: spot.open ? spot.by : undefined };
+        if (c.kind.kind === 'power') return c;
+        return { ...c, kind: { kind: 'points', points: spot.kind.kind === 'points' ? spot.kind.points : CARD_POINTS[Math.floor(Math.random() * CARD_POINTS.length)] } };
+      });
+      cardsNow.current = moved;
+      setCards(moved);
+    } else {
+      const cs = cellsNow.current;
+      const from = whirl(cs.map((c) => !c.used));
+      const moved = from.map((f, j) => ({ ...cs[f], col: cs[j].col, points: cs[j].points }));
+      cellsNow.current = moved;
+      setCells(moved);
+    }
+    playClip(POWER_SOUNDS.tornado, settings);
+    setWhirling(item);
+    const ms = settings.motion === 'still' ? 300 : WHIRL_MS * pace(settings);
+    whirlTimer.current = window.setTimeout(() => { setWhirling(null); next(rest); }, ms);
   }
 
   function pickCell(i: number) {
-    if (!turns || step !== 'pick' || cells[i]?.used || question || reveal) return;
+    if (!turns || step !== 'pick' || cells[i]?.used || question || reveal || show || whirling) return;
     setStep('answer');
     const set = chosenSets[cells[i].col];
     playClip(`${GS}page-turn.mp3`, settings);
@@ -356,20 +464,12 @@ export default function GameShow() {
     setQuestion({ ...d, cell: i, chance: 1 });
   }
 
-  // The computer's game moves: pick a card or square, pick a team for swap
-  // or steal (the leader), and close its own reveal.
+  // The computer's game moves: pick a card or square. Its prizes and power-up
+  // shows wait for a tap from the class (teacher, 2026-11-24); a Prize Chest
+  // it opens, it chooses from by itself.
   const cpuTurn = phase === 'play' && player?.kind === 'cpu';
   useEffect(() => {
-    if (!cpuTurn || step !== 'pick' || question || flipping !== null || msgs.busy) return;
-    if (reveal) {
-      // Its reveal waits for a tap from the class (teacher, 2026-11-24); it only picks its team itself.
-      if (!reveal.choosing || !turns) return;
-      const timer = window.setTimeout(() => {
-        const target = turns.players.filter((p) => p.id !== current(turns).id && p.score > 0).sort((a, b) => b.score - a.score)[0];
-        applyCard(reveal.card, target?.id);
-      }, CPU_THINK_MS * pace(settings));
-      return () => window.clearTimeout(timer);
-    }
+    if (!cpuTurn || step !== 'pick' || question || flipping !== null || msgs.busy || reveal || show || whirling) return;
     const timer = window.setTimeout(() => {
       if (board === 'cards') {
         const closed = cards.map((c, i) => (c.open ? -1 : i)).filter((i) => i >= 0);
@@ -378,12 +478,10 @@ export default function GameShow() {
         const open = cells.map((c, i) => (c.used ? -1 : i)).filter((i) => i >= 0);
         if (open.length) pickCell(open[Math.floor(Math.random() * open.length)]);
       }
-    }, (settings.motion === 'still' ? 800 : CPU_THINK_MS) * pace(settings));
+    }, settings.motion === 'still' ? 800 * pace(settings) : cpuThink(settings));
     return () => window.clearTimeout(timer);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const revealText = (k: CardKind) =>
-    k.kind === 'points' ? t('tb.reveal.points', { points: k.points }) : `${k.item.name}: ${t(`tb.reveal.${k.item.ability}` as 'tb.reveal.steal', { points: k.rolled ?? powerAmount(k.item) * scale })}`;
 
   return (
     <ThemedPage theme={theme} menu={phase !== 'play' && phase !== 'end'}>
@@ -424,9 +522,10 @@ export default function GameShow() {
                 show={(v) => t((['tb.tries.1', 'tb.tries.3', 'tb.tries.all'] as const)[v])} onChange={(v) => change({ tries: (['1', '3', 'all'] as const)[v] })} />
               {board === 'cards' && <ChoiceRow label={t('tb.cardCount')} value={String(grid.cols * grid.rows)} onChange={(v) => change({ cardCount: Number(v) })}
                 options={CARD_GRIDS.map((g) => ({ value: String(g.cols * g.rows), label: t('tb.gridSize', { cols: g.cols, rows: g.rows }), art: <GridPreview cols={g.cols} rows={g.rows} /> }))} />}
+              {/* Bag O' Gems never shows in Solo (owner, 2026-12-05). */}
               <PowerUpCards hint={t('tb.powersHint')}
-                cards={powers.map((p) => ({ id: p.id, name: p.name, hint: t(`tb.power.${p.ability}` as 'tb.power.steal', { points: powerAmount(p) * scale }), art: <ItemArt item={p} size={48} still />, on: powerOn(p) }))}
-                onChange={(id, on) => { const p = powers.find((x) => x.id === id)!; if (takes(p)) change({ takeOn: on ? [...(setup.takeOn ?? []), p.id] : (setup.takeOn ?? []).filter((x) => x !== p.id) }); else change({ powerOff: on ? setup.powerOff.filter((x) => x !== p.id) : [...setup.powerOff, p.id] }); }} />
+                cards={powers.filter((p) => !(versus && p.ability === 'gems')).map((p) => ({ id: p.id, name: p.name, hint: hintFor(p), art: <ItemArt item={p} size={48} still />, on: powerOn(p) }))}
+                onChange={(id, on) => change({ powerOff: on ? setup.powerOff.filter((x) => x !== id) : [...setup.powerOff, id] })} />
             </>
           ) },
           versus
@@ -462,10 +561,6 @@ export default function GameShow() {
                 card and its prize have closed (owner, 2026-12-04: "never show two
                 messages stacked ... always pop the card first then the message"). */}
             {msgs.element}
-            {/* The computer thinks out loud before it picks (teacher, 2026-11-24). */}
-            {cpuTurn && step === 'pick' && !question && !reveal && flipping === null && player && (
-              <p className="fixed left-1/2 bottom-6 -translate-x-1/2 z-40 font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-6 py-2 pointer-events-none" style={{ boxShadow: 'var(--shadow-sticker)' }} role="status">{t('cpu.thinking', { name: player.name })}</p>
-            )}
             {/* Whose turn shows as the Butter row in the scores (teacher, 2026-11-24); screen readers hear it. */}
             {phase === 'play' && player && (
               <p className="sr-only" aria-live="polite">{step === 'pick' && !question ? (board === 'cards' ? t('tb.pickCard', { name: player.name }) : t('tb.pickCell', { name: player.name })) : t('share.whoseTurn', { name: player.name })}</p>
@@ -481,7 +576,7 @@ export default function GameShow() {
               // 4 x 3 board is 3 across and 4 down; rows and columns swap together,
               // so a full row or column is still a full line.
               <Frame look={look} bulbs={bulbs} chase={settings.motion === 'full' && !settings.calm}>
-              <div ref={gridRef} className="grid"
+              <div ref={gridRef} className="grid relative"
                 style={{ gap, gridTemplateColumns: `repeat(${dCols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${dRows}, minmax(0, 1fr))`,
                   width: `calc(100cqw - 2 * ${FRAME})`,
                   height: `min(calc(var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - 2 * ${FRAME} - 8px), calc(${dRows} * (100cqw - 2 * ${FRAME} - ${(dCols - 1) * gap}px) / ${dCols} * ${CARD_RATIO} + ${(dRows - 1) * gap}px))` }}>
@@ -490,14 +585,16 @@ export default function GameShow() {
                   const place = tall ? { gridRow: col + 1, gridColumn: r + 1 } : {};
                   return (
                   <motion.button
-                    key={i}
+                    key={c.id}
                     type="button"
                     onClick={() => chooseCard(i)}
-                    disabled={c.open || step !== 'pick' || !!reveal || !!question || player?.kind === 'cpu'}
+                    disabled={c.open || step !== 'pick' || !!reveal || !!show || !!whirling || !!question || player?.kind === 'cpu'}
                     aria-label={c.open ? t('tb.cardTaken', { n: i + 1, team: turns.players.find((p) => p.colorIndex === c.by)?.name ?? '' }) : t('tb.card', { n: i + 1 })}
-                    animate={c.open && settings.motion !== 'still' ? { rotateY: [90, 0] } : undefined}
-                    transition={{ duration: 0.35 }}
-                    className={`relative w-full h-full min-h-0 rounded-[0.9rem] ${flipping === i ? 'overflow-visible z-10' : 'overflow-hidden'} ${!c.open ? 'tile-wiggle' : ''} ${chosen === i ? 'ring-[6px] ring-accent -translate-y-1' : ''}`}
+                    // Tornado: the closed cards fly to their new spots, tumbling as they go.
+                    layout={layoutOn ? 'position' : false}
+                    animate={whirling && !c.open && settings.motion !== 'still' ? { rotate: [0, -16, 12, -7, 0], scale: [1, 0.82, 0.88, 1.06, 1] } : c.open && settings.motion !== 'still' ? { rotateY: [90, 0] } : undefined}
+                    transition={whirling ? { duration: WHIRL_S, ease: 'easeInOut', layout: { duration: WHIRL_S, ease: [0.45, 0, 0.2, 1], delay: (c.id % 5) * 0.04 } } : { duration: 0.35 }}
+                    className={`relative w-full h-full min-h-0 rounded-[0.9rem] ${flipping === i || whirling ? 'overflow-visible z-10' : 'overflow-hidden'} ${!c.open && !whirling ? 'tile-wiggle' : ''} ${chosen === i ? 'ring-[6px] ring-accent -translate-y-1' : ''}`}
                     // A flipped card is gone (owner, 2026-12-04): its spot shows the board behind it.
                     style={{ ...place, border: `3px solid ${flipping === i || c.open ? 'transparent' : STUDIO.ink}`, boxShadow: flipping === i || c.open ? 'none' : `0 4px 0 ${STUDIO.ink}`, ...(c.open && flipping !== i ? { visibility: 'hidden' as const } : {}) }}
                   >
@@ -517,6 +614,7 @@ export default function GameShow() {
                   </motion.button>
                   );
                 })}
+                {whirling && settings.motion !== 'still' && <TornadoSweep item={whirling} ms={WHIRL_MS * pace(settings)} />}
               </div>
               </Frame>
             )}
@@ -525,7 +623,7 @@ export default function GameShow() {
               // Category squares in the same marquee; room inside the scroll box for
               // the bottom row's outline and shadow (teacher, 2026-10-31: never cut off).
               <Frame look={look} bulbs={bulbs} chase={settings.motion === 'full' && !settings.calm}>
-              <div className="overflow-x-auto p-1.5 -m-1.5" style={{ width: `calc(100cqw - 2 * ${FRAME})` }}>
+              <div className={`relative p-1.5 -m-1.5 ${whirling ? 'overflow-visible' : 'overflow-x-auto'}`} style={{ width: `calc(100cqw - 2 * ${FRAME})` }}>
                 <div className="grid gap-1 sm:gap-2 min-w-[min(560px,100%)]" style={{ gridTemplateColumns: `repeat(${Math.min(5, chosenSets.length)}, minmax(0, 1fr))`, gridTemplateRows: 'auto repeat(5, minmax(var(--gs-cell), 1fr))', height: `max(calc(var(--gs-cell) * 5 + 6rem), calc(var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - 2 * ${FRAME} - var(--gs-grid-off, 3.25rem)))` }}>
                   {chosenSets.slice(0, 5).map((s) => (
                     <div key={s.id} className={`min-h-10 sm:min-h-14 rounded-[0.8rem] font-display font-black text-center flex items-center justify-center px-0.5 py-1 sm:p-2 ${chosenSets.length > 4 ? 'text-[0.65rem]' : chosenSets.length > 2 ? 'text-[0.7rem]' : 'text-sm'} leading-tight [overflow-wrap:anywhere] [hyphens:auto] sm:text-lg [-webkit-text-stroke:0.4px_currentColor]`} style={{ background: STUDIO.paper, border: `3px solid ${STUDIO.ink}` }}><span lang="en" className="min-w-0 max-w-full" style={{ overflowWrap: 'anywhere', wordBreak: 'break-word', hyphens: 'auto' }}>{s.name}</span></div>
@@ -534,19 +632,23 @@ export default function GameShow() {
                     const i = cells.findIndex((c) => c.col === col && c.points === points);
                     const cell = cells[i];
                     return (
-                      <button key={`${col}-${points}`} type="button" onClick={() => pickCell(i)}
-                        disabled={!cell || cell.used || step !== 'pick' || !!question || player?.kind === 'cpu'}
+                      <motion.button key={cell?.id ?? `${col}-${points}`} type="button" onClick={() => pickCell(i)}
+                        disabled={!cell || cell.used || step !== 'pick' || !!question || !!show || !!whirling || player?.kind === 'cpu'}
                         aria-label={cell?.used ? t('tb.cellUsed', { set: s.name, points }) : t('tb.cell', { set: s.name, points })}
-                        className={`rounded-[0.8rem] text-2xl sm:text-3xl tabular-nums ${cell?.used ? 'text-faint' : 'tile-wiggle'}`}
+                        layout={layoutOn ? 'position' : false}
+                        animate={whirling && !cell?.used && settings.motion !== 'still' ? { rotate: [0, -16, 12, -7, 0], scale: [1, 0.82, 0.88, 1.06, 1] } : undefined}
+                        transition={{ duration: WHIRL_S, ease: 'easeInOut', layout: { duration: WHIRL_S, ease: [0.45, 0, 0.2, 1], delay: ((cell?.id ?? 0) % 5) * 0.04 } }}
+                        className={`relative rounded-[0.8rem] text-2xl sm:text-3xl tabular-nums ${cell?.used ? 'text-faint' : whirling ? 'z-10' : 'tile-wiggle'}`}
                         // Point numbers in Grow Year (owner, 2026-12-04).
                         // No pill behind the number, just a slight lift so it stands out (owner, 2026-12-05).
                         style={{ fontFamily: "'Grow Year', var(--font-display)", color: STUDIO.ink, textShadow: '0 3px 0 rgba(255,250,240,0.95), 0 5px 6px rgba(29,26,51,0.28)', border: `3px solid ${STUDIO.ink}`,
                           ...(cell?.used ? { visibility: 'hidden' as const } : { boxShadow: `0 4px 0 ${STUDIO.ink}`, ...cardBack }) }}>
                         {cell?.used ? '' : points}
-                      </button>
+                      </motion.button>
                     );
                   }))}
                 </div>
+                {whirling && settings.motion !== 'still' && <TornadoSweep item={whirling} ms={WHIRL_MS * pace(settings)} />}
               </div>
               </Frame>
             )}
@@ -560,7 +662,7 @@ export default function GameShow() {
           </section>
 
           {/* The scoreboard's top lines up with the board's top (owner, 2026-12-04). */}
-          <div ref={scoreRef} className="min-w-0 grid lg:self-start max-sm:[&_ol]:grid max-sm:[&_ol]:grid-cols-2">
+          <div ref={scoreRef} className="min-w-0 grid lg:self-start max-lg:mt-2 max-lg:[&_ol]:!py-4 max-lg:[&_ol]:!px-4 max-sm:[&_ol]:grid max-sm:[&_ol]:grid-cols-2">
           {/* Lights round the scoreboard (owner, 2026-12-05): chasing as the game goes on, solid in calm mode, the same in every theme. */}
           <BulbRing chase={settings.motion === 'full' && !settings.calm}><ScoreBoard turns={turns} playing={phase === 'play'} /></BulbRing>
           </div>
@@ -569,52 +671,56 @@ export default function GameShow() {
       )}
 
       {question && player && phase === 'play' && <ShareQuestion key={`${question.q.id}-${question.chance}`} question={question.q} player={player} cpuLevel={cpuLevel} onResult={onResult} chance={{ n: question.chance, total: tries }} turnCard={false} />}
-      {phase === 'play' && step === 'turn' && player && !reveal && !msgs.busy && <TurnCard key={player.id} player={player} onStart={turnStarted} />}
+      {phase === 'play' && step === 'turn' && player && !reveal && !show && !whirling && !msgs.busy && <TurnCard key={player.id} player={player} onStart={turnStarted} />}
 
+      {/* Shows mounted mid-game play from their start (PlayOnMount: the page's
+          AnimatePresence would make them jump to their end). */}
+      <PlayOnMount>
       {reveal && turns && (
         // THE pop card (engine/PowerUpPop, owner 2026-12-04: "dont show x or
         // continue buttons. just tap screen anwhere to close"): bigger prizes, a
-        // bigger show, with sun rays behind big ones; team buttons still work while
-        // choosing, and the card stays up until a team is picked.
-        <PopCard wide label={revealText(reveal.card)} onClose={closeReveal} dismiss={!reveal.choosing} tone={isGolden(reveal.card) ? 'gold' : undefined} z={50}
-          rays={isGolden(reveal.card) ? 'gold' : reveal.card.kind === 'points' || prizeTier(reveal.card) > 1 ? (prizeTier(reveal.card) === 3 ? 'strong' : 'soft') : undefined}>
-            {reveal.card.kind === 'power' ? (
-              <PowerUpFace big item={reveal.card.item} title={`${reveal.card.item.name}!`} seed={revealSeed.current}
-                text={t(`tb.reveal.${reveal.card.item.ability}` as 'tb.reveal.steal', { points: reveal.card.rolled ?? powerAmount(reveal.card.item) * scale })} />
-            ) : (
-              // The points count up, bigger for bigger prizes: a big bouncing number
-              // with streamers flying out of the card (teacher, 2026-11-01: no star,
-              // more celebratory).
-              <>
-                {settings.motion !== 'still' && Array.from({ length: 14 }, (_, k) => (
-                  <motion.span key={k} aria-hidden="true" className="absolute w-2.5 h-4 rounded-sm pointer-events-none" style={{ left: '50%', top: '34%', background: [STUDIO.pink, '#4ba3e8', STUDIO.grape, '#22b04a', STUDIO.lemon, STUDIO.orange][k % 6], border: `1.5px solid ${STUDIO.ink}` }}
-                    initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }} animate={{ x: Math.cos((k / 14) * Math.PI * 2) * 210, y: Math.sin((k / 14) * Math.PI * 2) * 140 + 40, rotate: 360 + k * 40, opacity: 0 }} transition={{ duration: 1.4, ease: 'easeOut', delay: 0.15 }} />
-                ))}
-                <motion.p className="relative font-display font-bold leading-none" style={{ fontSize: `${4 + prizeTier(reveal.card)}rem`, color: STUDIO.lemon, WebkitTextStroke: `3px ${STUDIO.ink}`, paintOrder: 'stroke', textShadow: `0 5px 0 ${STUDIO.ink}` }} aria-hidden="true"
-                  initial={settings.motion === 'still' ? false : { scale: 0.3, rotate: -10 }} animate={{ scale: [0.3, 1.25, 1], rotate: [-10, 6, 0] }} transition={{ duration: 0.8, ease: 'easeOut' }}>
-                  +<CountUp to={reveal.card.points} still={settings.motion === 'still'} />
-                </motion.p>
-                <p className="relative font-display text-4xl leading-tight">{reveal.card.golden ? t('tb.pointsGolden') : reveal.card.lucky ? t('tb.pointsLucky') : t(prizeTier(reveal.card) === 3 ? 'tb.pointsBig' : 'tb.pointsWord')}</p>
-              </>
-            )}
-            {reveal.choosing && current(turns).kind !== 'cpu' && (
-              <div className="grid gap-2 w-full">
-                <p className="font-bold">{t('tb.chooseTeam', { action: reveal.card.kind === 'power' && reveal.card.item.ability === 'swap' ? t('tb.swapWith') : t('tb.stealFrom') })}</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {turns.players.filter((p) => p.id !== current(turns).id && p.score > 0).map((p) => (
-                    <button key={p.id} type="button" onClick={() => applyCard(reveal.card, p.id)}
-                      className="min-h-14 px-3 rounded-input border-std border-border bg-surface-2 font-bold flex items-center gap-2">
-                      <TeamBadge colorIndex={p.colorIndex} size={30} />{p.name} ({p.score})
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {picksTeam(reveal.card) && !reveal.choosing && turns.players.filter((p) => p.id !== current(turns).id && p.score > 0).length === 0 && (
-              <p className="font-bold">{t('tb.nobodyToPick')}</p>
-            )}
+        // bigger show, with sun rays behind big ones.
+        <PopCard wide label={t('tb.reveal.points', { points: reveal.card.points })} onClose={closeReveal} tone={isGolden(reveal.card) ? 'gold' : undefined} z={50}
+          rays={isGolden(reveal.card) ? 'gold' : prizeTier(reveal.card) === 3 ? 'strong' : 'soft'}>
+            {/* The points count up, bigger for bigger prizes: a big bouncing number
+                with streamers flying out of the card (teacher, 2026-11-01: no star,
+                more celebratory). */}
+            {settings.motion !== 'still' && Array.from({ length: 14 }, (_, k) => (
+              <motion.span key={k} aria-hidden="true" className="absolute w-2.5 h-4 rounded-sm pointer-events-none" style={{ left: '50%', top: '34%', background: [STUDIO.pink, '#4ba3e8', STUDIO.grape, '#22b04a', STUDIO.lemon, STUDIO.orange][k % 6], border: `1.5px solid ${STUDIO.ink}` }}
+                initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }} animate={{ x: Math.cos((k / 14) * Math.PI * 2) * 210, y: Math.sin((k / 14) * Math.PI * 2) * 140 + 40, rotate: 360 + k * 40, opacity: 0 }} transition={{ duration: 1.4, ease: 'easeOut', delay: 0.15 }} />
+            ))}
+            <motion.p className="relative font-display font-bold leading-none" style={{ fontSize: `${4 + prizeTier(reveal.card)}rem`, color: STUDIO.lemon, WebkitTextStroke: `3px ${STUDIO.ink}`, paintOrder: 'stroke', textShadow: `0 5px 0 ${STUDIO.ink}` }} aria-hidden="true"
+              initial={settings.motion === 'still' ? false : { scale: 0.3, rotate: -10 }} animate={{ scale: [0.3, 1.25, 1], rotate: [-10, 6, 0] }} transition={{ duration: 0.8, ease: 'easeOut' }}>
+              +<CountUp to={reveal.card.points} still={settings.motion === 'still'} />
+            </motion.p>
+            <p className="relative font-display text-4xl leading-tight">{reveal.card.golden ? t('tb.pointsGolden') : reveal.card.lucky ? t('tb.pointsLucky') : t(prizeTier(reveal.card) === 3 ? 'tb.pointsBig' : 'tb.pointsWord')}</p>
         </PopCard>
       )}
+
+      {/* Power-up shows (owner chart, 2026-12-05): the shared Wheel, Prize Chest,
+          Potion, and THE pop card for the rest. */}
+      {show && turns && (
+        show.kind === 'wheel' ? <WheelSpin key={show.key} items={show.pool} onDone={(it) => once(show.key, () => (it ? play(it, show.rest) : next(show.rest)))} />
+        : show.kind === 'chest' ? <ChestPick key={show.key} items={show.pool} cpu={current(turns).kind === 'cpu'} onPick={(it) => once(show.key, () => (it ? play(it, show.rest) : next(show.rest)))} />
+        : show.kind === 'potion' ? <PotionShow key={show.key} potion={show.item} items={show.pool} onDone={(pair) => once(show.key, () => (pair.length ? play(pair[0], [...pair.slice(1), ...show.rest]) : next(show.rest)))} />
+        : show.kind === 'pop' && (
+          <PopCard key={show.key} wide label={`${show.item.name}: ${show.text}`} onClose={() => closeShow(show)} tone={show.tone} z={50} rays={show.tone ? undefined : 'strong'}>
+            <PowerUpFace big item={show.item} title={`${show.item.name}!`} seed={Math.round(show.key)} text={show.text} />
+            {show.gems !== undefined && (
+              // Every team's share springs in under the bag.
+              <span className="relative flex flex-wrap justify-center gap-2">
+                {turns.players.map((p, k) => (
+                  <motion.span key={p.id} className="flex items-center gap-1.5 font-display text-2xl rounded-pill bg-white px-3 py-1" style={{ border: `2.5px solid ${STUDIO.ink}` }}
+                    initial={settings.motion === 'still' ? false : { scale: 0, y: 20 }} animate={{ scale: 1, y: 0 }} transition={{ delay: 0.9 + k * 0.12, type: 'spring', stiffness: 260, damping: 12 }}>
+                    <TeamBadge colorIndex={p.colorIndex} size={28} />+{show.gems}
+                  </motion.span>
+                ))}
+              </span>
+            )}
+          </PopCard>
+        )
+      )}
+      </PlayOnMount>
     </main>
     </ThemedPage>
   );
@@ -646,8 +752,11 @@ function CountUp({ to, still }: { to: number; still: boolean }) {
   return <span className="tabular-nums">{n}</span>;
 }
 
-const picksTeam = (k: CardKind) => k.kind === 'power' && (k.item.ability === 'swap' || k.item.ability === 'steal');
-const powerAmount = (it: ThemeItem) => it.amount ?? (it.ability === 'bonus' || it.ability === 'mystery' ? 100 : 20);
+const powerAmount = (it: ThemeItem) => it.amount ?? 100;
+// How long a Tornado's whirl takes.
+const WHIRL_S = 1.1;
+const WHIRL_MS = 1500;
+
 // A surprise number of points, in tens, from 10 up to the amount.
 const rollMystery = (max: number) => 10 * (1 + Math.floor(Math.random() * Math.max(1, Math.floor(max / 10))));
 

@@ -207,10 +207,3 @@ export function canPlayGame(tier: Tier, gameId: string): boolean {
 // teacher confirmed full commercial use (2026-10-31); files in public/classic/.
 export const PUZZLE_PACK_CLEARED = true;
 
-// The Ball Collection (Four in a Row pieces: gas tank, spike ball, 8 ball,
-// beach ball, Earth, Mars, Moon, coin, baseball, basketball, soccer ball):
-// from itch.io under a commercial license, confirmed by the teacher
-// (2026-11-01). Files in public/classic/four-in-a-row/.
-export const BALL_PACK_CLEARED = true;
-// No Gas Tank (teacher, 2026-11-07).
-export const BALL_PACK = ['spike-ball', '8-billiard-ball', 'beach-ball', 'earth-africa', 'mars', 'moon', 'coin', 'baseball-ball', 'basket-ball', 'white-soccer-ball'];

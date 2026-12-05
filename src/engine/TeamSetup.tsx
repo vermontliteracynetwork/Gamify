@@ -30,12 +30,10 @@ export interface Character { id: string; name: string; image: string }
 // Team or player setup for Share and Versus. Names come from the silly name
 // dice by default; the teacher's device can also type a name.
 // Used on its own (with a Start button) or as a setup page (onChange only).
-export default function TeamSetup({ mode, min, max, onStart, onChange, embedded = false, characters, inOrder = false, vsComputer = false }: {
+export default function TeamSetup({ mode, min, max, onStart, onChange, embedded = false, characters, vsComputer = false }: {
   mode: 'share' | 'versus'; min: number; max: number;
   // Characters to pick from (Board Game animals, teacher 2026-10-31), in place of team icons.
   characters?: Character[];
-  // Start player 1 on the first character, player 2 on the second (a theme's own pair, e.g. Four in a Row Classic).
-  inOrder?: boolean;
   onStart?: (players: TurnPlayer[], cpuLevel: CpuLevel) => void;
   onChange?: (players: TurnPlayer[], cpuLevel: CpuLevel) => void;
   embedded?: boolean;
@@ -68,7 +66,7 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
   const [picking, setPicking] = useState<number | null>(null);
   const iconOf = (i: number) => slots[i]?.icon ?? i;
   // Each player starts with a different character, picked at random; tap it to choose another.
-  const [deal] = useState(() => (characters ? (inOrder ? characters.map((_, k) => k) : characters.map((_, k) => k).sort(() => Math.random() - 0.5)) : []));
+  const [deal] = useState(() => (characters ? characters.map((_, k) => k).sort(() => Math.random() - 0.5) : []));
   const charOf = (i: number) => slots[i]?.character ?? deal[i % Math.max(1, deal.length)] ?? 0;
   function pickCharacter(i: number, c: number) {
     setSlots((cur) => {
@@ -122,6 +120,8 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
     </button>
   );
   const big = mode === 'versus';
+  // Shrink the team cards when there are many so all 10 fit with no scrolling (owner, 2026-12-05: "shrink the team cards so all 10 fit").
+  const dense = !big && slots.length > 6;
 
   return (
     <section className={embedded ? 'grid gap-4 content-center' : 'bg-surface border-bold border-border rounded-panel p-5 sm:p-6 grid gap-5 max-w-2xl mx-auto'} style={embedded ? undefined : { boxShadow: 'var(--shadow-sticker-lg)' }}>
@@ -131,13 +131,13 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
       {/* Characters (Board Game animals) show as player cards: the animal big,
           no circle around it, the name under it (teacher, 2026-11-01). */}
       {/* Versus players are big cards too (teacher, 2026-11-06). */}
-      <ol className={`flex flex-wrap justify-center content-center list-none p-0 m-0 ${big ? 'gap-x-[clamp(3rem,8vw,6rem)] gap-y-8' : 'gap-x-[clamp(2rem,5vw,4rem)] gap-y-8'}`}>
+      <ol className={`flex flex-wrap justify-center content-center list-none p-0 m-0 ${big ? 'gap-x-[clamp(3rem,8vw,6rem)] gap-y-8' : dense ? 'gap-x-[clamp(0.75rem,2vw,2rem)] gap-y-[clamp(1rem,4vh,3rem)]' : 'gap-x-[clamp(2rem,5vw,4rem)] gap-y-8'}`}>
         <AnimatePresence initial={false}>
         {slots.map((s, i) => (
           <motion.li key={s.key ?? i} layout={!still}
             initial={still ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={still ? { opacity: 0, transition: { duration: 0 } } : { scale: 0.6, opacity: 0, transition: { duration: 0.18 } }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 17, layout: { type: 'spring', stiffness: 320, damping: 30 } }}
-            className={`group relative grid justify-items-center gap-3 ${big ? 'w-[min(18rem,42vw)]' : 'w-[clamp(8.5rem,calc(50%-0.5rem),13rem)]'}`}>
+            className={`group relative grid justify-items-center ${dense ? 'gap-1.5 w-[clamp(6.5rem,calc(20%-1.5rem),10rem)]' : 'gap-3'} ${big ? 'w-[min(18rem,42vw)]' : dense ? '' : 'w-[clamp(8.5rem,calc(50%-0.5rem),13rem)]'}`}>
             {/* The team picture on its own, glowing and bobbing on hover, the name plate
                 centered under it (owner, 2026-11-27, her classroom-game reference). Tap the
                 picture to pick another. */}
@@ -147,13 +147,14 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
                 whileHover={still ? undefined : { y: [0, -6, 0], rotate: [0, -3, 3, 0], transition: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } }}
                 className="rounded-full motion-safe:transition-[filter] duration-200 group-hover:[filter:drop-shadow(0_0_14px_rgba(250,190,55,0.85))_drop-shadow(0_6px_0_rgba(29,26,51,0.25))] [filter:drop-shadow(0_6px_0_rgba(29,26,51,0.2))]">
                 {characters?.length
-                  ? <img src={characters[charOf(i)].image} alt="" className={`${big ? 'w-[min(9rem,20vh)]' : 'w-[min(6.5rem,14vh)]'} aspect-square object-contain`} />
+                  ? <img src={characters[charOf(i)].image} alt="" className={`${big ? 'w-[min(9rem,20vh)]' : dense ? 'w-[min(6.5rem,11vh)]' : 'w-[min(6.5rem,14vh)]'} aspect-square object-contain`} />
+                  : dense ? <span className="grid place-items-center w-[min(6.5rem,11vh)] h-[min(6.5rem,11vh)] [&>*]:!w-full [&>*]:!h-full"><TeamBadge colorIndex={iconOf(i)} size={72} /></span>
                   : <TeamBadge colorIndex={iconOf(i)} size={big ? 140 : 96} />}
               </motion.button>
             </div>
             {canRemove && (
               <button type="button" aria-label={t('teams.remove', { name: nameOf(i) })} onClick={() => removeAt(i)}
-                className="absolute -top-2 right-0 w-10 h-10 rounded-full border-bold border-border bg-white flex items-center justify-center active:scale-90" style={{ boxShadow: '0 2px 0 var(--ink)' }}><X weight="bold" size={16} /></button>
+                className={`absolute -top-2 ${dense ? "-right-3 w-8 h-8" : "right-0 w-10 h-10"} rounded-full border-bold border-border bg-white flex items-center justify-center active:scale-90`} style={{ boxShadow: '0 2px 0 var(--ink)' }}><X weight="bold" size={16} /></button>
             )}
             {picking === i && characters?.length ? (
               // A pop-up box of big animal tiles, so the setup page never scrolls (teacher, 2026-10-31).
@@ -212,19 +213,20 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
             {s.kind === 'cpu' ? (
               // The computer's level sits where its name would be (teacher, 2026-11-06).
               <select value={level} onChange={(e) => setLevel(e.target.value as CpuLevel)} aria-label={t('teams.level')}
-                className="w-full min-w-0 min-h-12 px-4 rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] text-lg text-center">
+                className={`w-full min-w-0 ${dense ? 'min-h-10 text-base' : 'min-h-12 text-lg'} px-4 rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] text-center`}>
                 {(['easy', 'medium', 'hard'] as const).map((lv) => <option key={lv} value={lv}>{t(`opt.${lv}`)}</option>)}
               </select>
             ) : (
               // The whole card width for the name; FitInput shrinks long names so none is cut off.
               // A white pill name tag like the Back button, the dice inside on its right (owner, 2026-12-04).
               <div className="relative w-full">
-                <FitInput id={`slot-${i}`} value={s.name} aria-label={t('teams.name', { n: i + 1 })} maxLength={24} placeholder={t('teams.placeholder')}
+                <FitInput id={`slot-${i}`} value={s.name} aria-label={t('teams.name', { n: i + 1 })} maxLength={24}
                   onChange={(e) => setSlots((cur) => cur.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
-                  className="w-full min-w-0 min-h-12 pl-4 pr-12 max-sm:pl-2 max-sm:pr-11 rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] text-lg text-center placeholder:text-muted placeholder:font-semibold max-sm:placeholder:text-[1rem]" />
+                  className={`w-full min-w-0 ${dense ? 'min-h-10 text-base pl-2 pr-9' : 'min-h-12 text-lg pl-4 pr-12 max-sm:pl-2 max-sm:pr-11'} rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] text-center`} />
+                {/* Blank until a name is typed, and a bare die (owner, 2026-12-05: "don't show a background or a circle outline around the dice ... don't have text like type a name waiting, just make it a blank"). */}
                 <button type="button" aria-label={t('teams.roll', { name: nameOf(i) })}
                   onClick={() => setSlots((cur) => cur.map((x, j) => (j === i ? { ...x, name: rollName(Math.random, names()) } : x)))}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full border-std border-border bg-accent flex items-center justify-center active:scale-90 motion-safe:transition-transform"><DiceFive weight="fill" size={20} /></button>
+                  className={`absolute ${dense ? 'right-0.5 w-8 h-8' : 'right-1.5 w-9 h-9'} top-1/2 -translate-y-1/2 flex items-center justify-center text-ink active:scale-90 motion-safe:transition-transform motion-safe:hover:rotate-12`}><DiceFive weight="fill" size={26} /></button>
               </div>
             )}
             {/* Each player on the team as their own card (owner, 2026-11-27). */}
@@ -236,7 +238,11 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
       </ol>
       {addBtn && (footer && embedded ? createPortal(addBtn, footer) : <div className="flex justify-center">{addBtn}</div>)}
       {/* Students on teams, right under the teams (no separate button or page). */}
-      {counted && mode === 'share' && !solo && <ClassTeams teams={slots.length} names={names()} icons={slots.map((_s, i) => iconOf(i))} autoRandom={how === 'random'} onChange={setMembers} />}
+      {/* No class-list picker on team setup (owner, 2026-12-05: "remove this
+          entirely", the "No class list, team names only" choice). Class
+          students only come onto teams when the activity asked for random
+          teams (?teams=random), with the first class list. */}
+      {counted && mode === 'share' && !solo && how === 'random' && <ClassTeams teams={slots.length} names={names()} icons={slots.map((_s, i) => iconOf(i))} autoRandom={how === 'random'} onChange={setMembers} />}
 
 
       {hasCpu && !slots.some((x) => x.kind === 'cpu') && <Choice label={t('teams.level')} value={level} options={[['easy', 'opt.easy'], ['medium', 'opt.medium'], ['hard', 'opt.hard']]} onChange={setLevel} />}
@@ -306,10 +312,6 @@ function ClassTeams({ teams, names, icons, autoRandom = false, onChange }: { tea
     // centered under the teams; the box opens only once a class is picked (owner, 2026-12-04).
     <section aria-label={t('teams.fromClass')} className={classId ? 'grid gap-3 rounded-[1.25rem] border-std border-border bg-white/70 p-3 sm:p-4' : 'flex justify-center'}>
       <div className={`flex flex-wrap items-center gap-2 ${classId ? '' : 'justify-center'}`}>
-        <select aria-label={t('teams.pickClass')} value={classId} onChange={(e) => { setClassId(e.target.value); apply([]); }} className="min-h-12 pl-5 pr-4 rounded-pill border-[3px] border-border bg-white text-ink font-bold text-lg shadow-[0_4px_0_var(--ink)] cursor-pointer">
-          <option value="">{t('teams.noClass')}</option>
-          {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
         {classId && students.length > 0 && <>
           <button type="button" onClick={() => void make('random')} className="min-h-11 px-4 rounded-pill border-std border-border bg-white font-bold">{t('teams.random')}</button>
           <button type="button" onClick={() => void make('balanced')} className="min-h-11 px-4 rounded-pill border-std border-border bg-white font-bold">{t('teams.balanced')}</button>

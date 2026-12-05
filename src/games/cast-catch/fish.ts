@@ -56,13 +56,22 @@ export function catchItem(items: ThemeItem[], rand: () => number = Math.random, 
   return items[Math.floor(rand() * items.length)] ?? null;
 }
 
-// What an item does: points (may be negative), extra seconds, or doubling the next catch.
-export function itemEffect(item: ThemeItem, rand: () => number = Math.random): { points: number; seconds: number; double: boolean } {
+// What a catch does (the owner's power-up chart, 2026-12-05): XP (may be
+// negative), doubling the next catch, or the 60-second Shield. While the
+// Shield is up nothing takes your XP: the Old Boot and the bad side of the
+// Message in a Bottle take nothing (`saved`). A setback never takes more XP
+// than you have (`have`). The Wheel is played by the game (it spins first).
+export const SHIELD_MS = 60_000;
+export const BOTTLE_ROLLS = [-50, 50, 100, 250, 500];
+export function itemEffect(item: ThemeItem, rand: () => number = Math.random, shielded = false, have = Infinity): { points: number; double: boolean; shield: boolean; saved: boolean } {
   const n = item.amount ?? 0;
-  if (item.ability === 'points') return { points: n, seconds: 0, double: false };
-  if (item.ability === 'lose') return { points: -n, seconds: 0, double: false };
-  if (item.ability === 'time') return { points: 0, seconds: n, double: false };
-  if (item.ability === 'double') return { points: 0, seconds: 0, double: true };
-  const roll = [-50, 50, 100, 250, 500];
-  return { points: roll[Math.floor(rand() * roll.length)], seconds: 0, double: false };
+  const out = { points: 0, double: false, shield: false, saved: false };
+  if (item.ability === 'points') return { ...out, points: n };
+  if (item.ability === 'double') return { ...out, double: true };
+  if (item.ability === 'shield') return { ...out, shield: true };
+  const raw = item.ability === 'lose' ? -n : item.ability === 'mystery' ? BOTTLE_ROLLS[Math.floor(rand() * BOTTLE_ROLLS.length)] : 0;
+  if (raw >= 0) return { ...out, points: raw };
+  if (shielded) return { ...out, saved: true };
+  const take = Math.min(-raw, Math.max(0, have));
+  return { ...out, points: take ? -take : 0 };
 }

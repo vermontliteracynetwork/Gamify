@@ -181,8 +181,8 @@ export function SettingsPanel({ open, onClose, context }: { open: boolean; onClo
         {tab === 'sound' && (
           <>
             <Toggle label={t('settings.allSoundOff')} value={s.allSoundOff} onChange={(v) => set('allSoundOff', v)} />
-            <Slider label={t('settings.effects')} min={0} max={5} value={s.effects} disabled={s.allSoundOff} show={(v) => (v === 0 ? t('settings.off') : String(v))} onChange={(v) => set('effects', v as Level)} />
-            <Slider label={t('settings.music')} min={0} max={5} value={s.music} disabled={s.allSoundOff} show={(v) => (v === 0 ? t('settings.off') : String(v))} onChange={(v) => set('music', v as Level)} />
+            <Slider label={t('settings.effects')} min={0} max={3} value={Math.min(3, s.effects)} disabled={s.allSoundOff} show={(v) => [t('settings.off'), t('settings.low'), t('settings.medium'), t('settings.high')][v] ?? String(v)} onChange={(v) => set('effects', v as Level)} />
+            <Slider label={t('settings.music')} min={0} max={3} value={Math.min(3, s.music)} disabled={s.allSoundOff} show={(v) => [t('settings.off'), t('settings.low'), t('settings.medium'), t('settings.high')][v] ?? String(v)} onChange={(v) => set('music', v as Level)} />
             <Slider label={t('settings.voice')} min={0} max={5} value={s.voice} disabled={s.allSoundOff} show={(v) => (v === 0 ? t('settings.off') : String(v))} onChange={(v) => set('voice', v as Level)} />
             <Choice label={t('settings.voiceRate')} value={s.voiceRate} options={['slow', 'normal', 'fast']} onChange={(v) => set('voiceRate', v)} />
             {canVibrate() && <Toggle label={t('settings.haptics')} value={s.haptics} onChange={(v) => set('haptics', v)} />}

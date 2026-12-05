@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { dealCards, gridFor, linesFilled } from './cards';
+import { dealCards, gridFor, linesFilled, whirl } from './cards';
 import { gameShowManifest } from './manifest';
 
-const classic = gameShowManifest.items!.classic;
+const all = gameShowManifest.items!.classic;
+// The Potion is super rare, so the even deal is about the others.
+const classic = all.filter((it) => it.ability !== 'potion');
 
 describe('surprise cards', () => {
   it('deals the asked number with every power-up at least once when a third of the deck fits them', () => {
@@ -49,6 +51,30 @@ describe('fair power-up cards (owner, 2026-11-27)', () => {
       for (let i = 1; i < powers.length; i++) expect(powers[i]).not.toBe(powers[i - 1]);
       const n = ['a', 'b', 'c'].map((x) => powers.filter((v) => v === x).length);
       expect(Math.max(...n) - Math.min(...n)).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('power-up chart (owner, 2026-12-05)', () => {
+  it('Game Show deals exactly the chart power-ups, by their one Classic name', () => {
+    expect(all.map((it) => it.name)).toEqual(['Double Star', 'Mystery Box', 'Wheel', "Bag O' Gems", 'Freeze', 'Tornado', 'Lightning', 'Potion', 'Prize Chest']);
+  });
+  it('the Potion is super rare: at most one card, on few boards', () => {
+    let boards = 0;
+    for (let k = 0; k < 400; k++) {
+      const n = dealCards(36, Math.random, all).filter((c) => c.kind === 'power' && c.item.ability === 'potion').length;
+      expect(n).toBeLessThanOrEqual(1);
+      boards += n;
+    }
+    expect(boards).toBeLessThan(400 * 0.35);
+  });
+  it('a Tornado moves every closed card to a new spot, maybe where a card was turned over', () => {
+    for (let k = 0; k < 50; k++) {
+      const closed = Array.from({ length: 12 }, (_, i) => i % 3 !== 0);
+      const from = whirl(closed);
+      expect([...from].sort((a, b) => a - b)).toEqual(Array.from({ length: 12 }, (_, i) => i));
+      from.forEach((f, j) => { if (closed[f]) expect(f).not.toBe(j); });
+      expect(from.filter((f) => closed[f]).length).toBe(closed.filter(Boolean).length);
     }
   });
 });

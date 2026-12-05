@@ -149,8 +149,8 @@ test('Bowling: ten round ball pieces; a photo of a drawing is cut out; players p
   await page.getByRole('button', { name: /^Pick a team picture for / }).first().click();
   const balls = page.getByRole('group', { name: /^Pick a team picture for / }).locator('img');
   await expect(balls).toHaveCount(10);
-  // Classic balls are drawn in code since the alley redraw (batch 7, 2026-11-24).
-  expect(await balls.first().getAttribute('src')).toContain('data:image/svg+xml');
+  // Classic balls are her player icons (owner, 2026-12-05: "yes build it into every game").
+  expect(await balls.first().getAttribute('src')).toContain('/classic/team/');
   await page.screenshot({ path: `test-results/bowling-ball-icons-${info.project.name}.png` });
   expect(problems).toEqual([]);
 });

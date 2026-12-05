@@ -1,9 +1,13 @@
 import HintButton from '../../engine/HintButton';
-import { NO_STEAL_ABILITIES } from '../../engine/powerUps';
+import { makeDealer } from '../../engine/powerUps';
+import { chestChoices, gemsBag, gemsShare, isGood, lightningAmount, wheelChoices } from '../../engine/powerSpec';
+import { ChestPick, PotionShow, WheelSpin } from '../../engine/PowerShows';
+import { ScoreRows } from '../../engine/ScoreBoard';
+import TickNumber from '../../engine/TickNumber';
 import { impact } from '../../engine/impact';
-import { playClip, POWER_SOUNDS } from '../../engine/music';
+import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CPU_THINK_MS, pace } from '../../engine/pace';
+import { pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
@@ -18,7 +22,7 @@ import ResultsModal from '../../engine/ResultsModal';
 import ShareQuestion from '../../engine/ShareQuestion';
 import TeamSetup from '../../engine/TeamSetup';
 import { TeamBadge } from '../../engine/TeamBadge';
-import { current, nextTurn, setScores, startTurns, TEAM_COLORS, type CpuLevel, type TurnPlayer, type TurnState } from '../../engine/turns';
+import { addPoints, current, nextTurn, startTurns, TEAM_COLORS, type CpuLevel, type TurnPlayer, type TurnState } from '../../engine/turns';
 import { PowerUpTray, roleOf, useHeldPowerUps } from '../../engine/HeldPowerUps';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import PowerUpPop from '../../engine/PowerUpPop';
@@ -43,7 +47,7 @@ import { useHostTeams, useSavedSetup } from '../useSavedSetup';
 import { castleQuestManifest } from './manifest';
 import { BoardArt, boardGround, C, CHICLE, Die2D, matPad, PARTY_COLORS, SQUARE_COLORS, WOBBLE } from './boardArt';
 import { ParkScene, PK } from './park';
-import { layout, placePowers, POWERS, roll, spaceKinds, tornadoSpots, TRAIL_SPACES, trailOf, TRAILS, type Layout, type Power, type SpaceKind } from './board';
+import { canDeal, layout, placePowers, RIGHT_XP, roll, spaceKinds, tornadoSpots, TRAIL_SPACES, trailOf, TRAILS, type Layout, type Power, type SpaceKind } from './board';
 import { themeItems } from '../../theme/items';
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
@@ -53,6 +57,15 @@ const DICE = '/sounds/board/dice.mp3';
 // Classic look (approved mockup, teacher 2026-11-24): the park, pastel squares,
 // crayon pawns and the side panel stack; Grow Year for the board's words.
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+// Dev builds and local test builds only (never a real site): localStorage
+// 'dev:board-power' = 'tornado' (or 'spinner,lightning', in turn) hides that
+// power-up under every square (no Lose a turn or Roll again squares), so
+// each one can be checked on screen. One that can't be dealt right now
+// (Bag O' Gems in Solo, Lightning with no XP to take) is not dealt at all.
+function devPowers(): string[] {
+  if (!import.meta.env.DEV && location.hostname !== 'localhost') return [];
+  try { return (localStorage.getItem('dev:board-power') ?? '').split(',').map((x) => x.trim()).filter(Boolean); } catch { return []; }
+}
 
 // Board Game (teacher redesign, 2026-11-08): "solve the question, roll the
 // dice, move the corresponding places, first to the end wins". A flat classic
@@ -73,6 +86,7 @@ export default function CastleQuest() {
   const versus = setup.who === 'versus';
   const [team, setTeam] = useState<{ players: TurnPlayer[]; level: CpuLevel }>({ players: [], level: 'medium' });
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS['castle-quest'].happy, settings); // her Happy song (owner, 2026-12-05)
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [turns, setTurns] = useState<TurnState | null>(null);
   const [step, setStep] = useState<Step>('question');
@@ -80,7 +94,7 @@ export default function CastleQuest() {
   const [missed, setMissed] = useState<MultipleChoiceQuestion[]>([]);
   const [n, setN] = useState(TRAIL_SPACES.medium);
   const [kinds, setKinds] = useState<SpaceKind[]>([]);
-  const [powers, setPowers] = useState<Map<number, Power>>(new Map());
+  const [powers, setPowers] = useState<Set<number>>(new Set());
   const [pos, setPos] = useState<number[]>([]);
   const [hop, setHop] = useState<{ who: number; k: number; ms: number }>({ who: -1, k: 0, ms: 300 });
   const [swirl, setSwirl] = useState<{ id: number; to: number[]; lifted: boolean[] } | null>(null);
@@ -90,24 +104,38 @@ export default function CastleQuest() {
   const goRef = useRef<(() => void) | null>(null);
   // Every pop-up waits for a tap, the computer's too (teacher, 2026-11-24): one tap from the class goes on.
   const tapToGo = () => new Promise<void>((res) => { goRef.current = () => { goRef.current = null; res(); }; });
+  // Shield: kept for the rest of the game (owner's chart, 2026-12-05).
   const [shield, setShield] = useState<boolean[]>([]);
-  const [potion, setPotion] = useState<number[]>([]); // doubled rolls left
-  const [boost, setBoost] = useState<{ double: boolean; x2: boolean }>({ double: false, x2: false });
-  const [banner, setBanner] = useState<{ id: number; text: string; icon?: 'shield'; bad?: boolean } | null>(null);
-  const [pop, setPop] = useState<{ id: number; item: ThemeItem; text: string } | null>(null);
+  const [skip, setSkip] = useState<boolean[]>([]);
+  const skipRef = useRef(skip); skipRef.current = skip;
+  // Freeze: you skip your next turn and can't move from your spot until then.
+  const [frozen, setFrozen] = useState<boolean[]>([]);
+  // Double Star (next roll counts double) and Two Dice (next roll is two dice).
+  const [boost, setBoost] = useState<{ double: boolean; dice: boolean }>({ double: false, dice: false });
+  // The shared power-up shows (Wheel, Prize Chest, Potion), one at a time.
+  const [show, setShow] = useState<{ id: number; kind: 'wheel' | 'chest' | 'potion'; item: ThemeItem; items: ThemeItem[]; cpu: boolean } | null>(null);
+  const showDone = useRef<((got: ThemeItem[]) => void) | null>(null);
+  const dealer = useRef(makeDealer(Math.random, 1));
+  const devTurn = useRef(0);
+  const [banner, setBanner] = useState<{ id: number; text: string; icon?: 'lose' | 'again' | 'shield'; bad?: boolean } | null>(null);
+  const [pop, setPop] = useState<{ id: number; item: ThemeItem; text: string; quiet?: boolean } | null>(null);
   const [winner, setWinner] = useState<TurnPlayer | null>(null);
   const [puff, setPuff] = useState<{ id: number; at: number } | null>(null);
   const live = useRef(true);
   const posRef = useRef<number[]>([]); posRef.current = pos;
   const turnsRef = useRef<TurnState | null>(null); turnsRef.current = turns;
   const shieldRef = useRef<boolean[]>([]); shieldRef.current = shield;
-  const potionRef = useRef<number[]>([]); potionRef.current = potion;
+  const frozenRef = useRef<boolean[]>([]); frozenRef.current = frozen;
   const boostRef = useRef(boost); boostRef.current = boost;
   const held = useHeldPowerUps();
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
   const items = themeItems(castleQuestManifest.items, theme.items);
   const itemFor = (p: Power) => items.find((it) => it.ability === p) ?? castleQuestManifest.items!.classic!.find((it) => it.ability === p)!;
+  // The power-ups this class plays with (the teacher can switch each one off).
+  const pool = setup.powerUps ? items.filter((it) => !(setup.powerOff ?? []).includes(it.id)) : [];
+  // Solo is one player, or two head to head / against the computer: never Bag O' Gems there.
+  const soloRef = useRef(false);
   const player = turns ? current(turns) : null;
   const me = turns ? turns.turn : 0;
   const human = player?.kind !== 'cpu';
@@ -142,7 +170,8 @@ export default function CastleQuest() {
   const L: Layout = useMemo(() => {
     // Under the side-panel width (iPad portrait), the board stays a wide
     // rectangle like the mockup, so the last lane never leaves a tall empty mat.
-    const h = narrow ? Math.max(200, Math.min(box.w * 0.85, stage.h - 330)) : box.h;
+    // Portrait fills the height left above the score row (Quality Reviewer, 2026-12-05).
+    const h = narrow ? Math.max(200, Math.min(box.w * 1.1, stage.h - 300)) : box.h;
     const fitIn = (pad: number) => layout(n, Math.max(100, box.w - pad * 2), Math.max(100, h - pad * 2 - 6));
     const first = fitIn(22);
     return fitIn(matPad(first.size) + 10);
@@ -165,24 +194,55 @@ export default function CastleQuest() {
   }
   function place(next: number[]) {
     posRef.current = next; setPos(next);
-    const s = turnsRef.current;
+  }
+  // XP (owner's chart, 2026-12-05): a right answer earns XP, Bag O' Gems
+  // gives it, Lightning takes it. The row's number ticks up (TickNumber).
+  function addXp(change: Record<string, number>) {
+    let s = turnsRef.current;
     if (!s) return;
-    const st = setScores(s, Object.fromEntries(s.players.map((p, i) => [p.id, next[i] ?? 0])));
-    turnsRef.current = st; setTurns(st);
+    for (const [id, n] of Object.entries(change)) s = addPoints(s, id, n);
+    turnsRef.current = s; setTurns(s);
+  }
+  // The power-ups that fit this player right now (canDeal: no Gems in Solo,
+  // no Lightning at a Shield or when it would take too much, one Shield).
+  function dealable(who: number): ThemeItem[] {
+    const s = turnsRef.current;
+    if (!s) return [];
+    const mine = s.players[who]?.score ?? 0;
+    const others = s.players.filter((_, k) => k !== who).map((p) => p.score);
+    const ctx = { solo: soloRef.current, shielded: !!shieldRef.current[who], lightning: lightningAmount(mine, others), good: 1, wheel: 1, chest: 1 };
+    const base = pool.filter((it) => canDeal(it.ability, ctx));
+    const full = { ...ctx, good: base.filter(isGood).length, wheel: wheelChoices(base).length, chest: chestChoices(base).length };
+    return base.filter((it) => canDeal(it.ability, full));
+  }
+  function showPower(kind: 'wheel' | 'chest' | 'potion', item: ThemeItem, list: ThemeItem[], cpu: boolean) {
+    return new Promise<ThemeItem[]>((res) => {
+      showDone.current = (got) => { showDone.current = null; setShow(null); res(got); };
+      setShow({ id: Date.now(), kind, item, items: list, cpu });
+    });
+  }
+  // `quiet`: a held one plays her clip when it is used from the tray instead.
+  async function popCard(item: ThemeItem, text: string, quiet = false) {
+    setPop({ id: Date.now() + Math.random(), item, text, quiet });
+    await tapToGo();
+    setPop(null);
   }
 
   function begin(ps: TurnPlayer[]) {
     const size = TRAIL_SPACES[trailOf(setup.trail)];
-    const k = spaceKinds(size);
-    // No power-up that moves another player back (no stealing, teacher 2026-11-24).
-    const allowed = POWERS.filter((p) => !NO_STEAL_ABILITIES.has(p) && !(setup.powerOff ?? []).includes(itemFor(p).id));
+    const dev = devPowers();
+    const k = dev.length ? Array.from({ length: size }, (): SpaceKind => 'regular') : spaceKinds(size);
+    soloRef.current = versus || ps.length < 2;
     setN(size); setKinds(k);
-    setPowers(setup.powerUps ? placePowers(k, ps.length < 2 ? allowed.filter((p) => p !== 'shield') : allowed) : new Map());
+    setPowers(!pool.length ? new Set() : dev.length ? new Set(k.map((v, i) => (v === 'regular' && i > 0 && i < size - 1 ? i : -1)).filter((i) => i > 0)) : placePowers(k));
+    devTurn.current = 0;
+    dealer.current = makeDealer(Math.random, 1);
     const state = startTurns(ps);
     turnsRef.current = state;
     setTurns(state); setMissed([]); setWinner(null); setSwirl(null);
     place(ps.map(() => 0));
-    setShield(ps.map(() => false)); setPotion(ps.map(() => 0));
+    setShield(ps.map(() => false)); setSkip(ps.map(() => false)); setFrozen(ps.map(() => false)); setShow(null);
+    shieldRef.current = ps.map(() => false); frozenRef.current = ps.map(() => false);
     held.reset();
     setPhase('play');
     void startTurn(state);
@@ -190,9 +250,15 @@ export default function CastleQuest() {
   async function startTurn(state: TurnState) {
     const i = state.turn;
     const p = current(state);
-    // A shield lasts until the start of its owner's next turn (teacher, 2026-11-08).
-    if (shieldRef.current[i]) setShield((s) => s.map((v, k) => (k === i ? false : v)));
-    setBoost({ double: false, x2: false });
+    setBoost({ double: false, dice: false });
+    if (skipRef.current[i]) {
+      setSkip((s) => s.map((v, k) => (k === i ? false : v)));
+      // The skipped turn thaws a Freeze.
+      frozenRef.current = frozenRef.current.map((v, k) => (k === i ? false : v)); setFrozen(frozenRef.current);
+      setStep('busy');
+      await say(t('cq.skipped', { name: p.name }), undefined, true);
+      return advance();
+    }
     held.beginTurn(p.id);
     setStep('question');
     const d = deck.next();
@@ -207,7 +273,7 @@ export default function CastleQuest() {
       if (!right) setMissed((m) => (m.some((x) => x.id === question.q.id) ? m : [...m, question.q]));
     }
     setQuestion(null);
-    if (right) setStep('roll');
+    if (right) { addXp({ [p.id]: RIGHT_XP }); setStep('roll'); }
     else void endTurn();
   }
 
@@ -246,11 +312,9 @@ export default function CastleQuest() {
   async function rollAndMove() {
     setStep('busy');
     const b = boostRef.current;
-    const pot = (potionRef.current[me] ?? 0) > 0;
-    if (pot) setPotion((v) => v.map((x, k) => (k === me ? x - 1 : x)));
-    const mult = b.x2 || pot ? 2 : 1;
-    const rolls = await throwDie(b.double ? 2 : 1, mult);
-    setBoost({ double: false, x2: false });
+    const mult = b.double ? 2 : 1;
+    const rolls = await throwDie(b.dice ? 2 : 1, mult);
+    setBoost({ double: false, dice: false });
     const by = rolls.reduce((a, r) => a + r, 0) * mult;
     const to = posRef.current[me] + by;
     // Exact roll to win (teacher, 2026-11-13): too many and the piece bounces back from the finish.
@@ -261,57 +325,105 @@ export default function CastleQuest() {
   async function land(who: number) {
     const here = posRef.current[who];
     if (here >= finish) return endTurn();
-    const power = powers.get(here);
-    if (power) {
-      setPowers((m) => { const x = new Map(m); x.delete(here); return x; });
-      await found(who, power);
-      if (posRef.current.some((p) => p >= finish)) return endTurn();
+    if (powers.has(here)) {
+      setPowers((m) => { const x = new Set(m); x.delete(here); return x; });
+      const dev = devPowers(), can = dealable(who);
+      const forced = dev.length ? can.find((x) => x.ability === dev[devTurn.current++ % dev.length]) : undefined;
+      const it = dev.length ? forced : dealer.current.deal(can, 'board', ['board'], 1);
+      // A Tornado moves everyone: the turn ends where it dropped you.
+      if (it && (await play(who, it))) return endTurn();
     }
     // No lose-a-turn or roll-again squares (owner, 2026-12-05): the power-ups carry the surprises.
     return endTurn();
   }
-  // A hidden power-up: the shield goes up at once (it starts at the reveal);
-  // tornado and every other power wait for the finder's next turn.
-  async function found(who: number, power: Power) {
-    const s = turnsRef.current!;
-    const it = itemFor(power);
-    if (power === 'shield') {
-      setShield((v) => v.map((x, k) => (k === who ? true : x)));
-      setPop({ id: Date.now(), item: it, text: roleOf(castleQuestManifest, it) });
-      await tapToGo();
-      setPop(null);
-      return;
+  // A hidden power-up plays as soon as it is found (owner's chart,
+  // 2026-12-05). Double Star and Two Dice wait in your tray for your next
+  // roll; the rest happen right away. True when the pieces were moved.
+  async function play(who: number, it: ThemeItem): Promise<boolean> {
+    const s = turnsRef.current;
+    if (!s || !live.current) return false;
+    const p = s.players[who];
+    const role = roleOf(castleQuestManifest, it);
+    const hint = castleQuestManifest.items?.abilities.find((x) => x.id === it.ability)?.hint ?? role;
+    switch (it.ability as Power) {
+      case 'double': case 'dice':
+        held.earn(p.id, it);
+        await popCard(it, t('pu.later', { role: hint }), true);
+        return false;
+      case 'shield':
+        shieldRef.current = shieldRef.current.map((v, k) => (k === who ? true : v)); setShield(shieldRef.current);
+        await popCard(it, hint);
+        return false;
+      case 'freeze':
+        setSkip((v) => v.map((x, k) => (k === who ? true : x)));
+        frozenRef.current = frozenRef.current.map((v, k) => (k === who ? true : v)); setFrozen(frozenRef.current);
+        await popCard(it, t('pw.freeze')); // the pop card plays her Freeze sound
+        return false;
+      case 'lightning': {
+        const zap = shieldRef.current[who] ? null : lightningAmount(p.score, s.players.filter((_, k) => k !== who).map((x) => x.score));
+        if (zap === null) return false;
+        addXp({ [p.id]: -zap });
+        buzz(60, settings); impact(settings); // the pop card plays her Lightning sound
+        await popCard(it, t('pw.lightning', { points: zap }));
+        return false;
+      }
+      case 'gems': {
+        const each = gemsShare(gemsBag(), s.players.length);
+        addXp(Object.fromEntries(s.players.map((x) => [x.id, each])));
+        await popCard(it, t('pw.gems', { points: each })); // the pop card plays her Bag O' Gems sound
+        return false;
+      }
+      case 'tornado':
+        await popCard(it, hint);
+        await blowAway(who);
+        return true;
+      case 'spinner': {
+        const [got] = await showPower('wheel', it, dealable(who), false);
+        return got ? play(who, got) : false;
+      }
+      case 'chest': {
+        const [got] = await showPower('chest', it, dealable(who), p.kind === 'cpu');
+        return got ? play(who, got) : false;
+      }
+      case 'potion': {
+        const pair = await showPower('potion', it, dealable(who), false);
+        let moved = false;
+        for (const x of pair) moved = (await play(who, x)) || moved;
+        return moved;
+      }
     }
-    held.earn(s.players[who].id, it);
-    setPop({ id: Date.now(), item: it, text: t('pu.later', { role: roleOf(castleQuestManifest, it) }) });
-    await tapToGo();
-    setPop(null);
+    return false;
   }
-  // Held power-ups switch on by themselves at the start of the roll.
-  async function applyItem(i: number) {
+  // Held power-ups wait in the tray until they are tapped before the roll.
+  function applyItem(i: number) {
     const it = held.use(i);
     if (!it) return;
-    const a = it.ability as Power;
-    if (a === 'double') setBoost((b) => ({ ...b, double: true }));
-    if (a === 'x2') setBoost((b) => ({ ...b, x2: true }));
-    if (a === 'potion') setPotion((v) => v.map((x, k) => (k === me ? 2 : x)));
-    if (a === 'tornado') { setStep('busy'); await sleep(ms(1400)); await blowAway(); }
+    // The tray plays her clip as it is used (the computer's card as it is announced).
+    if (it.ability === 'double') setBoost((b) => ({ ...b, double: true }));
+    if (it.ability === 'dice') setBoost((b) => ({ ...b, dice: true }));
   }
-  // Tornado (teacher, 2026-11-08): every piece is lifted, swirled round and
-  // dropped evenly spaced, never back on its own square. A shield holds you down.
-  async function blowAway() {
-    playClip(POWER_SOUNDS.tornado, settings);
-    const lifted = posRef.current.map((_, i) => i === me || !shieldRef.current[i]);
-    const to = tornadoSpots(posRef.current, lifted, finish);
-    setSwirl({ id: Date.now(), to, lifted });
-    await sleep(still ? 400 : 3000);
-    place(to);
-    buzz(80, settings);
-    impact(settings, true);
-    await sleep(ms(500));
-    setSwirl(null);
-    await say(t('cq.tornadoDone'));
-    setStep('roll');
+  // Tornado (teacher, 2026-11-08; owner's chart 2026-12-05): every piece is
+  // lifted, swirled round and dropped on a new square, spread evenly along the
+  // board. A Shield holds you down, and so does a Freeze.
+  // Her Tornado sound already played on its pop card, just before the swirl.
+  async function blowAway(who: number) {
+    const lifted = posRef.current.map((_, i) => !shieldRef.current[i] && !frozenRef.current[i]);
+    if (lifted.some(Boolean)) {
+      const to = tornadoSpots(posRef.current, lifted, finish);
+      setSwirl({ id: Date.now(), to, lifted });
+      await sleep(still ? 400 : 3000);
+      place(to);
+      buzz(80, settings);
+      impact(settings, true);
+      await sleep(ms(500));
+      setSwirl(null);
+      await say(t('cq.tornadoDone'));
+    }
+    // The Shield shows when it blocks something (pw.shield).
+    const kept = turnsRef.current!.players.filter((_, i) => shieldRef.current[i]);
+    // Her Shield fanfare played once, when the Shield was found.
+    if (kept.length === 1 && shieldRef.current[who]) await say(t('pw.shield'), 'shield');
+    else if (kept.length) await say(t('cq.shieldKept', { name: kept.map((x) => x.name).join(', ') }), 'shield');
   }
 
   async function endTurn() {
@@ -344,19 +456,20 @@ export default function CastleQuest() {
   }
 
   // The computer thinks for a moment, then rolls by itself (teacher, 2026-11-24).
-  const [thinking, setThinking] = useState(false);
-  const cpuRoll = phase === 'play' && player?.kind === 'cpu' && step === 'roll' && !held.held.length && !banner && !pop;
+  const [, setThinking] = useState(false);
+  const cpuRoll = phase === 'play' && player?.kind === 'cpu' && step === 'roll' && !held.held.length && !banner && !pop && !show;
   useEffect(() => {
     if (!cpuRoll) { setThinking(false); return; }
     setThinking(true);
-    const id = window.setTimeout(() => { setThinking(false); void rollDie(); }, (still ? 600 : CPU_THINK_MS) * pace(settings));
+    // No wait before the computer's roll (owner, 2026-12-05).
+    const id = window.setTimeout(() => { setThinking(false); void rollDie(); }, 0);
     return () => window.clearTimeout(id);
   }, [cpuRoll]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tray = <PowerUpTray manifest={castleQuestManifest} items={held.held} onUse={(i) => void applyItem(i)} disabled={step !== 'roll' || !!banner || !!pop} auto={!human} who={player?.name} />;
-  const boosted = boost.double || boost.x2 || (potion[me] ?? 0) > 0;
-  const rollLabel = boost.double ? t('cq.rollTwice') : boosted ? t('cq.rollDouble') : t('cq.roll');
-  const canRoll = step === 'roll' && human && phase === 'play' && !banner;
+  const tray = <PowerUpTray manifest={castleQuestManifest} items={held.held} onUse={applyItem} disabled={step !== 'roll' || !!banner || !!pop || !!show} auto={!human} who={player?.name} />;
+  const boosted = boost.double || boost.dice;
+  const rollLabel = boost.dice && boost.double ? t('cq.rollTwoDouble') : boost.dice ? t('cq.rollTwo') : boost.double ? t('cq.rollDouble') : t('cq.roll');
+  const canRoll = step === 'roll' && human && phase === 'play' && !banner && !show;
   // Just the die, big, under the power-ups: tap it to roll (teacher, 2026-11-13: no text, no box).
   const dieButton = (size: string) => (
     <motion.button type="button" onClick={() => void rollDie()} disabled={!canRoll} aria-label={rollLabel} className="rounded-[18%] disabled:cursor-default shrink-0"
@@ -388,7 +501,7 @@ export default function CastleQuest() {
               <ChoiceRow label={t('cq.trail')} value={trailOf(setup.trail)} onChange={(v) => change({ trail: v as typeof TRAILS[number] })}
                 options={TRAILS.map((tr) => ({ value: tr, label: t(`cq.trail.${tr}` as 'cq.trail.short'), art: <TrailMock n={TRAIL_SPACES[tr]} /> }))} />
               <Toggle label={t('cq.exact')} hint={t('cq.exactHint')} value={!!setup.exact} onChange={(v) => change({ exact: v })} />
-              {powerUpSwitches({ manifest: castleQuestManifest, theme, on: setup.powerUps, off: setup.powerOff ?? [], change })}
+              {powerUpSwitches({ manifest: castleQuestManifest, theme, on: setup.powerUps, off: setup.powerOff ?? [], change, solo: versus })}
             </>
           ) },
           versus
@@ -411,12 +524,17 @@ export default function CastleQuest() {
               tools' row at the top right. */}
           <div className="relative z-20 row-start-2 lg:col-start-2 lg:row-start-1 min-w-0 min-h-0 flex items-center justify-center gap-3 px-3 pb-3 lg:flex-col lg:items-stretch lg:justify-start lg:gap-3 lg:pt-[max(4rem,var(--cq-board-top))] lg:pb-3 lg:pl-0 lg:pr-4"
             style={{ ['--cq-board-top' as string]: `${Math.round((boardRef.current?.offsetTop ?? 20) + oy + L.size * 0.05)}px` }}>
-            <Racers shieldItem={itemFor('shield')} players={turns.players} now={phase === 'play' ? turns.turn : -1} shield={shield} wide={turns.players.length > 6} />
+            {/* THE shared scoreboard rows (owner, 2026-12-04) with each player's XP. */}
+            <ScoreRows players={turns.players} now={phase === 'play' ? turns.players[turns.turn]?.id ?? null : null} compact={turns.players.length > 4}
+              className={`min-w-0 shrink lg:shrink-0 max-lg:w-fit max-lg:max-w-[30rem] ${turns.players.length > 4 ? '[&>ol]:!grid [&>ol]:!grid-cols-2 [&_.font-score]:!text-xl [&_.font-score]:!min-w-0' : ''} ${turns.players.length > 6 ? 'lg:[&>ol]:!grid-cols-2' : turns.players.length > 4 ? 'lg:[&>ol]:!grid-cols-1' : ''}`}
+              piece={(p, i) => <RowPiece player={p} shield={shield[i] ? itemFor('shield') : undefined} frozen={frozen[i] ? itemFor('freeze') : undefined} />}
+              detail={(p) => { const i = turns.players.indexOf(p); return shield[i] || frozen[i] ? <span className="sr-only">{shield[i] && <span role="img" aria-label={t('cq.shielded')} />}{frozen[i] && <span role="img" aria-label={t('cq.frozen')} />}</span> : null; }} />
             {/* Held power-ups wait here until they are tapped (teacher, 2026-11-24); always the top layer. */}
             {tray}
-            <div className="relative grid justify-items-center content-center gap-2 shrink-0 lg:pt-1">
-              {dieButton(turns.players.length > 6 ? 'clamp(4rem, 13vh, 7rem)' : 'clamp(4.5rem, 17vh, 9rem)')}
-              {boosted && <BoostTag boost={boost} potion={potion[me] ?? 0} still={still} />}
+            {/* The die sits low, near the bottom, and a little larger (owner, 2026-12-05). */}
+            <div className="relative grid justify-items-center content-center gap-2 shrink-0 lg:mt-auto lg:pb-[clamp(1rem,7vh,4.5rem)]">
+              {dieButton(turns.players.length > 6 ? 'clamp(4.5rem, 15vh, 8rem)' : 'clamp(5.5rem, 21vh, 11rem)')}
+              {boosted && <BoostTag boost={boost} still={still} />}
             </div>
           </div>
           <div ref={boardRef} className="relative z-10 lg:col-start-1 lg:row-start-1 row-start-1 min-h-0 min-w-0 select-none mt-12 mx-1 lg:mt-5 lg:mb-3 lg:ml-3 lg:mr-1" style={narrow ? { height: boardH } : undefined}>
@@ -448,7 +566,7 @@ export default function CastleQuest() {
                     ? { left: [sp.x, ...ring.map((q) => q.x), dest.x], top: [sp.y, ...ring.map((q) => q.y), dest.y], rotate: [0, 720], scale: [1, 1.3, 1.3, 1] }
                     : { left: sp.x + off.x, top: sp.y + off.y - lift, rotate: 0, scale: 1 }}
                   transition={sw && !still ? { duration: 2.9, ease: 'easeInOut' } : { duration: still ? 0.01 : (hop.who === i ? hop.ms : 450) / 1000, ease: 'easeOut' }}>
-                  <Token player={p} on={on} shield={shield[i]} still={still} hopKey={hop.who === i ? hop.k : 0} hopMs={hop.ms} />
+                  <Token player={p} on={on} shield={shield[i] ? itemFor('shield') : undefined} frozen={!!frozen[i]} still={still} hopKey={hop.who === i ? hop.k : 0} hopMs={hop.ms} />
                 </motion.div>
               );
             })}
@@ -459,12 +577,6 @@ export default function CastleQuest() {
                 </motion.span>
               )}
               {swirl && !still && <Twister key={swirl.id} item={itemFor('tornado')} w={box.w} h={box.h} />}
-              {thinking && player && !banner && (
-                <motion.p key="thinking" className="absolute left-1/2 bottom-[6%] -translate-x-1/2 w-max max-w-[86%] text-2xl sm:text-3xl border-heavy border-border rounded-pill bg-surface px-5 py-1.5 pointer-events-none z-40" style={{ ...CHICLE, boxShadow: 'var(--shadow-sticker)' }}
-                  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0.01 : 0.5 }} role="status">
-                  {t('cpu.thinking', { name: player.name })}
-                </motion.p>
-              )}
             </AnimatePresence>
           </div>
           <div className="absolute top-3 right-3 flex items-center gap-1.5 z-30 [&_button]:!w-11 [&_button]:!h-11">
@@ -474,6 +586,13 @@ export default function CastleQuest() {
             <FullScreenButton small />
             <CloseGameButton />
           </div>
+          {/* Its own presence, so each show plays its entrance (the route's
+              presence starts with initial off, which would skip the spin). */}
+          <AnimatePresence>
+            {show?.kind === 'wheel' && <WheelSpin key={show.id} items={show.items} onDone={(it) => showDone.current?.(it ? [it] : [])} />}
+            {show?.kind === 'chest' && <ChestPick key={show.id} items={show.items} cpu={show.cpu} onPick={(it) => showDone.current?.(it ? [it] : [])} />}
+            {show?.kind === 'potion' && <PotionShow key={show.id} potion={show.item} items={show.items} onDone={(pair) => showDone.current?.(pair)} />}
+          </AnimatePresence>
           <AnimatePresence>
             {toss && <DieToss key={toss.id} rolls={toss.rolls} wait={toss.wait} still={still} theme={theme} onGo={() => goRef.current?.()} />}
           </AnimatePresence>
@@ -483,6 +602,14 @@ export default function CastleQuest() {
       {phase === 'end' && turns && (
         <ResultsModal winners={winner ? [winner] : undefined} title={winner ? t('cq.won', { name: winner.name }) : t('share.tie')} missed={missed} againLabel={t('share.again')} onAgain={() => setPhase('welcome')}>
           <p className="font-display text-xl font-bold flex items-center gap-2 justify-center"><Trophy weight="fill" size={24} />{t('cq.built')}</p>
+          {/* Everyone's XP (owner's chart, 2026-12-05); the first to Finish still wins. */}
+          <ul className="list-none m-0 p-0 flex flex-wrap justify-center gap-1.5" aria-label={t('cq.xpList')}>
+            {turns.players.map((p) => (
+              <li key={p.id} className="flex items-center gap-1.5 rounded-pill border-std border-border bg-[var(--paper)] pl-1 pr-2.5 py-0.5 text-sm font-bold" style={{ boxShadow: '0 2px 0 var(--color-border)' }}>
+                <Piece player={p} size={22} />{p.name}<span className="font-score text-lg"><TickNumber value={p.score} /> XP</span>
+              </li>
+            ))}
+          </ul>
         </ResultsModal>
       )}
       {/* Every message is THE game message (owner, 2026-12-04): centered on the
@@ -498,7 +625,7 @@ export default function CastleQuest() {
 // A player's piece: a round team piece (owner, 2026-12-04: circles, never pawns)
 // on a little shadow, hopping; the player's own picture wins (one picture, the
 // same on the board and the rows).
-function Token({ player, on, shield, still, hopKey, hopMs }: { player: TurnPlayer; on: boolean; shield: boolean; still: boolean; hopKey: number; hopMs: number }) {
+function Token({ player, on, shield, frozen, still, hopKey, hopMs }: { player: TurnPlayer; on: boolean; shield?: ThemeItem; frozen: boolean; still: boolean; hopKey: number; hopMs: number }) {
   const [size, setSize] = useState(40);
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { const el = ref.current; if (el && Math.abs(el.offsetWidth - size) > 0.5) setSize(el.offsetWidth); });
@@ -513,7 +640,10 @@ function Token({ player, on, shield, still, hopKey, hopMs }: { player: TurnPlaye
           transition={on && !still ? { duration: 1.4, repeat: Infinity } : { duration: 0.2 }}>
           <Piece player={player} size={size} />
         </motion.span>
+        {/* Freeze: the piece sits in pale ice until its skipped turn. */}
+        {frozen && <span className="absolute -inset-[8%] rounded-full border-[3px] border-white" style={{ background: 'rgba(191,223,243,0.55)', boxShadow: 'inset 0 0 0.6rem #fff, 0 0 0.5rem #bfdff3' }} aria-label={t('cq.frozen')} />}
         {shield && <span className={`absolute -inset-[18%] rounded-full border-[4px] border-[#4ba3e8] ${still ? '' : 'cq-glow'}`} aria-label={t('cq.shielded')} />}
+        {shield && <span className="absolute -right-[22%] -top-[22%] w-[48%] h-[48%] grid place-items-center" aria-hidden="true"><ItemArt item={shield} size={Math.max(14, size * 0.48)} still /></span>}
       </motion.div>
     </div>
   );
@@ -527,25 +657,16 @@ function Piece({ player, size }: { player: TurnPlayer; size: number }) {
   return <TeamBadge colorIndex={player.colorIndex} size={size} />;
 }
 
-// The player rows beside the board (Brand Kit scoreboard row, teacher
-// 2026-11-24): the pawn and the whole name, Butter for whose turn it is (the
-// only turn signal), no points and no "squares to go" (the pawns show the race).
-function Racers({ players, now, shield, wide, shieldItem }: { players: TurnPlayer[]; now: number; shield: boolean[]; wide: boolean; shieldItem: ThemeItem }) {
-  const cur = players[now];
+// A player's piece in the score rows, with a small Shield (kept all game) or
+// Freeze badge in its corner (ScoreRows hides the piece from screen readers;
+// the row's detail says it in words).
+function RowPiece({ player, shield, frozen }: { player: TurnPlayer; shield?: ThemeItem; frozen?: ThemeItem }) {
   return (
-    <div className="min-w-0 shrink lg:shrink-0 max-lg:flex-1 max-lg:max-w-[26rem]">
-      <ol className={`list-none m-0 p-0 grid gap-1.5 lg:gap-2 ${players.length > 4 ? 'grid-cols-2' : 'grid-cols-1'} ${wide ? 'lg:grid-cols-2' : 'lg:grid-cols-1'}`} aria-label={t('share.scores')}>
-        {players.map((p, i) => (
-          <li key={p.id} aria-current={i === now ? 'true' : undefined} className={`min-w-0 flex items-center gap-2 rounded-input border-std border-border px-2 ${wide ? 'py-1' : 'py-1 lg:py-1.5'}`}
-            style={{ background: i === now ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 var(--color-border)' }}>
-            <span className="shrink-0 grid place-items-center [&>*]:!w-full [&>*]:!h-full" style={{ width: wide ? '1.6rem' : '2.25rem', height: wide ? '1.6rem' : '2.25rem' }}><Piece player={p} size={wide ? 26 : 36} /></span>
-            <span className={`flex-1 min-w-0 font-bold leading-tight ${wide ? 'text-xs' : 'text-sm lg:text-base'}`}>{p.name}</span>
-            {shield[i] && <span role="img" aria-label={t('cq.shielded')} className="shrink-0"><ItemArt item={shieldItem} size={wide ? 22 : 28} still /></span>}
-          </li>
-        ))}
-      </ol>
-      {cur && <p className="sr-only" aria-live="polite">{t('share.whoseTurn', { name: cur.name })}</p>}
-    </div>
+    <span className="relative">
+      <span className="absolute inset-0 grid place-items-center [&>*]:!w-full [&>*]:!h-full"><Piece player={player} size={44} /></span>
+      {shield && <span className="absolute -right-1.5 -bottom-1.5 w-[60%] h-[60%] grid place-items-center [&>*]:!w-full [&>*]:!h-full"><ItemArt item={shield} size={26} still /></span>}
+      {frozen && <span className="absolute -left-1.5 -bottom-1.5 w-[60%] h-[60%] grid place-items-center [&>*]:!w-full [&>*]:!h-full"><ItemArt item={frozen} size={26} still /></span>}
+    </span>
   );
 }
 
@@ -588,8 +709,8 @@ function Twister({ item, w, h }: { item: ThemeItem; w: number; h: number }) {
   );
 }
 
-function BoostTag({ boost, potion, still }: { boost: { double: boolean; x2: boolean }; potion: number; still: boolean }) {
-  const text = boost.double ? t('cq.boostTwice') : boost.x2 || potion > 0 ? t('cq.boostDouble') : '';
+function BoostTag({ boost, still }: { boost: { double: boolean; dice: boolean }; still: boolean }) {
+  const text = [boost.dice ? t('cq.boostTwo') : '', boost.double ? t('cq.boostDouble') : ''].filter(Boolean).join(' ');
   return <motion.span className="text-xl px-3 py-0.5 rounded-pill border-bold border-border bg-accent" style={CHICLE} animate={still ? undefined : { scale: [1, 1.12, 1], rotate: [0, -3, 3, 0] }} transition={{ duration: 0.9, repeat: Infinity }}>{text}</motion.span>;
 }
 

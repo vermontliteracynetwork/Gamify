@@ -37,7 +37,7 @@ const EDGE: [DoodleKind, string, string, string, number][] = [
 // keyboard Continue when the card has its own buttons. `rays`: sun rays behind it,
 // for big prizes. `tone`: gold (lemon card) or bad (blush card).
 export function PopCard({ label, onClose, children, tone, rays, dismiss = true, go = true, wide = false, z = 70 }: {
-  label: string; onClose: () => void; children: ReactNode; tone?: 'gold' | 'bad'; rays?: 'soft' | 'strong' | 'gold'; dismiss?: boolean; go?: boolean; wide?: boolean; z?: number;
+  label: string; onClose: () => void; children: ReactNode; tone?: 'gold' | 'bad'; rays?: 'soft' | 'strong' | 'gold'; dismiss?: boolean; go?: boolean; wide?: boolean | 'xl'; z?: number;
 }) {
   const { settings } = useSettings();
   const still = settings.motion === 'still';
@@ -58,7 +58,7 @@ export function PopCard({ label, onClose, children, tone, rays, dismiss = true, 
             style={{ background: rays === 'gold' ? 'repeating-conic-gradient(from 0deg, #fabe37 0deg 8deg, #fff1b8 8deg 12deg, transparent 12deg 20deg)' : 'repeating-conic-gradient(from 0deg, #fff1b8 0deg 10deg, transparent 10deg 20deg)', WebkitMaskImage: 'radial-gradient(circle, #000 30%, transparent 70%)', maskImage: 'radial-gradient(circle, #000 30%, transparent 70%)' }} />
         </motion.div>
       )}
-      <motion.div className={`pop-card relative grid gap-3 justify-items-center content-center text-center w-full ${wide ? 'max-w-[34rem] min-h-[18rem] px-10 pt-11 pb-10' : 'max-w-[28rem] px-8 pt-9 pb-8'}`}
+      <motion.div className={`pop-card relative grid gap-3 justify-items-center content-center text-center w-full ${wide === 'xl' ? 'max-w-[min(44rem,94vw)] px-[clamp(1.25rem,4vw,3rem)] pt-[clamp(1.25rem,4vh,2.75rem)] pb-[clamp(1.25rem,4vh,2.5rem)]' : wide ? 'max-w-[34rem] min-h-[18rem] px-10 pt-11 pb-10' : 'max-w-[28rem] px-8 pt-9 pb-8'}`}
         style={{ background: bg, border: '3px solid var(--ink, #1d1a33)', borderRadius: '1.5rem', boxShadow: '0 6px 0 var(--ink, #1d1a33), 0 24px 40px rgba(0,0,0,0.25)' }}
         initial={still ? { opacity: 0 } : { scale: 0.35, rotate: -9, y: 50, opacity: 0 }} animate={{ scale: 1, rotate: 0, y: 0, opacity: 1 }} exit={{ opacity: 0, scale: still ? 1 : 0.85 }}
         transition={still ? { duration: 0.01 } : { type: 'spring', stiffness: 150, damping: 10, mass: 1.05 }}>
@@ -109,7 +109,12 @@ const ENTER: Record<string, { scale: number[]; rotate: number[]; x?: number[]; y
 // Each power-up's own sound: its kit sound when it has one (magnet, tornado,
 // chest, mystery), else one of two power-up stings so it never feels canned.
 const SFX = '/sounds/library/';
-function soundFor(item: ThemeItem, seed: number): string {
+// The Wheel, the Potion and the Prize Chest play her clip in their own shared
+// show (WheelSpin when it lands, PotionShow and ChestPick when they open), so
+// a card for one of them stays quiet: one clip per power-up, never two
+// (owner, 2026-12-05: "add all the music and sound effects to real games").
+export const SHOW_POWERS: readonly string[] = ['spinner', 'potion', 'chest'];
+export function soundFor(item: ThemeItem, seed = 0): string {
   const own = (POWER_SOUNDS as Record<string, string>)[item.ability];
   if (own) return own;
   const kit = kitFor(item);
@@ -118,6 +123,13 @@ function soundFor(item: ThemeItem, seed: number): string {
   if (kit === 'tornado') return POWER_SOUNDS.tornado;
   if (kit === 'mystery-box') return `${SFX}mysterious/mysterious-fx-1.mp3`;
   return `${SFX}success-power-up/power-up-fx-${seed % 2 ? 2 : 1}.mp3`;
+}
+
+// Her clip for a power-up as it takes effect (a held one when it is used).
+// The shows play their own, so this skips the Wheel, the Potion and the Chest.
+export function playPowerSound(item: ThemeItem, settings: Parameters<typeof playClip>[1]) {
+  if (SHOW_POWERS.includes(item.ability)) return;
+  playClip(soundFor(item), settings);
 }
 
 // The power-up's face on THE pop card: its art bursting in with crayon
@@ -156,7 +168,7 @@ export function PowerUpCard({ id, item, title, text, onClose, actions, sound = f
   const { settings } = useSettings();
   const seed = typeof id === 'number' ? id : id.length;
   useEffect(() => {
-    if (!sound) return;
+    if (!sound || SHOW_POWERS.includes(item.ability)) return;
     const src = soundFor(item, seed);
     if (src) playClip(src, settings); else playEffect('win', settings);
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -169,10 +181,12 @@ export function PowerUpCard({ id, item, title, text, onClose, actions, sound = f
 }
 
 // The power-up a right answer brought, as a power-up card. `onDone` runs when it is closed.
-export default function PowerUpPop({ pop, onDone }: { pop: { id: number; item: ThemeItem; text: string } | null; onDone: () => void }) {
+// `quiet`: the card shows it without its clip, because the clip plays when it
+// is used (a held power-up) or when the game plays it.
+export default function PowerUpPop({ pop, onDone }: { pop: { id: number; item: ThemeItem; text: string; quiet?: boolean } | null; onDone: () => void }) {
   return (
     <AnimatePresence>
-      {pop && <PowerUpCard key={pop.id} id={pop.id} item={pop.item} title={pop.item.name} text={pop.text} onClose={onDone} sound />}
+      {pop && <PowerUpCard key={pop.id} id={pop.id} item={pop.item} title={pop.item.name} text={pop.text} onClose={onDone} sound={!pop.quiet} />}
     </AnimatePresence>
   );
 }

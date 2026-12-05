@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DANGER_ROW, emptyBoard, filled, lowestRow, makeBoard, nextColor, place, pushRow, rescue, shotPoints, traceShot, placeShot } from './board';
+import { colorsLeft, DANGER_ROW, emptyBoard, filled, mixBoard, lowestRow, makeBoard, nextColor, place, pushRow, rescue, shotPoints, traceShot, placeShot } from './board';
 
 describe('bubble pop board', () => {
   it('three of a color pop, and bubbles left hanging fall', () => {
@@ -13,6 +13,17 @@ describe('bubble pop board', () => {
     expect(shotPoints(res)).toBe(50);
   });
 
+  it('the Tornado mixes the bubbles: same spots, same colors, new places', () => {
+    const b = makeBoard(3);
+    const { board, from } = mixBoard(b);
+    expect(filled(board)).toBe(filled(b));
+    expect(colorsLeft(board)).toEqual(colorsLeft(b));
+    const count = (x: typeof b) => x.rows.flat().filter((k) => k !== null).sort().join();
+    expect(count(board)).toBe(count(b));
+    b.rows.forEach((row, r) => row.forEach((k, c) => expect(board.rows[r][c] === null).toBe(k === null)));
+    for (const [key, [r0, c0]] of Object.entries(from)) { const [r, c] = key.split(',').map(Number); expect(board.rows[r][c]).toBe(b.rows[r0][c0]); }
+    expect(Object.entries(from).some(([key, [r0, c0]]) => key !== `${r0},${c0}`)).toBe(true);
+  });
   it('two of a color just stick', () => {
     const b = emptyBoard();
     b.rows[0][0] = 1;
