@@ -17,8 +17,8 @@ export const ANSWER_SOUNDS = { right: '/sounds/answers/level-up.mp3', wrong: '/s
 
 // Power-up sounds (teacher's uploads, 2026-11-01): a zap for magnets, wind
 // for the tornado, an 8-bit chest opening for prize chests.
-// Mystery Box: her level-win sound (owner, 2026-12-05: "play this sound when a mystery box is earned"). Shield: her fanfare ("play for shield").
-export const POWER_SOUNDS = { magnet: '/sounds/board/magnet.mp3', tornado: '/sounds/board/wind.mp3', chest: '/sounds/board/chest.mp3', mystery: '/sounds/board/mystery-win.mp3', shield: '/sounds/board/shield-fanfare.mp3' };
+// Mystery Box: her level-win sound (owner, 2026-12-05: "play this sound when a mystery box is earned"). Shield: her fanfare ("play for shield"). Two Dice: her jingle ("play for two dice").
+export const POWER_SOUNDS = { magnet: '/sounds/board/magnet.mp3', tornado: '/sounds/board/wind.mp3', chest: '/sounds/board/chest.mp3', mystery: '/sounds/board/mystery-win.mp3', shield: '/sounds/board/shield-fanfare.mp3', dice: '/sounds/board/two-dice-win.mp3' };
 
 export function playClip(src: string, s: PlayerSettings, level = 0.8) {
   const v = volume(s, 'effects') * level * (isSpeaking() ? 0.35 : 1);

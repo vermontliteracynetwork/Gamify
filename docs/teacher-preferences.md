@@ -780,3 +780,4 @@ line that fits, and add each new preference the same turn she says it.
 - **Player icons are her own art (owner, 2026-12-05):** "they're my own art so no credit needed."
 - **No class-list picker on team setup (owner, 2026-12-05):** "remove this entirely" (the "No class list, team names only" dropdown). Class students only join teams when an activity asks for random teams.
 - **Power-up sounds (owner, 2026-12-05):** Mystery Box: "play this sound when a mystery box is earned" (her tuudurt level-win, `public/sounds/board/mystery-win.mp3`). Shield: "play for shield" (her bone666138 fanfare, `public/sounds/board/shield-fanfare.mp3`). Both are in the chart's new Sound row and in POWER_SOUNDS for every game.
+- **Two Dice sound (owner, 2026-12-05):** "play for two dice" (Little Robot Sound Factory Jingle_Win_00, `public/sounds/board/two-dice-win.mp3`).
