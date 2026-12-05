@@ -537,7 +537,7 @@ export default function Googler() {
           <div className={`gg-stage absolute inset-0 flex flex-col items-center gap-3 px-3 ${live ? 'pb-[4.5rem]' : 'pb-[max(1.25rem,3vh)]'}`}>
             <EyeBar slots={slots} filled={filledSlots} sheets={sheets} eyes={eyes} xp={xp} end={end} plan={plan.current} timeLeft={timeLeft} still={still} slotRefs={slotRefs} />
             <div className="flex-1 min-h-0 w-full flex justify-center items-start gap-3">
-              <div className="w-[7rem] shrink-0" aria-hidden="true" />
+              <div className="w-[7rem] shrink-0 portrait:hidden" aria-hidden="true" />
             <motion.div className="relative shrink-0 gg-board" animate={shake && !still ? { x: [0, -9, 8, -5, 3, 0] } : { x: 0 }} key={`shake-${shake}`} transition={{ duration: 0.45 }}>
               {/* The game board space: paper with a faint unit grid (Classic), or the theme's art. */}
               <div className="relative h-full rounded-[1.25rem] border-[4px] border-border p-[0.5rem]" style={{ ...(pieceImage(theme, 'board') ? pieceFill(theme, 'board', '#fffaf0') : { background: 'var(--paper, #fffaf0)' }), boxShadow: '0 6px 0 var(--color-border)' }}>
