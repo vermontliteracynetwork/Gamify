@@ -37,7 +37,7 @@ import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import ThemeScreen from '../ThemeScreen';
 
-import { clearAndRefill, createGrid, findMatches, fire, armedBlast, armSecond, hasAnyValidMove, isAdjacent, pointsFor, specialSwap, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
+import { clearAndRefill, createGrid, findMatches, fire, armedBlast, armSecond, hasAnyValidMove, isAdjacent, pointsFor, specialSwap, tapSpecial, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
 
 
 // Classic look (approved mockup, teacher 2026-11-24): six bold shapes in six
@@ -244,10 +244,25 @@ export default function MatchThree() {
   function tap(pos: Pos) {
     if (busy || phase !== 'play') return;
     playEffect('tap', settings);
+    // A special piece is used like a power-up: tap it and it goes off, no
+    // move spent (owner, 2026-12-05).
+    if (grid[pos.row][pos.col].special) { setSelected(null); void launch(pos); return; }
     if (!selected) { setSelected(pos); return; }
     if (selected.row === pos.row && selected.col === pos.col) { setSelected(null); return; }
     if (isAdjacent(selected, pos)) void trySwap(selected, pos);
     else setSelected(pos);
+  }
+
+  async function launch(pos: Pos) {
+    const res = tapSpecial(grid, pos);
+    if (!res) return;
+    setBusy(true);
+    setNote('');
+    const mult = doubleNext.current ? 2 : 1;
+    doubleNext.current = false;
+    const run = await runClears(grid, res, [], mult);
+    await reshuffleIfStuck(run.g);
+    setBusy(false);
   }
 
   // Swiping a gem also swaps it (unless the player chose tap only).
@@ -324,7 +339,7 @@ export default function MatchThree() {
                 const isSel = selected?.row === r && selected?.col === c;
                 const sp = tileItem.special;
                 const pop = popping.has(key);
-                const kindName = sp === 'rainbow' ? t('m3.rainbow') : sp ? t(SPECIAL_KEY[sp]) : `${theme.pieces[`tile-${tileItem.kind}`]?.alt ?? t(`bm.${PUZZLE_PACK_CLEARED ? "gem" : "kind"}.${tileItem.kind}` as StringKey)}${sp ? `, ${t(SPECIAL_KEY[sp])}` : ''}`;
+                const kindName = sp ? t(`m3.piece.${sp === 'burst2' ? 'burst' : sp}` as StringKey) : `${theme.pieces[`tile-${tileItem.kind}`]?.alt ?? t(`bm.${PUZZLE_PACK_CLEARED ? "gem" : "kind"}.${tileItem.kind}` as StringKey)}${sp ? `, ${t(SPECIAL_KEY[sp])}` : ''}`;
                 return (
                   <motion.button
                     key={tileItem.id}

@@ -18,9 +18,9 @@ export const matchThreeManifest: GameManifest = {
     // its own design: a row of 4 makes a line piece, an L or T a bomb, a row
     // of 5 a rainbow. One picture for the row and column piece; labels in her
     // words (owner, 2026-12-05: "Special Piece: 4 in a row/column").
-    { id: 'special-row', label: 'Special Piece: 4 in a row/column', width: 128, height: 128, hint: 'Swap it to clear the whole row or column it was made in.' },
-    { id: 'special-burst', label: 'Special Piece: 5 in an L or T', width: 128, height: 128, hint: 'Swap it to pop the 8 pieces around it, twice.' },
-    { id: 'special-rainbow', label: 'Special Piece: 5 in a straight line', width: 128, height: 128, hint: 'Swap it with any piece to pop every piece of that kind.' },
+    { id: 'special-row', label: 'Special Piece: 4 in a row/column', width: 128, height: 128, hint: 'Tap it, or match next to it, to clear the whole row or column it was made in.' },
+    { id: 'special-burst', label: 'Special Piece: 5 in an L or T', width: 128, height: 128, hint: 'Tap it, or match next to it, to pop the 8 pieces around it, twice.' },
+    { id: 'special-rainbow', label: 'Special Piece: 5 in a straight line', width: 128, height: 128, hint: 'Tap it, or match next to it, to pop every piece of one kind.' },
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
     questionBackgroundPiece,
   ],

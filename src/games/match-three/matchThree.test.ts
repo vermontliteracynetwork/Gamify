@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { armedBlast, armSecond, specialSwap, clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, pointsFor, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Grid } from './matchThree';
+import { tapSpecial, armedBlast, armSecond, specialSwap, clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, pointsFor, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Grid } from './matchThree';
 
 const g = (kinds: number[][]): Grid => kinds.map((row) => row.map((kind, i) => ({ id: i + kind * 100 + Math.random(), kind })));
 
@@ -91,5 +91,13 @@ describe('match three', () => {
     const second = armedBlast(after)!;
     expect(second.cleared.size).toBeGreaterThanOrEqual(4);
     expect(armSecond(after, second).made).toHaveLength(0);
+  });
+  it('a tapped special goes off; a match beside one sets it off (owner, 2026-12-05)', () => {
+    const grid = g([[1, 1, 1, 4], [5, 0, 3, 2], [3, 4, 5, 0]]);
+    grid[1][1] = { id: 998, kind: -1, special: 'col' };
+    expect([...resolveMatches(grid).cleared]).toContain('2,1');
+    const tapped = tapSpecial(grid, { row: 1, col: 1 })!;
+    expect([...tapped.cleared].sort()).toEqual(['0,1', '1,1', '2,1']);
+    expect(tapSpecial(grid, { row: 0, col: 0 })).toBeNull();
   });
 });

@@ -728,6 +728,7 @@ export const en = {
   'm3.nice': 'Nice!', 'm3.great': 'Great!', 'm3.amazing': 'Amazing!', 'm3.incredible': 'Incredible!',
   'm3.special.row': 'Zap a row!', 'm3.special.col': 'Zap a column!', 'm3.special.burst': 'Star burst!', 'm3.special.rainbow': 'Rainbow!',
   'm3.rainbow': 'Rainbow piece',
+  'm3.piece.row': 'Special piece, tap to clear this row', 'm3.piece.col': 'Special piece, tap to clear this column', 'm3.piece.burst': 'Special piece, tap to burst', 'm3.piece.rainbow': 'Special piece, tap to clear one kind',
   'm3.match': 'Match!', 'm3.movesLeft': '{count} moves left', 'm3.movesLeft.one': '1 move left',
   'm3.goal': 'Star goal: {stars} of 3 stars',
   'm3.movesMade': '{done} of {count} moves made before the next question',

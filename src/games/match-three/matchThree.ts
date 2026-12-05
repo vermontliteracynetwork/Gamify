@@ -98,6 +98,13 @@ export function resolveMatches(grid: Grid, swapped: Pos[] = []): Clear {
   const runs = findRuns(grid);
   const cleared = new Set<string>();
   runs.forEach((run) => run.cells.forEach((p) => cleared.add(key(p))));
+  // A special piece next to a match goes off (owner, 2026-12-05: "they're
+  // launched when a surrounding item has been matched").
+  const rows = grid.length, cols = grid[0]?.length ?? 0;
+  runs.forEach((run) => run.cells.forEach((p) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+    const r = p.row + dr, c = p.col + dc;
+    if (r >= 0 && r < rows && c >= 0 && c < cols && grid[r][c].special) cleared.add(`${r},${c}`);
+  })));
   const made: Clear['made'] = [];
   const taken = new Set<string>();
   const spot = (cells: Pos[]) => cells.find((p) => swapped.some((s) => s.row === p.row && s.col === p.col)) ?? cells[Math.floor((cells.length - 1) / 2)];
@@ -146,6 +153,14 @@ export function specialSwap(grid: Grid, a: Pos, b: Pos): Clear | null {
   const rest = fire(grid, cleared, skip);
   return { cleared, made: [], fired: [...fired, ...rest] };
 }
+// Tapping a special piece sets it off, the way a power-up is used (owner,
+// 2026-12-05). A rainbow takes the most common piece.
+export function tapSpecial(grid: Grid, pos: Pos): Clear | null {
+  if (!grid[pos.row]?.[pos.col]?.special) return null;
+  const cleared = new Set<string>([key(pos)]);
+  return { cleared, made: [], fired: fire(grid, cleared, new Set()) };
+}
+
 /** @deprecated kept for older callers: a swap with any special piece. */
 export const rainbowSwap = specialSwap;
 

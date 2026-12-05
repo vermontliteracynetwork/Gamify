@@ -745,3 +745,4 @@ line that fits, and add each new preference the same turn she says it.
 - Her art is used as drawn (owner, 2026-12-05: "DO NOT REDESIGN OR ADD ANY
   STRIPES"): never add stripes, marks or changes to the pictures she sends.
   Match Three's line piece is her green gem as is, for rows and columns.
+- Match Three special pieces (owner, 2026-12-05): they look exactly as she uploaded them, are used like power-ups (tap to set off) and go off when a piece next to them is matched.
