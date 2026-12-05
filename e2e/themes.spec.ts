@@ -77,11 +77,16 @@ test('Theme Builder: a photo of a drawn template page, uploaded on its card, is 
   const sheet = page.locator('.template-sheet').first();
   await expect(sheet).toBeVisible();
   if (info.project.name === 'ipad-portrait') await page.screenshot({ path: 'test-results/builder-template.png', fullPage: false });
-  // A student "draws" inside page 1's outline.
+  // A student "draws" inside page 1's outline, beside the black board area.
   await sheet.evaluate((svg) => {
     const ns = 'http://www.w3.org/2000/svg';
-    const r = document.createElementNS(ns, 'circle');
-    r.setAttribute('cx', '850'); r.setAttribute('cy', '1200'); r.setAttribute('r', '300'); r.setAttribute('fill', '#e85d75');
+    // The piece's outline is the biggest outlined box on the page; the art
+    // fills its right side, clear of Game Show's board (x 0.04 to 0.73).
+    const outline = [...svg.querySelectorAll('rect')].filter((el) => el.getAttribute('stroke'))
+      .sort((a, b) => b.width.baseVal.value * b.height.baseVal.value - a.width.baseVal.value * a.height.baseVal.value)[0];
+    const [x, y, w, h] = [outline.x, outline.y, outline.width, outline.height].map((v) => v.baseVal.value);
+    const r = document.createElementNS(ns, 'rect');
+    r.setAttribute('x', String(x + w * 0.77)); r.setAttribute('y', String(y + h * 0.1)); r.setAttribute('width', String(w * 0.2)); r.setAttribute('height', String(h * 0.8)); r.setAttribute('fill', '#e85d75');
     svg.appendChild(r);
   });
   await page.addStyleTag({ content: 'header { display: none !important; }' }); // the sticky nav would cover the page top

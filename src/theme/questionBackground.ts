@@ -19,9 +19,13 @@ export const questionBackgroundPiece: ThemePieceSpec = {
   hint: 'Behind the question card in every question',
   // Where the question card sits, blocked out on every template (owner,
   // 2026-12-05: "on every theme template, show a block out rectangle for
-  // where the question card would be on the question background"). The card
-  // is 1088 of 1280 design units wide on laptops and iPads in landscape
-  // (src/index.css .q-card), and the picture fills the screen, so on a 16:10
-  // or 3:2 screen the card covers about the middle 76% by 72%.
-  covered: [{ x: 0.12, y: 0.14, w: 0.76, h: 0.72, card: true }],
+  // where the question card would be on the question background"). Measured
+  // 2026-12-05 (owner: "ensure that all are accurate") by playing with this
+  // block as the question background, the card open and after an answer:
+  // the picture fills the screen (object-fit: cover) and the card with its
+  // shadow covers x 0.117 to 0.883 and y 0.124 to 0.881 of it on laptops
+  // (1440x900, 1366x768, 1280x800, 1920x1080); iPad landscape and short
+  // laptops sit inside that. iPad portrait shows the middle 39% of the
+  // picture's width, and the tall card covers it top to bottom.
+  covered: [{ x: 0.115, y: 0.12, w: 0.77, h: 0.765, card: true }],
 };
