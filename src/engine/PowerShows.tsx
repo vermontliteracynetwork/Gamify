@@ -89,19 +89,19 @@ export function ChestPick({ items, onPick, cpu = false, rand = Math.random }: { 
   return (
     <PlayOnMount><PopCard label={t('pw.chest')} onClose={() => undefined} dismiss={false} go={false} wide="xl" rays="gold">
       <span className="relative grid justify-items-center gap-[clamp(0.25rem,1vh,0.5rem)]">
-        <span className="grid place-items-center overflow-hidden" style={{ width: chestPx, height: chestPx }}><ItemArt item={CLASSIC.chest} size={chestPx} still /></span>
+        <span className="grid place-items-center" style={{ width: chestPx, height: chestPx }}><ItemArt item={CLASSIC.chest} size={Math.round(chestPx * 0.85)} still={still} /></span>
         <span className="font-display text-[clamp(1.75rem,4.5vh,2.5rem)] leading-tight">{t('pw.chest')}</span>
         <span className="font-bold text-[clamp(1rem,2.4vh,1.35rem)] leading-snug">{cpu ? t('pw.chestCpu') : t('pw.chestPick')}</span>
       </span>
       <span className="relative grid grid-cols-3 gap-[clamp(0.75rem,2.5vw,1.5rem)] w-full mt-[clamp(0.5rem,2vh,1.25rem)]">
         {choices.map((it, i) => (
           <motion.button key={it.id} type="button" disabled={cpu} onClick={() => pick(it)}
-            className="min-w-0 rounded-[1.25rem] border-[3px] border-border bg-[var(--paper,#fffaf0)] grid grid-rows-[auto_auto] justify-items-center content-center gap-[clamp(0.4rem,1.2vh,0.75rem)] px-3 py-[clamp(0.75rem,2.2vh,1.25rem)] disabled:cursor-default"
+            className="min-w-0 rounded-[1.25rem] border-[3px] border-border bg-[var(--paper,#fffaf0)] grid grid-rows-[auto_auto] justify-items-center content-center gap-[clamp(0.5rem,1.6vh,0.9rem)] px-3 py-[clamp(0.9rem,2.6vh,1.5rem)] disabled:cursor-default"
             style={{ boxShadow: '0 0 0 3px var(--butter), 0 4px 0 var(--color-border)' }}
             initial={still ? false : { y: 40, scale: 0.3, opacity: 0, rotate: -12 + i * 12 }} animate={{ y: 0, scale: 1, opacity: 1, rotate: 0 }}
             transition={still ? { duration: 0.01 } : { delay: 0.35 + i * 0.15, type: 'spring', stiffness: 220, damping: 12 }}
             whileHover={still || cpu ? undefined : { scale: 1.06 }} whileTap={still || cpu ? undefined : { scale: 0.94 }}>
-            <span className="grid place-items-center overflow-hidden" style={{ width: tilePx, height: tilePx }}><ItemArt item={it} size={tilePx} still /></span>
+            <span className="grid place-items-center" style={{ width: tilePx, height: tilePx }}><ItemArt item={it} size={Math.round(tilePx * 0.82)} still={still} /></span>
             <span className="font-bold text-[clamp(0.95rem,2.2vh,1.2rem)] leading-tight text-center text-balance">{it.name}</span>
           </motion.button>
         ))}
