@@ -936,14 +936,14 @@ Public pages (owner 2026-12-04):
 - [x] 264 Song: Tropical Cruise "for cast and catch"
 - [x] 265 Song: Funny music (orchestra) "add to bowling"
 - [x] 266 Song: HipHopPiano "match thee"
-- [ ] 267 "shrink the team cards so all 10 fit" (shared TeamSetup; checked at four sizes, no scroll, every Remove reachable)
-- [ ] 268 "add all the music and sound effects to real games" (every power-up clip in every game, songs during play; then main)
-- [ ] 269 Power-up cards: bigger pictures and names, short hints, no "never in Solo" tag, Bag O' Gems left out of Solo, universal
-- [ ] 270 Sound levels: Music and Sound effects out of 3 (Low, Medium, High), start on Medium; Music High = old Game Show 1/5; music dips under every sound effect
+- [x] 267 "shrink the team cards so all 10 fit" (shared TeamSetup; checked at four sizes, no scroll, every Remove reachable)
+- [x] 268 "add all the music and sound effects to real games" (every power-up clip in every game, songs during play; then main)
+- [x] 269 Power-up cards: bigger pictures and names, short hints, no "never in Solo" tag, Bag O' Gems left out of Solo, universal
+- [x] 270 Sound levels: Music and Sound effects out of 3 (Low, Medium, High), start on Medium; Music High = old Game Show 1/5; music dips under every sound effect
 - [x] 271 Game Show: no team icon in the corner of won cards (both boards)
 - [x] 272 Game Show: no "3 right in a row" message
-- [ ] 273 "everything that's currently ready to be pushed to main", plus a list of what is being worked on and not done (both chats)
-- [ ] 274 "for prize chest pop up on all games, make the white backround larger. have a prize chest icon in top center of space. then the text "Prize Chest" enter to new line "Select a power up" improve the spacing of the pictures by pixel and sight." (built in the shared ChestPick; browser-checked in Game Show and Googler at 820x1180, 1180x820, 1440x900, 1190x540; reviewer pending)
+- [x] 273 "everything that's currently ready to be pushed to main", plus a list of what is being worked on and not done (both chats)
+- [x] 274 "for prize chest pop up on all games, make the white backround larger. have a prize chest icon in top center of space. then the text "Prize Chest" enter to new line "Select a power up" improve the spacing of the pictures by pixel and sight." (built in the shared ChestPick; browser-checked in Game Show and Googler at 820x1180, 1180x820, 1440x900, 1190x540; reviewer pending)
 
 ### Homework and Create an Activity (owner, 2026-12-05: "Do not do this, just add it to the queue"; her screenshot of How Will They Play? with "Due")
 - [ ] 275 **Homework dates.** Homework has a start date and an end date, never "Due" ("Homework should be able to have a start and end date, so don't say due"). Create an Activity, How step: Start and End fields; the "until the due date" line reworded.
@@ -965,8 +965,8 @@ Public pages (owner 2026-12-04):
 - [ ] 291 **No power-up picking for students.** Students never pick power-ups; the teacher sets them in Create an Activity.
 - [ ] 292 **Create an Activity: Additional settings.** Don't overwhelm the teacher: Create an Activity shows defaults, and power-ups and the other game settings sit behind an "Additional settings" button she can open before making the homework or any activity.
 - [ ] 293 "increase frequency of power ups in board game" (now about one square in four)
-- [ ] 294 "no computer is thinking tag ever. reduce the thinking time for computer players by 1.5 seconds and dont have wait think time before dice roll in board game"; "keep thinking tag only on question screen. not game play" (built in the shared pace, every game; reviewer pending)
-- [ ] 295 "For a board game, dice should be shown further down on the screen, like bottom aligned almost. And it should be a little bit larger." (built; reviewer pending)
+- [x] 294 "no computer is thinking tag ever. reduce the thinking time for computer players by 1.5 seconds and dont have wait think time before dice roll in board game"; "keep thinking tag only on question screen. not game play" (built in the shared pace, every game; reviewer pending)
+- [x] 295 "For a board game, dice should be shown further down on the screen, like bottom aligned almost. And it should be a little bit larger." (built; reviewer pending)
 - [ ] 296 Class page: "Homework should take over assignments in the tab" (the Assignments tab becomes Homework; her screenshot of George School, 3 "Assigned set" cards)
 - [ ] 297 "remove the sets assigned per student's logic entirely ... There's never going to be sets assigned per student that aren't in a homework assignment ... scrape the whole website for it, make sure that it's removed and that we never use it in the future" (every page, code path, string, test, doc, blog post and help line; homework links are the only "later" way to play)
 - [ ] 298 Owner answers 2026-12-05: "choice boards for game type and themes should still stay. homework must have class; that cant be anyone with link." Homework is made only for a class (Who's Playing lists that class); choice boards (a choice of games and of themes) stay. "A game for each student" lives only inside choice boards (owner 2026-12-05: "game for each student is only within choice boards"); it stays there and nowhere else. Older items 137-181 approved ("confirm remaining"); 172 closed as replaced by 210.
