@@ -38,7 +38,12 @@ test('Googler: pick a spot, drop blocks, a new row rises, questions come after t
     // A power-up won on a drop, or a game message, waits for a tap anywhere
     // (owner, 2026-12-04); the drop goes on after it.
     const pop = page.getByRole('dialog').filter({ has: page.locator('.pop-card') });
-    for (let k = 0; k < 3 && await pop.count(); k++) await tapAway(page, pop.first());
+    for (let k = 0; k < 3 && await pop.count(); k++) {
+      // A Prize Chest that comes up by luck waits for a pick, never a tap away.
+      const chest = page.getByRole('dialog', { name: 'Prize Chest' });
+      if (await chest.isVisible()) { await page.waitForTimeout(700); await chest.getByRole('button').first().click(); continue; }
+      await tapAway(page, pop.first());
+    }
     await expect(page.getByText(`Drops left before questions: ${4 - d}`)).toBeAttached({ timeout: 10000 });
     await page.keyboard.press('ArrowDown');
     if (d === 0) { await page.waitForTimeout(350); await page.screenshot({ path: `test-results/googler-drop-${info.project.name}.png` }); }
