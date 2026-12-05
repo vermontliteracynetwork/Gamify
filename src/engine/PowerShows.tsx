@@ -24,7 +24,9 @@ export function WheelSpin({ items, onDone, rand = Math.random }: { items: ThemeI
   const [landed, setLanded] = useState(still);
   const n = Math.max(1, choices.length), slice = 360 / n;
   // The winning wedge ends under the pointer at the top.
-  const turn = 360 * 5 + (360 - (win * slice + slice / 2)) + (rand() - 0.5) * slice * 0.5;
+  // Worked out once: a new target on a re-render (a game clock ticking) would restart the spin forever.
+  const jitter = useMemo(() => (rand() - 0.5) * 0.5, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const turn = 360 * 5 + (360 - (win * slice + slice / 2)) + jitter * slice;
   useEffect(() => { if (!choices.length) onDone(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (landed) playEffect('win', settings); }, [landed]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!choices.length) return null;

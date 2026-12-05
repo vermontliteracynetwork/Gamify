@@ -160,7 +160,7 @@ for (const pw of [
     await page.screenshot({ path: `test-results/m3-badge-${info.project.name}.png` });
     const squares = new Set([`${cr - 1},${cc - 1}`, `${cr - 1},${cc}`, `${cr},${cc - 1}`, `${cr},${cc}`]);
     // Match beside it (or, with no such swap, any match until a chain reaches it).
-    let engaged = false;
+    let engaged = false, noted = false;
     for (let move = 0; move < 6 && !engaged; move++) {
       await expect(page.getByLabel(`Moves left this round: ${6 - move}`)).toBeVisible({ timeout: 15000 });
       const grid = await readGrid(page);
@@ -171,12 +171,14 @@ for (const pw of [
       if (touching) {
         // Frames of the engage moment: the burst, the badge leaving, then the power.
         for (let f = 0; f < 8; f++) { await page.screenshot({ path: `test-results/m3-engage-${pw.name.replace(' ', '')}-${info.project.name}-${f}.png` }); await page.waitForTimeout(140); }
+        await expect(page.getByRole('status').filter({ hasText: pw.note })).toBeVisible({ timeout: 8000 });
+        noted = true;
       }
       await page.waitForTimeout(2500); // the chain settles
       engaged = (await badge.count()) === 0;
     }
     expect(engaged).toBe(true);
-    await expect(page.getByRole('status').filter({ hasText: pw.note })).toBeVisible({ timeout: 8000 });
+    if (!noted) await expect(page.getByRole('status').filter({ hasText: pw.note })).toBeVisible({ timeout: 8000 });
     await expect(page.locator('[data-tornado]')).toHaveCount(0, { timeout: 6000 });
     expect(problems).toEqual([]);
   });

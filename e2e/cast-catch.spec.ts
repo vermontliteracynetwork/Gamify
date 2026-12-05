@@ -18,6 +18,9 @@ test('Cast and Catch: cast, answer while the bobber floats, reel in a fish', asy
   // Frame check: a fish shadow swims to the bobber; reeling pulls it in.
   if (info.project.name === 'ipad-landscape') for (let f = 0; f < 4; f++) { await page.screenshot({ path: `test-results/cast-swim-${f}.png` }); await page.waitForTimeout(350); }
   await page.getByRole('button', { name: 'Reel it in!' }).click({ timeout: 8000 });
+  // The Wheel can come up on the line: it spins, then its catch comes up.
+  const wheel = page.getByRole('dialog', { name: 'Wheel' });
+  if (await wheel.waitFor({ timeout: 1500 }).then(() => true, () => false)) { await expect(wheel.getByText(/^You get .+!$/)).toBeVisible({ timeout: 8000 }); await tapAway(page, wheel); }
   if (info.project.name === 'ipad-landscape') for (let f = 0; f < 3; f++) { await page.screenshot({ path: `test-results/cast-reel-${f}.png` }); await page.waitForTimeout(250); }
   // A fish, or one of the Classic power-ups (a boot, a rainbow fish...).
   // The catch card stays until it is closed (teacher, 2026-11-13).

@@ -240,6 +240,8 @@ export default function MatchThree() {
     const left = moves - 1;
     setMoves(left);
     if (left === 0) {
+      // A power-up set off by the last move gets its moment before the break.
+      if (run.engaged.length) await wait(1400);
       setNote(t('bm.answerToGo'));
       setBadges([]); // unused power-ups are gone after the round
       await wait(500);
