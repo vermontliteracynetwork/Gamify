@@ -664,7 +664,7 @@ export default function Googler() {
                   {/* The Tornado itself spins in the middle while the pieces swirl. */}
                   <AnimatePresence>
                     {twist && (
-                      <motion.span key="twister" data-gg-twister="" aria-hidden="true" className="absolute left-1/2 top-1/2 z-[14] pointer-events-none" style={{ marginLeft: -cellPx * 2.2, marginTop: -cellPx * 2.2 }}
+                      <motion.span key="twister" data-gg-twister="" aria-hidden="true" className="absolute left-1/2 top-1/2 z-[14] pointer-events-none grid place-items-center" style={{ width: cellPx * 4.4, height: cellPx * 4.4, marginLeft: -cellPx * 2.2, marginTop: -cellPx * 2.2 }}
                         initial={still ? false : { scale: 0.2, rotate: 0, opacity: 0 }} animate={still ? { opacity: 1 } : { scale: [0.2, 1.25, 1.1], rotate: [0, -360, -720], opacity: 1 }} exit={{ scale: 0.2, opacity: 0, rotate: -900 }}
                         transition={{ duration: 0.9, ease: 'easeInOut' }}>
                         <ItemArt item={twist} size={cellPx * 4.4} still />
@@ -674,7 +674,7 @@ export default function Googler() {
                   {/* The Shield slams down over the bottom row: no new row pushes up. */}
                   <AnimatePresence>
                     {shieldHit > 0 && (
-                      <motion.span key={shieldHit} data-gg-shield="" aria-hidden="true" className="absolute left-1/2 z-[14] pointer-events-none" style={{ bottom: cellPx * 0.2, marginLeft: -cellPx * 1.4 }}
+                      <motion.span key={shieldHit} data-gg-shield="" aria-hidden="true" className="absolute left-1/2 z-[14] pointer-events-none grid place-items-center" style={{ width: cellPx * 2.8, height: cellPx * 2.8, bottom: cellPx * 0.2, marginLeft: -cellPx * 1.4 }}
                         initial={still ? false : { y: -cellPx * 6, scale: 1.6, rotate: -20 }} animate={{ y: 0, scale: [1.6, 0.9, 1.05, 1], rotate: 0 }} exit={{ opacity: 0, scale: 0.6 }}
                         transition={{ duration: 0.45, ease: [0.5, 0, 0.75, 0] }}>
                         <ItemArt item={shield} size={cellPx * 2.8} still />

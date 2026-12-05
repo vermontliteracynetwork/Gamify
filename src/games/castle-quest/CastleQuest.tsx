@@ -524,7 +524,8 @@ export default function CastleQuest() {
             {/* THE shared scoreboard rows (owner, 2026-12-04) with each player's XP. */}
             <ScoreRows players={turns.players} now={phase === 'play' ? turns.players[turns.turn]?.id ?? null : null} compact={turns.players.length > 4}
               className={`min-w-0 shrink lg:shrink-0 max-lg:flex-1 max-lg:max-w-[30rem] ${turns.players.length > 4 ? '[&>ol]:!grid [&>ol]:!grid-cols-2 [&_.font-score]:!text-xl [&_.font-score]:!min-w-0' : ''} ${turns.players.length > 6 ? 'lg:[&>ol]:!grid-cols-2' : turns.players.length > 4 ? 'lg:[&>ol]:!grid-cols-1' : ''}`}
-              piece={(p, i) => <RowPiece player={p} shield={shield[i] ? itemFor('shield') : undefined} frozen={frozen[i] ? itemFor('freeze') : undefined} />} />
+              piece={(p, i) => <RowPiece player={p} shield={shield[i] ? itemFor('shield') : undefined} frozen={frozen[i] ? itemFor('freeze') : undefined} />}
+              detail={(p) => { const i = turns.players.indexOf(p); return shield[i] || frozen[i] ? <span className="sr-only">{shield[i] && <span role="img" aria-label={t('cq.shielded')} />}{frozen[i] && <span role="img" aria-label={t('cq.frozen')} />}</span> : null; }} />
             {/* Held power-ups wait here until they are tapped (teacher, 2026-11-24); always the top layer. */}
             {tray}
             <div className="relative grid justify-items-center content-center gap-2 shrink-0 lg:pt-1">
@@ -655,13 +656,14 @@ function Piece({ player, size }: { player: TurnPlayer; size: number }) {
 }
 
 // A player's piece in the score rows, with a small Shield (kept all game) or
-// Freeze badge in its corner.
+// Freeze badge in its corner (ScoreRows hides the piece from screen readers;
+// the row's detail says it in words).
 function RowPiece({ player, shield, frozen }: { player: TurnPlayer; shield?: ThemeItem; frozen?: ThemeItem }) {
   return (
     <span className="relative">
       <span className="absolute inset-0 grid place-items-center [&>*]:!w-full [&>*]:!h-full"><Piece player={player} size={44} /></span>
-      {shield && <span role="img" aria-label={t('cq.shielded')} className="absolute -right-1.5 -bottom-1.5 w-[60%] h-[60%] grid place-items-center [&>*]:!w-full [&>*]:!h-full"><ItemArt item={shield} size={26} still /></span>}
-      {frozen && <span role="img" aria-label={t('cq.frozen')} className="absolute -left-1.5 -bottom-1.5 w-[60%] h-[60%] grid place-items-center [&>*]:!w-full [&>*]:!h-full"><ItemArt item={frozen} size={26} still /></span>}
+      {shield && <span className="absolute -right-1.5 -bottom-1.5 w-[60%] h-[60%] grid place-items-center [&>*]:!w-full [&>*]:!h-full"><ItemArt item={shield} size={26} still /></span>}
+      {frozen && <span className="absolute -left-1.5 -bottom-1.5 w-[60%] h-[60%] grid place-items-center [&>*]:!w-full [&>*]:!h-full"><ItemArt item={frozen} size={26} still /></span>}
     </span>
   );
 }
