@@ -409,8 +409,8 @@ export default function Pinball() {
           </div>
           <div className="contents lg:flex lg:items-start lg:gap-4">
             <section className="relative grid gap-2 min-w-0 [--pb-extra:4.5rem] lg:[--pb-extra:0rem]">
-              <div ref={boardRef} className="relative mx-auto rounded-[28px] border-heavy border-border overflow-hidden select-none touch-none"
-                style={{ ...pieceFill(theme, 'board', '#314677'), aspectRatio: `${W} / ${H}`, width: boardW, maxWidth: '100%', boxShadow: 'var(--shadow-sticker-lg)' }}>
+              <div ref={boardRef} className="relative mx-auto rounded-[28px] border-heavy border-border overflow-hidden select-none touch-none w-[min(var(--pb-w),100%)] lg:w-[var(--pb-w)]"
+                style={{ ...pieceFill(theme, 'board', '#314677'), aspectRatio: `${W} / ${H}`, ['--pb-w' as string]: boardW, maxWidth: '100%', boxShadow: 'var(--shadow-sticker-lg)' }}>
                 <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full" role="img" aria-label={t('pb.board', { n: values.length })}>
                   <TableDefs theme={theme} />
                   {/* Table art (Golden Rule pass, 2026-10-31), drawn over the table
