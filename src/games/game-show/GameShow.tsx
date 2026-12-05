@@ -700,7 +700,7 @@ export default function GameShow() {
       {/* Power-up shows (owner chart, 2026-12-05): the shared Wheel, Prize Chest,
           Potion, and THE pop card for the rest. */}
       {show && turns && (
-        show.kind === 'wheel' ? <WheelSpin key={show.key} items={show.pool} onDone={(it) => once(show.key, () => (it ? play(it, show.rest) : next(show.rest)))} />
+        show.kind === 'wheel' ? <Later key={show.key}><WheelSpin items={show.pool} onDone={(it) => once(show.key, () => (it ? play(it, show.rest) : next(show.rest)))} /></Later>
         : show.kind === 'chest' ? <ChestPick key={show.key} items={show.pool} cpu={current(turns).kind === 'cpu'} onPick={(it) => once(show.key, () => (it ? play(it, show.rest) : next(show.rest)))} />
         : show.kind === 'potion' ? <PotionShow key={show.key} potion={show.item} items={show.pool} onDone={(pair) => once(show.key, () => (pair.length ? play(pair[0], [...pair.slice(1), ...show.rest]) : next(show.rest)))} />
         : show.kind === 'pop' && (
@@ -766,6 +766,14 @@ function Twister({ item, still }: { item: ThemeItem; still: boolean }) {
     </span>
   );
 }
+// Mounts its show a moment later, so the show starts after the card's flip
+// has settled (Motion otherwise jumped the Wheel straight to its end).
+function Later({ children }: { children: ReactNode }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setOn(true), 120); return () => window.clearTimeout(id); }, []);
+  return on ? <>{children}</> : null;
+}
+
 // A surprise number of points, in tens, from 10 up to the amount.
 const rollMystery = (max: number) => 10 * (1 + Math.floor(Math.random() * Math.max(1, Math.floor(max / 10))));
 
