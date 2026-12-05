@@ -27,7 +27,7 @@ describe('board zones on backgrounds (teacher, 2026-12-04)', () => {
   it('maps zones onto the page box', () => {
     const box = { x: 100, y: 200, width: 1000, height: 500 };
     const z = boardZones({ covered: [{ x: 0.1, y: 0.2, w: 0.5, h: 0.4 }] }, box);
-    expect(z.covered[0]).toEqual({ x: 200, y: 300, width: 500, height: 200, round: false });
+    expect(z.covered[0]).toEqual({ x: 200, y: 300, width: 500, height: 200, round: false, card: false });
     expect(boardZones({}, box).covered).toEqual([]);
   });
 

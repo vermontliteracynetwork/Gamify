@@ -6,8 +6,7 @@ import { useSettings } from '../../settings/SettingsContext';
 import { playClip } from '../../engine/music';
 import { useGameMusic } from '../../engine/music';
 import type { GameTheme } from '../../theme/types';
-import { pieceImage } from '../../theme/library';
-import { pieceFor } from './looks';
+import { entranceFor, pieceFor } from './looks';
 import type { LivePlayer } from '../../live/protocol';
 import Title from '../../ui/Title';
 import Meter from '../../ui/Meter';
@@ -164,7 +163,10 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
       </div>
 
       {/* The board: the living room */}
-      <RoomArt background={pieceImage(theme, 'background')} entrance={pieceImage(theme, 'entrance')} className="!absolute inset-0">
+      {/* The top third is the scene, the bottom two thirds the floor where
+          every piece plays (owner, 2026-12-05); invaders come in at the theme's
+          drawn entrance (Classic: the mouse door). */}
+      <RoomArt {...entranceFor(theme)} play className="!absolute inset-0">
         <div className="absolute inset-0" role="img" aria-label={mode === 'together' ? t('territory.roomTogether', { cats: summary.defenders, mice: summary.invaders }) : t('territory.roomCompete', { cats: summary.defenders, mice: summary.invaders })}>
           {shown.map((p) => <Animal key={p.id} piece={p} crowd={crowd} theme={theme} still={still} gentle={settings.motion !== 'full'} chase={chases.get(p.id)} chased={p.leaving?.by != null && byId.has(p.leaving.by)} />)}
           {!still && shown.filter((p) => p.leaving && p.side === 'invader').map((p) => <Poof key={`poof-${p.id}`} piece={p} crowd={crowd} theme={theme} chased={p.leaving!.by != null} />)}
@@ -207,7 +209,10 @@ function Animal({ piece, crowd, theme, still, gentle, chase, chased }: { piece: 
   const art = img ? <img src={img} alt="" className="w-full h-full object-contain" draggable="false" />
     : cat ? <CatArt look={piece.look} className="w-full h-full" /> : <MouseArt look={piece.look} className="w-full h-full" />;
   const [ex, ey] = cat ? [-6, y] : ENTRANCE;
-  // New pieces come in: a mouse peeks out of the hole first, a cat walks in.
+  // New pieces come in: a cat walks in from the side; an invader always
+  // "shrink grows" in at the entrance (owner, 2026-12-05: "they'll just kind of
+  // like almost spawn from that location ... starting small and growing big to
+  // the size that they will be"), then scurries to its spot on the floor.
   const [fresh] = useState(() => Date.now() - piece.born < 1500 && !piece.leaving);
   const leave = piece.leaving;
   const { anim, trans, face } = useMemo((): { anim: TargetAndTransition; trans: Transition; face: number } => {
@@ -230,20 +235,32 @@ function Animal({ piece, crowd, theme, still, gentle, chase, chased }: { piece: 
       const nx = tx + (tx < x ? 3 : -3);
       return { anim: { left: [pct(x), pct(nx), pct(nx), pct(x)], top: [pct(y), pct(ty), pct(ty), pct(y)], scaleY: [1, 1, 0.86, 1], opacity: 1, scale: 1 }, trans: { duration: 3, times: [0, 0.42, 0.55, 1], ease: 'easeInOut' }, face: tx < x ? -1 : 1 };
     }
+    // The grow-in: from a tenth of its size to a little past full, then settles (calm mode: no overshoot).
+    const grow = fresh && !cat;
     return {
-      anim: { left: pct(x), top: pct(y), opacity: 1, scale: 1 },
-      trans: fresh ? { left: { delay: cat ? 0 : 1, duration: cat ? 2 : 1.6, ease: 'easeInOut' }, top: { delay: cat ? 0 : 1, duration: cat ? 2 : 1.6, ease: 'easeInOut' }, opacity: { duration: 0.5 }, scale: { duration: 0.8 } } : { duration: 0.4 },
+      anim: { left: pct(x), top: pct(y), opacity: 1, scale: grow ? (gentle ? [0.1, 1] : [0.1, 1.18, 0.94, 1]) : 1 },
+      trans: fresh ? { left: { delay: cat ? 0 : 1, duration: cat ? 2 : 1.6, ease: 'easeInOut' }, top: { delay: cat ? 0 : 1, duration: cat ? 2 : 1.6, ease: 'easeInOut' }, opacity: { duration: cat ? 0.5 : 0.12 },
+        scale: grow ? (gentle ? { duration: 0.7, ease: 'easeOut' } : { duration: 0.85, times: [0, 0.55, 0.8, 1], ease: 'easeOut' }) : { duration: 0.8 } } : { duration: 0.4 },
       face: cat ? (x > 50 ? -1 : 1) : -1,
     };
   }, [still, leave?.at, chase?.id, fresh, fit.floor]); // eslint-disable-line react-hooks/exhaustive-deps
   const moving = !still && !gentle && (chase || fresh || (leave && cat));
   return (
-    <motion.div className="absolute" style={{ height: `${h}%`, transition: 'height 0.4s ease', aspectRatio: '1', x: '-50%', y: '-100%', zIndex: cat ? Math.round(y * 2) : 1000 + Math.round(y * 2) }}
-      initial={fresh && !still ? { left: pct(ex), top: pct(ey), opacity: 0, scale: cat ? 1 : 0.6 } : fresh ? { left: pct(x), top: pct(y), opacity: 0 } : false} animate={anim} transition={trans}>
-      <motion.div className="w-full h-full" style={{ scaleX: face }} animate={moving ? { y: [0, -6, 0] } : { y: 0 }} transition={moving ? { duration: 0.42, repeat: 5, ease: 'easeInOut', delay: fresh && !cat ? 1 : 0 } : { duration: 0.2 }}>
-        {art}
+    <>
+      {/* A soft ring opens where an invader appears, so every eye finds the entrance. */}
+      {fresh && !cat && !still && (
+        <motion.span className="absolute pointer-events-none rounded-full border-[0.22rem]" aria-hidden="true"
+          style={{ left: pct(ex), top: pct(ey), height: `${h * 0.7}%`, aspectRatio: '1', x: '-50%', y: '-60%', borderColor: SIDE_COLOR.invader, zIndex: 999 }}
+          initial={{ scale: 0.15, opacity: 0.9 }} animate={{ scale: 1.5, opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} />
+      )}
+      {/* Scaled from the feet, so a piece grows up out of the floor and squashes onto it. */}
+      <motion.div className="absolute" data-piece={piece.side} style={{ height: `${h}%`, transition: 'height 0.4s ease', aspectRatio: '1', x: '-50%', y: '-100%', transformOrigin: '50% 100%', zIndex: cat ? Math.round(y * 2) : 1000 + Math.round(y * 2) }}
+        initial={fresh && !still ? { left: pct(ex), top: pct(ey), opacity: 0, scale: cat ? 1 : 0.1 } : fresh ? { left: pct(x), top: pct(y), opacity: 0 } : false} animate={anim} transition={trans}>
+        <motion.div className="w-full h-full" style={{ scaleX: face }} animate={moving ? { y: [0, -6, 0] } : { y: 0 }} transition={moving ? { duration: 0.42, repeat: 5, ease: 'easeInOut', delay: fresh && !cat ? 1 : 0 } : { duration: 0.2 }}>
+          {art}
+        </motion.div>
       </motion.div>
-    </motion.div>
+    </>
   );
 }
 

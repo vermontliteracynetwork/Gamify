@@ -62,7 +62,15 @@ export interface ThemePieceSpec {
   // draws it. Kept only so a scan of a sheet printed before then can still
   // have its old gray checks cleaned out (scan.ts clearCutChecks).
   safe?: PieceZone;
+  // A setting the teacher marks on the piece's picture after it is uploaded
+  // (owner, 2026-12-05: Territory's entrance, drawn as a line across the gap
+  // in the paintbrush editor's Setting tool). Required ones block saving.
+  setting?: PieceSettingSpec;
 }
+// What a piece asks the teacher to mark on its picture. Only 'line' so far.
+export interface PieceSettingSpec { id: string; kind: 'line'; label: string; hint: string; required?: boolean }
+// A marked setting, in fractions (0 to 1) of the piece's picture.
+export interface PieceSetting { id: string; kind: 'line'; points: [number, number][] }
 // `card`: the question card's place on the question background (owner, 2026-12-05).
 export interface PieceZone { x: number; y: number; w: number; h: number; round?: boolean; card?: boolean }
 
@@ -119,6 +127,9 @@ export interface PieceArt {
   // background are cut away; off keeps the picture solid. Unset follows the
   // piece's own default (backgrounds and covers solid, the rest see-through).
   clear?: boolean;
+  // The piece's setting, marked on the picture, never burned into it
+  // (src/theme/pieceSetting.ts).
+  setting?: PieceSetting;
 }
 
 export interface GameTheme {

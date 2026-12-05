@@ -14,11 +14,12 @@ import TeacherNav from '../../ui/TeacherNav';
 import { teacherUsername } from '../credit';
 import { classicTheme } from '../classic';
 import { deleteMadeTheme, saveMadeTheme, useMadeThemes } from '../made';
-import { type GameTheme, type ItemSlotsSpec, type ThemeItem, type ThemePieceSpec } from '../types';
+import { type GameTheme, type ItemSlotsSpec, type PieceSetting, type ThemeItem, type ThemePieceSpec } from '../types';
 import { defaultItems, ownItemImage, savedItems, themeItems } from '../items';
 import { missingArt } from '../complete';
 import type { StringKey } from '../../i18n/en';
 import { themeProblems } from '../validate';
+import { missingSettings, needsSetting } from '../pieceSetting';
 import { cutPhotoForPiece } from './scan';
 import { loadDraft, loadOriginal, saveDraft, saveOriginal } from './draftStore';
 import { isRound, isSolid, itemPages } from './template';
@@ -242,14 +243,19 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
     : plan === 'one-per-game' && isNew && mine.length >= 1 ? t('builder.limitPlus')
     : plan === 'three-per-game' && isNew && mine.length >= 3 ? t('builder.limitHomeschool')
     : null;
-  const problems = useMemo(() => themeProblems(draft), [draft]);
+  const problems = useMemo(() => [...themeProblems(draft),
+    // A required setting (owner, 2026-12-05: Territory's entrance) must be drawn before the theme is saved or shared.
+    ...missingSettings(game.themePieces, draft).map((p) => t('builder.setting.missing', { setting: p.setting!.label.toLowerCase(), piece: p.label.toLowerCase() }))], [draft, game.themePieces]);
 
   const [drawing, setDrawingPiece] = useState<ThemePieceSpec | null>(null);
+  // The red paintbrush opens the studio on its Setting tool.
+  const [onSetting, setOnSetting] = useState(false);
   // The piece's last upload, so the studio's Restore and Start over bring it
   // back, and a new upload always replaces it (teacher, 2026-11-02).
   const [original, setOriginal] = useState<string | undefined>();
   function setDrawing(p: ThemePieceSpec | null) {
     setOriginal(undefined);
+    setOnSetting(!!p && needsSetting(p, draft));
     setDrawingPiece(p);
     if (p) void loadOriginal(draft.id, p.id).then((o) => setOriginal(o && artOf(p.id) ? o : undefined));
   }
@@ -305,12 +311,15 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
     touched.current = true;
     setDraft((d) => { const list = draftItems(game.items, d.items); list[i] = { ...list[i], ...patch }; return { ...d, items: list }; });
   }
-  function setPiece(id: string, image: string | undefined) {
+  // `setting`: the piece's marked setting (null clears it; a new upload or a
+  // removed picture clears it, so a new background asks for its entrance again).
+  function setPiece(id: string, image: string | undefined, setting?: PieceSetting | null) {
     if (itemAt(id) >= 0) { setItem(itemAt(id), { image }); return; }
     touched.current = true;
     setDraft((d) => {
       const pieces = { ...d.pieces, [id]: { ...d.pieces[id], image } };
       if (!image) delete pieces[id].image;
+      if (setting) pieces[id].setting = setting; else if (setting === null || !image) delete pieces[id].setting;
       const next = { ...d, pieces };
       if (id === 'background') next.backdrop = image ? { kind: 'image', src: image, alt: `${d.name || game.name} background` } : { kind: 'color' };
       return next;
@@ -328,7 +337,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
     setBusy(true); setStatus(t('builder.cutting'));
     try {
       const art = await cutPhotoForPiece(file, piece, isRound(piece), !clear);
-      if (art) { setPiece(piece.id, art); void saveOriginal(draft.id, piece.id, art); setStatus(''); } else setStatus(t('builder.cutEmpty'));
+      if (art) { setPiece(piece.id, art, null); void saveOriginal(draft.id, piece.id, art); setStatus(''); } else setStatus(t('builder.cutEmpty'));
     } catch (e) { setStatus(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
   }
@@ -363,7 +372,8 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
       {drawing && (
         <Suspense fallback={null}>
           <DrawStudio piece={drawing} image={artOf(drawing.id)} original={original} onClose={() => setDrawing(null)}
-            onSave={(img) => { setPiece(drawing.id, img); setDrawing(null); setStatus(''); }} />
+            setting={draft.pieces[drawing.id]?.setting} startOnSetting={onSetting}
+            onSave={(img, setting) => { setPiece(drawing.id, img, setting); setDrawing(null); setStatus(''); }} />
         </Suspense>
       )}
       {/* One bar across the top (approved /brand Theme Builder, 2026-11-25):
@@ -461,7 +471,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
                 <>
                   {shownPieces.length === 0 && itemPieces.length === 0 && <p className="font-bold text-sm text-muted">{t('builder.noPieces')}</p>}
                   <Pages key="edit" per={tall ? 12 : 8} tall={shownPieces.length} given={tight} onSpare={setSpare} items={[
-                    ...shownPieces.map((p) => <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />),
+                    ...shownPieces.map((p) => <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} needs={needsSetting(p, draft)} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />),
                     ...itemPieces.map((p, i) => <PieceCard key={p.id} piece={p} image={artOf(p.id)} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }}
                       name={{ value: items[i]?.name ?? '', fallback: classicItems[i].name, onChange: (name) => setItem(i, { name }) }} />),
                   ]} />
@@ -559,11 +569,11 @@ const CHECKER = { backgroundColor: '#ffffff', backgroundImage: 'conic-gradient(#
 // cards look like the "Question background" card; universal means
 // universal). `name`: a power-up's name field takes the title's place, so it
 // can be renamed; left blank it keeps the default name.
-function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear, name }: { piece: ThemePieceSpec; image?: string; clear: boolean; onClearBg: () => void; onFile: (f: File | undefined) => void; onDraw: () => void; onClear: () => void; name?: { value: string; fallback: string; onChange: (name: string) => void } }) {
+function PieceCard({ piece, image, needs = false, clear, onClearBg, onFile, onDraw, onClear, name }: { piece: ThemePieceSpec; image?: string; needs?: boolean; clear: boolean; onClearBg: () => void; onFile: (f: File | undefined) => void; onDraw: () => void; onClear: () => void; name?: { value: string; fallback: string; onChange: (name: string) => void } }) {
   const ref = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   return (
-    <div className={`rounded-input border-std p-2 grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1.5 ${image ? 'border-success bg-surface' : 'border-border-soft bg-surface'} ${drag ? 'ring-4 ring-border ring-offset-4 ring-offset-paper' : ''}`}
+    <div className={`rounded-input border-std p-2 grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1.5 ${needs ? 'border-[#e53935] bg-surface' : image ? 'border-success bg-surface' : 'border-border-soft bg-surface'} ${drag ? 'ring-4 ring-border ring-offset-4 ring-offset-paper' : ''}`}
       onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
       onDrop={(e) => { e.preventDefault(); setDrag(false); onFile(e.dataTransfer.files[0]); }}>
       <button type="button" onClick={() => ref.current?.click()} aria-label={t('builder.uploadPiece', { piece: piece.label })}
@@ -581,12 +591,13 @@ function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear, na
       <div className="min-w-0 col-span-3 row-start-2" data-tip={`${piece.hint} (${piece.width} x ${piece.height})`}>
         {name
           ? <p className="flex items-center gap-1.5 min-w-0"><input value={name.value} maxLength={30} onChange={(e) => name.onChange(e.target.value)} placeholder={name.fallback} aria-label={t('builder.items.name', { name: name.fallback })} className={fieldClasses('sm', 'w-full min-w-0')} />{image && <CheckCircle weight="fill" size={16} color="#1f7a45" className="shrink-0" aria-label={t('builder.done')} />}</p>
-          : <p className="font-bold text-sm leading-tight flex items-center gap-1.5 min-w-0"><span className="">{piece.label}</span>{image && <CheckCircle weight="fill" size={16} color="#1f7a45" className="shrink-0" aria-label={t('builder.done')} />}</p>}
+          : <p className="font-bold text-sm leading-tight flex items-center gap-1.5 min-w-0"><span className="">{piece.label}</span>{needs && <span className="text-[#e53935] font-black text-base leading-none" aria-hidden="true" data-tip={t('builder.setting.needed', { piece: piece.label, setting: piece.setting!.label.toLowerCase() })}>*</span>}{image && !needs && <CheckCircle weight="fill" size={16} color="#1f7a45" className="shrink-0" aria-label={t('builder.done')} />}</p>}
         <p className="sr-only">{piece.hint} {piece.width} x {piece.height}</p>
       </div>
       {/* Small buttons (teacher, 2026-11-16): draw, see-through on or off, remove. */}
       <div className="shrink-0 flex gap-1 col-start-3">
-        <IconButton variant="main" className="!w-8 !h-8" label={t('builder.drawPiece', { piece: piece.label })} onClick={onDraw}><PaintBrush weight="fill" size={15} /></IconButton>
+        {/* A required setting still to draw turns the paintbrush red (owner, 2026-12-05). */}
+        <IconButton variant="main" className={`!w-8 !h-8 ${needs ? '!bg-[#e53935] !text-white' : ''}`} label={needs ? t('builder.setting.needed', { piece: piece.label, setting: piece.setting!.label.toLowerCase() }) : t('builder.drawPiece', { piece: piece.label })} onClick={onDraw}><PaintBrush weight="fill" size={15} /></IconButton>
         <button type="button" onClick={onClearBg} aria-pressed={clear} aria-label={t(clear ? 'builder.clearPiece' : 'builder.solidPiece', { piece: piece.label })} data-tip={t(clear ? 'builder.clearPiece' : 'builder.solidPiece', { piece: piece.label })}
           className="shrink-0 w-8 h-8 rounded-full border-std border-border active:scale-95 motion-safe:transition"
           // The whole circle shows the choice (owner, 2026-11-28): solid is a solid black circle, see-through is gray checks inside the black ring.

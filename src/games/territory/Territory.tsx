@@ -18,7 +18,6 @@ import { useSettings } from '../../settings/SettingsContext';
 import { ChoiceRow } from '../../ui/fields';
 import { useSignedIn } from '../../auth/session';
 import { useGamePool } from '../../student/session';
-import { pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import { getLive, useLiveRoom } from '../../live/session';
 import Title from '../../ui/Title';
@@ -28,7 +27,7 @@ import SetupWizard from '../SetupWizard';
 import ThemeScreen from '../ThemeScreen';
 import { useSavedSetup } from '../useSavedSetup';
 import { CatArt, INK, MouseArt, RoomArt, SIDE_PASTEL } from './art';
-import { pieceFor } from './looks';
+import { entranceFor, pieceFor } from './looks';
 import { lookFor, type CompeteRule, type Pace, type Side } from './logic';
 import { territoryManifest } from './manifest';
 import { SOUNDS } from './Stage';
@@ -55,8 +54,10 @@ function TeacherSetup() {
   const [classPlay, setClassPlay] = useState<ClassPlay>({ ...DEFAULT_CLASS_PLAY, mode: setup.mode, goal: setup.goal });
   async function openLive() {
     change({ mode: classPlay.mode, goal: classPlay.goal });
-    const q = `${classPlayQuery(classPlay)}&pace=${setup.pace}&rule=${setup.rule}`;
-    navigate(`/teacher/live/${(await makeGameCode('territory', setId, 'live')).code}?${q}`);
+    // The picked theme goes to the class screen and every student device (as Create an Activity does).
+    const themeId = theme.id !== themes[0]?.id ? theme.id : undefined;
+    const q = `${classPlayQuery(classPlay)}&pace=${setup.pace}&rule=${setup.rule}${themeId ? `&theme=${themeId}` : ''}`;
+    navigate(`/teacher/live/${(await makeGameCode('territory', setId, 'live', undefined, themeId ? { themeId } : {})).code}?${q}`);
   }
   return (
     <ThemedPage theme={theme} menu>
@@ -143,7 +144,7 @@ function StudentPlay() {
         <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="territory" />
         <section className="relative play-fill">
           <h1 className="sr-only"><Title text={territoryManifest.name} /></h1>
-          <RoomArt background={pieceImage(theme, 'background')} entrance={pieceImage(theme, 'entrance')} className="absolute inset-0" />
+          <RoomArt {...entranceFor(theme)} play className="absolute inset-0" />
           {/* A: who I am, on which team, and how the room stands. It sits
               under the top row (the Gamify corner logo at the left, the tools
               at the right), so neither ever covers the student's banner. */}

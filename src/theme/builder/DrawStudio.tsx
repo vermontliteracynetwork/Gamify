@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Acorn, Airplane, Alien, Anchor, ArrowClockwise, ArrowCounterClockwise, ArrowFatLinesDown, ArrowFatLinesUp, ArrowsLeftRight, ArrowsOutSimple, Atom, ClockCounterClockwise, Avocado, Backpack, Balloon, Baseball, Basketball, Bell, Bicycle, Bird, Boat, Bone, Book, Brain, Bread, Bug, Bus, Butterfly, Cactus, Cake, Camera, Campfire, Car, Carrot, Cat, Cheese, Clock, Cloud, CloudRain, Clover, Coffee, Coin, Compass, Confetti, Cookie, CopySimple, Cow, Crown, Diamond, DiceFive, Dog, Drop, Egg, Eraser, Eyes, Feather, Fire, Fish, Flag, Flask, Flower, FlowerLotus, Football, Footprints, GameController, Ghost, Gift, Globe, Guitar, Hamburger, HandGrabbing, HandWaving, Headphones, Heart, Horse, Hourglass, House, IceCream, Key, Leaf, Lightbulb, Lighthouse, Lightning, MagicWand, Magnet, MapPin, Medal, Megaphone, Microphone, Microscope, Moon, Mountains, MusicNote, Orange, PaintBrush, PaintBucket, Palette, PawPrint, Pencil, Pepper, PiggyBank, Pizza, Planet, Plant, Plus, Popcorn, Prohibit, PuzzlePiece, Rabbit, Rainbow, Robot, Rocket, Sailboat, Scissors, Shapes, Shield, Shrimp, Smiley, Snowflake, SoccerBall, Sparkle, Star, StarFour, Sticker, Sun, TShirt, Television, TennisBall, Tent, TextT, Tipi, Tractor, Train, Trash, Tree, TreeEvergreen, Trophy, Umbrella, Waves, X, type Icon } from '@phosphor-icons/react';
+import { Acorn, Airplane, Alien, Anchor, ArrowClockwise, ArrowCounterClockwise, ArrowFatLinesDown, ArrowFatLinesUp, ArrowsLeftRight, ArrowsOutSimple, Atom, ClockCounterClockwise, Avocado, Backpack, Balloon, Baseball, Basketball, Bell, Bicycle, Bird, Boat, Bone, Book, Brain, Bread, Bug, Bus, Butterfly, Cactus, Cake, Camera, Campfire, Car, Carrot, Cat, Cheese, Clock, Cloud, CloudRain, Clover, Coffee, Coin, Compass, Confetti, Cookie, CopySimple, Cow, Crown, Diamond, DiceFive, Dog, Drop, Egg, Eraser, Eyes, Feather, Fire, Fish, Flag, Flask, Flower, FlowerLotus, Football, Footprints, GameController, Ghost, Gift, Globe, Guitar, Hamburger, HandGrabbing, HandWaving, Headphones, Heart, Horse, Hourglass, House, IceCream, Key, Leaf, Lightbulb, Lighthouse, Lightning, MagicWand, Magnet, MapPin, Medal, Megaphone, Microphone, Microscope, Moon, Mountains, MusicNote, Orange, PaintBrush, PaintBucket, Palette, PawPrint, Pencil, PencilLine, Pepper, PiggyBank, Pizza, Planet, Plant, Plus, Popcorn, Prohibit, PuzzlePiece, Rabbit, Rainbow, Robot, Rocket, Sailboat, Scissors, Shapes, Shield, Shrimp, Smiley, Snowflake, SoccerBall, Sparkle, Star, StarFour, Sticker, Sun, TShirt, Television, TennisBall, Tent, TextT, Tipi, Tractor, Train, Trash, Tree, TreeEvergreen, Trophy, Umbrella, Waves, X, type Icon } from '@phosphor-icons/react';
 import { t } from '../../i18n';
 import type { StringKey } from '../../i18n/en';
 import { Button, IconButton } from '../../ui/kit';
 import { sliderFill } from '../../ui/fields';
 import { isSolid } from './template';
 import DialogFocus from '../../ui/DialogFocus';
-import { APPROVED_FONTS, THEME_FONTS, type FontName, type ThemePieceSpec } from '../types';
+import { APPROVED_FONTS, THEME_FONTS, type FontName, type PieceSetting, type ThemePieceSpec } from '../types';
+import { normalizeSetting, settingFromStroke } from '../pieceSetting';
 import { isRound } from './template';
 import { ZonesOverlay } from './BoardZones';
 import { useSettings } from '../../settings/SettingsContext';
@@ -18,7 +19,7 @@ import { speak } from '../../engine/feedback';
 // Everything here is ours or MIT (Phosphor icons, docs/asset-ledger.md), so
 // whatever a class draws is theirs to use.
 
-type Tool = 'move' | 'brush' | 'eraser' | 'restore' | 'fill' | 'sticker' | 'shape' | 'text';
+type Tool = 'move' | 'brush' | 'eraser' | 'restore' | 'fill' | 'sticker' | 'shape' | 'text' | 'setting';
 type BrushKind = 'pen' | 'marker' | 'crayon' | 'spray';
 type ShapeKind = 'circle' | 'square' | 'triangle' | 'heart' | 'star';
 
@@ -107,17 +108,30 @@ const MAX_UNDO = 30;
 
 // `simple`: the student studio (Part 3E): fewer, bigger tools, and each tool
 // says its name and what it does when tapped.
-export default function DrawStudio({ piece, image, original, onSave, onClose, simple = false }: {
+// `setting` (owner, 2026-12-05): a piece with a setting (ThemePieceSpec.setting,
+// e.g. Territory's entrance) gets a "Setting" tool, a red pen whose line is
+// saved beside the picture, never painted into it; `startOnSetting` opens the
+// studio on it (the red paintbrush). onSave gets the line too (null: cleared).
+export default function DrawStudio({ piece, image, original, setting: savedSetting, startOnSetting = false, onSave, onClose, simple = false }: {
   // original: the piece's last upload, before any drawing on it, so Restore
   // and Start over bring back that picture (teacher, 2026-11-02).
-  piece: ThemePieceSpec; image?: string; original?: string; onSave: (dataUrl: string) => void; onClose: () => void; simple?: boolean;
+  piece: ThemePieceSpec; image?: string; original?: string; setting?: PieceSetting; startOnSetting?: boolean;
+  onSave: (dataUrl: string, setting?: PieceSetting | null) => void; onClose: () => void; simple?: boolean;
 }) {
   const { settings } = useSettings();
   const [warn, setWarn] = useState<string[]>([]);
   const scale = Math.min(1, MAX_SIDE / Math.max(piece.width, piece.height));
   const W = Math.round(piece.width * scale), H = Math.round(piece.height * scale);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [tool, setTool] = useState<Tool>('brush');
+  // The student studio (simple) has no Setting tool: the teacher marks settings in the Theme Builder.
+  const spec = simple ? undefined : piece.setting;
+  const [tool, setTool] = useState<Tool>(spec && startOnSetting ? 'setting' : 'brush');
+  // The setting's line in canvas pixels (shown over the picture in red).
+  const [line, setLine] = useState<[number, number][] | null>(() => {
+    const s = spec ? normalizeSetting(savedSetting, spec.id) : undefined;
+    return s && s.id === spec?.id ? s.points.map(([x, y]) => [x * W, y * H] as [number, number]) : null;
+  });
+  const drawingLine = useRef(false);
   const [brush, setBrush] = useState<BrushKind>('pen');
   const [shape, setShape] = useState<ShapeKind>('circle');
   // Two colors, like a paint app (teacher, 2026-10-31): the main color
@@ -265,16 +279,19 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
     if (tool === 'text') { add({ kind: 'text', x: p[0], y: p[1], size: Math.round(base / 2.5), color, text: t('studio.textDefault'), font: 'Grow Year', label: t('studio.tool.text') }); return; }
     if (tool === 'move') return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    // The Setting pen draws one line over the picture; a new line replaces the last.
+    if (tool === 'setting') { drawingLine.current = true; setLine([p]); return; }
     remember();
     stroke.current = { base: ctx().getImageData(0, 0, W, H), points: [p] };
     paint(stroke.current.points, stroke.current.base);
   }
   function move(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (drawingLine.current) { const p = at(e); setLine((l) => [...(l ?? []), p]); return; }
     if (!stroke.current) return;
     stroke.current.points.push(at(e));
     paint(stroke.current.points, stroke.current.base);
   }
-  function up() { stroke.current = null; }
+  function up() { stroke.current = null; drawingLine.current = false; }
 
   // Moving, resizing and turning a piece with a finger or the mouse.
   function grab(e: React.PointerEvent, o: Obj, mode: 'move' | 'size' | 'turn') {
@@ -379,6 +396,9 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
     if (!anyway) { const bad = hardToRead(); if (bad.length) { setWarn(bad); return; } }
     setWarn([]);
     setSaving(true);
+    const marked = spec ? (line ? settingFromStroke(spec, line, W, H) ?? null : null) : undefined;
+    // Only the line changed: the picture stays exactly as it was (no re-saving).
+    if (image && !undo.length && !objs.length) { onSave(image, marked); return; }
     const out = document.createElement('canvas');
     out.width = W; out.height = H;
     const c = out.getContext('2d')!;
@@ -404,10 +424,10 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
       flat.width = out.width; flat.height = out.height;
       const f = flat.getContext('2d')!;
       f.fillStyle = '#ffffff'; f.fillRect(0, 0, flat.width, flat.height); f.drawImage(out, 0, 0);
-      onSave(flat.toDataURL('image/jpeg', 0.88));
+      onSave(flat.toDataURL('image/jpeg', 0.88), marked);
       return;
     }
-    onSave(out.toDataURL('image/png'));
+    onSave(out.toDataURL('image/png'), marked);
   }
 
   const found = useMemo(() => {
@@ -464,6 +484,8 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
 
   const ALL_TOOLS: [Tool, Icon][] = [['move', HandGrabbing], ['brush', PaintBrush], ['eraser', Eraser], ['restore', MagicWand], ['fill', PaintBucket], ['sticker', Sticker], ['shape', Shapes], ['text', TextT]];
   const TOOLS = ALL_TOOLS.filter(([id]) => (!simple || (id !== 'shape' && id !== 'text')) && (id !== 'restore' || !!restoreFrom));
+  const lineOk = !!(spec && line && settingFromStroke(spec, line, W, H));
+  if (spec) TOOLS.push(['setting', PencilLine]);
   const handle = 'absolute w-9 h-9 rounded-full border-bold border-border bg-butter flex items-center justify-center touch-none';
 
   return (
@@ -501,12 +523,15 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
         )}
 
         <div className="grid grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-rows-1 lg:grid-cols-[auto_minmax(0,1fr)_300px] min-h-0">
-          {/* Tools */}
-          <div role="radiogroup" aria-label={t('studio.tools')} className="flex lg:flex-col gap-1.5 p-2 border-b-[2px] lg:border-b-0 lg:border-r-[2px] border-border-soft overflow-x-auto lg:overflow-y-auto">
+          {/* Tools (short laptop windows: two columns, so the Setting pen at the end is never cut off) */}
+          <div role="radiogroup" aria-label={t('studio.tools')} className="flex lg:flex-col lg:[@media(max-height:640px)]:grid lg:[@media(max-height:640px)]:grid-cols-2 lg:[@media(max-height:640px)]:content-start gap-1.5 p-2 border-b-[2px] lg:border-b-0 lg:border-r-[2px] border-border-soft overflow-x-auto lg:overflow-y-auto">
             {TOOLS.map(([id, I]) => (
-              <button key={id} type="button" role="radio" aria-checked={tool === id} onClick={() => { setTool(id); if (id !== 'move') setSel(null); if (simple) speak(t(`studio.say.${id}`), settings); }}
-                className={`shrink-0 ${simple ? 'w-24 min-h-20 text-sm' : 'w-[4.5rem] min-h-14 text-xs'} rounded-input border-std grid justify-items-center content-center gap-0.5 font-bold ${tool === id ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>
+              <button key={id} type="button" role="radio" aria-checked={tool === id} onClick={() => { setTool(id); if (id !== 'move') setSel(null); if (simple) speak(id === 'setting' ? t('studio.say.setting', { setting: spec?.label.toLowerCase() ?? '' }) : t(`studio.say.${id}`), settings); }}
+                aria-label={id === 'setting' && spec ? `${t('studio.tool.setting')}: ${spec.label}${spec.required && !lineOk ? ` (${t('builder.setting.required')})` : ''}` : undefined}
+                // The Setting tool is a red pen (owner, 2026-12-05: "a red, almost like drawing icon").
+                className={`relative shrink-0 ${simple ? 'w-24 min-h-20 text-sm' : 'w-[4.5rem] min-h-14 text-xs'} rounded-input border-std grid justify-items-center content-center gap-0.5 font-bold ${id === 'setting' ? (tool === id ? 'bg-[#ffe1de] border-[#c62828] text-[#b71c1c]' : 'bg-surface border-[#e53935] text-[#b71c1c]') : tool === id ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>
                 <I weight={tool === id ? 'fill' : 'bold'} size={simple ? 34 : 24} aria-hidden="true" />{t(`studio.tool.${id}`)}
+                {id === 'setting' && spec?.required && !lineOk && <span className="absolute top-0.5 right-1.5 text-base leading-none font-black text-[#e53935]" aria-hidden="true">*</span>}
               </button>
             ))}
             <TwoColors main={color} second={color2} slot={slot} onSlot={setSlot} onSwap={swap} />
@@ -534,6 +559,13 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
               {/* A background shows where the game board will sit, on top of
                   the drawing but never in it (teacher, 2026-12-04). */}
               <ZonesOverlay piece={piece} opacity={0.82} className="rounded-[12px]" />
+              {/* The setting's red line, over the picture and never in it. */}
+              {spec && line && line.length > 0 && (
+                <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox={`0 0 ${W} ${H}`} aria-label={t('studio.setting.line', { setting: spec.label })} role="img" data-setting-line>
+                  <polyline points={line.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#ffffff" strokeWidth={Math.max(10, Math.min(W, H) * 0.028)} strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+                  <polyline points={line.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#e53935" strokeWidth={Math.max(6, Math.min(W, H) * 0.016)} strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
               {/* Handles for the chosen piece, outside the clip so they stay reachable. */}
               {selected && tool === 'move' && (
                 <div className="absolute pointer-events-none" style={{ left: selected.x * fit, top: selected.y * fit, transform: `translate(-50%, -50%) rotate(${selected.rot}deg)`, width: (selected.kind === 'text' ? selected.size * Math.max(2, (selected.text?.length ?? 1) * 0.6) : selected.size) * fit, height: selected.size * fit }}>
@@ -584,6 +616,16 @@ export default function DrawStudio({ piece, image, original, onSave, onClose, si
                   <IconButton label={t('studio.back')} onClick={() => layer(selected.id, 'back')}><ArrowFatLinesDown weight="bold" size={20} /></IconButton>
                   <IconButton label={t('studio.copy')} onClick={() => copy(selected)}><CopySimple weight="bold" size={20} /></IconButton>
                   <IconButton variant="danger" label={t('studio.delete')} onClick={() => remove(selected.id)}><Trash weight="bold" size={20} /></IconButton>
+                </div>
+              </Section>
+            )}
+            {spec && (
+              <Section title={t('studio.setting.title', { setting: spec.label })} open={tool === 'setting'}>
+                <p className="text-sm font-semibold">{spec.hint}</p>
+                <p className={`text-sm font-bold ${lineOk ? '' : 'text-[#b71c1c]'}`} role="status">{lineOk ? t('studio.setting.done', { setting: spec.label.toLowerCase() }) : t('studio.setting.todo')}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {tool !== 'setting' && <Button size="sm" onClick={() => { setTool('setting'); setSel(null); }}><PencilLine weight="bold" size={16} color="#e53935" />{t('studio.tool.setting')}</Button>}
+                  {line && <Button size="sm" onClick={() => setLine(null)}><Trash weight="bold" size={16} />{t('studio.setting.clear', { setting: spec.label.toLowerCase() })}</Button>}
                 </div>
               </Section>
             )}
