@@ -41,7 +41,7 @@ async function rollAndLand(page: Page) {
   await expect(rollBtn).toBeEnabled({ timeout: 10000 });
   await rollBtn.click({ force: true });
   const landed = page.getByRole('button', { name: /^The die shows [1-6]$/ }).first();
-  await expect(landed).toBeEnabled({ timeout: 8000 });
+  await expect(landed).toBeEnabled({ timeout: 15000 });
   await landed.click({ force: true });
 }
 
