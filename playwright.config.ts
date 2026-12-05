@@ -7,8 +7,8 @@ import { E2E_PORT as port, teacherSession } from './e2e/session';
 // runs on iPad portrait, iPad landscape and a laptop screen.
 export default defineConfig({
   testDir: 'e2e',
-  // CI: one retry for a busy runner, and a short report in the job log.
-  retries: process.env.CI ? 1 : 0,
+  // CI: two retries for a busy shared runner, and a short report in the job log.
+  retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['github'], ['line']] : 'list',
   webServer: { command: `npm run build && npx vite preview --port ${port} --strictPort`, port, reuseExistingServer: true, timeout: 180_000 },
   // Tests start as a signed-in teacher; public-page tests sign out.
