@@ -384,6 +384,7 @@ export default function GameShow() {
         // Your XP doubles and the score ticks up (owner, 2026-12-05: no slam yet).
         const xp = me.score;
         update((s0) => addPoints(s0, me.id, xp));
+        playClip(POWER_SOUNDS.double, settings); // her violin riff (owner, 2026-12-05)
         pop(t('pw.doubled', { from: xp, to: xp * 2 }));
         return;
       }
@@ -403,6 +404,7 @@ export default function GameShow() {
         // A surprise bag split evenly between every player; every score ticks up.
         const n = gemsShare(gemsBag(), st.players.length);
         update((s0) => s0.players.reduce((x, p) => addPoints(x, p.id, n), s0));
+        playClip(POWER_SOUNDS.gems, settings); // her magic wand sparkle (owner, 2026-12-05)
         pop(t('pw.gems', { points: n }), { gems: n });
         return;
       }

@@ -926,3 +926,5 @@ Public pages (owner 2026-12-04):
 - [x] 254 Freeze sound: a sad trombone ("play this for freeze"); her second pick, Benboncan "Sad Trombone" (CC BY 4.0), is in
 - [x] 255 Lightning sound: replaced ("replace the licgning sound"); her pick jalastram "Comedy_Music_Samples_053" (CC0) is in ("use for lightning")
 - [x] 256 Wheel sound: her LittleRobotSoundFactory "Jingle_Achievement_00" ("use for wheel"), plays when the Wheel lands in every game
+- [x] 257 Double Star sound: her violin riff, "at the same volume as all others" (all power-up sounds evened to about -18 LUFS)
+- [x] 258 Bag O' Gems sound: her magic wand sparkle ("this for bag o gems")
