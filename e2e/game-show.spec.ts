@@ -119,11 +119,12 @@ test('Game Show: teams from the class list, balanced, and saved', async ({ page 
     localStorage.setItem('gamify:classrooms', JSON.stringify([{ id: 'c1', name: 'Room 7', ownerId: 'local-teacher', createdAt: '', joinCode: 'BCDFG' }]));
     localStorage.setItem('gamify:students', JSON.stringify(['Ava', 'Ben', 'Cal', 'Dee'].map((n, i) => ({ id: `s${i}`, classroomId: 'c1', name: n, picturePassword: ['cat', 'dog'] }))));
   });
-  await openSetup(page, '/games/game-show');
+  // No class-list picker on team setup (owner, 2026-12-05); random teams from
+  // an activity bring the class list in.
+  await openSetup(page, '/games/game-show?teams=random');
   await page.getByRole('radio', { name: 'Surprise cards' }).click();
   // Students go on teams right under the teams, each as their own card (owner, 2026-11-27).
-  await showSetting(page, page.getByLabel('Class list'));
-  await page.getByLabel('Class list').selectOption('c1');
+  await showSetting(page, page.getByRole('button', { name: 'Balanced teams' }));
   await page.getByRole('button', { name: 'Balanced teams' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: /^(Ava|Ben|Cal|Dee)$/ })).toHaveCount(4);
   await page.getByLabel('Name these teams').fill('Reading groups');

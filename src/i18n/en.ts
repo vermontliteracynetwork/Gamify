@@ -3435,7 +3435,6 @@ export const en = {
   'teams.fromClassBtn': 'Students on teams',
   'teams.done': 'Done',
   'teams.pickClass': 'Class list',
-  'teams.noClass': 'No class list, team names only',
   'teams.random': 'Random teams',
   'teams.balanced': 'Balanced teams',
   'teams.handPick': 'Or hand-pick: tap a student, then tap a team.',

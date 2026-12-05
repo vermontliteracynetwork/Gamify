@@ -237,7 +237,11 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
       </ol>
       {addBtn && (footer && embedded ? createPortal(addBtn, footer) : <div className="flex justify-center">{addBtn}</div>)}
       {/* Students on teams, right under the teams (no separate button or page). */}
-      {counted && mode === 'share' && !solo && <ClassTeams teams={slots.length} names={names()} icons={slots.map((_s, i) => iconOf(i))} autoRandom={how === 'random'} onChange={setMembers} />}
+      {/* No class-list picker on team setup (owner, 2026-12-05: "remove this
+          entirely", the "No class list, team names only" choice). Class
+          students only come onto teams when the activity asked for random
+          teams (?teams=random), with the first class list. */}
+      {counted && mode === 'share' && !solo && how === 'random' && <ClassTeams teams={slots.length} names={names()} icons={slots.map((_s, i) => iconOf(i))} autoRandom={how === 'random'} onChange={setMembers} />}
 
 
       {hasCpu && !slots.some((x) => x.kind === 'cpu') && <Choice label={t('teams.level')} value={level} options={[['easy', 'opt.easy'], ['medium', 'opt.medium'], ['hard', 'opt.hard']]} onChange={setLevel} />}
@@ -307,10 +311,6 @@ function ClassTeams({ teams, names, icons, autoRandom = false, onChange }: { tea
     // centered under the teams; the box opens only once a class is picked (owner, 2026-12-04).
     <section aria-label={t('teams.fromClass')} className={classId ? 'grid gap-3 rounded-[1.25rem] border-std border-border bg-white/70 p-3 sm:p-4' : 'flex justify-center'}>
       <div className={`flex flex-wrap items-center gap-2 ${classId ? '' : 'justify-center'}`}>
-        <select aria-label={t('teams.pickClass')} value={classId} onChange={(e) => { setClassId(e.target.value); apply([]); }} className="min-h-12 pl-5 pr-4 rounded-pill border-[3px] border-border bg-white text-ink font-bold text-lg shadow-[0_4px_0_var(--ink)] cursor-pointer">
-          <option value="">{t('teams.noClass')}</option>
-          {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
         {classId && students.length > 0 && <>
           <button type="button" onClick={() => void make('random')} className="min-h-11 px-4 rounded-pill border-std border-border bg-white font-bold">{t('teams.random')}</button>
           <button type="button" onClick={() => void make('balanced')} className="min-h-11 px-4 rounded-pill border-std border-border bg-white font-bold">{t('teams.balanced')}</button>
