@@ -839,3 +839,5 @@ line that fits, and add each new preference the same turn she says it.
 - Game Show devices (owner, 2026-12-05): "ipad and computer only, no phones".
 - Many teams on an upright iPad (owner, 2026-12-05): the scoreboard sits at the "bottom", in a strip under the board.
 - Email (owner, 2026-12-05): her inbox is Google Workspace (she buys it); email marketing is designed and sent inside the Developer Portal (queue 302, after homework), not a separate marketing tool.
+- Custom theme art borders (owner, 2026-12-05): custom-theme art gets the template's border automatically (game spaces, player icons); power-ups may have a transparent background, otherwise they are a circle with an automatic black border. Theme guides recommend power-ups that look clearly different, but never require it. Power-up template spaces are circles like the player icons, with a note that a transparent background works in the game.
+- Never lie (owner, 2026-12-05): "set a rule to never lie to me again in any instance. we need to have a specific agent to be a lie detector." Statuses are true when said; the Truth Checker checks reports first.
