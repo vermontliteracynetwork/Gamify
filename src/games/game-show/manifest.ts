@@ -21,12 +21,12 @@ export const gameShowManifest: GameManifest = {
   items: {
     width: 256, height: 256,
     abilities: [
-      { id: 'double', label: 'Doubles your points', hint: "The team's score doubles" },
-      { id: 'bonus', label: 'Bonus points', hint: 'A big prize: adds points to your score right away.', amount: { label: 'Points', min: 10, max: 200, step: 10, default: 100 } },
+      { id: 'double', label: 'Doubles your points', hint: 'Your XP doubles.' },
+      { id: 'bonus', label: 'Bonus points', hint: 'A big prize: adds XP right away.', amount: { label: 'Points', min: 10, max: 200, step: 10, default: 100 } },
       // More power-ups (owner, 2026-12-04: "anything that isnt standard point increase would need to be a power up").
-      { id: 'mystery', label: 'Mystery points', hint: 'A spin for a surprise number of points, up to the amount.', amount: { label: 'Up to', min: 20, max: 200, step: 10, default: 100 } },
-      { id: 'extra', label: 'Another turn', hint: 'The team answers again right away.' },
-      { id: 'everyone', label: 'Points for everyone', hint: 'Every team gets the same points. Nobody loses any.', amount: { label: 'Points', min: 10, max: 100, step: 10, default: 20 } },
+      { id: 'mystery', label: 'Mystery points', hint: 'A spin for a surprise amount of XP, up to the amount.', amount: { label: 'Up to', min: 20, max: 200, step: 10, default: 100 } },
+      { id: 'extra', label: 'Another turn', hint: 'Answer again right away.' },
+      { id: 'everyone', label: 'Points for everyone', hint: 'Everyone playing gets the same XP. Nobody loses any.', amount: { label: 'Points', min: 10, max: 100, step: 10, default: 20 } },
     ],
     classic: [
       { id: 'classic-double', name: 'Double Star', ability: 'double', motion: 'sparkle', art: 'double-star' },

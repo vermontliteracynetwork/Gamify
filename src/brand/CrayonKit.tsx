@@ -479,7 +479,7 @@ export const UNIVERSAL_POWERS: { id: PowerId; name: string; job: string; games: 
   { id: 'spin-wheel', name: 'Spin Wheel', job: 'Spin to see what happens.', games: 'Board Game' },
   { id: 'potion', name: 'Potion', job: 'A boost for your next few turns.', games: 'Board Game; fits any turn game' },
   { id: 'pop-out', name: 'Pop Out', job: 'Pulls a piece out of the board.', games: 'Four in a Row' },
-  { id: 'gem-pouch', name: 'Gems for All', job: 'Every team gets the same points.', games: 'Game Show' },
+  { id: 'gem-pouch', name: 'Gems for All', job: 'Everyone playing gets the same XP.', games: 'Game Show' },
   { id: 'rainbow-fish', name: 'Rainbow Fish', job: 'A great catch: big points.', games: 'Cast and Catch' },
   { id: 'boot', name: 'Old Boot', job: 'A silly catch: takes points away.', games: 'Cast and Catch' },
 ];

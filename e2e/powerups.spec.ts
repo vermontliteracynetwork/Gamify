@@ -62,7 +62,7 @@ test('an old theme with a custom power-up and a changed action still plays its d
   await showPiece(page, page.getByLabel('Name for Double Star'));
   await expect(page.getByLabel('Name for Double Star')).toHaveValue('Zapper');
   // Its action is still the default's (doubles), not the saved "points for everyone".
-  await expect(page.getByText("What it does: The team's score doubles", { exact: false })).toHaveCount(1);
+  await expect(page.getByText("What it does: Your XP doubles", { exact: false })).toHaveCount(1);
   await expect(page.locator('input[value="My Own Thing"]')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
