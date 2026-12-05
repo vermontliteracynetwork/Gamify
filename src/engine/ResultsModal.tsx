@@ -84,14 +84,17 @@ function WinnerStage({ winners }: { winners?: { name: string; colorIndex: number
   const { settings } = useSettings();
   const still = settings.motion === 'still';
   const list = winners?.length ? winners : null;
-  const size = list && list.length > 2 ? 104 : 150;
+  // Every team in a tie stays readable (reviewer, 2026-12-05): the row wraps
+  // and the icons step down by how many tied, never below 60px.
+  const n = list?.length ?? 1;
+  const size = n <= 2 ? 150 : n <= 4 ? 96 : n <= 6 ? 76 : 60;
   return (
-    <div className="relative w-full mx-auto h-[15rem] select-none overflow-hidden grid place-items-center" aria-hidden="true">
+    <div className="relative w-full mx-auto min-h-[15rem] py-2 select-none overflow-hidden grid place-items-center" aria-hidden="true">
       <span className="turn-rays absolute left-1/2 top-1/2 w-[26rem] h-[26rem] -ml-[13rem] -mt-[13rem] rounded-full pointer-events-none" />
       <span className="turn-halo absolute left-1/2 top-1/2 w-[17rem] h-[17rem] -ml-[8.5rem] -mt-[8.5rem] rounded-full pointer-events-none" />
-      <div className="relative flex justify-center gap-4">
+      <div className="relative flex flex-wrap justify-center gap-3 max-w-full px-2">
         {(list ?? [null]).map((w, i) => (
-          <motion.span key={i} className="grid place-items-center"
+          <motion.span key={i} className="grid place-items-center shrink-0"
             animate={still ? undefined : { y: [0, -8, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}>
             {w?.art ? <img src={w.art} alt="" className="object-contain" style={{ width: size, height: size }} />
               : w ? <TeamBadge colorIndex={w.colorIndex} size={size} />
