@@ -305,7 +305,23 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   const colorSpecs = game.themePieces.filter((p) => p.colorOnly);
   const [dropper, setDropper] = useState(false);
   const [dropped, setDropped] = useState<string | null>(null);
-  function sample(e: React.PointerEvent<HTMLDivElement>) {
+  // The row under the preview can wrap on a phone; the preview leaves room for its real height (reviewer, 2026-12-05).
+  const menuRow = useRef<HTMLDivElement>(null);
+  const [menuH, setMenuH] = useState(0);
+  useEffect(() => {
+    const el = menuRow.current;
+    if (!el) return;
+    const fit = () => setMenuH(el.offsetHeight);
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // The first choice takes focus when the "which piece" box opens.
+  const firstChoice = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (dropped) firstChoice.current?.focus(); }, [dropped]);
+  // Read on click, the last event of a tap, so the same finger never also
+  // answers the box that opens (reviewer, 2026-12-05: touch on iPads).
+  function sample(e: React.MouseEvent<HTMLDivElement>) {
     const box = previewBox.current, cover = e.currentTarget;
     if (!box) return;
     cover.style.display = 'none';
@@ -419,20 +435,20 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
             no Game / Power-ups buttons, no count line). */}
         <div className="min-h-0 flex items-center justify-center gap-2 [container-type:size] lg:order-2">
           {views.length > 1 && <PageTurn dir="prev" label={t('builder.prevView')} onClick={() => setView(views[(views.findIndex((v) => v.id === view) - 1 + views.length) % views.length].id)} />}
-          <div className="flex-1 min-w-0 grid justify-items-center">
+          <div className="flex-1 min-w-0 grid justify-items-center" style={views.length > 1 || colorSpecs.length > 0 ? { paddingBottom: Math.max(menuH + 8, 0) } : undefined}>
             {/* The dots hang under the preview, so the preview itself sits in
                 the middle and the panel beside it can match its height. */}
-            <div ref={previewBox} className="relative w-full" style={{ maxWidth: `calc((100cqh - ${views.length > 1 || colorSpecs.length > 0 ? 3.75 : 0}rem) * 4 / 3)` }}><ThemePreview theme={draft} gameName={game.name} view={view} />
+            <div ref={previewBox} className="relative w-full" style={{ maxWidth: `calc((100cqh - ${views.length > 1 || colorSpecs.length > 0 ? `${menuH + 8}px` : '0rem'}) * 4 / 3)` }}><ThemePreview theme={draft} gameName={game.name} view={view} />
             {dropper && (
-              <div className="absolute inset-0 z-10 cursor-crosshair rounded-panel grid place-items-start justify-center" onPointerUp={sample} role="button" aria-label={t('builder.dropperTap')}>
+              <div className="absolute inset-0 z-10 cursor-crosshair rounded-panel grid place-items-start justify-center" onClick={sample} role="button" aria-label={t('builder.dropperTap')}>
                 <span className="mt-3 px-3 py-1.5 rounded-pill border-std border-border bg-butter text-sm font-bold shadow-[0_3px_0_var(--color-border)] pointer-events-none flex items-center gap-1.5"><Eyedropper size={18} weight="bold" aria-hidden="true" />{t('builder.dropperTap')}</span>
               </div>
             )}
             {dropped && (
-              <div className="absolute inset-0 z-10 grid place-items-center rounded-panel bg-[rgba(29,26,51,0.35)]" role="dialog" aria-label={t('builder.dropperUse')}>
+              <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[rgba(29,26,51,0.35)]" role="dialog" aria-modal="true" aria-label={t('builder.dropperUse')} onKeyDown={(e) => { if (e.key === 'Escape') setDropped(null); }}>
                 <div className="bg-surface border-bold border-border rounded-panel p-4 grid gap-2 shadow-[0_4px_0_var(--color-border)] max-w-[90%]">
                   <p className="font-bold flex items-center gap-2"><span className="w-8 h-8 rounded-full border-std border-border shrink-0" style={{ background: dropped }} aria-hidden="true" />{t('builder.dropperUse')}</p>
-                  {colorSpecs.map((p) => <Button key={p.id} variant="secondary" size="sm" onClick={() => { setPieceColor(p.id, dropped); setDropped(null); }}>{p.label}</Button>)}
+                  {colorSpecs.map((p, k) => <button type="button" ref={k === 0 ? firstChoice : undefined} key={p.id} className={buttonClasses('secondary', '', 'sm')} onClick={() => { setPieceColor(p.id, dropped); setDropped(null); }}>{p.label}</button>)}
                   <Button variant="ghost" size="sm" onClick={() => setDropped(null)}>{t('builder.dropperCancel')}</Button>
                 </div>
               </div>
@@ -440,11 +456,11 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
             {(views.length > 1 || colorSpecs.length > 0) && (
               // Named screens under the preview, tap one to jump to it (owner, 2026-11-27:
               // "easier to navigate. specifically the previews"); replaces the tiny dots.
-              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-max max-w-[100cqw] flex flex-wrap justify-center gap-1.5" role="group" aria-label={t('builder.views')}>
+              <div ref={menuRow} className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-max max-w-[100cqw] flex flex-wrap justify-center gap-1.5" role="group" aria-label={t('builder.views')}>
                 {colorSpecs.length > 0 && (
                   <button type="button" aria-pressed={dropper} onClick={() => { setDropped(null); setDropper((d) => !d); }} data-tip={t('builder.dropper')}
                     className={`min-h-8 px-3 rounded-pill border-std text-xs font-bold whitespace-nowrap hover-pop flex items-center gap-1 ${dropper ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>
-                    <Eyedropper size={16} weight="bold" aria-hidden="true" />{t('builder.dropper')}
+                    <Eyedropper size={16} weight="bold" aria-hidden="true" /><span className="max-sm:sr-only">{t('builder.dropper')}</span>
                   </button>
                 )}
                 {views.length > 1 && views.map((v) => (

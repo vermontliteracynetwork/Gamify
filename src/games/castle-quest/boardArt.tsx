@@ -1,6 +1,6 @@
 import { photoGround } from '../../theme/photoFill';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowsClockwise, FlagCheckered, HourglassHigh, Play } from '@phosphor-icons/react';
+import { FlagCheckered, Play } from '@phosphor-icons/react';
 import { t } from '../../i18n';
 import { pieceImage } from '../../theme/library';
 import type { GameTheme } from '../../theme/types';
@@ -12,9 +12,9 @@ import { useSettings } from '../../settings/SettingsContext';
 // Theme Builder's preview (teacher, 2026-11-16: "ALWAYS show preview as the
 // actual game template being changed"). Classic follows the approved mockup
 // (/brand Game mockups, Board Game, 2026-11-24): four pastel regular squares
-// in turn (Lavender, Blue crystal, Blush, Butter), no dots and no numbers; an
-// ink Lose a turn square and a paper Roll again square marked by icons, not
-// words; a mint Start and a lemon Finish. No board panel behind the squares,
+// in turn (Lavender, Blue crystal, Blush, Butter), no dots and no numbers; a
+// mint Start and a lemon Finish. No lose-a-turn or roll-again squares (owner,
+// 2026-12-05). No board panel behind the squares,
 // just the background (owner, 2026-12-04).
 
 export const C = { blue: PK.crystal, yellow: PK.lemon, red: PK.pink, sage: PK.kelly, cream: PK.cream, blush: PK.blush, ink: INK, paper: PK.paper, mint: PK.mint };
@@ -35,10 +35,10 @@ export function boardGround(theme: GameTheme): CSSProperties {
 
 // ---- The board --------------------------------------------------------------
 
-export function BoardArt({ L, ox, oy, n, kinds, theme, wobble, still, here, color }: { L: Layout; ox: number; oy: number; n: number; kinds: SpaceKind[]; theme: GameTheme; wobble: { r: number; dx: number; dy: number }[]; still: boolean; here: number | null; color: string }) {
+export function BoardArt({ L, ox, oy, n, kinds, theme, wobble, here, color }: { L: Layout; ox: number; oy: number; n: number; kinds: SpaceKind[]; theme: GameTheme; wobble: { r: number; dx: number; dy: number }[]; still: boolean; here: number | null; color: string }) {
   const s = L.size;
   const regular = ['space', 'space-2', 'space-3', 'space-4'].map((id) => pieceImage(theme, id) ?? pieceImage(theme, 'space'));
-  const art = { regular: pieceImage(theme, 'space'), lose: pieceImage(theme, 'space-lose'), again: pieceImage(theme, 'space-again'), start: pieceImage(theme, 'start'), finish: pieceImage(theme, 'finish') };
+  const art = { regular: pieceImage(theme, 'space'), start: pieceImage(theme, 'start'), finish: pieceImage(theme, 'finish') };
   const { settings } = useSettings();
   const icon = s * 0.46;
   const edge = Math.max(2, Math.min(3, s * 0.05));
@@ -48,7 +48,7 @@ export function BoardArt({ L, ox, oy, n, kinds, theme, wobble, still, here, colo
         const w = wobble[i % wobble.length];
         const kind: SpaceKind | 'start' | 'finish' = i === 0 ? 'start' : i === n - 1 ? 'finish' : kinds[i] ?? 'regular';
         const img = kind === 'regular' ? regular[i % 4] : art[kind];
-        const fill = kind === 'start' ? PK.mint : kind === 'finish' ? PK.lemon : kind === 'lose' ? INK : kind === 'again' ? PK.paper : SQUARE_COLORS[i % SQUARE_COLORS.length];
+        const fill = kind === 'start' ? PK.mint : kind === 'finish' ? PK.lemon : SQUARE_COLORS[i % SQUARE_COLORS.length];
         const lit = here === i;
         return (
           <div key={i} className="absolute tile-wiggle" style={{ left: ox + c.x * s + s * 0.05 + w.dx, top: oy + c.y * s + s * 0.05 + w.dy, width: s * 0.9, height: s * 0.9, transform: `rotate(${w.r}deg)` }}>
@@ -56,8 +56,6 @@ export function BoardArt({ L, ox, oy, n, kinds, theme, wobble, still, here, colo
               style={{ borderRadius: '22%', border: `${edge}px solid ${INK}`, background: img ? `center / cover url("${img}")` : fill, boxShadow: lit ? `0 0 0 3px ${color}, 0 3px 0 ${INK}` : `0 3px 0 ${INK}` }}>
               {!img && kind === 'start' && <Play weight="fill" size={icon * 0.85} color={PK.kelly} style={{ marginLeft: icon * 0.08 }} />}
               {!img && kind === 'finish' && <FlagCheckered weight="fill" size={icon} color={INK} />}
-              {!img && kind === 'lose' && <HourglassHigh weight="fill" size={icon} color={PK.lemon} />}
-              {!img && kind === 'again' && <ArrowsClockwise weight="bold" size={icon} color={PK.pink} className={still ? '' : 'cq-spin-slow'} />}
             </div>
             {/* Number the spots (owner, 2026-11-30): every square wears its number so a
                 student on a video call can say "I'm on 12" or "move me to 15". */}

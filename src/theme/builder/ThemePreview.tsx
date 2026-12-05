@@ -183,7 +183,7 @@ function PowersView({ theme }: { theme: GameTheme }) {
 // The Board Game exactly as play draws it, at its real relative size (owner,
 // 2026-12-04): a 1200 x 900 screen scaled to the preview, the still park (or
 // the theme's background) behind it, the board winding Start to Finish on the
-// left with lose-a-turn and roll-again squares and no mat, two round team
+// left with no mat, two round team
 // pieces (every piece a circle, never a pawn), and on the right the team rows
 // and the die where play puts them (measured 2026-12-04). Anything left empty
 // shows Classic's own squares.

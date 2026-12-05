@@ -125,16 +125,14 @@ export const HOW_TO_PLAY: HowToPlay[] = [
     steps: [
       'A question comes first. A right answer earns a roll of the die; a miss passes the turn.',
       'Tap Roll the die. The die tumbles over the board and your piece hops one square at a time.',
-      'Land on Lose a turn and you sit out your next turn. Land on Roll again and you roll one more time.',
-      'Power-ups hide under ordinary squares, in new places each game. Land on one to find it.',
+      'Power-ups hide under the squares, lots of them, in new places each game. Land on one to find it.',
       'The first piece to reach the Finish square wins.',
     ],
     pieces: [
       { name: 'The board', what: 'A path of square spaces that winds back and forth from Start to Finish, with four kinds of regular square taking turns along it. Squares never show numbers.' },
-      { name: 'Special squares', what: 'Lose a turn and Roll again, each with its own picture, scattered in new places each game.' },
       { name: 'The die', what: 'A classic six-sided die. A theme can draw all six sides on one page.' },
       { name: 'Players', what: 'Each team or player is a round piece in its own color and icon, the same as in every Gamify game. Whose turn it is glows.' },
-      { name: 'The race panel', what: 'Each player\'s icon with a bar that fills toward the Finish, plus a sign when they lose a turn.' },
+      { name: 'The race panel', what: 'Each player\'s icon with a bar that fills toward the Finish.' },
     ],
     powerNote: 'A power-up you find waits in your tray. Tap it before you roll to use it, or keep it for later. The computer uses its own and shows each one on a card.',
     rules: ['Teams take turns on one device, or two players go head to head (or one against the computer).', 'One question each turn: a wrong answer passes the turn.', 'Exact roll to win (when it is on): roll too many and your piece bounces back from the Finish.', 'First to the Finish square wins.'],

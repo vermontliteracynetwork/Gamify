@@ -7,7 +7,7 @@ import { CPU_THINK_MS, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { ArrowsClockwise, CheckCircle, DiceFive, FlagCheckered, HourglassHigh, Trophy } from '@phosphor-icons/react';
+import { CheckCircle, DiceFive, FlagCheckered, Trophy } from '@phosphor-icons/react';
 import { data, newId } from '../../data';
 import { LIBRARY } from '../../data/library';
 import { useMySets } from '../../data/hooks';
@@ -55,8 +55,8 @@ const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 
 // Board Game (teacher redesign, 2026-11-08): "solve the question, roll the
 // dice, move the corresponding places, first to the end wins". A flat classic
-// board of squares winds from Start to Finish; lose-a-turn and roll-again
-// squares, and power-ups hidden under ordinary squares.
+// board of squares winds from Start to Finish, with power-ups hidden under
+// about one square in four (no lose-a-turn or roll-again squares, owner 2026-12-05).
 export default function CastleQuest() {
   const { settings } = useSettings();
   const still = settings.motion === 'still';
@@ -90,10 +90,9 @@ export default function CastleQuest() {
   // Every pop-up waits for a tap, the computer's too (teacher, 2026-11-24): one tap from the class goes on.
   const tapToGo = () => new Promise<void>((res) => { goRef.current = () => { goRef.current = null; res(); }; });
   const [shield, setShield] = useState<boolean[]>([]);
-  const [skip, setSkip] = useState<boolean[]>([]);
   const [potion, setPotion] = useState<number[]>([]); // doubled rolls left
   const [boost, setBoost] = useState<{ double: boolean; x2: boolean }>({ double: false, x2: false });
-  const [banner, setBanner] = useState<{ id: number; text: string; icon?: 'lose' | 'again' | 'shield'; bad?: boolean } | null>(null);
+  const [banner, setBanner] = useState<{ id: number; text: string; icon?: 'shield'; bad?: boolean } | null>(null);
   const [pop, setPop] = useState<{ id: number; item: ThemeItem; text: string } | null>(null);
   const [winner, setWinner] = useState<TurnPlayer | null>(null);
   const [puff, setPuff] = useState<{ id: number; at: number } | null>(null);
@@ -103,7 +102,6 @@ export default function CastleQuest() {
   const shieldRef = useRef<boolean[]>([]); shieldRef.current = shield;
   const potionRef = useRef<number[]>([]); potionRef.current = potion;
   const boostRef = useRef(boost); boostRef.current = boost;
-  const skipRef = useRef<boolean[]>([]); skipRef.current = skip;
   const held = useHeldPowerUps();
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
@@ -159,7 +157,7 @@ export default function CastleQuest() {
   useEffect(() => { if (toss) playClip(DICE, settings, 0.8); }, [toss?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A message card that stays until it is tapped (teacher, 2026-11-24).
-  async function say(text: string, icon?: 'lose' | 'again' | 'shield', bad = false) {
+  async function say(text: string, icon?: 'shield', bad = false) {
     setBanner({ id: Date.now() + Math.random(), text, icon, bad });
     await tapToGo();
     setBanner(null);
@@ -183,7 +181,7 @@ export default function CastleQuest() {
     turnsRef.current = state;
     setTurns(state); setMissed([]); setWinner(null); setSwirl(null);
     place(ps.map(() => 0));
-    setShield(ps.map(() => false)); setSkip(ps.map(() => false)); setPotion(ps.map(() => 0));
+    setShield(ps.map(() => false)); setPotion(ps.map(() => 0));
     held.reset();
     setPhase('play');
     void startTurn(state);
@@ -194,12 +192,6 @@ export default function CastleQuest() {
     // A shield lasts until the start of its owner's next turn (teacher, 2026-11-08).
     if (shieldRef.current[i]) setShield((s) => s.map((v, k) => (k === i ? false : v)));
     setBoost({ double: false, x2: false });
-    if (skipRef.current[i]) {
-      setSkip((s) => s.map((v, k) => (k === i ? false : v)));
-      setStep('busy');
-      await say(t('cq.skipped', { name: p.name }), 'lose', true);
-      return advance();
-    }
     held.beginTurn(p.id);
     setStep('question');
     const d = deck.next();
@@ -274,9 +266,7 @@ export default function CastleQuest() {
       await found(who, power);
       if (posRef.current.some((p) => p >= finish)) return endTurn();
     }
-    const kind = kinds[posRef.current[who]];
-    if (kind === 'lose') { setSkip((s) => s.map((v, k) => (k === who ? true : v))); playEffect('miss', settings); await say(t('cq.loseTurn'), 'lose', true); return endTurn(); }
-    if (kind === 'again') { playEffect('win', settings); impact(settings); if (!still && settings.celebrations !== 'off' && boardRef.current) { const r = boardRef.current.getBoundingClientRect(); const p = at(posRef.current[who]); void confetti({ particleCount: 45, spread: 70, startVelocity: 28, origin: { x: (r.left + p.x) / window.innerWidth, y: (r.top + p.y) / window.innerHeight }, colors: PARTY_COLORS, disableForReducedMotion: true }); } await say(t('cq.rollAgain'), 'again'); setStep('roll'); return; }
+    // No lose-a-turn or roll-again squares (owner, 2026-12-05): the power-ups carry the surprises.
     return endTurn();
   }
   // A hidden power-up: the shield goes up at once (it starts at the reveal);
@@ -497,7 +487,7 @@ export default function CastleQuest() {
       {/* Every message is THE game message (owner, 2026-12-04): centered on the
           top layer, a tap anywhere goes on; a setback gets the blush card. */}
       {banner && <GameMessage key={banner.id} text={banner.text} tone={banner.bad ? 'bad' : undefined} onClose={() => goRef.current?.()}
-        icon={banner.icon === 'lose' ? <HourglassHigh weight="fill" size={44} /> : banner.icon === 'again' ? <ArrowsClockwise weight="bold" size={44} /> : banner.icon === 'shield' ? <ItemArt item={itemFor('shield')} size={64} still={still} /> : undefined} />}
+        icon={banner.icon === 'shield' ? <ItemArt item={itemFor('shield')} size={64} still={still} /> : undefined} />}
       <PowerUpPop pop={pop} onDone={() => { if (goRef.current) goRef.current(); else setPop(null); }} />
     </main>
     </ThemedPage>
