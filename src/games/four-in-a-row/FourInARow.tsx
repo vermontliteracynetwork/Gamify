@@ -40,7 +40,6 @@ import Title from '../../ui/Title';
 
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'waiting' | 'joining' | 'play' | 'end';
-type First = 'p1' | 'p2' | 'random';
 // Classic colors from the approved mockup (Brand Kit palette): Sky rack, Sky deep
 // press shade, Lemon drop win line.
 const SKY = '#4ba3e8', SKY_DEEP = '#1d1a33', GOLD = '#fabe37';
@@ -52,7 +51,7 @@ export default function FourInARow() {
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
   const hostTeams = useHostTeams();
-  const [setup, change] = useSavedSetup('four-in-a-row', { setId: LIBRARY[0].id, first: 'p1' as First, perTurn: 1, where: 'here' as 'here' | 'other', way: 'solo' as 'share' | 'solo' }, hostTeams ? { way: 'share' as const } : undefined);
+  const [setup, change] = useSavedSetup('four-in-a-row', { setId: LIBRARY[0].id, perTurn: 1, where: 'here' as 'here' | 'other', way: 'solo' as 'share' | 'solo' }, hostTeams ? { way: 'share' as const } : undefined);
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const [team, setTeam] = useState<{ players: TurnPlayer[]; level: CpuLevel }>({ players: [], level: 'medium' });
   const pool = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
@@ -122,7 +121,7 @@ export default function FourInARow() {
       if (m.t === 'vjoin' && !started) {
         started = true;
         const host = pairCode ? remotePlayer(getSession()?.name || t('fr.player1'), 0) : team.players[0] ?? remotePlayer(t('fr.player1'), 0);
-        const first: 0 | 1 = setup.first === 'p2' ? 1 : setup.first === 'random' ? (Math.random() < 0.5 ? 0 : 1) : 0;
+        const first: 0 | 1 = 0; // Player 1 always starts (owner, 2026-12-05)
         l.send({ t: 'vstart', names: [host.name, m.name], first });
         setRemoteSeat(1);
         begin([host, remotePlayer(m.name, 1)], team.level, first);
@@ -133,7 +132,9 @@ export default function FourInARow() {
   useEffect(() => () => link.current?.close(), []);
 
   function begin(ps: TurnPlayer[], lvl: CpuLevel, forced?: 0 | 1) {
-    const first: 0 | 1 = forced ?? (setup.first === 'p2' ? 1 : setup.first === 'random' ? (Math.random() < 0.5 ? 0 : 1) : 0);
+    // No "Who goes first?" (owner, 2026-12-05: "default should always be player 1
+    // and then down the line of players in order").
+    const first: 0 | 1 = forced ?? 0;
     setPlayers(ps.slice(0, 2)); setLevel(lvl); setBoard(emptyBoard()); setTurn(first); setLast(null); setLine(null); setRights([0, 0]);
     setStep('answer'); setPhase('play');
   }
@@ -144,11 +145,11 @@ export default function FourInARow() {
     if (remoteTurn) return; // the other device asks its own player
     let live = true;
     if (player.kind === 'cpu') {
-      // The computer takes its time (5 to 8 seconds, teacher 2026-11-07): its
-      // piece wanders over the columns, settles on its pick, then drops.
+      // The computer moves within 3 seconds (owner, 2026-12-05: "computer player
+      // should make move within 3 seconds"): its piece wanders over the
+      // columns, settles on its pick, then drops.
       const target = cpuMove(board, (turn + 1) as 1 | 2, level);
-      // About 8 to 12 seconds at the normal (slower, 2026-11-24) pace.
-      const wait = Math.max(1600, (3500 + Math.random() * 2000) * pace(settings) - 1500); // 1.5 s quicker (owner, 2026-12-05)
+      const wait = Math.min(3000, Math.max(1600, (2000 + Math.random() * 1000) * pace(settings)));
       const settle = window.setTimeout(() => { if (live) { pointedAt.current = Date.now(); setHeldCol(target); } }, wait - 1200);
       const timer = window.setTimeout(() => { if (live) place(target); }, wait);
       return () => { live = false; window.clearTimeout(timer); window.clearTimeout(settle); };
@@ -313,8 +314,6 @@ export default function FourInARow() {
           ...(game.assigned ? [] : [{ id: 'questions', title: t('setup.questions'), content: <SetPicker sets={sets} value={[setId]} onChange={(ids) => change({ setId: ids[0] })} /> }]),
           { id: 'options', title: t('setup.options'), content: (
             <>
-              <ChoiceRow label={t('fr.first')} value={setup.first} onChange={(v) => change({ first: v })}
-                options={[{ value: 'p1', label: t('fr.first.p1') }, { value: 'p2', label: t('fr.first.p2') }, { value: 'random', label: t('fr.first.random') }]} />
               <Slider label={t('fr.perTurn')} hint={t('fr.perTurnHint')} min={1} max={3} value={setup.perTurn} onChange={(v) => change({ perTurn: v })} />
             </>
           ) },

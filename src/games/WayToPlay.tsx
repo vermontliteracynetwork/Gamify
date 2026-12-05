@@ -31,8 +31,10 @@ export default function WayToPlay({ modes: given, value, onChange }: { modes: Pl
   const soloOn = picked && (value === 'solo' || value === 'versus');
   return (
     // Every way fits side by side, no scrolling (teacher, 2026-10-31).
-    // Square cards in the middle of the box (teacher, 2026-11-18).
-    <div className="way-cards grid gap-6">
+    // Square cards in the middle of the box (teacher, 2026-11-18). Full width
+    // always (owner, 2026-12-05: "REVERT BACK TO THE OLD SIZING THAT WAS
+    // LARGER"): a centering parent shrank the box and the cards with it.
+    <div className="way-cards grid gap-6 w-full justify-self-stretch">
     <div role="radiogroup" aria-label={t('way.title')} className="grid gap-5 justify-center" style={{ gridTemplateColumns: `repeat(${modes.length}, min(18rem, 40vh, calc((100% - ${(modes.length - 1) * 1.25}rem) / ${modes.length})))` }}>
       {modes.map((m) => {
         const on = picked && (value === m || (both && m === 'solo' && value === 'versus'));

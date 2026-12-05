@@ -68,7 +68,7 @@ export default function Pinball() {
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
   const hostTeams = useHostTeams();
-  const [setup, change] = useSavedSetup('pinball', { setId: LIBRARY[0].id, rounds: 10, questions: 2, who: 'solo' as 'teams' | 'solo' | 'versus', powerUps: true , powerOff: [] as string[]}, hostTeams ? { who: 'teams' as const } : undefined);
+  const [setup, change] = useSavedSetup('pinball', { setId: LIBRARY[0].id, rounds: 10, questions: 1, who: 'solo' as 'teams' | 'solo' | 'versus', powerUps: true , powerOff: [] as string[]}, hostTeams ? { who: 'teams' as const } : undefined);
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const picked = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
   const game = useGamePool(picked);
@@ -122,7 +122,7 @@ export default function Pinball() {
   const player = turns ? current(turns) : null;
   const players = turns?.players.length ?? 1;
   const total = players * setup.rounds;
-  const need = Math.max(1, Math.min(5, setup.questions ?? 2));
+  const need = Math.max(1, Math.min(5, setup.questions ?? 1));
   const round = Math.min(setup.rounds, Math.floor(shots / players) + 1);
   const human = player?.kind !== 'cpu';
   const best = values.length ? Math.max(...values) : 0;

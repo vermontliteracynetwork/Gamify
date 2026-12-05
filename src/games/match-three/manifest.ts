@@ -25,7 +25,7 @@ export const matchThreeManifest: GameManifest = {
     questionBackgroundPiece,
   ],
   rounds: { label: 'Rounds', min: 1, max: 10, default: 3 },
-  questionsPerBreak: { label: 'Questions each time', min: 1, max: 10, default: 2 },
+  questionsPerBreak: { label: 'Questions each time', min: 1, max: 10, default: 1 },
   // The power-up chart (owner, 2026-12-05): exactly Double Star and Tornado.
   items: chartItems(['double', 'tornado'], {
     double: 'Your next match counts double.',

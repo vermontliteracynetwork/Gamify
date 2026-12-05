@@ -1022,3 +1022,44 @@ Public pages (owner 2026-12-04):
 - [ ] 241 (owner, 2026-12-05: "ipad and computer only, no phones") Game Show is iPad and computer only: mark it in its manifest so the device check tells teachers, and drop phone width from its reviews.
 - [ ] 242 (owner, 2026-12-05: "bottom") Upright iPad with 7 to 10 teams: the scoreboard goes in a strip at the bottom of the board (Game Show first; check every team game that uses the shared scoreboard). Also fixes the empty 5th column at 820x1180.
 - [ ] 243 (reviewer, not blocking) Board Game Theme Builder preview shows the old straight path; the game uses the winding path.
+
+## Q. Owner requests 2026-12-05 (late: Classic zips, developer portal, marketing, design tab, AI theme review)
+
+Her message: "This is a long post so make sure to evaluate everything clearly and keep a detailed queue and task list. MAKE NO MISTAKES." Order: homework (275-298) first, then 302 onward, then this section unless she reorders.
+
+### Fixed at once (regressions and small game rules)
+- [ ] 306 "WHAT HAPPENED TO THIS? REVERT BACK TO THE OLD SIZING THAT WAS LARGER" (her screenshot: How Will You Play? in Four in a Row, Share and Solo cards about 150px). Cause: a centering parent (justify-items-center) shrank the way-card box, so the cards' percent widths collapsed. Fixed in the shared WayToPlay (every game with Share/Solo/Live): cards back to min(18rem, 40vh): 270px at 1440x900, 216px at 1190x540 and 820x1180. Browser-checked in Four in a Row; to check in every game with the way step; reviewer pending.
+- [ ] 307 "remove who goes first from all games (this is from four in a row) default should always be player 1 and then down the line of players in order." Only Four in a Row had it: the "Who goes first?" row is gone, Player 1 always starts (two devices too); its help line removed.
+- [ ] 308 "ensure that all games the default questions per turn is 1." Defaults now 1 in Match Three, Farm Grow and Pinball (were 2); Four in a Row, Googler, Bubble Pop, Game Show tries already 1. Teachers can still raise it.
+- [ ] 309 "in four in a row, computer player should make move within 3 seconds" The computer's wander, settle and drop now takes 1.6 to 3 seconds (never over 3).
+
+### Classic theme art from her zips ("Use the zip files for the classic theme game updates.")
+- [ ] 310 Game Show zip (4 pictures: yellow crayon squiggle, radial burst, pale yellow stripes, pink stage curtains). Stripes = card back (in play, 215); curtains = Classic background and radial = question background (208, mockups waiting on her look; now to build into play since she sent them for the update). The yellow squiggle was the first card back, replaced by stripes in 215: kept out unless she says where it goes (to confirm).
+- [ ] 311 Board Game zip (pink, yellow, teal, orange squares, arrow Start, flag Finish, meadow): the same pictures already in play (217-218). Recheck in play: P237 pieces covering the arrow Start, P243 Theme Builder preview path.
+- [ ] 312 Match Three zip and rules (re-sent): "6 regular pieces, and then we should have 3 special pieces. (ignore the shooting star icon entierly)". Regular: match 3 in a row or column to clear them. Special Piece 1 (green gem) = 4 in a row or column: clears an entire row or column. Special Piece 2 (gold star) = 5 in an L or T: explodes in a 3x3 area (the 8 around it) and detonates twice. Special Piece 3 (purple crystals) = 5 in a straight line: swap it with any piece to clear every piece of that color. Theme Builder names "Special Piece: 4 in a row/column", "Special Piece: 5 in an L or T", "Special Piece: 5 in a straight line". "DO NOT REDESIGN OR ADD ANY STRIPES" (saved in teacher-preferences). Same art and rules as 222-226, already in the game; still to see each special go off in play and pass review.
+
+### Developer portal (/owner)
+- [ ] 313 "Change morning brief - remove tab and instead create a header section on the dashboard that shows my morning brief like a simple dashboard, morning newspaper view. Rename it Daily Brief"
+- [ ] 314 "Remove eco agent tab"
+- [ ] 315 "Rename agent directory to "Agents" and add a section at the top where I can message all agents, without needing to enter a Claude chat. Agents relevant will respond as needed. Think of it like me talking to an operator/secretary"
+- [ ] 316 "Move affiliates tab to under money and growth"
+- [ ] 317 "Remove plan preview tab"
+- [ ] 318 "Remove individual astrology tab without removing the real information behind it"
+- [ ] 319 "Remove the theme builder link"
+- [ ] 320 "Change drafts tab to "Forms and paperwork" store like a folder in list view"
+- [ ] 321 "Move the Access codes and beta plans to where they need to be in beta test or coupons, etc."
+- [ ] 322 "Add a tab that has the public facing question sets and themes. We will need to set a system to review question sets, similar to reviewing themes. This tab should be called "Review" and should have sections for what has auto strikes for review, etc. Tell gamify reports should also move to the review tab"
+- [ ] 323 "Combine subscriptions, income forecast, and books to one general Finances and Subscriptions section with sub tabs as relevant"
+
+### Marketing tab
+- [ ] 324 "Content Calendar - I want to be able to see the full ratio of the posts (videos, images, etc.) on the calendar. Double click to see it in its own view, full edit everything to save and push to calendar again"
+- [ ] 325 "I want mockups in the Frame they will be on the platform (in the instagram format with caption and everything, Facebook format, if its stories show where it blocks off because of the menus and text, etc.) I need the design to be much simpler. There's too many requests at once, make the spacing larger, the design more minimalist, and almost create the marketing portal like the ai team I am working with is the marketing agency I've hired, sharing posts with me for approval, getting everything organized, creating campaigns, pulling and reflecting on the data" (her example: Dribbble "Tesela Social Media Dashboard with an AI Editor"; learn the pattern only, never copy)
+- [ ] 326 "I want to be able to set default post frequencies and then I can customize or the marketing team will customize based on needs. Default should be what is recommended for times (dates/times) and frequency (number of posts) for instagram, facebook, TikTok ( I want to be posting a minimum of one video a day), Pinterest, etc. that content creators and stats are saying. Let's do the recommendations for one week long campaign that will start on launch of Gamify and the beta test and early launch sale."
+- [ ] 327 Adaptive marketing engine: "We'll run it for one week and then based on that data, the marketing team will need to create an adaptive engine to continuously pull, reference, analyze, interpret, and understand the data on demographics, time, etc. (EVERY METRIC POSSIBLE) to get an understanding of what we need to do to improve conversions, and the goal is always sales, subscriptions, and marketing. So we need to really narrow down what this adaptive engine will be like to make sure we can use both organic post data and paid ads from all platforms. We should be able to interpret and compare based on platform and so many other factors. However, although I want to be able to look through all the charts, graphs, and figures, it is very important to me that the adaptive marketing team works without me to interpret the data and present it to me in the daily and weekly reports." (Design doc first; live data needs the platform accounts in Waiting on you.)
+- [ ] 328 "Marketing team also needs to be responsible for email marketing campaigns. We will do the same as with social media and do what is recommended for the one week campaign and change after" (joins 302, the email designer)
+
+### Design tab
+- [ ] 329 "Add a design tab to the developer portal that will show all the mockups for every Frame, view, etc. for every game and universal component. I want the new /brand brand kit patterns, colors, sounds, default power ups, default players pictures, team icons, etc. everything to be show in the design tab for my review in one quick easy place"
+
+### AI-approved themes
+- [ ] 330 "Within criteria for ai pass/fail themes automatically we will need to have standards like quality of design, inappropriate imagery or language, contrast and color selections (making sure filling in full space and not leaving white space)." (src/theme/autoReview.ts and docs/community-theme-guidelines.md)

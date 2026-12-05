@@ -67,7 +67,7 @@ export default function MatchThree() {
   const still = settings.motion === 'still';
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
-  const [setup, change] = useSavedSetup('match-three', { setId: LIBRARY[0].id, rounds: 3, perBreak: 2, moves: 3, size: 7, powerUps: true , powerOff: [] as string[]});
+  const [setup, change] = useSavedSetup('match-three', { setId: LIBRARY[0].id, rounds: 3, perBreak: 1, moves: 3, size: 7, powerUps: true , powerOff: [] as string[]});
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const chosen = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
   const game = useGamePool(chosen);
@@ -75,7 +75,7 @@ export default function MatchThree() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('welcome');
   useGameMusic(phase === 'play', GAME_SONGS['match-three'].piano, settings); // her hip hop piano (owner, 2026-12-05)
-  const plan = useRef({ rounds: 3, perBreak: 2, moves: 3, size: 7 });
+  const plan = useRef({ rounds: 3, perBreak: 1, moves: 3, size: 7 });
   const ROWS = plan.current.size;
   const COLS = plan.current.size;
   const MOVES_PER_ROUND = plan.current.moves;
