@@ -27,6 +27,9 @@ import { starQuizManifest } from './manifest';
 import { useSavedSetup } from '../useSavedSetup';
 import { useGamePool } from '../../student/session';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
+import { QuestionGround } from '../../engine/questionGround';
+
+const SKY_GROUND = { style: {} };
 import ThemeScreen from '../ThemeScreen';
 import Title from '../../ui/Title';
 import Sky, { comboFx, type StarFx } from './Sky';
@@ -179,7 +182,9 @@ export default function StarQuiz() {
           <p className="font-bold">{t('practice.score', { right: stats.right, asked: stats.asked })}</p>
         </ResultsModal>
       )}
-      {element}
+      {/* No question background (owner, 2026-12-05): "the question tracker on the
+          student screen is merely the frame background around the question". */}
+      <QuestionGround.Provider value={SKY_GROUND}>{element}</QuestionGround.Provider>
     </main>
     </ThemedPage>
   );

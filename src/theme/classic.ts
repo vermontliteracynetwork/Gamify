@@ -55,12 +55,16 @@ export function classicTheme(gameId: string): GameTheme {
       ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`item-${n}`, { image: `/classic/star-quiz/item-${n}.webp` }])),
     } : gameId === 'castle-quest' ? {
       // The owner's crayon squares (2026-12-05): four regular squares in turn
-      // (pink, yellow, teal, orange) and the flag Finish. Seen in play only.
+      // (pink, yellow, teal, orange), the arrow Start, the flag Finish and the
+      // meadow. Seen in play only.
       space: { image: '/classic/castle-quest/squares/square-1.webp' },
       'space-2': { image: '/classic/castle-quest/squares/square-2.webp' },
       'space-3': { image: '/classic/castle-quest/squares/square-3.webp' },
       'space-4': { image: '/classic/castle-quest/squares/square-4.webp' },
       finish: { image: '/classic/castle-quest/squares/finish.webp' },
+      // Her arrow Start and crayon meadow background (owner, 2026-12-05).
+      start: { image: '/classic/castle-quest/squares/start.webp' },
+      background: { image: '/classic/castle-quest/meadow.webp' },
     } : show ? {
       // Classic Game Show's card back is the owner's pale yellow crayon stripes
       // (owner, 2026-12-05: "replace the card backs with this"). Seen in play only.

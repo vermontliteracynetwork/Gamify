@@ -106,11 +106,10 @@ function useHole(ref: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const look = () => {
       const c = ref.current?.getBoundingClientRect();
-      // The question card sits on its own solid question background now (owner,
-      // 2026-12-04: never the game behind it), so only other boxes (the
-      // results box) make a hole in the sky.
-      const box = Array.from(document.querySelectorAll('[role=dialog]')).find((x) => !x.querySelector('.q-card'));
-      const d = box?.querySelector(':scope > div')?.getBoundingClientRect();
+      // The earned items always frame the question (owner, 2026-12-05): the
+      // question card and the results box both make the hole in the sky.
+      const boxes = Array.from(document.querySelectorAll('[role=dialog]')).map((x) => (x.querySelector('.q-card') ?? x.querySelector(':scope > div'))?.getBoundingClientRect()).filter((r): r is DOMRect => !!r && r.width > 0);
+      const d = boxes.length ? { left: Math.min(...boxes.map((r) => r.left)), top: Math.min(...boxes.map((r) => r.top)), right: Math.max(...boxes.map((r) => r.right)), bottom: Math.max(...boxes.map((r) => r.bottom)), width: 1 } : null;
       if (!c || !c.width || !c.height) return;
       setAspect((a) => (Math.abs(a - c.width / c.height) > 0.02 ? c.width / c.height : a));
       if (!d || !d.width) return;
@@ -170,7 +169,11 @@ export default function Sky({ theme, filled, total, still, label, colors, height
   }, [filled, flying]);
   return (
     <div ref={ref} className={`relative w-full overflow-hidden ${bleed ? '' : 'rounded-panel border-bold border-border'}`} role="img" aria-label={label}
-      style={{ containerType: 'size', height, ...(theme.pieces.background?.image ? photoGround(theme.pieces.background.image, '#0d1638') : { background: `linear-gradient(180deg, #0d1638 0%, ${theme.colors.background} ${40 + (filled / total) * 60}%)` }) }}>
+      style={{ containerType: 'size', height, ...(theme.pieces.background?.image ? (theme.gameId === 'star-quiz'
+        // The Question Tracker's sky covers the screen and shifts with the
+        // device's turn, items round the question (owner, 2026-12-05).
+        ? { background: `#0d1638 url("${theme.pieces.background.image}") center / cover no-repeat` }
+        : photoGround(theme.pieces.background.image, '#0d1638')) : { background: `linear-gradient(180deg, #0d1638 0%, ${theme.colors.background} ${40 + (filled / total) * 60}%)` }) }}>
       {!theme.pieces.background?.image && dust.map((d, i) => (
         <span key={`d${i}`} className="absolute rounded-full bg-white" style={{ left: `${d.x}%`, top: `${d.y}%`, width: 2 + (i % 3), height: 2 + (i % 3), opacity: 0.25 + 0.5 * (filled / total) }} aria-hidden="true" />
       ))}
