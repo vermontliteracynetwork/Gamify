@@ -769,3 +769,6 @@ line that fits, and add each new preference the same turn she says it.
 - **Potion (owner, 2026-12-05):** "Potion should be super rare and allows you to use 2 power-ups at once. Those power-ups should be random and they both must be positive power-ups. This is available in Game Show, Board Game, and bowling."
 - **Lucky Key (owner, 2026-12-05):** "Remove key." Removed entirely, from the chart and every game (Googler's five spots come out).
 - **Chart answers (owner, 2026-12-05):** Potion leaves out Tornado, the Wheel and the Prize Chest ("yes"). Bag O' Gems in Solo against the computer: "no". No Wheel in Match Three, Bubble Pop or Four in a Row (too few power-ups; Four in a Row has none). Lightning on the leader: only never below 0. Bowling's Potion always giving Double Star and Shield is fine.
+- **Double Star slam (owner, 2026-12-05):** "no slam yet. just add to my do to for the future." Double Star just doubles; the slam is parked in her to-do.
+- **Free Game Show theme guide (owner, 2026-12-05):** "free Game Show theme guide is for free users with an account and every paid plan." (Signed-out visitors sign in first; the code already worked this way.)
+- **Blue ideas (owner, 2026-12-05):** "im not seeing any remaining blue ideas." None are left on the chart; that question is closed.

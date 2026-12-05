@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'double-star-slam', kind: 'decide', added: '2026-12-05', title: 'Later: the Double Star slam animation',
+    why: 'You described it (2026-12-05): your XP shows, a copy appears beside it, they slam together, flash to the total, then tick up. You said "no slam yet. just add to my do to for the future". It is built and parked (DoubleSlam in src/engine/PowerShows.tsx), not used in any game.',
+    how: 'When you want it, say "turn on the slam" and which games get it (Game Show only, or every game with a Double Star).' },
   { id: 'game-guides-refresh', kind: 'decide', added: '2026-11-30', title: 'Tell Claudia when each game is final, so its How to play guide gets the new pictures',
     why: 'You asked (2026-11-30) that after your final design, sound and other edits on each game, every How to play guide is updated with the new images.',
     how: 'When a game is final, say "Game X is final". Its guide in the Blog (/blog/how-to-play/:game) is then redone with fresh screenshots, steps and settings.' },

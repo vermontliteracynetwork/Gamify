@@ -92,7 +92,9 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         </div>
         {/* The theme guide is for paid plans; Game Show's is free (owner,
             2026-12-05: "theme guides should only be availabel to paid plans
-            except for the game show one which is availble for free"). */}
+            except for the game show one which is availble for free"); the free
+            one is for free users with an account and every paid plan (owner,
+            2026-12-05), so signed-out visitors are asked to sign in. */}
         {access !== 'ok' ? (
           <div className="bg-butter border-bold border-border rounded-panel p-5 grid gap-3 w-full max-w-[47.5rem] mx-auto" style={{ boxShadow: 'var(--shadow-sticker)' }}>
             <p className="font-semibold">{t('guide.lockedSub', { n: game.themePieces.length + (items?.classic.filter(allowedItem).length ?? 0) })}</p>
