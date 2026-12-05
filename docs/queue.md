@@ -911,3 +911,4 @@ Public pages (owner 2026-12-04):
 - [ ] 239 "Mystery box should only ever be XP ... can be for all games ... classic power-ups cannot have different names ... remove all of the names from every one of the green and blue boxes" (chart done; games: rename every Classic power-up to its one name)
 - [ ] 240 Power-up spec per game (Double Star, Mystery Box, Wheel, Bag O' Gems, Two Dice, Freeze, Tornado, Magnet removed, Shield), her words in teacher-preferences.md 2026-12-05 (chart done; games follow the chart)
 - [ ] 241 Lightning: takes XP right away (5-100 steps, never below 0 or 25% of the player just ahead; hidden if even 5 would), Game Show, Board Game, Bowling only (her words in teacher-preferences.md 2026-12-05)
+- [ ] 242 Remove the Lucky Key and Potion actions as they are now (Googler five spots, Board Game double rolls); new actions once she picks (teacher-preferences.md 2026-12-05)
