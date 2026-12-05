@@ -7,7 +7,8 @@ import { answerSolo, finishSetup, openSetup, showSetting, startTurn, tapAway } f
 // ball collects, not from a right answer.
 for (const g of [
   { id: 'lunch-rush', first: 'Extra Plate', name: /(Extra Plate|Tip Jar|Double Star)/ },
-  { id: 'bowling', first: 'Golden Pin', name: /(Golden Pin|Pin Magnet|Pin Twister|Bumper Rails|Lightning Ball|Mystery Box|Sneaky Swipe)/ },
+  // Bowling's chart power-ups (owner, 2026-12-05); Lightning never comes at 0 XP.
+  { id: 'bowling', first: 'Double Star', name: /^(Double Star|Wheel|Shield|Potion)$/ },
 ]) {
   test(`${g.id}: a right answer can bring a power-up`, async ({ page }, info) => {
     await page.addInitScript(() => { Math.random = () => 0.05; if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });

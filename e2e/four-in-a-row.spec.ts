@@ -1,13 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { answerSolo, finishSetup, noPowerUps, openSetup, startTurn, tapAway } from './setup';
+import { answerSolo, finishSetup, openSetup, startTurn } from './setup';
 
 test('Four in a Row: a player answers, drops a piece, and the computer moves', async ({ page }, info) => {
   test.setTimeout(150_000);
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
-  // A power-up won on the answer would wait for a tap before the drop; this test is the plain turn.
-  await noPowerUps(page, 'four-in-a-row');
   // Solo plays the computer (owner, 2026-11-27: no person/computer switch).
   await openSetup(page, '/games/four-in-a-row', /^Solo/);
   await page.getByRole('combobox', { name: 'Computer level' }).selectOption('easy');
@@ -66,52 +64,37 @@ test('Four in a Row on two devices: the friend joins with the code and moves sho
   expect(problems).toEqual([]);
 });
 
-test('Four in a Row: a right answer can bring Double Drop, and it drops two pieces', async ({ page }, info) => {
+// No power-ups in Four in a Row (owner, 2026-12-05 power-up chart): no
+// power-up cards in setup, none after a right answer, no tray by the scores.
+test('Four in a Row has no power-ups: none in setup, none in play', async ({ page }, info) => {
   test.setTimeout(150_000);
   await page.addInitScript(() => { Math.random = () => 0.05; if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
-  // Solo plays the computer (owner, 2026-11-27: no person/computer switch).
   await openSetup(page, '/games/four-in-a-row', /^Solo/);
   await page.getByRole('combobox', { name: 'Computer level' }).selectOption('easy');
-  await finishSetup(page);
-  const answer = async () => {
-    await startTurn(page); // the player's turn card (icon only), then the question
-    await answerSolo(page);
-  };
-  await answer();
-  // A power-up card stays until it is tapped, anywhere (owner, 2026-12-04).
-  const card = page.getByRole('dialog').filter({ hasText: /Double Drop|Pop Out/ });
-  await tapAway(page, card);
-  // Held power-ups show on the player's next turn.
-  await page.getByRole('button', { name: 'Drop in column 4' }).click();
-  await expect(page.getByText(/ is choosing\.\.\.$/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tap to start' })).toBeVisible({ timeout: 20000 });
-  await answer();
-  // The power-up won on this answer shows first; close it.
-  const won = page.getByRole('dialog').filter({ hasText: /Double Drop|Pop Out/ });
-  await tapAway(page, won);
-  // Held power-ups wait in the tray for a tap (teacher, 2026-11-24): tap
-  // Double Drop, read its card, then Use it!
-  const tray = page.getByRole('group', { name: 'Power-ups' });
-  await tray.getByRole('button', { name: /Double Drop/ }).click({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Use it!' }).click();
-  await page.screenshot({ path: `test-results/four-power-${info.project.name}.png` });
-  // Tap away every pop card (a new one can come up after it).
-  for (let k = 0; k < 4; k++) {
-    const top = page.getByRole('dialog').filter({ has: page.locator('.pop-card') }).last();
-    if (!(await top.isVisible().catch(() => false))) break;
-    await tapAway(page, top);
-    await page.waitForTimeout(400);
+  // Every setup page: no power-up switches and no Power-ups heading.
+  for (let k = 0; k < 6; k++) {
+    await expect(page.getByRole('switch')).toHaveCount(0);
+    await expect(page.getByText(/power-?ups?/i)).toHaveCount(0);
+    const next = page.getByRole('button', { name: 'Next', exact: true });
+    if (!(await next.isVisible())) break;
+    await next.click();
   }
-  // The board never runs off the screen.
-  const box = (await page.getByRole('grid').first().boundingBox())!;
-  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-  await page.getByRole('button', { name: 'Drop in column 3' }).click();
-  await expect(page.getByRole('button', { name: 'Drop in column 5' })).toBeEnabled({ timeout: 4000 });
-  await page.getByRole('button', { name: 'Drop in column 5' }).click();
-  await expect(page.getByText(/ is choosing\.\.\.$/)).toBeVisible();
-  await expect(page.getByRole('gridcell', { name: /: (?!empty)/ })).toHaveCount(5, { timeout: 15000 });
+  await page.screenshot({ path: `test-results/four-options-${info.project.name}.png` });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  for (let turn = 0; turn < 2; turn++) {
+    await startTurn(page);
+    await answerSolo(page);
+    // Straight to the drop: no power-up card after the right answer.
+    await expect(page.getByRole('button', { name: 'Drop in column 4' })).toBeEnabled();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Power-ups' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Drop in column 4' }).click();
+    await expect(page.getByText(/ is choosing\.\.\.$/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tap to start' })).toBeVisible({ timeout: 20000 });
+  }
+  await expect(page.getByRole('gridcell', { name: /: (?!empty)/ })).toHaveCount(4);
   expect(problems).toEqual([]);
 });

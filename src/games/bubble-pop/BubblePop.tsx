@@ -29,11 +29,13 @@ import ThemeScreen from '../ThemeScreen';
 import { useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
 import type { ThemeItem } from '../../theme/types';
+import TornadoSweep from '../../engine/TornadoSweep';
+import { playClip, POWER_SOUNDS } from '../../engine/music';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { BOARD_COLOR, BUBBLE_COLORS, bubblePopManifest } from './manifest';
 import { BubblePatternDefs, bubblePatterns, drawBubble, INK, PAPER } from './bubbleArt';
 import {
-  center, clampAngle, colorsLeft, DANGER_ROW, filled, H, lowestRow, makeBoard, MAX_ROWS, nextColor, nextShot, placeShot, pushRow, R, rescue,
+  center, clampAngle, colorsLeft, DANGER_ROW, filled, H, lowestRow, makeBoard, MAX_ROWS, mixBoard, nextColor, nextShot, placeShot, pushRow, R, rescue,
   rowLen, SHOOTER, shotPoints, traceShot, W, type Board, type Hit, type Shot,
 } from './board';
 
@@ -82,28 +84,37 @@ export default function BubblePop() {
   const [note, setNote] = useState('');
   const [fx, setFx] = useState<Fx[]>([]);
   const plan = useRef({ rounds: 10, shots: 3, perBreak: 1 });
-  // Power-ups after a question break: more bubbles, bonus points, or a doubled pop.
+  // Power-ups after a question break (power-up chart, owner 2026-12-05):
+  // the Tornado, which mixes up all the bubbles on the board.
   const powers = usePowerUps(bubblePopManifest, theme, setup.powerUps, setup.powerOff ?? []);
-  const doubleNext = useRef(false);
+  // The Tornado's mix: where each bubble flew from (by its new spot), while
+  // the bubbles swirl to their new places; `mixN` makes them fly again.
+  const [mix, setMix] = useState<{ from: Record<string, [number, number]>; item: ThemeItem; id: number } | null>(null);
+  const [mixN, setMixN] = useState(0);
+  const mixing = useRef(false);
   // Held power-ups (teacher, 2026-11-24: "power ups should wait for tap"; the
   // solo board-game standard): one earned on a right answer waits as a square
   // card under the score, centered on it, for this round's shots; a tap uses
   // it, and an unused one is gone when the round ends.
   const held = useHeldPowerUps();
   function useHeld(i: number) {
-    if (step !== 'aim') return;
+    if (step !== 'aim' || mixing.current) return;
     const it = held.use(i);
     if (it) applyNow(it);
   }
   function applyNow(it: ThemeItem) {
-    // The power-up card already showed it; the meter and the XP show what it did.
+    // The power-up card already showed it; the board shows what it did.
     playEffect('win', settings);
-    if (it.ability === 'shots') setShots((n) => n + powers.amount(it));
-    if (it.ability === 'bonus') setScore((sc) => sc + powers.amount(it));
-    if (it.ability === 'mystery') setScore((sc) => sc + 10 * (1 + Math.floor(Math.random() * 10)));
-    if (it.ability === 'double') doubleNext.current = true;
-    // Instant points need no "on for these shots" line; the XP ticks up instead.
-    if (it.ability === 'shots' || it.ability === 'double') setNote(t('bp.powerOn', { name: it.name }));
+    if (it.ability === 'tornado') {
+      // Tornado: it sweeps over the board and the bubbles swirl into new places.
+      const res = mixBoard(board);
+      playClip(POWER_SOUNDS.tornado, settings);
+      mixing.current = true;
+      setBoard(res.board);
+      setNote(t('bp.mixed'));
+      if (!still) { setMix({ from: res.from, item: it, id: Date.now() }); setMixN((n) => n + 1); }
+      window.setTimeout(() => { mixing.current = false; setMix(null); setNote(''); }, still ? 600 : 1700);
+    }
   }
   const svg = useRef<SVGSVGElement>(null);
   const flyer = useRef<SVGGElement>(null);
@@ -116,7 +127,7 @@ export default function BubblePop() {
     plan.current = { rounds: setup.roundCount, shots: setup.shotsPerRound, perBreak: setup.perBreak };
     const b = makeBoard(0);
     setBoard(b); setLevel(0); setScore(0); setBreaks(0); setShots(0); setNoPop(0); setNote(''); setFx([]); msgs.clear(); combo.current = 0;
-    doubleNext.current = false;
+    mixing.current = false; setMix(null);
     held.reset();
     setShooter({ now: nextColor(b), next: nextShot(b) });
     setAngle(-Math.PI / 2);
@@ -154,7 +165,7 @@ export default function BubblePop() {
   }
 
   function shoot(a = angle) {
-    if (step !== 'aim' || shots <= 0 || phase !== 'play') return;
+    if (step !== 'aim' || shots <= 0 || phase !== 'play' || mixing.current) return;
     const { path, cell } = traceShot(board, a);
     if (!cell) return;
     setStep('fly');
@@ -228,7 +239,6 @@ export default function BubblePop() {
     if (lowestRow(b) >= DANGER_ROW) {
       const saved = rescue(b); addFx(saved.removed, 'pop', b); b = saved.board; said.push(t('bp.rescue'));
     }
-    if (points && doubleNext.current && res.popped.length) { points *= 2; doubleNext.current = false; }
     // The XP in the meter ticks up; never a "+40" pop-up (owner, 2026-12-04).
     if (points) setScore((s) => s + points);
     setBoard(b); setNoPop(misses); setNote('');
@@ -294,6 +304,12 @@ export default function BubblePop() {
       </g>
     );
   };
+  // The middle of the bubbles, for the Tornado's swirl.
+  const mixMid = useMemo(() => {
+    if (!mix) return { x: W / 2, y: R + 3 * Math.sqrt(3) };
+    const ys = Object.keys(mix.from).map((k) => { const [r, c] = k.split(',').map(Number); return center(board, r, c).y; });
+    return { x: W / 2, y: ys.reduce((a, b) => a + b, 0) / Math.max(1, ys.length) };
+  }, [mix]); // eslint-disable-line react-hooks/exhaustive-deps
   const landing = aim.cell ? center(board, aim.cell[0], aim.cell[1]) : null;
   const dangerY = R + DANGER_ROW * Math.sqrt(3) - R;
   const round = Math.min(breaks + 1, plan.current.rounds);
@@ -364,7 +380,18 @@ export default function BubblePop() {
                   {board.rows.slice(0, MAX_ROWS).map((row, r) => row.slice(0, rowLen(board, r)).map((k, c) => {
                     if (k === null) return null;
                     const p = center(board, r, c);
-                    return bubble(k, p.x, p.y, `${level}-${r}-${c}-${board.parity}`, still ? '' : 'bp-fx', still ? undefined : { animation: 'bp-in 0.25s ease-out' });
+                    const key = `${level}-${r}-${c}-${board.parity}`;
+                    const was = mix?.from[`${r},${c}`];
+                    if (!mixN) return bubble(k, p.x, p.y, key, still ? '' : 'bp-fx', still ? undefined : { animation: 'bp-in 0.25s ease-out' });
+                    // The Tornado's swirl: each bubble flies from its old spot
+                    // around the middle of the bubbles to its new one.
+                    const path = was ? swirl(center(board, was[0], was[1]), p, mixMid) : null;
+                    return (
+                      <motion.g key={`${key}-m${mixN}`} initial={path ? { x: path.x[0], y: path.y[0] } : false} animate={path ? { x: path.x, y: path.y } : { x: 0, y: 0 }}
+                        transition={{ duration: 1.1, ease: 'easeInOut', delay: 0.25 + ((r * 7 + c * 3) % 10) * 0.012 }}>
+                        {bubble(k, p.x, p.y, undefined, still ? '' : 'bp-fx', still ? undefined : { animation: 'bp-in 0.25s ease-out' })}
+                      </motion.g>
+                    );
                   }))}
                   {fx.map((f) => f.hits.map(([r, c, k]) => {
                     const p = center(f.board, r, c);
@@ -392,6 +419,7 @@ export default function BubblePop() {
                       initial={{ r: 0.5, opacity: 1 }} animate={{ r: blast.kind === 'burst' ? 5.5 : 3.5, opacity: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }} onAnimationComplete={() => setBlast(null)} />
                   )}
                 </svg>
+                {mix && <TornadoSweep key={mix.id} item={mix.item} />}
                 {/* Short messages sit low on the board, clear of the bubbles. */}
                 {(() => { const msg = note || (step === 'aim' ? (shooter.now === 'rainbow' ? t('bp.rainbowReady') : shooter.now === 'burst' ? t('bp.burstReady') : undefined) : undefined); return msg ? <p className="absolute left-1/2 bottom-[13%] -translate-x-1/2 max-w-[90%] text-center rounded-pill bg-[var(--paper)] px-3 py-0.5 text-sm font-bold pointer-events-none" style={{ border: `2.5px solid ${INK}`, boxShadow: `0 2px 0 ${INK}` }} role="status">{msg}</p> : null; })()}
               </div>
@@ -406,4 +434,26 @@ export default function BubblePop() {
     </main>
     </ThemedPage>
   );
+}
+
+// The Tornado's swirl from a bubble's old spot `q` to its new spot `p`, as
+// offsets from `p` (the bubble is drawn at p): it circles the middle of the
+// bubbles, pulled in toward it halfway, then lands. The board is wide and
+// short, so the circle is squashed to an oval.
+function swirl(q: { x: number; y: number }, p: { x: number; y: number }, mid: { x: number; y: number }) {
+  const SQ = 3; // the oval's width over its height
+  const polar = (pt: { x: number; y: number }) => ({ a: Math.atan2((pt.y - mid.y) * SQ, pt.x - mid.x), d: Math.hypot(pt.x - mid.x, (pt.y - mid.y) * SQ) });
+  const from = polar(q), to = polar(p);
+  let turn = to.a - from.a;
+  while (turn <= 0) turn += Math.PI * 2; // always the same way round
+  const xs: number[] = [], ys: number[] = [];
+  for (let i = 0; i <= 6; i++) {
+    const k = i / 6;
+    const a = from.a + turn * k;
+    const d = (from.d + (to.d - from.d) * k) * (1 - 0.45 * Math.sin(Math.PI * k));
+    xs.push(mid.x + Math.cos(a) * d - p.x);
+    ys.push(mid.y + (Math.sin(a) * d) / SQ - p.y);
+  }
+  xs[6] = 0; ys[6] = 0;
+  return { x: xs, y: ys };
 }

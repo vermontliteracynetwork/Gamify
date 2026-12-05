@@ -18,18 +18,7 @@ export const fourInARowManifest: GameManifest = {
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
     questionBackgroundPiece,
   ],
-  // Power-ups (Golden Rule pass, 2026-10-31): a right answer may bring one;
-  // it waits for the player's next turn under the scores.
-  items: {
-    width: 256, height: 256,
-    abilities: [
-      { id: 'double', label: 'Double drop', hint: 'This turn you drop two pieces instead of one.' },
-      { id: 'pop', label: 'Pop out', hint: 'Pull the bottom piece out of any column; the pieces above it fall down one space.' },
-    ],
-    classic: [
-      { id: 'classic-double-drop', name: 'Double Drop', ability: 'double', motion: 'bob', image: '/classic/powerups/gem.webp' },
-      { id: 'classic-pop-out', name: 'Pop Out', ability: 'pop', motion: 'wiggle', image: '/classic/powerups/key.webp' },
-    ],
-  },
+  // No power-ups (owner, 2026-12-05 power-up chart): no items block, so
+  // the setup menu, How to Play and the Theme Builder show none.
   hasCpu: true,
 };

@@ -48,3 +48,85 @@ test('Googler: pick a spot, drop blocks, a new row rises, questions come after t
   await page.screenshot({ path: `test-results/googler-question-${info.project.name}.png` });
   expect(problems).toEqual([]);
 });
+
+// The owner's power-up chart (2026-12-05): Googler has Double Star, Wheel,
+// Tornado, Shield and Prize Chest. Luck is forced (every roll between 0.2 and
+// 0.34: a right answer always brings a power-up, no power-ups hide in the
+// rows) and only the one under test is switched on, so it comes to the tray.
+const GG_POWERS = ['double', 'spinner', 'tornado', 'shield', 'chest'];
+async function heldPowerUp(page: import('@playwright/test').Page, ability: string) {
+  await page.addInitScript((off) => {
+    const real = Math.random; Math.random = () => 0.2 + real() * 0.14;
+    const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
+    localStorage.setItem('gamify:settings', JSON.stringify({ ...s, tier: 'plus', 'setup:googler': { drops: 2, perBreak: 1, powerUps: true, powerOff: off } }));
+  }, GG_POWERS.filter((a) => a !== ability).map((a) => `classic-${a}`));
+  await openSetup(page, '/games/googler', /^Solo/);
+  await finishSetup(page);
+  for (let d = 0; d < 2; d++) {
+    await expect(page.getByText(`Drops left before questions: ${2 - d}`)).toBeAttached({ timeout: 10000 });
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(2200);
+  }
+  await answerSolo(page);
+  // The power-up's "ready next turn" card, then it waits in the tray.
+  const pop = page.getByRole('dialog').filter({ has: page.locator('.pop-card') });
+  if (await pop.count()) await tapAway(page, pop.first());
+  const tray = page.getByRole('group', { name: 'Power-ups', exact: true });
+  await expect(tray.getByRole('button')).toHaveCount(1);
+  await tray.getByRole('button').click();
+  await page.getByRole('button', { name: 'Use it!' }).click();
+}
+
+test('Googler Tornado: every piece on the board swirls and lands somewhere new', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  await heldPowerUp(page, 'tornado');
+  await expect(page.locator('[data-gg-twister]')).toBeAttached({ timeout: 3000 });
+  if (info.project.name === 'laptop') for (let f = 0; f < 5; f++) { await page.screenshot({ path: `test-results/googler-tornado-${f}.png` }); await page.waitForTimeout(180); }
+  await expect(page.locator('[data-gg-twister]')).toHaveCount(0, { timeout: 4000 });
+  await expect(page.getByRole('application', { name: /Googler board/ })).toHaveAttribute('aria-label', /of 3 picked/);
+  expect(problems).toEqual([]);
+});
+
+test('Googler Shield: the next new row can\'t push up', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await heldPowerUp(page, 'shield');
+  const on = page.getByRole('group', { name: 'Power-ups that are on' });
+  await expect(on.getByLabel(/Shield: the next new row/)).toBeVisible();
+  await page.screenshot({ path: `test-results/googler-shield-on-${info.project.name}.png` });
+  await page.waitForTimeout(600);
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[data-gg-shield]')).toBeAttached({ timeout: 6000 });
+  await page.screenshot({ path: `test-results/googler-shield-block-${info.project.name}.png` });
+  await expect(on).toHaveCount(0, { timeout: 6000 });
+});
+
+test('Googler Double Star: your next rows earn double XP', async ({ page }) => {
+  test.setTimeout(90_000);
+  await heldPowerUp(page, 'double');
+  await expect(page.getByRole('group', { name: 'Power-ups that are on' }).getByLabel('Your next rows earn double XP')).toBeVisible();
+});
+
+test('Googler Wheel: spins over the power-ups, then plays the one it lands on', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await heldPowerUp(page, 'spinner');
+  const wheel = page.getByRole('dialog', { name: 'Wheel' });
+  await expect(wheel).toBeVisible();
+  if (info.project.name === 'laptop') for (let f = 0; f < 5; f++) { await page.screenshot({ path: `test-results/googler-wheel-${f}.png` }); await page.waitForTimeout(700); }
+  await expect(wheel.getByText(/^You get (Double Star|Tornado|Shield)!$/)).toBeVisible({ timeout: 6000 });
+  await page.screenshot({ path: `test-results/googler-wheel-landed-${info.project.name}.png` });
+  await tapAway(page, wheel);
+});
+
+test('Googler Prize Chest: choose 1 of 3 power-ups, then it plays', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await heldPowerUp(page, 'chest');
+  const chest = page.getByRole('dialog', { name: 'Prize Chest' });
+  await expect(chest.getByRole('button')).toHaveCount(3);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `test-results/googler-chest-${info.project.name}.png` });
+  await chest.getByRole('button', { name: 'Shield' }).click();
+  await expect(chest).toBeHidden();
+  await expect(page.getByRole('group', { name: 'Power-ups that are on' }).getByLabel(/Shield: the next new row/)).toBeVisible();
+});

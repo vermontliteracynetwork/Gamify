@@ -39,14 +39,16 @@ import { castCatchManifest } from './manifest';
 import { BoatAndRod, FishArt, LakeFloor, rodTipAt, sceneBackground, Sky, SWIMMERS } from './sceneArt';
 import { useSavedSetup } from '../useSavedSetup';
 import { makeDealer } from '../../engine/powerUps';
-import { castQuality, catchFish, catchItem, FISH, itemEffect, pointsFor, type FishKind } from './fish';
+import { castQuality, catchFish, catchItem, FISH, itemEffect, pointsFor, SHIELD_MS, type FishKind } from './fish';
+import { WheelSpin } from '../../engine/PowerShows';
+import { CLASSIC } from '../../engine/powerSpec';
 import { themeItems } from '../../theme/items';
 
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
 type Step = 'ready' | 'power' | 'casting' | 'ask' | 'wait' | 'bite' | 'reeling' | 'caught';
 // A catch is a fish, or one of the theme's power-up items.
-interface Catch { fish?: FishKind; item?: ThemeItem; cm: number; points: number; seconds?: number; double?: boolean; daily?: boolean }
+interface Catch { fish?: FishKind; item?: ThemeItem; cm: number; points: number; double?: boolean; shield?: boolean; saved?: boolean; daily?: boolean }
 
 // Live's first game (development plan Stage 6), playable solo now:
 // tap to start the cast meter, tap to stop it (the middle is best), answer
@@ -81,11 +83,16 @@ export default function CastCatch() {
   const quality = useRef<0 | 1 | 2 | 3>(0);
   const dealer = useRef(makeDealer());
   const doubleNext = useRef(false);
+  // The Shield (owner's chart, 2026-12-05): for 60 seconds nothing takes your XP.
+  const [shieldUntil, setShieldUntil] = useState(0);
+  // The Wheel spins over the catches; then you reel in the one it lands on.
+  const [spin, setSpin] = useState(0);
   const raf = useRef(0);
 
   const left = Math.max(0, Math.ceil((endsAt - now) / 1000));
   const score = Math.max(0, catches.reduce((s, c) => s + c.points, 0));
   const castsLeft = Math.max(0, (setup.casts ?? 10) - catches.length);
+  const shieldLeft = phase === 'play' ? Math.max(0, Math.ceil((shieldUntil - now) / 1000)) : 0;
   // The game ends when the timer runs out, or after a number of casts (teacher, 2026-11-13).
   const timeUp = phase === 'play' && (byCasts ? castsLeft === 0 : left === 0);
 
@@ -111,7 +118,7 @@ export default function CastCatch() {
   const liveStart = useRef(false);
   useEffect(() => { if (getLive() && !liveStart.current && phase === 'welcome' && game.pool.length) { liveStart.current = true; begin(); } }); // eslint-disable-line react-hooks/exhaustive-deps
   function begin() {
-    setCatches([]); setLast(null); setStep('ready'); doubleNext.current = false;
+    setCatches([]); setLast(null); setStep('ready'); doubleNext.current = false; setShieldUntil(0); setSpin(0);
     const pool = FISH.filter((f) => f.rarity <= 1); setDaily(pool[Math.floor(Math.random() * pool.length)]);
     setEndsAt(Date.now() + (byCasts ? 24 * 3600000 : setup.minutes * 60000)); setNow(Date.now());
     setPhase('play');
@@ -163,16 +170,26 @@ export default function CastCatch() {
     [0, 280, 560].forEach((ms) => later(() => playClip(`${SND}splash.mp3`, settings, ms ? 0.35 : 0.55), ms));
     later(land, 850);
   }
+  // Every catch the teacher left on (2026-11-01), the theme's names and pictures.
+  const allItems = () => themeItems(castCatchManifest.items, theme.items);
+  const onItems = () => (setup.powerUps ? allItems().filter((it) => !(setup.powerOff ?? []).includes(it.id)) : []);
   function land() {
+    // No catch that costs XP while there is none to lose (teacher, 2026-11-01).
+    const item = catchItem(onItems().filter((it) => score > 0 || (it.ability !== 'lose' && it.ability !== 'mystery')), Math.random, dealer.current);
+    // The Wheel spins first, then you reel in the catch it lands on.
+    if (item?.ability === 'spinner') { setApproach(null); setStep('caught'); setSpin(Date.now()); return; }
+    reelIn(item);
+  }
+  // What the Wheel spins over: the catches that are on, or all of them when
+  // fewer than three are (a wheel holds 3 to 5).
+  const wheelItems = () => { const on = onItems(); return on.filter((it) => it.ability !== 'spinner').length >= 3 ? on : allItems(); };
+  function reelIn(item: ThemeItem | null) {
     const times = doubleNext.current ? 2 : 1;
-    // Only the power-up catches the teacher left on (2026-11-01).
-    // No catch that costs points while there are none to lose (teacher, 2026-11-01).
-    const item = setup.powerUps ? catchItem(themeItems(castCatchManifest.items, theme.items).filter((it) => !(setup.powerOff ?? []).includes(it.id) && (score > 0 || (it.ability !== 'lose' && it.ability !== 'mystery'))), Math.random, dealer.current) : null;
     let c: Catch;
     if (item) {
-      const e = itemEffect(item);
-      c = { item, cm: 0, points: e.points > 0 ? e.points * times : e.points, seconds: e.seconds || undefined, double: e.double || undefined };
-      if (e.seconds) setEndsAt((at) => at + e.seconds * 1000);
+      const e = itemEffect(item, Math.random, Date.now() < shieldUntil, score);
+      c = { item, cm: 0, points: e.points > 0 ? e.points * times : e.points, double: e.double || undefined, shield: e.shield || undefined, saved: e.saved || undefined };
+      if (e.shield) setShieldUntil(Date.now() + SHIELD_MS);
       doubleNext.current = e.double ? true : e.points > 0 ? false : doubleNext.current;
     } else {
       const { fish, cm } = catchFish(quality.current);
@@ -311,7 +328,7 @@ export default function CastCatch() {
                     <>
                       <ItemArt item={last.item} size={180} still={still} />
                       <p className="font-display text-2xl">{t('cc.youCaughtItem', { name: last.item.name })}</p>
-                      <p className="font-bold">{last.double ? t('cc.effect.double') : last.seconds ? t('cc.effect.time', { s: last.seconds }) : last.points < 0 ? t('cc.effect.lose', { n: -last.points }) : `+${last.points} ${t('cc.pts')}`}</p>
+                      <p className="font-bold">{last.double ? t('cc.effect.double') : last.shield ? t('cc.effect.shield') : last.saved ? t('pw.shield') : last.points < 0 ? t('cc.effect.lose', { n: -last.points }) : `+${last.points} ${t('cc.pts')}`}</p>
                     </>
                   ) : last.fish && (
                     <>
@@ -339,6 +356,15 @@ export default function CastCatch() {
             <span className="inline-flex items-center gap-1.5 bg-surface border-std border-border rounded-pill px-3 min-h-10 font-display text-lg tabular-nums" style={{ boxShadow: 'var(--shadow-sticker)' }} aria-label={byCasts ? t('cc.castsLeft', { count: castsLeft }) : t('cc.timeLeft', { s: left })}>{byCasts ? <><Waves weight="bold" size={20} />{castsLeft}</> : <><Timer weight="bold" size={20} />{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</>}</span>
             <span className="inline-flex items-center gap-1.5 bg-surface border-std border-border rounded-pill px-3 min-h-10 font-display text-lg tabular-nums" style={{ boxShadow: 'var(--shadow-sticker)' }} aria-label={t('cc.points', { count: score })}>{score} {t('cc.pts')}</span>
             <span className="inline-flex items-center gap-1.5 bg-surface border-std border-border rounded-pill px-3 min-h-10 font-display text-lg" style={{ boxShadow: 'var(--shadow-sticker)' }} aria-label={t('cc.caught', { count: catches.length })}><FishIcon weight="fill" size={20} />{catches.length}</span>
+            {/* The Shield's 60 seconds count down beside the score. */}
+            <AnimatePresence>
+              {shieldLeft > 0 && (
+                <motion.span key="shield" className="inline-flex items-center gap-1 bg-[var(--mint,#c8f0dc)] border-std border-border rounded-pill pl-1 pr-3 min-h-10 font-display text-lg tabular-nums" style={{ boxShadow: 'var(--shadow-sticker)' }}
+                  role="timer" aria-label={t('cc.shieldLeft', { s: shieldLeft })} initial={still ? false : { scale: 0.2, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0.2, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 14 }}>
+                  <ItemArt item={allItems().find((it) => it.ability === 'shield') ?? CLASSIC.shield} size={34} still={still || shieldLeft > 10} />{shieldLeft}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
           <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10 [&_button]:!w-11 [&_button]:!h-11">
             {/* One order everywhere (Brand Kit, 2026-11-24): Hint, Settings, Full screen, Close. */}
@@ -378,6 +404,10 @@ export default function CastCatch() {
           </div>
         </ResultsModal>
       )}
+      {/* The Wheel spins over the catches; the one it lands on comes up on the line. */}
+      <AnimatePresence>
+        {spin > 0 && phase === 'play' && <WheelSpin key={spin} items={wheelItems()} onDone={(got) => { setSpin(0); reelIn(got); }} />}
+      </AnimatePresence>
       {element}
     </main>
     </ThemedPage>

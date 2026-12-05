@@ -193,6 +193,22 @@ export function hasAnyValidMove(grid: Grid): boolean {
   return false;
 }
 
+// The Tornado power-up (power-up chart, owner 2026-12-05: "mixes up all the
+// pieces on the board"): the same pieces, special ones too, land in new spots,
+// keeping their ids so they can be seen flying to them. Like a new board it
+// starts with no run of 3 and at least one move; if no mix works, a new board.
+export function mixGrid(grid: Grid, rand: () => number = Math.random): Grid {
+  const rows = grid.length, cols = grid[0]?.length ?? 0;
+  const tiles = grid.flat();
+  for (let tries = 0; tries < 300; tries++) {
+    const bag = [...tiles];
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    const next: Grid = Array.from({ length: rows }, (_, r) => bag.slice(r * cols, (r + 1) * cols));
+    if (!findMatches(next).size && hasAnyValidMove(next)) return next;
+  }
+  return createGrid(rows, cols, rand);
+}
+
 // Points for one clear: 10 per tile, more for bigger matches and cascades.
 export function pointsFor(cleared: number, cascade: number): number {
   return cleared * 10 * cascade + (cleared >= 5 ? 50 : cleared === 4 ? 20 : 0);

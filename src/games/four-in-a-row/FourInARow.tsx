@@ -35,10 +35,7 @@ import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import ThemeScreen from '../ThemeScreen';
 
-import { COLS, cpuMove, drop, emptyBoard, isFull, popBottom, ROWS, winningLine, type Board } from './board';
-import { usePowerUps } from '../../engine/usePowerUps';
-import { powerUpSwitches } from '../../engine/PowerUpSwitches';
-import { PowerUpTray, useHeldPowerUps } from '../../engine/HeldPowerUps';
+import { COLS, cpuMove, drop, emptyBoard, isFull, ROWS, winningLine, type Board } from './board';
 import { ScoreRows } from '../../engine/ScoreBoard';
 import Title from '../../ui/Title';
 
@@ -60,7 +57,7 @@ export default function FourInARow() {
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
   const hostTeams = useHostTeams();
-  const [setup, change] = useSavedSetup('four-in-a-row', { setId: LIBRARY[0].id, first: 'p1' as First, perTurn: 1, where: 'here' as 'here' | 'other', way: 'solo' as 'share' | 'solo', powerUps: true, powerOff: [] as string[] }, hostTeams ? { way: 'share' as const } : undefined);
+  const [setup, change] = useSavedSetup('four-in-a-row', { setId: LIBRARY[0].id, first: 'p1' as First, perTurn: 1, where: 'here' as 'here' | 'other', way: 'solo' as 'share' | 'solo' }, hostTeams ? { way: 'share' as const } : undefined);
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const [team, setTeam] = useState<{ players: TurnPlayer[]; level: CpuLevel }>({ players: [], level: 'medium' });
   const pool = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
@@ -72,12 +69,8 @@ export default function FourInARow() {
   const [level, setLevel] = useState<CpuLevel>('medium');
   const [board, setBoard] = useState<Board>(emptyBoard);
   const [turn, setTurn] = useState<0 | 1>(0);
-  const [step, setStep] = useState<'answer' | 'pick' | 'dropping' | 'pop'>('answer');
-  // Power-ups on one device (two devices keep the plain game, so moves stay in step).
-  const powers = usePowerUps(fourInARowManifest, theme, setup.powerUps, setup.powerOff ?? []);
-  const held = useHeldPowerUps();
-  const extraDrop = useRef(false);
-  const [popped, setPopped] = useState<{ col: number; id: number } | null>(null);
+  const [step, setStep] = useState<'answer' | 'pick' | 'dropping'>('answer');
+  // No power-ups in Four in a Row (owner, 2026-12-05 power-up chart).
   const [last, setLast] = useState<{ row: number; col: number } | null>(null);
   const [line, setLine] = useState<[number, number][] | null>(null);
   const [rights, setRights] = useState([0, 0]);
@@ -146,14 +139,13 @@ export default function FourInARow() {
 
   function begin(ps: TurnPlayer[], lvl: CpuLevel, forced?: 0 | 1) {
     const first: 0 | 1 = forced ?? (setup.first === 'p2' ? 1 : setup.first === 'random' ? (Math.random() < 0.5 ? 0 : 1) : 0);
-    held.reset(); extraDrop.current = false; setPlayers(ps.slice(0, 2)); setLevel(lvl); setBoard(emptyBoard()); setTurn(first); setLast(null); setLine(null); setRights([0, 0]);
+    setPlayers(ps.slice(0, 2)); setLevel(lvl); setBoard(emptyBoard()); setTurn(first); setLast(null); setLine(null); setRights([0, 0]);
     setStep('answer'); setPhase('play');
   }
 
   // Each human turn starts with that player's question; the computer just moves.
   useEffect(() => {
     if (phase !== 'play' || step !== 'answer' || !player) return;
-    held.beginTurn(player.id);
     if (remoteTurn) return; // the other device asks its own player
     let live = true;
     if (player.kind === 'cpu') {
@@ -170,32 +162,12 @@ export default function FourInARow() {
       if (!live) return;
       if (!ok) { setPhase('setup'); return; }
       setRights((r) => r.map((n, i) => (i === turn ? n + 1 : n)));
-      // The computer never answers here, so only the people share power-ups evenly.
-      if (remoteSeat === null) { const it = powers.grant(true, undefined, player.id, players.filter((p) => p.kind !== 'cpu').map((p) => p.id)); if (it) held.earn(player.id, it); }
       setStep('pick');
     });
     return () => { live = false; };
   }, [phase, step, turn]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  function useItem(i: number) {
-    const it = held.use(i);
-    if (!it) return;
-    playEffect('win', settings);
-    if (it.ability === 'double') extraDrop.current = true;
-    if (it.ability === 'pop') setStep('pop');
-  }
-  function popOut(col: number) {
-    const next = popBottom(board, col);
-    if (!next) return;
-    setBoard(next); setLast(null); setPopped({ col, id: Date.now() });
-    playEffect('whoosh', settings);
-    const win = winningLine(next);
-    if (win) { setLine(win); setPhase('end'); playEffect('win', settings); impact(settings, true); return; }
-    setStep('pick');
-  }
-
   function place(col: number) {
-    if (step === 'pop') { popOut(col); return; }
     const res = drop(board, col, (turn + 1) as 1 | 2);
     if (!res) return;
     if (remoteSeat !== null && !remoteTurn) link.current?.send({ t: 'vmove', seat: turn, col });
@@ -214,9 +186,6 @@ export default function FourInARow() {
         if (win && settings.celebrations !== 'off' && !still) void confetti({ particleCount: settings.celebrations === 'big' ? 140 : 50, spread: 80, origin: { y: 0.5 }, disableForReducedMotion: true });
         return;
       }
-      // Double drop: the same player drops again right away.
-      if (extraDrop.current) { extraDrop.current = false; setStep('pick'); return; }
-      held.endTurn();
       setTurn((t0) => (t0 === 0 ? 1 : 0));
       setStep('answer');
     }, still ? 150 : (0.75 + res.row * 0.12) * 1000 + 120);
@@ -233,7 +202,7 @@ export default function FourInARow() {
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   // The held piece wanders across the columns until the player points at
   // one, as if moving it along before choosing (teacher, 2026-11-06).
-  const anyPick = phase === 'play' && (step === 'pick' || step === 'pop') && player?.kind !== 'cpu' && !remoteTurn;
+  const anyPick = phase === 'play' && step === 'pick' && player?.kind !== 'cpu' && !remoteTurn;
   const showHeld = phase === 'play' && !remoteTurn && (anyPick || (player?.kind === 'cpu' && step === 'answer'));
   const [heldCol, setHeldCol] = useState(3);
   const pointedAt = useRef(0);
@@ -349,7 +318,6 @@ export default function FourInARow() {
               <ChoiceRow label={t('fr.first')} value={setup.first} onChange={(v) => change({ first: v })}
                 options={[{ value: 'p1', label: t('fr.first.p1') }, { value: 'p2', label: t('fr.first.p2') }, { value: 'random', label: t('fr.first.random') }]} />
               <Slider label={t('fr.perTurn')} hint={t('fr.perTurnHint')} min={1} max={3} value={setup.perTurn} onChange={(v) => change({ perTurn: v })} />
-              {powerUpSwitches({ manifest: fourInARowManifest, theme, on: setup.powerUps, off: setup.powerOff ?? [], change })}
             </>
           ) },
         ]} />
@@ -427,10 +395,9 @@ export default function FourInARow() {
                       if (!cell) return null;
                       const isLast = last?.row === r && last?.col === c;
                       const k = line ? line.findIndex(([lr, lc]) => lr === r && lc === c) : -1;
-                      const pop = popped?.col === c;
                       return (
-                        <motion.div key={`${r}-${c}-${cell}-${pop ? popped.id : 0}`} className="absolute flex items-center justify-center" style={{ left: c * s, top: r * s, width: s, height: s }}
-                          initial={isLast && !still ? { y: fall(r) } : pop && !still ? { y: -s } : false}
+                        <motion.div key={`${r}-${c}-${cell}`} className="absolute flex items-center justify-center" style={{ left: c * s, top: r * s, width: s, height: s }}
+                          initial={isLast && !still ? { y: fall(r) } : false}
                           animate={isLast && !still ? { y: [fall(r), 0, -s * 0.13, 0, -s * 0.04, 0] } : { y: 0 }}
                           transition={{ duration: 0.75 + r * 0.12, times: [0, 0.62, 0.75, 0.86, 0.94, 1], ease: 'easeIn' }}>
                           <span className={`flex items-center justify-center w-full h-full ${k >= 0 && !still ? 'fr-win' : ''}`} style={k >= 0 ? { animationDelay: `${k * 0.12}s` } : undefined}>
@@ -452,13 +419,12 @@ export default function FourInARow() {
                   {/* Tap anywhere on a column (no numbers, teacher 2026-10-31): each
                       column is one tall button from the waiting piece to the bottom. */}
                   {Array.from({ length: COLS }, (_, c) => {
-                    const popping = step === 'pop';
-                    const full = popping ? board[ROWS - 1][c] === 0 : board[0][c] !== 0;
+                    const full = board[0][c] !== 0;
                     const canPick = anyPick && !full;
                     return (
                       <button key={c} type="button" disabled={!canPick} onClick={() => place(c)}
                         onPointerEnter={() => anyPick && hoverCol(c)} onPointerMove={() => anyPick && heldCol !== c && hoverCol(c)} onFocus={() => anyPick && hoverCol(c)}
-                        aria-label={popping ? t('fr.popColumn', { n: c + 1 }) : full ? t('fr.columnFull', { n: c + 1 }) : t('fr.column', { n: c + 1 })}
+                        aria-label={full ? t('fr.columnFull', { n: c + 1 }) : t('fr.column', { n: c + 1 })}
                         className={`absolute z-10 rounded-[999px] bg-transparent focus-visible:outline-[3px] focus-visible:outline-[var(--ink)] focus-visible:outline-offset-[-3px] ${canPick ? 'cursor-pointer' : 'cursor-default'}`}
                         style={{ left: c * s, width: s, top: -(s + gap + edge + pad), bottom: -pad }} />
                     );
@@ -481,14 +447,10 @@ export default function FourInARow() {
           {/* THE shared scoreboard (owner, 2026-12-04: one scoreboard in every
               game), right beside the rack with its top level with the rack's
               top (teacher, 2026-10-31, 2026-11-16), each player's own piece on
-              their row, Butter for whose turn it is; the held power-ups and
-              any note under it. Tall screens: one row under the rack. */}
+              their row, Butter for whose turn it is; any note under it. Tall screens: one row under the rack. */}
           <div ref={cards} className="grid gap-2.5 justify-items-center w-full self-center landscape:w-[clamp(10rem,17vw,15rem)] landscape:shrink-0 landscape:self-start landscape:justify-items-stretch landscape:mt-[var(--rack-top)]" style={{ ['--rack-top' as string]: `${rackTop}px` }}>
             <ScoreRows players={players} now={phase === 'play' && player ? player.id : null} scores={false}
               piece={(_, i) => <Disc who={(i + 1) as 1 | 2} size="100%" />} className="max-w-full" />
-            {/* This player's held power-ups, on the top layer (queue, 2026-11-24). */}
-            {phase === 'play' && player && <PowerUpTray manifest={fourInARowManifest} items={held.held} onUse={useItem} disabled={step !== 'pick' || player.kind === 'cpu' || remoteTurn} />}
-            {phase === 'play' && step === 'pop' && <p className="bg-[var(--butter)] border-std border-border rounded-input px-3 py-1.5 font-bold text-center text-sm" role="status">{t('fr.popPick')}</p>}
             {phase === 'play' && player && (remoteTurn || player.kind === 'cpu') && (
               <p className="bg-[var(--paper)] border-std border-border rounded-input px-3 py-1.5 font-bold text-sm text-center" role="status">{remoteTurn ? t('fr.waitingFor', { name: player.name }) : t('fr.cpuThinking', { name: player.name })}</p>
             )}
@@ -505,7 +467,6 @@ export default function FourInARow() {
       )}
       </AnimatePresence>
       {element}
-      {powers.element}
     </main>
     </ThemedPage>
   );

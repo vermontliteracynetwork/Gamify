@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allSpots, chooseSpots, clearRows, COLS, createBoard, fullRows, landing, place, pushRow, risingRow, ROWS, rotations, SHAPES, squish, xpFor, type Board } from './googler';
+import { allSpots, chooseSpots, clearRows, COLS, createBoard, fullRows, landing, place, pushRow, risingRow, ROWS, rotations, SHAPES, squish, tornadoMix, xpFor, type Board } from './googler';
 
 const seeded = (s = 7) => () => ((s = (s * 9301 + 49297) % 233280) / 233280);
 const empty = (): Board => Array.from({ length: ROWS }, () => Array(COLS).fill(null));
@@ -59,5 +59,19 @@ describe('Googler board', () => {
     expect(xpFor(1, 0)).toBe(10);
     expect(xpFor(2, 1)).toBe(40);
     expect(xpFor(4, 0)).toBeGreaterThan(xpFor(1, 0) * 4);
+  });
+  it('the Tornado mixes every piece but keeps the stack\'s shape', () => {
+    const b = createBoard(seeded(11));
+    b[ROWS - 2][0] = { id: 900, shape: 3, eye: 2 };
+    const after = tornadoMix(b, seeded(4));
+    const filled = (x: Board) => x.map((row) => row.map(Boolean));
+    expect(filled(after)).toEqual(filled(b));
+    const ids = (x: Board) => x.flat().filter(Boolean).map((c) => c!.id).sort();
+    expect(ids(after)).toEqual(ids(b));
+    expect(after.flat().map((c) => c?.id)).not.toEqual(b.flat().map((c) => c?.id));
+    // Two pieces always trade places.
+    const two = Array.from({ length: ROWS }, () => Array(COLS).fill(null)) as Board;
+    two[ROWS - 1][0] = { id: 1, shape: 0 }; two[ROWS - 1][1] = { id: 2, shape: 1 };
+    expect(tornadoMix(two, () => 0.99)[ROWS - 1][0]?.id).toBe(2);
   });
 });

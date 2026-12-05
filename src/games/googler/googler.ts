@@ -1,7 +1,6 @@
 // Googler's board logic (teacher, 2026-11-26): a falling-block puzzle that
 // starts half full, pushes a new row up from the bottom after every drop,
-// and offers only a few landing spots for each block (three, or five with
-// the Lucky Key). Rows rebuilt from the rules of the classic falling-block
+// and offers only a few landing spots for each block (three). Rows rebuilt from the rules of the classic falling-block
 // genre; the teacher pointed at LoveDaisy/tetris_game for the rules only, no
 // code is taken from it. Pure functions, so they are tested.
 
@@ -228,6 +227,23 @@ export const xpFor = (rows: number, eyes: number) => ROW_XP[Math.min(rows, ROW_X
 export function newBlock(rng: () => number, eyeChance = 0): Block {
   void eyeChance;
   return { shape: pickShape(rng) };
+}
+
+// Tornado (owner's power-up chart, 2026-12-05: "mixes up ALL the pieces on
+// the board"): every placed piece, googly eye and power-up trades places with
+// another. The stack keeps its shape (the same squares stay filled), so it
+// never makes the board fuller; what sits where is mixed up. Each piece keeps
+// its id, so it flies from its old square to its new one.
+export function tornadoMix(board: Board, rng: () => number): Board {
+  const spots: [number, number][] = [];
+  board.forEach((row, r) => row.forEach((x, c) => { if (x) spots.push([r, c]); }));
+  const pieces = spots.map(([r, c]) => board[r][c]!);
+  for (let i = pieces.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pieces[i], pieces[j]] = [pieces[j], pieces[i]]; }
+  // A mix that left every piece where it was is no tornado: turn the order once more.
+  if (pieces.length > 1 && pieces.every((p, i) => p === board[spots[i][0]][spots[i][1]])) pieces.push(pieces.shift()!);
+  const next = board.map((row) => row.slice());
+  spots.forEach(([r, c], i) => { next[r][c] = pieces[i]; });
+  return next;
 }
 
 export const countEyes = (board: Board) => board.reduce((n, row) => n + row.filter((x) => x?.eye !== undefined).length, 0);

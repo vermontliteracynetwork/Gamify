@@ -1,5 +1,6 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
+import { chartItems } from '../../engine/powerSpec';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const castCatchManifest: GameManifest = {
@@ -23,23 +24,25 @@ export const castCatchManifest: GameManifest = {
   ],
   rounds: { label: 'Minutes', min: 1, max: 10, default: 3 },
   // Silly catches with power-ups (teacher, 2026-10-26): a boot, a rainbow fish...
-  items: {
-    width: 256, height: 256,
+  // The owner's power-up chart (2026-12-05): Double Star, the Wheel and the
+  // 60-second Shield, plus the game's own catches (not Classic power-ups):
+  // Rainbow Fish, Old Boot and Message in a Bottle. No time power-ups.
+  items: chartItems(['double', 'spinner', 'shield'], {
+    double: 'The next fish you reel in counts double.',
+    spinner: 'Spin a wheel of catches and get the one it lands on.',
+    shield: 'For 60 seconds nothing can take your XP.',
+  }, {
     abilities: [
-      { id: 'points', label: 'Gives points', hint: 'A great catch: adds points to the score.', amount: { label: 'Points', min: 10, max: 1000, step: 10, default: 100 } },
-      { id: 'lose', label: 'Takes away points', hint: 'A silly catch, like an old boot: takes points off the score.', amount: { label: 'Points', min: 10, max: 500, step: 10, default: 100 } },
-      { id: 'time', label: 'Adds time', hint: 'Puts more seconds on the fishing clock.', amount: { label: 'Seconds', min: 5, max: 60, step: 5, default: 15 } },
-      { id: 'double', label: 'Doubles the next catch', hint: 'The next fish you reel in is worth twice its points.' },
-      { id: 'mystery', label: 'Mystery', hint: 'A surprise catch: it could take away 50 points or give up to 500.' },
+      { id: 'points', label: 'Gives XP', hint: 'A great catch: adds XP.' },
+      { id: 'lose', label: 'Takes away XP', hint: 'A silly catch, like an old boot: takes some XP away.' },
+      { id: 'mystery', label: 'Surprise catch', hint: 'A surprise catch: it could take away 50 XP or give up to 500.' },
     ],
     classic: [
       { id: 'classic-rainbow-fish', name: 'Rainbow Fish', ability: 'points', amount: 500, motion: 'sparkle', art: 'rainbow-fish' },
       { id: 'classic-boot', name: 'Old Boot', ability: 'lose', amount: 50, motion: 'bob', art: 'boot' },
-      { id: 'classic-watch', name: 'Pocket Watch', ability: 'time', amount: 15, motion: 'wiggle', art: 'watch' },
-      { id: 'classic-golden-hook', name: 'Golden Hook', ability: 'double', motion: 'sparkle', art: 'golden-hook' },
       { id: 'classic-bottle', name: 'Message in a Bottle', ability: 'mystery', motion: 'bob', art: 'bottle' },
     ],
-  },
+  }),
   hasCpu: false,
   borrowedFrom: 'Dashboard src/routes/student/FishingDock.tsx (Doc Fishing)',
 };

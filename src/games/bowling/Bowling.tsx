@@ -1,4 +1,3 @@
-import { playClip, POWER_SOUNDS } from '../../engine/music';
 import HintButton from '../../engine/HintButton';
 import Title from '../../ui/Title';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
@@ -24,7 +23,6 @@ import { usePlayClock } from '../../engine/playClock';
 import { useAsk } from '../../engine/useAsk';
 import { t } from '../../i18n';
 import { FullScreenButton, GameTopRow, GearButton, SettingsPanel } from '../../settings/SettingsPanel';
-import { CrayonPowerUp } from '../../brand/CrayonKit';
 import CloseGameButton from '../../engine/CloseGameButton';
 import { useSettings } from '../../settings/SettingsContext';
 import { useGamePool } from '../../student/session';
@@ -40,11 +38,15 @@ import SetupWizard from '../SetupWizard';
 import ThemeScreen from '../ThemeScreen';
 import { useHostTeams, useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
+import { isGood, lightningAmount } from '../../engine/powerSpec';
+import { PotionShow, WheelSpin } from '../../engine/PowerShows';
+import { themeItems } from '../../theme/items';
+import type { ThemeItem } from '../../theme/types';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { PowerUpTray, useHeldPowerUps } from '../../engine/HeldPowerUps';
 import { bowlingManifest } from './manifest';
 import { PIN_OUTLINE } from '../../theme/builder/shapes';
-import { cpuPlan, fullRack, PIN_SPOTS, PIN_XY, rollPoints, shakePins, simulateRoll, toView, type SimResult } from './lane';
+import { cpuPlan, fullRack, PIN_SPOTS, PIN_XY, rollPoints, simulateRoll, toView, type SimResult } from './lane';
 import { alley, BALL_COLORS, ballUrl, BowlCards, C, ClassicPin, FlatBall, INK, AlleyDefs, PinDeck, ZONES, type FrameMark } from './alley';
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
@@ -90,7 +92,7 @@ export default function Bowling() {
   const [step, setStep] = useState<Step>('question');
   const [question, setQuestion] = useState<{ q: MultipleChoiceQuestion; setId?: string; chance: number } | null>(null);
   const [standing, setStandingState] = useState<boolean[]>(fullRack);
-  // Refs so delayed steps (the roll, Pin Twister, the computer) always use
+  // Refs so delayed steps (the roll, the computer) always use
   // the latest rack and scores (Claudia review, 2026-10-31).
   const standingRef = useRef<boolean[]>(fullRack());
   const setStanding = (v: boolean[] | ((s: boolean[]) => boolean[])) => { const next = typeof v === 'function' ? v(standingRef.current) : v; standingRef.current = next; setStandingState(next); };
@@ -120,48 +122,50 @@ export default function Bowling() {
   // for this player's next turn under the scores and is gone after that turn.
   const powers = usePowerUps(bowlingManifest, theme, setup.powerUps, setup.powerOff ?? []);
   const held = useHeldPowerUps();
-  const boost = useRef({ double: false, magnet: false, bumpers: false, mega: false });
+  // The power-up chart (owner, 2026-12-05): Double Star and Shield wait for
+  // the roll; the Wheel and the Potion play their shows, then what they give;
+  // Lightning takes XP right away.
+  const boost = useRef({ double: false, shield: false });
   const [armed, setArmed] = useState<string[]>([]);
-  function earned(state: TurnState) {
-    // Sneaky Swipe only comes up when another player has points to take.
+  const allItems = themeItems(bowlingManifest.items, theme.items);
+  const items = allItems.filter((it) => !(setup.powerOff ?? []).includes(it.id));
+  // The Wheel and the Potion give the power-ups the teacher left on; when that
+  // leaves them nothing to give, they use all of Bowling's.
+  const pool = (ok: (it: ThemeItem) => boolean, min: number) => (items.filter(ok).length >= min ? items : allItems).filter(ok);
+  const [show, setShow] = useState<{ id: number; kind: 'wheel' | 'potion'; item: ThemeItem } | null>(null);
+  // How much Lightning would take from this player now, or null when it must
+  // not come up (others = everyone else's XP; alone, only the 0 floor applies).
+  const zapFor = (state: TurnState, id: string) => lightningAmount(state.players.find((p) => p.id === id)?.score ?? 0, state.players.filter((p) => p.id !== id).map((p) => p.score));
+  function zap(state: TurnState, id: string, n: number) {
+    setT(addPoints(state, id, -n));
+    playEffect('miss', settings); buzz(60, settings);
+    if (!still && settings.screenShake) { setShake(true); later(() => setShake(false), 350); }
+  }
+  function earned(from: TurnState) {
+    const state = turnsNow.current ?? from;
     const me = current(state).id;
-    const it = powers.grant(true, (x) => x.ability !== 'swipe' || state.players.some((p) => p.id !== me && p.score > 0), me, state.players.map((p) => p.id));
-    if (it) held.earn(current(state).id, it);
+    const n = zapFor(state, me);
+    // Lightning is never dealt when it would take too much; its pop says how much.
+    const it = powers.grant(false, (x) => { if (x.ability !== 'lightning') return true; if (n === null) return false; x.amount = n; return true; }, me, state.players.map((p) => p.id));
+    if (!it) return;
+    if (it.ability === 'lightning') { zap(state, me, n ?? 0); return; }
+    held.earn(me, it);
+  }
+  // Play one power-up (from the tray, the Wheel or the Potion).
+  function play(it: ThemeItem) {
+    const state = turnsNow.current;
+    if (!state) return;
+    const me = current(state).id;
+    const ab = it.ability;
+    if (ab === 'double' || ab === 'shield') { boost.current[ab] = true; setArmed((a) => (a.includes(ab) ? a : [...a, ab])); return; }
+    if (ab === 'lightning') { const n = zapFor(state, me); if (n === null) return; zap(state, me, n); afterBanner.current = null; setBanner({ id: Date.now(), text: t('pw.lightning', { points: n }), kind: 'miss' }); return; }
+    if (ab === 'spinner' || ab === 'potion') setShow({ id: Date.now(), kind: ab === 'spinner' ? 'wheel' : 'potion', item: it });
   }
   function applyItem(i: number) {
-    const state = turnsNow.current;
     const it = held.use(i);
-    if (!it || !state) return;
+    if (!it) return;
     playEffect('win', settings);
-    const me = current(state).id;
-    const ab = it.ability as keyof typeof boost.current | 'mystery' | 'swipe' | 'twister';
-    if (ab === 'magnet') playClip(POWER_SOUNDS.magnet, settings);
-    if (ab === 'double' || ab === 'magnet' || ab === 'bumpers' || ab === 'mega') { boost.current[ab] = true; setArmed((a) => [...a, ab]); return; }
-    if ((ab as string) === 'twister') { twist(); return; }
-    if (ab === 'mystery') setT(addPoints(state, me, 1 + Math.floor(Math.random() * 10)));
-    if (ab === 'swipe') {
-      const n = powers.amount(it);
-      const top = state.players.filter((p) => p.id !== me).sort((a, b) => b.score - a.score)[0];
-      const take = top ? Math.min(n, top.score) : n;
-      setT(top ? addPoints(addPoints(state, top.id, -take), me, take) : addPoints(state, me, n));
-    }
-  }
-  // Pin Twister: the deck shakes, every pin wobbles, some topple (worth points).
-  const [twisting, setTwisting] = useState(false);
-  function twist() {
-    if (!turnsNow.current || twisting) return;
-    const fall = shakePins(standingRef.current);
-    setTwisting(true);
-    if (!still && settings.screenShake) setShake(true);
-    playEffect('whoosh', settings);
-    later(() => {
-      setTwisting(false); setShake(false);
-      if (!alive.current) return;
-      setStanding((st) => st.map((up, i) => up && !fall.includes(i)));
-      const state = turnsNow.current;
-      if (!alive.current || !state) return;
-      if (fall.length) { setT(addPoints(state, current(state).id, fall.length)); afterBanner.current = null; setBanner({ id: Date.now(), text: t('sb.twister', { count: fall.length }), kind: null }); }
-    }, 1100);
+    play(it);
   }
   const player = turns ? current(turns) : null;
   const totalFrames = (turns?.players.length ?? 1) * setup.frames;
@@ -173,14 +177,14 @@ export default function Bowling() {
     const players = solo ? [{ id: 'solo', name: t('mm.you'), kind: 'student' as const, colorIndex: 0, score: 0 }] : team.players;
     const state = startTurns(players);
     setT(state); setFrames(0); setMissed([]); setSheet({}); setBanner(null); alive.current = true;
-    boost.current = { double: false, magnet: false, bumpers: false, mega: false };
+    boost.current = { double: false, shield: false };
     held.reset();
     setPhase('play');
     startFrame(state);
   }
   function startFrame(state: TurnState) {
     setStanding(fullRack()); setRoll(0); setArmed([]); setAim(0); setHook(0); frameKind.current = null;
-    boost.current = { double: false, magnet: false, bumpers: false, mega: false };
+    boost.current = { double: false, shield: false };
     held.beginTurn(current(state).id);
     askFor(state, 0);
   }
@@ -210,7 +214,7 @@ export default function Bowling() {
   // A quick double tap never skips the spin meter (a K-3 habit).
   const lockedAt = useRef(0);
   function tapLane() {
-    if (player?.kind === 'cpu' || twisting) return;
+    if (player?.kind === 'cpu' || show) return;
     if (performance.now() - lockedAt.current < 400) return;
     lockedAt.current = performance.now();
     // One tap throws (teacher, 2026-11-13: no meters in any game); the spin
@@ -237,9 +241,9 @@ export default function Bowling() {
   const [shake, setShake] = useState(false);
   const [swept, setSwept] = useState<{ id: number; pins: { i: number; laneX: number; d: number }[] } | null>(null);
   function throwBall(plan: { aim: number; hook: number }) {
-    if ((step !== 'aim' && step !== 'spin') || !turnsNow.current || twisting) return;
-    const res = simulateRoll(standingRef.current, { ...plan, big: boost.current.mega, magnet: boost.current.magnet, bumpers: boost.current.bumpers });
-    boost.current.mega = false; boost.current.magnet = false; boost.current.bumpers = false;
+    if ((step !== 'aim' && step !== 'spin') || !turnsNow.current || show) return;
+    const res = simulateRoll(standingRef.current, { ...plan, bumpers: boost.current.shield });
+    boost.current.shield = false;
     setStep('roll');
     playEffect('whoosh', settings);
     const last = res.frames[res.frames.length - 1].t;
@@ -336,7 +340,7 @@ export default function Bowling() {
   // The computer bowls on its own after a right answer.
   // It uses its power-ups first through the tray (each on a card the class
   // taps), thinks a moment (teacher, 2026-11-24), then throws.
-  const cpuAim = phase === 'play' && step === 'aim' && player?.kind === 'cpu' && !held.held.length && !twisting && !banner;
+  const cpuAim = phase === 'play' && step === 'aim' && player?.kind === 'cpu' && !held.held.length && !show && !banner;
   useEffect(() => {
     if (!cpuAim) return;
     const id = window.setTimeout(() => throwBall(cpuPlan()), (still ? 600 : CPU_THINK_MS) * pace(settings));
@@ -361,8 +365,8 @@ export default function Bowling() {
   const drawnBall = (k: number) => pieceImage(theme, `ball-${k + 1}`) ?? pieceImage(theme, `team-${k + 1}`) ?? pieceImage(theme, 'ball');
   const themedBallColor = pieceColor(theme, 'ball', '');
   const ballIcons = Array.from({ length: BALLS }, (_, k) => drawnBall(k) ?? (themedBallColor ? undefined : ballUrl(k)));
-  const tray = <PowerUpTray manifest={bowlingManifest} items={held.held} onUse={applyItem} disabled={(step !== 'aim' && step !== 'spin') || twisting || !!banner} auto={player?.kind === 'cpu'} who={player?.name} />;
-  const canAim = phase === 'play' && (step === 'aim' || step === 'spin') && player?.kind !== 'cpu' && !twisting;
+  const tray = <PowerUpTray manifest={bowlingManifest} items={held.held} onUse={applyItem} disabled={(step !== 'aim' && step !== 'spin') || !!show || !!banner} auto={player?.kind === 'cpu'} who={player?.name} />;
+  const canAim = phase === 'play' && (step === 'aim' || step === 'spin') && player?.kind !== 'cpu' && !show;
   const pinColor = pieceColor(theme, 'pin', C.paper);
   const pinArt = pieceImage(theme, 'pin');
   const laneColor = pieceColor(theme, 'lane', C.peach);
@@ -394,7 +398,6 @@ export default function Bowling() {
   }).filter((p) => p.up).sort((a, b) => b.d - a.d);
   const ballNow = frame ? toView(frame.ball[0], frame.ball[1]) : { laneX: aim * 1.12, d: 0.02 };
   const ballGone = !!frame && ballNow.d > 0.95;
-  const big = armed.includes('mega');
   // The dotted aim line from the ball toward the pins, with an arrowhead.
   const aimPts = Array.from({ length: 12 }, (_, k) => { const d = 0.07 + (k / 11) * 0.5; return [A.X(aim * 1.12, d), A.Y(d) - A.ballR * A.S(d) * 0.4] as const; });
   const [ax, ay] = aimPts[aimPts.length - 1], [bx, by] = aimPts[aimPts.length - 2];
@@ -485,8 +488,8 @@ export default function Bowling() {
               <path d={`M${A.cx - A.edgeAt(foulY)} ${foulY} H${A.cx + A.edgeAt(foulY)}`} stroke={INK} strokeWidth={4} strokeLinecap="round" />
               {/* Other themes keep their rail across the back wall. */}
               {!bgArt && !classic && <rect x={-40} y={A.top - Math.max(7, box.h * 0.016)} width={box.w + 80} height={Math.max(10, box.h * 0.022)} fill={theme.colors.accent} stroke={INK} strokeWidth={3.5} />}
-              {/* Bumper rails pop up when the power-up is on. */}
-              {armed.includes('bumpers') && [-1, 1].map((sd) => <path key={sd} d={`M${A.cx + sd * (hwTop + gut(hwTop) * 0.5)} ${A.top} L${A.cx + sd * (hwBot + gut(hwBot) * 0.5)} ${box.h}`} stroke={C.teal} strokeWidth={Math.max(6, hN * 0.05)} strokeLinecap="round" className={still ? '' : 'sb-pop'} />)}
+              {/* The Shield: bumpers pop up along both gutters. */}
+              {armed.includes('shield') && [-1, 1].map((sd) => <path key={sd} d={`M${A.cx + sd * (hwTop + gut(hwTop) * 0.5)} ${A.top} L${A.cx + sd * (hwBot + gut(hwBot) * 0.5)} ${box.h}`} stroke={C.teal} strokeWidth={Math.max(6, hN * 0.05)} strokeLinecap="round" className={still ? '' : 'sb-pop'} />)}
               {canAim && <>
                 <polyline points={aimPts.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke={INK} strokeWidth={Math.max(4, hN * 0.02)} strokeDasharray={`1 ${Math.max(10, hN * 0.05)}`} strokeLinecap="round" />
                 <path d={head} fill="none" stroke={INK} strokeWidth={Math.max(4, hN * 0.02)} strokeLinecap="round" strokeLinejoin="round" className={still ? '' : 'cq-glow'} />
@@ -517,13 +520,13 @@ export default function Bowling() {
               })}
               {/* The ball: it spins as it rolls, shrinks into the distance, glows when powered up. */}
               {!ballGone && (step !== 'result' || !!sim) && (() => {
-                const r = A.ballR * A.S(ballNow.d) * (big ? 2.1 : 1);
+                const r = A.ballR * A.S(ballNow.d);
                 const rot = frame ? frame.t * 900 : 0;
                 return (
                   <g transform={`translate(${A.X(ballNow.laneX, ballNow.d)} ${A.Y(ballNow.d) - r})`}>
                     <ellipse cx={0} cy={r * 0.92} rx={r * 0.9} ry={r * 0.22} fill={INK} opacity={0.25} />
                     <g className={canAim && !still ? 'sb-ready' : ''}><g transform={`scale(${r / 50})`}>
-                      {(armed.includes('double') || armed.includes('magnet') || big) && <circle r={70} fill="none" stroke={armed.includes('magnet') ? C.pink : C.lemon} strokeWidth={12} opacity={0.9} className={still ? '' : 'cq-glow'} />}
+                      {armed.includes('double') && <circle r={70} fill="none" stroke={C.lemon} strokeWidth={12} opacity={0.9} className={still ? '' : 'cq-glow'} />}
                       {ballArt ? <g transform={`rotate(${rot})`}><circle r={47} fill="url(#sb-ball-art)" stroke={INK} strokeWidth={6} /></g> : <FlatBall color={ballFill} spin={rot} />}
                     </g></g>
                   </g>
@@ -557,7 +560,7 @@ export default function Bowling() {
           </div>
           {!portrait && <div className="absolute right-4 top-[4.6rem] z-20 w-[6.5rem]">{tray}</div>}
           {armed.length > 0 && (
-            <div className="absolute inset-x-0 flex justify-center gap-1.5 flex-wrap pointer-events-none z-10" style={{ top: A.near - A.ballR * (big ? 4.6 : 2.6) - 40 }}>
+            <div className="absolute inset-x-0 flex justify-center gap-1.5 flex-wrap pointer-events-none z-10" style={{ top: A.near - A.ballR * 2.6 - 40 }}>
               {armed.map((a, i) => <span key={i} className="rounded-pill border-std border-border bg-[var(--butter)] px-3 py-0.5 text-sm font-bold" style={{ boxShadow: `0 3px 0 ${INK}` }}>{bowlingManifest.items?.abilities.find((x) => x.id === a)?.label}</span>)}
             </div>
           )}
@@ -570,7 +573,6 @@ export default function Bowling() {
             </div>
           )}
           <AnimatePresence>
-            {twisting && <motion.span key="tw" aria-hidden="true" className="absolute left-1/2 pointer-events-none z-20" style={{ top: A.top - hN * 0.5, width: hN * 0.9, marginLeft: -hN * 0.45 }} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, rotate: still ? 0 : [0, -15, 15, -10, 0] }} exit={{ opacity: 0, scale: 0.4 }} transition={{ duration: 0.9 }} ><CrayonPowerUp id="tornado" size={Math.round(hN * 0.9)} /></motion.span>}
             {cpuAim && player && <motion.p key="think" className="absolute inset-x-0 z-30 text-center pointer-events-none" style={{ top: box.h * 0.42 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="status"><span className="font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-5 py-1.5">{t('cpu.thinking', { name: player.name })}</span></motion.p>}
           </AnimatePresence>
         </div>
@@ -583,6 +585,10 @@ export default function Bowling() {
           anywhere goes on (owner, 2026-12-04); a strike gets the gold card. */}
       {banner && <GameMessage key={banner.id} text={banner.text} tone={banner.kind === 'strike' ? 'gold' : undefined} onClose={closeBanner} />}
       {powers.element}
+      <AnimatePresence>
+        {show?.kind === 'wheel' && <WheelSpin key={show.id} items={pool((x) => !['spinner', 'potion'].includes(x.ability) && (x.ability !== 'lightning' || (!!turns && !!player && zapFor(turns, player.id) !== null)), 1)} onDone={(it) => { setShow(null); if (it) play(it); }} />}
+        {show?.kind === 'potion' && <PotionShow key={show.id} potion={show.item} items={pool(isGood, 2)} onDone={(pair) => { setShow(null); pair.forEach(play); }} />}
+      </AnimatePresence>
       {element}
     </main>
     </TeamArt.Provider>

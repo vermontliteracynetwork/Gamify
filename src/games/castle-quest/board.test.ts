@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layout, PATTERNS, placePowers, spaceKinds, tornadoSpots, TRAIL_SPACES, type PatternId } from './board';
+import { canDeal, layout, PATTERNS, placePowers, POWERS, spaceKinds, tornadoSpots, TRAIL_SPACES, type DealCtx, type PatternId } from './board';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
@@ -44,21 +44,27 @@ describe('Board Game board', () => {
     expect(k.filter((v) => v === 'lose').length).toBeGreaterThan(0);
     expect(k.filter((v) => v === 'again').length).toBeGreaterThan(0);
   });
-  it('hides power-ups only on regular squares', () => {
-    const k = spaceKinds(52, seeded(5));
-    const p = placePowers(k, ['double', 'tornado'], seeded(9));
-    expect(p.size).toBeGreaterThan(2);
-    for (const i of p.keys()) expect(k[i]).toBe('regular');
-  });
-  it('spreads power-ups evenly, never the same one twice in a row', () => {
+  it('hides power-ups only on regular squares, never side by side', () => {
     for (let seed = 1; seed < 20; seed++) {
-      const k = spaceKinds(60, seeded(seed));
-      const p = placePowers(k, ['double', 'x2', 'potion'], seeded(seed + 50));
-      const along = [...p.keys()].sort((a, b) => a - b).map((i) => p.get(i));
-      for (let i = 1; i < along.length; i++) expect(along[i]).not.toBe(along[i - 1]);
-      const n = ['double', 'x2', 'potion'].map((x) => along.filter((v) => v === x).length);
-      expect(Math.max(...n) - Math.min(...n)).toBeLessThanOrEqual(1);
+      const k = spaceKinds(52, seeded(seed));
+      const p = placePowers(k, seeded(seed + 9));
+      expect(p.size).toBeGreaterThan(2);
+      for (const i of p) { expect(k[i]).toBe('regular'); expect(p.has(i + 1)).toBe(false); }
     }
+  });
+  it('deals each power-up only when it fits (owner\'s chart, 2026-12-05)', () => {
+    const ok: DealCtx = { solo: false, shielded: false, lightning: 25, good: 3, wheel: 4, chest: 3 };
+    for (const p of POWERS) expect(canDeal(p, ok), p).toBe(true);
+    // Bag O' Gems never in Solo, not even against the computer.
+    expect(canDeal('gems', { ...ok, solo: true })).toBe(false);
+    // Lightning never at a shielded player, nor when it would take too much.
+    expect(canDeal('lightning', { ...ok, shielded: true })).toBe(false);
+    expect(canDeal('lightning', { ...ok, lightning: null })).toBe(false);
+    // One Shield is kept all game: no second one.
+    expect(canDeal('shield', { ...ok, shielded: true })).toBe(false);
+    expect(canDeal('potion', { ...ok, good: 0 })).toBe(false);
+    expect(canDeal('spinner', { ...ok, wheel: 0 })).toBe(false);
+    expect(canDeal('chest', { ...ok, chest: 0 })).toBe(false);
   });
   it('tornado spreads players evenly and never back home', () => {
     for (let s = 1; s < 30; s++) {

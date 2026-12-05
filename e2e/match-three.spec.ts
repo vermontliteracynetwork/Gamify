@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { answerSolo, finishSetup, openSetup, noPowerUps } from './setup';
+import { answerSolo, finishSetup, openSetup, noPowerUps, showSetting, tapAway } from './setup';
 
 
 const KINDS = ['Blue diamond', 'Pink heart', 'Green square', 'Yellow star', 'Purple circle', 'Orange triangle'];
@@ -76,6 +76,69 @@ test('Match Three: swaps make matches, a round ends in a question break', async 
   await expect(page.getByText(/moves? left$/)).toHaveCount(0);
   expect(problems).toEqual([]);
 });
+
+// The power-up chart (owner, 2026-12-05): Match Three has exactly Double Star
+// and Tornado. Luck is forced low (every roll under the power-up chance) only
+// while the question break's answers go in, so that break brings the one
+// power-up left switched on; boards are made with real luck.
+for (const pw of [
+  { name: 'Tornado', off: 'Double Star', note: 'Tornado! The pieces are all mixed up.' },
+  { name: 'Double Star', off: 'Tornado', note: 'Your next match scores double!' },
+]) {
+  test(`Match Three: ${pw.name} is dealt at a question break and works`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    await page.addInitScript(() => {
+      const real = Math.random;
+      Math.random = () => ((window as unknown as { lowLuck?: boolean }).lowLuck ? 0.05 : real());
+      localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus', 'setup:match-three': { powerUps: true, powerOff: [] } }));
+    });
+    const problems: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+    page.on('pageerror', (e) => problems.push(e.message));
+    await openSetup(page, '/games/match-three');
+    // Exactly the chart's two power-ups, each with its own switch.
+    const cards = page.getByRole('switch');
+    await showSetting(page, cards.first());
+    await expect(cards).toHaveCount(2);
+    await expect(page.getByRole('switch', { name: /^Double Star: Your next match scores double\.$/ })).toBeVisible();
+    await expect(page.getByRole('switch', { name: /^Tornado: Mixes up all the pieces on the board\.$/ })).toBeVisible();
+    await page.screenshot({ path: `test-results/m3-powerups-setup-${info.project.name}.png` });
+    await page.getByRole('switch', { name: new RegExp(`^${pw.off}:`) }).click();
+    await expect(page.getByRole('switch', { name: new RegExp(`^${pw.off}:`) })).toHaveAttribute('aria-checked', 'false');
+    await finishSetup(page);
+    for (let move = 0; move < 3; move++) {
+      await expect(page.getByLabel(`Moves left this round: ${3 - move}`)).toBeVisible({ timeout: 15000 });
+      const swap = findSwap(await readGrid(page))!;
+      const cell = (r: number, c: number) => page.getByRole('gridcell', { name: new RegExp(`row ${r + 1}, column ${c + 1}(,|$)`) });
+      await cell(...swap[0]).click();
+      await cell(...swap[1]).click();
+    }
+    await page.evaluate(() => { (window as unknown as { lowLuck?: boolean }).lowLuck = true; });
+    for (let k = 0; k < 2; k++) await answerSolo(page);
+    await expect(page.getByRole('dialog').filter({ hasText: pw.name })).toBeVisible({ timeout: 8000 });
+    await page.evaluate(() => { (window as unknown as { lowLuck?: boolean }).lowLuck = false; });
+    // The power-up card shows what came; a tap anywhere closes it.
+    await tapAway(page, page.getByRole('dialog').filter({ hasText: pw.name }));
+    const tray = page.getByRole('group', { name: 'Power-ups' });
+    await expect(tray.getByRole('button', { name: new RegExp(pw.name) })).toHaveCount(1);
+    await expect(tray.getByRole('button', { name: new RegExp(pw.off) })).toHaveCount(0);
+    const before = await readGrid(page);
+    await tray.getByRole('button', { name: new RegExp(pw.name) }).click();
+    await page.getByRole('button', { name: 'Use it!' }).click();
+    await expect(page.getByRole('status').filter({ hasText: pw.note })).toBeVisible();
+    if (pw.name === 'Tornado') {
+      // Frames of the twister sweeping over while the pieces fly to new spots.
+      for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/m3-tornado-${info.project.name}-${f}.png` }); await page.waitForTimeout(180); }
+      await expect(page.locator('[data-tornado]')).toHaveCount(0, { timeout: 4000 });
+      const after = await readGrid(page);
+      expect(after).not.toEqual(before);
+      // The same pieces, mixed: as many of each kind as before.
+      const count = (g: number[][]) => g.flat().sort().join();
+      expect(count(after)).toBe(count(before));
+    }
+    expect(problems).toEqual([]);
+  });
+}
 
 // Last, so a test's own settings (like the plan) are written first.
 test.beforeEach(async ({ page }) => { await noPowerUps(page, 'match-three'); });

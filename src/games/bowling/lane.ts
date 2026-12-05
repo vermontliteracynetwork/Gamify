@@ -50,11 +50,11 @@ export const PIN_XY: [number, number][] = PIN_SPOTS.map(([, row], i) => {
 export interface SimFrame { t: number; ball: [number, number]; pins: [number, number, number][] } // pin: x, y, tilt 0..1
 export interface SimResult { frames: SimFrame[]; down: number[]; wobbled: number[]; gutter: boolean; hitAt: number }
 
-export interface RollPlan { aim: number; hook: number; speed?: number; magnet?: boolean; big?: boolean; bumpers?: boolean } // aim and hook: -1..1
+export interface RollPlan { aim: number; hook: number; speed?: number; bumpers?: boolean } // aim and hook: -1..1
 
 export function simulateRoll(standing: boolean[], plan: RollPlan, rand: () => number = Math.random): SimResult {
-  const ballR = plan.big ? BALL_R * 2.3 : BALL_R;
-  const ballM = plan.big ? BALL_M * 3 : BALL_M;
+  const ballR = BALL_R;
+  const ballM = BALL_M;
   // Every throw is a little different: a wobble in the aim, speed and hook.
   let bx = plan.aim * 13 + (rand() - 0.5) * 3;
   let by = 0;
@@ -71,7 +71,7 @@ export function simulateRoll(standing: boolean[], plan: RollPlan, rand: () => nu
     // The ball: straight at first, then it breaks toward the pocket.
     if (!gutter) {
       if (by > 380) vx += hook * dt * 2.2;
-      // Bumper rails bounce the ball back; without them it drops in the gutter.
+      // The Shield's bumpers bounce the ball back; without them it drops in the gutter.
       if (plan.bumpers && Math.abs(bx) > LANE_HALF - ballR) { bx = Math.sign(bx) * (LANE_HALF - ballR); vx = -vx * 0.55; }
       else if (Math.abs(bx) > LANE_HALF + 1) { gutter = by < HEAD_Y - 10; vx = 0; bx = Math.sign(bx) * (LANE_HALF + 3); }
     }
@@ -84,7 +84,6 @@ export function simulateRoll(standing: boolean[], plan: RollPlan, rand: () => nu
       p.peak = Math.max(p.peak, sp);
       const f = Math.max(0, 1 - 1.7 * dt);
       p.vx *= f; p.vy *= f;
-      if (plan.magnet && !gutter && by < HEAD_Y + 40) { const dx = bx - p.x, dy = by - p.y, d = Math.hypot(dx, dy); if (d < 30) { p.vx += (dx / d) * 260 * dt; p.vy += (dy / d) * 120 * dt; } }
       if (Math.abs(p.x) > LANE_HALF + 4 || p.y > DECK_END || p.y < HEAD_Y - 60) p.gone = true;
     }
     const hit = (ax: number, ay: number, ar: number, b: typeof pins[number], am: number, setA: (vx: number, vy: number) => void, avx: number, avy: number) => {
@@ -130,11 +129,6 @@ export function simulateRoll(standing: boolean[], plan: RollPlan, rand: () => nu
   });
   snap();
   return { frames, down, wobbled, gutter, hitAt };
-}
-
-// Pin Twister: the deck shakes; each standing pin may topple.
-export function shakePins(standing: boolean[], rand: () => number = Math.random): number[] {
-  return standing.map((up, i) => (up && rand() < 0.4 ? i : -1)).filter((i) => i >= 0);
 }
 
 // Deck inches to the drawing: x across the lane (-1.25..1.25) and depth (0..1).

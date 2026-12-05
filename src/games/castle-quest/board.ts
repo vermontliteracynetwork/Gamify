@@ -4,8 +4,27 @@
 // first to the end wins. Every hop lands on one square.
 
 export type SpaceKind = 'regular' | 'lose' | 'again';
-export type Power = 'double' | 'x2' | 'tornado' | 'potion' | 'shield';
-export const POWERS: Power[] = ['double', 'x2', 'tornado', 'potion', 'shield'];
+// The Board Game's power-ups (owner's chart, 2026-12-05), one Classic picture each.
+export type Power = 'double' | 'spinner' | 'gems' | 'dice' | 'freeze' | 'tornado' | 'shield' | 'lightning' | 'potion' | 'chest';
+export const POWERS: Power[] = ['double', 'spinner', 'gems', 'dice', 'freeze', 'tornado', 'shield', 'lightning', 'potion', 'chest'];
+// XP for a right answer: the same as Game Show's first row (a 100 XP card).
+export const RIGHT_XP = 100;
+
+// Which power-ups can come up for a player right now (owner's chart,
+// 2026-12-05): Bag O' Gems never in Solo (one player, or against the
+// computer); Lightning never at a shielded player or when it would take too
+// much (lightningAmount is null); no second Shield; the Potion, Wheel and
+// Prize Chest only when there is something good to give.
+export interface DealCtx { solo: boolean; shielded: boolean; lightning: number | null; good: number; wheel: number; chest: number }
+export function canDeal(p: string, c: DealCtx): boolean {
+  if (p === 'gems') return !c.solo;
+  if (p === 'lightning') return !c.shielded && c.lightning !== null;
+  if (p === 'shield') return !c.shielded;
+  if (p === 'potion') return c.good > 0;
+  if (p === 'spinner') return c.wheel > 0;
+  if (p === 'chest') return c.chest > 0;
+  return true;
+}
 
 export const TRAILS = ['short', 'medium', 'long', 'xlong'] as const;
 export type Trail = (typeof TRAILS)[number];
@@ -179,29 +198,26 @@ export function spaceKinds(n: number, rnd: Rnd = Math.random): SpaceKind[] {
 }
 
 // Hidden power-up squares (teacher, 2026-11-01: no sign of a power-up until
-// you land on it): about one in six regular squares, placed at random.
-export function placePowers(kinds: SpaceKind[], allowed: Power[], rnd: Rnd = Math.random): Map<number, Power> {
-  const out = new Map<number, Power>();
-  if (!allowed.length) return out;
+// you land on it): about one in six regular squares, placed at random, never
+// side by side. What each one holds is dealt when you land on it (the shared
+// dealer: each power-up as often as the others, never the same one twice in a
+// row, the Potion super rare), so it always fits the player who finds it.
+export function placePowers(kinds: SpaceKind[], rnd: Rnd = Math.random): Set<number> {
+  const out = new Set<number>();
   const n = kinds.length;
   const want = Math.max(3, Math.round(n / 6));
   let tries = 0;
   while (out.size < want && tries++ < 500) {
     const i = 2 + Math.floor(rnd() * (n - 4));
     if (kinds[i] !== 'regular' || out.has(i) || out.has(i - 1) || out.has(i + 1)) continue;
-    out.set(i, allowed[0]);
+    out.add(i);
   }
-  // Each power as often as the others, in a shuffled order going round and
-  // round along the board, so the same one never sits twice in a row
-  // (owner, 2026-11-27).
-  const order = [...allowed];
-  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  [...out.keys()].sort((x, y) => x - y).forEach((k, j) => out.set(k, order[j % order.length]));
   return out;
 }
 
-// Tornado (teacher, 2026-11-08): everyone it lifts lands evenly spaced along
-// the board, in a random order, and never back on their own square.
+// Tornado (teacher, 2026-11-08; owner's chart 2026-12-05): everyone it lifts
+// lands evenly spaced along the board, in a random order, and never back on
+// their own square. A Shield (or Freeze) keeps a player where they are.
 export function tornadoSpots(pos: number[], lifted: boolean[], finish: number, rnd: Rnd = Math.random): number[] {
   const who = pos.map((_, i) => i).filter((i) => lifted[i]);
   if (!who.length) return [...pos];

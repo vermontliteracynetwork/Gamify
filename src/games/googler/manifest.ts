@@ -1,6 +1,7 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
 import { SHAPES } from './googler';
+import { chartItems } from '../../engine/powerSpec';
 
 // Kept apart from the game so the game list loads without loading every game.
 // Googler (teacher, 2026-11-26): a falling-block puzzle where full rows with a
@@ -24,25 +25,14 @@ export const googlerManifest: GameManifest = {
   ],
   rounds: { label: 'Drops before questions', min: 2, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },
-  items: {
-    width: 256, height: 256,
-    // Classic uses the default Classic power-up art (teacher, 2026-11-26).
-    abilities: [
-      { id: 'choices', label: 'More choices', hint: 'Five spots to pick from instead of three.', amount: { label: 'Drops', min: 1, max: 5, step: 1, default: 3 } },
-      { id: 'blast', label: 'Row zapper', hint: 'Clears the bottom row and catches its googly eyes.' },
-      { id: 'magnet', label: 'Eye magnet', hint: 'Pulls googly eyes out of the blocks into your counter.', amount: { label: 'Eyes', min: 1, max: 3, step: 1, default: 2 } },
-      { id: 'freeze', label: 'Freeze', hint: 'No new rows push up for a few drops.', amount: { label: 'Drops', min: 1, max: 5, step: 1, default: 3 } },
-      { id: 'double', label: 'Double XP', hint: 'Your next rows cleared earn twice the XP.' },
-      { id: 'shuffle', label: 'Swap block', hint: 'Trades your block for a brand new one.' },
-    ],
-    classic: [
-      { id: 'classic-lucky-key', name: 'Lucky Key', ability: 'choices', amount: 3, motion: 'wiggle', often: 2, image: '/classic/powerups/key.webp' },
-      { id: 'classic-lightning', name: 'Lightning', ability: 'blast', motion: 'sparkle', often: 2, image: '/classic/powerups/lightning.webp' },
-      { id: 'classic-magnet', name: 'Magnet', ability: 'magnet', amount: 2, motion: 'wiggle', often: 2, image: '/classic/powerups/magnet.webp' },
-      { id: 'classic-ice', name: 'Freeze', ability: 'freeze', amount: 3, motion: 'bob', often: 1, image: '/classic/powerups/ice.webp' },
-      { id: 'classic-double-star', name: 'Double Star', ability: 'double', motion: 'sparkle', often: 1, art: 'double-star' },
-      { id: 'classic-tornado', name: 'Tornado', ability: 'shuffle', motion: 'spin', often: 1, image: '/classic/powerups/tornado.webp' },
-    ],
-  },
+  // The owner's power-up chart (2026-12-05): Double Star, Wheel, Tornado,
+  // Shield and Prize Chest, the one Classic picture and name for each.
+  items: chartItems(['double', 'spinner', 'tornado', 'shield', 'chest'], {
+    double: 'Your next rows cleared earn double XP.',
+    spinner: 'Spin a wheel of power-ups and get the one it lands on.',
+    tornado: 'Mixes up every piece on the board.',
+    shield: 'The next new row can\'t push up.',
+    chest: 'Opens to show 3 power-ups. You choose one.',
+  }),
   hasCpu: false,
 };

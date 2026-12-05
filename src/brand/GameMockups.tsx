@@ -689,7 +689,7 @@ const BOWL_SOLO: BowlRow[] = [{ name: 'You', ball: BALLS[0], f: [['', 'X'], ['9'
 // The universal top strip for bowling (teacher, 2026-11-24): whose roll left
 // (just the name on Butter), the ten-frame meter in the middle with no words
 // (the sheet shades the frame too), the tool group right.
-const BW_HELD: { id: PowerId; name: string }[] = [{ id: 'magnet', name: 'Pin Magnet' }, { id: 'shield', name: 'Bumper Rails' }];
+const BW_HELD: { id: PowerId; name: string }[] = [{ id: 'double-points', name: 'Double Star' }, { id: 'shield', name: 'Shield' }];
 // Whose roll: the ball and the name on a plain paper chip (teacher, 2026-11-24:
 // no Butter in the top strip; the sheet row carries the Butter turn shading).
 // Bowling redesign (teacher, 2026-11-24: "massive improvements needed for
@@ -1143,7 +1143,7 @@ const ALL_VIEWS: Record<string, { uses: string; views: View[] }> = {
     uses: 'Welcome, How will you play (Share, Solo), Share a join code, Question set, Options, Teams and players, Power-up setup, Question screen, Results, Settings, Pause.',
     views: [
       { name: 'Solo: alone', land: <BowlingLaptop solo />, port: <BowlingTablet solo />, note: 'One row on the ten-frame sheet, your pins on the left, no turn chip.' },
-      { name: 'Power-up: Bumper Rails', land: <PowerMoment game={<BowlingLaptop />} id="shield" name="Bumper Rails" job="No gutter ball on your next roll." />, port: <PowerMoment game={<BowlingTablet />} id="shield" name="Bumper Rails" job="No gutter ball on your next roll." />, note: 'Shield art carries the job.' },
+      { name: 'Power-up: Shield', land: <PowerMoment game={<BowlingLaptop />} id="shield" name="Shield" job="No gutter ball on your next roll." />, port: <PowerMoment game={<BowlingTablet />} id="shield" name="Shield" job="No gutter ball on your next roll." />, note: 'Shield art carries the job.' },
       { name: 'Celebration', land: <Results game={<BowlingLaptop />} title="Ava wins!" winner={<Ball c={PP.periwinkle} s={110} />} score="146 pins" />, port: <Results game={<BowlingTablet />} title="Ava wins!" winner={<Ball c={PP.periwinkle} s={110} />} score="146 pins" />, note: 'The winning ball in the turn glow.' },
     ],
   },

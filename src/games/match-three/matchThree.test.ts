@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, pointsFor, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Grid } from './matchThree';
+import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, mixGrid, pointsFor, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Grid } from './matchThree';
 
 const g = (kinds: number[][]): Grid => kinds.map((row) => row.map((kind, i) => ({ id: i + kind * 100 + Math.random(), kind })));
 
@@ -9,6 +9,17 @@ describe('match three', () => {
       const grid = createGrid(7, 7);
       expect(findMatches(grid).size).toBe(0);
       expect(hasAnyValidMove(grid)).toBe(true);
+    }
+  });
+  it('the Tornado mixes the same pieces into new spots, with no match and a move', () => {
+    for (let i = 0; i < 20; i++) {
+      const grid = createGrid(7, 7);
+      const mixed = mixGrid(grid);
+      expect(findMatches(mixed).size).toBe(0);
+      expect(hasAnyValidMove(mixed)).toBe(true);
+      const ids = (x: Grid) => x.flat().map((tl) => tl.id);
+      expect([...ids(mixed)].sort()).toEqual([...ids(grid)].sort());
+      expect(ids(mixed)).not.toEqual(ids(grid));
     }
   });
   it('finds rows and columns of 3+', () => {

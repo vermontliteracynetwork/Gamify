@@ -1,5 +1,6 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
+import { chartItems } from '../../engine/powerSpec';
 
 // The Classic bubbles in the brand brights (approved mockup, owner 2026-11-24):
 // Lemon drop, Pink punch, Kelly green, Sky, Grape, Orange paloma.
@@ -24,21 +25,8 @@ export const bubblePopManifest: GameManifest = {
   ],
   rounds: { label: 'Question breaks', min: 1, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },
-  items: {
-    width: 256, height: 256,
-    abilities: [
-      { id: 'shots', label: 'More bubbles', hint: 'Gives you extra bubbles to shoot this round.', amount: { label: 'Bubbles', min: 1, max: 5, step: 1, default: 2 } },
-      { id: 'bonus', label: 'Bonus points', hint: 'Adds points to your score right away.', amount: { label: 'Points', min: 10, max: 300, step: 10, default: 100 } },
-      { id: 'double', label: 'Double points', hint: 'Every bubble you pop with your next shot counts double.' },
-      { id: 'mystery', label: 'Mystery points', hint: 'A surprise: you get from 10 to 100 points right away.' },
-    ],
-    classic: [
-      { id: 'classic-bubble-bundle', name: 'Bubble Bundle', ability: 'shots', amount: 2, motion: 'bob', art: 'extra-bubble' },
-      { id: 'classic-prize-bag', name: 'Prize Chest', ability: 'bonus', amount: 100, motion: 'bob', art: 'prize-bag' },
-      { id: 'classic-double-star', name: 'Double Star', ability: 'double', motion: 'sparkle', art: 'double-star' },
-      { id: 'classic-mystery-box', name: 'Mystery Box', ability: 'mystery', motion: 'bob', image: '/classic/powerups/mystery.webp' },
-    ],
-  },
+  // The power-up chart (owner, 2026-12-05): exactly Tornado.
+  items: chartItems(['tornado'], { tornado: 'Mixes up all the bubbles on the board.' }),
   hasCpu: false,
   borrowedFrom: 'Dashboard src/games/bubbleShooter/engine.ts (Bubble Shooter), trimmed and rebuilt',
 };

@@ -29,14 +29,16 @@ import SoloLayout, { SoloMeter, SoloScore } from '../../engine/SoloStrip';
 import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
 import { PATTERNS } from '../../brand/PatternProposal';
 import { useStageColor } from '../../theme/stageColor';
-import type { GameTheme } from '../../theme/types';
+import type { GameTheme, ThemeItem } from '../../theme/types';
+import TornadoSweep from '../../engine/TornadoSweep';
+import { playClip, POWER_SOUNDS } from '../../engine/music';
 import { ClassicPiece, PIECE_COLORS } from './pieces';
 import { useGamePool } from '../../student/session';
 import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import ThemeScreen from '../ThemeScreen';
 
-import { clearAndRefill, createGrid, findMatches, fire, hasAnyValidMove, isAdjacent, pointsFor, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
+import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, mixGrid, pointsFor, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
 
 
 // Classic look (approved mockup, teacher 2026-11-24): six bold shapes in six
@@ -103,12 +105,14 @@ export default function MatchThree() {
   }
   // Calm motion: the special pieces stop their endless spin and glow.
   const loop = settings.motion === 'full';
-  // Power-ups after a question break: more moves, bonus points, or a doubled match.
+  // Power-ups after a question break (power-up chart, owner 2026-12-05):
+  // Double Star (your next match scores double) or Tornado (mixes the board).
   // Held power-ups (teacher, 2026-10-31): one earned at a question break is
   // ready for the next round, listed under the score, and gone after it.
   const powers = usePowerUps(matchThreeManifest, theme, setup.powerUps, setup.powerOff ?? []);
   const held = useHeldPowerUps();
   const doubleNext = useRef(false);
+  const [twister, setTwister] = useState<{ id: number; item: ThemeItem } | null>(null);
   const wait = (ms: number) => new Promise((r) => window.setTimeout(r, still ? Math.min(ms, 80) : ms));
 
   function start() {
@@ -127,22 +131,17 @@ export default function MatchThree() {
     const it = held.use(i);
     if (!it) return;
     playEffect('win', settings);
-    if (it.ability === 'moves') setMoves((m) => m + powers.amount(it));
-    if (it.ability === 'bonus') addScore(powers.amount(it));
+    // Double Star: your next match scores double.
     if (it.ability === 'double') { doubleNext.current = true; setNote(t('bm.doubleReady')); }
-    if (it.ability === 'shuffle') { setGrid(createGrid(ROWS, COLS)); setNote(t('bm.shuffled')); }
-    if (it.ability === 'blast') {
-      // Color blast: every piece of the most common kind pops at once.
+    // Tornado: the pieces on the board mix up and fly to new spots under it.
+    if (it.ability === 'tornado') {
       setBusy(true);
-      const counts = new Map<number, number>();
-      grid.forEach((row) => row.forEach((tl) => counts.set(tl.kind, (counts.get(tl.kind) ?? 0) + 1)));
-      const kind = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
-      const m = new Set<string>();
-      grid.forEach((row, rr) => row.forEach((tl, cc) => { if (tl.kind === kind) m.add(`${rr},${cc}`); }));
-      // Special pieces caught in the blast go off too.
-      const fired = fire(grid, m, new Set());
-      const run = await runClears(grid, { cleared: m, made: [], fired }, [], 1);
-      await reshuffleIfStuck(run.g);
+      playClip(POWER_SOUNDS.tornado, settings);
+      if (!still) { setTwister({ id: Date.now(), item: it }); await wait(450); }
+      setGrid((g) => mixGrid(g));
+      setNote(t('m3.mixed'));
+      await wait(1150);
+      setTwister(null);
       setBusy(false);
     }
   }
@@ -387,6 +386,7 @@ export default function MatchThree() {
                   initial={still ? false : { scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }} />
               ))}
             </div>
+            {twister && <TornadoSweep key={twister.id} item={twister.item} />}
             </div>
           </div>
           } />

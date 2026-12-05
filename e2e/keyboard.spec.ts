@@ -57,7 +57,7 @@ test('keyboard: set up Game Show, pick a card and answer', async ({ page }) => {
 });
 
 test('keyboard: Bubble Pop aims with arrows and shoots with Space', async ({ page }) => {
-  // A random Bubble Bundle power-up would add bubbles; this test counts them.
+  // A random Tornado power-up card would come up over the board; this test aims and shoots.
   await noPowerUps(page, 'bubble-pop');
   await page.goto('/games/bubble-pop');
   await tabTo(page, /^Play$/); await page.keyboard.press('Enter');
