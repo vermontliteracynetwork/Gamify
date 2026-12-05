@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'lightning-sound', kind: 'decide', added: '2026-12-05', title: 'Pick a new Lightning sound we are allowed to sell with',
+    why: 'You asked to replace the Lightning sound with "fine the end" by zagi2. Its Freesound license is CC BY-NC 4.0: non-commercial only, and Gamify is sold, so the magic spell still plays for now.',
+    how: 'On Freesound, use the Licenses filter and pick "Creative Commons 0" or "Attribution" (never "Attribution NonCommercial"), then send the sound.' },
   { id: 'freeze-sound', kind: 'decide', added: '2026-12-05', title: 'Pick a Freeze sound we are allowed to sell with',
     why: 'You sent "saddertrombones" by NotR for Freeze. Its Freesound license is CC BY-NC 3.0: non-commercial only, and Gamify is sold, so it is not in the game.',
     how: 'Choose a sad trombone that is free for any use (CC0, checked 2026-12-05): "wah wah sad trombone" by kirbydx (freesound.org/s/175409), "horn_fail_wahwah_1" by TaranP (freesound.org/s/362206) or "Trumpet sad chromatic wah wah" by SpliceSound (freesound.org/s/369873), or upload another.' },

@@ -924,3 +924,4 @@ Public pages (owner 2026-12-04):
 - [x] 252 Lightning sound: her elemental magic spell ("use for lightning"), in Game Show, Board Game and Bowling
 - [x] 253 Potion sound: her heal-restore ("use this for potion"), in the shared Potion show
 - [ ] 254 Freeze sound: a sad trombone ("play this for freeze"); her pick is non-commercial only, waiting on her to choose a commercial-safe one
+- [ ] 255 Lightning sound: replace the magic spell ("replace the licgning sound"); her pick is non-commercial only, waiting on her to choose another
