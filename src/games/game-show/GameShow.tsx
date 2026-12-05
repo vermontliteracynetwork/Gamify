@@ -662,7 +662,7 @@ export default function GameShow() {
           </section>
 
           {/* The scoreboard's top lines up with the board's top (owner, 2026-12-04). */}
-          <div ref={scoreRef} className="min-w-0 grid lg:self-start max-lg:mt-2 max-sm:[&_ol]:grid max-sm:[&_ol]:grid-cols-2">
+          <div ref={scoreRef} className="min-w-0 grid lg:self-start max-lg:mt-2 max-lg:[&_ol]:!py-4 max-lg:[&_ol]:!px-4 max-sm:[&_ol]:grid max-sm:[&_ol]:grid-cols-2">
           {/* Lights round the scoreboard (owner, 2026-12-05): chasing as the game goes on, solid in calm mode, the same in every theme. */}
           <BulbRing chase={settings.motion === 'full' && !settings.calm}><ScoreBoard turns={turns} playing={phase === 'play'} /></BulbRing>
           </div>
