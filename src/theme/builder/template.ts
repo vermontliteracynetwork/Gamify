@@ -68,7 +68,7 @@ export function cutBox(piece: Sized, land = sideways(piece)) {
 // with a black area. otherwise, no checkers or anything so the space is
 // actually usable"): no cut-off checks or outline.
 export function boardZones(piece: Pick<ThemePieceSpec, 'covered'>, box: { x: number; y: number; width: number; height: number }) {
-  const at = (z: PieceZone) => ({ x: box.x + z.x * box.width, y: box.y + z.y * box.height, width: z.w * box.width, height: z.h * box.height, round: !!z.round });
+  const at = (z: PieceZone) => ({ x: box.x + z.x * box.width, y: box.y + z.y * box.height, width: z.w * box.width, height: z.h * box.height, round: !!z.round, card: !!z.card });
   return { covered: (piece.covered ?? []).map(at) };
 }
 

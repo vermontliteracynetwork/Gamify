@@ -38,7 +38,8 @@ export function pieceTips(p: ThemePieceSpec): string[] {
   const tips = [t(`guide.tip.${kind}`)];
   if (kind === 'object') tips.push(t('guide.tip.transparent'));
   if (kind === 'surface' || kind === 'background') tips.push(t('guide.tip.contrast'));
-  if (p.covered?.length) tips.push(t('guide.tip.boardZone'));
+  if (p.covered?.some((z) => z.card)) tips.push(t('guide.tip.cardZone'));
+  else if (p.covered?.length) tips.push(t('guide.tip.boardZone'));
   if (p.color) tips.push(t('guide.tip.color'));
   return tips;
 }

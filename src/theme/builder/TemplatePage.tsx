@@ -57,7 +57,7 @@ export function TemplateSheet({ gameName, piece, page, total }: { gameName: stri
         <text key={i} x={P.width / 2} y={hintY + i * 42 - (all.length - 1) * 8} textAnchor="middle" fontSize={34} fill="#333">{ln}</text>
       ))}
       <text x={P.width / 2} y={sizeY} textAnchor="middle" fontSize={32} fontWeight={700} fill="#555">{t('builder.sheetSize', { piece: piece.label, w: piece.width, h: piece.height })}</text>
-      <text x={P.width / 2} y={noteY} textAnchor="middle" fontSize={30} fill="#555">{t(piece.covered?.length ? 'builder.sheetNoteBoard' : 'builder.sheetNote')}</text>
+      <text x={P.width / 2} y={noteY} textAnchor="middle" fontSize={30} fill="#555">{t(piece.covered?.some((z) => z.card) ? 'builder.sheetNoteCard' : piece.covered?.length ? 'builder.sheetNoteBoard' : 'builder.sheetNote')}</text>
       {piece.id === 'dice'
         // The die: all six sides on one strip, one square each, numbered (teacher, 2026-11-08).
         ? Array.from({ length: 6 }, (_, k) => { const w = box.width / 6; return (

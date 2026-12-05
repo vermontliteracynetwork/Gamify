@@ -63,7 +63,8 @@ export interface ThemePieceSpec {
   // have its old gray checks cleaned out (scan.ts clearCutChecks).
   safe?: PieceZone;
 }
-export interface PieceZone { x: number; y: number; w: number; h: number; round?: boolean }
+// `card`: the question card's place on the question background (owner, 2026-12-05).
+export interface PieceZone { x: number; y: number; w: number; h: number; round?: boolean; card?: boolean }
 
 // Power-ups (teacher, 2026-10-26; owner, 2026-12-05): each game declares the
 // abilities its code can do and one Classic power-up for each. A theme only
