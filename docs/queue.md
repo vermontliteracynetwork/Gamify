@@ -867,3 +867,11 @@ Public pages (owner 2026-12-04):
 ## N. Owner requests 2026-12-04 (evening)
 
 - [x] 201 "remove circles around icons. just have a little glow boarder on select. no circle placeholder otherwise." Universal (shared TeamBadge and TeamSetup): no ring around themed team pictures anywhere; the picture pickers show bare pictures with a small glow on the picked one.
+
+## O. Owner requests 2026-12-05 (Classic redesign for launch)
+
+- [ ] 202 "develop all of the assets for the classic themes for the currently published games that are in alignment with the texture, colors, and general design feel of the power-ups and everything else listed in the brand page." Start with Game Show: every Theme Builder piece as its own asset (Background, Card back, Team 1-10 icons, Question background, six power-ups). Mockups: docs/mockups/2026-12-05-classic-game-show/ (waiting on her approval).
+- [ ] 203 "the board game cover needs to be redesigned to match the new standard."
+- [ ] 204 Ten universal round icons for every Classic theme with round icons: beach ball, donut (pink frosted), chicken head, basketball, pepperoni pizza, lemon slice, bunny face, chocolate chip cookie, squishy dumpling (gold), yellow smiley face. "the whole circle is the image ... the outline of the circle, but otherwise it's just the image and it's fit into the circle." Mockup drawn, waiting on her approval.
+- [ ] 205 "show me mock ups here for me to approve before every putting anything to a preview or main link."
+- [ ] 206 Found while mocking up: Classic Game Show's Treasure Jar shows the Prize Chest art, Spin Wheel shows the Mystery Box art, and Roll Again and Gems for All still use the old non-kit art (src/theme/ItemArt.tsx kitFor). Fix with the mockup's new Treasure Jar and Gems for All kit pieces once approved.
