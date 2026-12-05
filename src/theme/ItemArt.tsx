@@ -14,6 +14,7 @@ const KIT: Record<string, PowerId> = {
   'Pin Twister': 'tornado', 'Spin Wheel': 'spin-wheel', 'Roll Again': 'double-dice', 'Mystery Box': 'mystery-box', 'Mystery Bottle': 'mystery-box', 'Bubble Bundle': 'one-more', 'Double Drop': 'double-points',
   'Extra Plate': 'one-more', 'Tip Jar': 'treasure-chest', 'Watering Can': 'one-more', 'Rain Cloud': 'freeze', 'Golden Hook': 'double-points',
   'Lucky Key': 'key', Magnet: 'magnet', Freeze: 'freeze', 'Super Shooter': 'lightning', 'Bouncy Ball': 'one-more', 'Message in a Bottle': 'mystery-box', 'Pop Out': 'pop-out',
+  'Gems for All': 'gem-pouch', 'Rainbow Fish': 'rainbow-fish', 'Old Boot': 'boot',
 };
 // Every Classic power-up wears the kit (owner, 2026-11-30: "for all power ups ... a classic theme
 // redrawn in the crayon style ... universal for all classic themes"): by name, else by what it does.
@@ -24,7 +25,7 @@ const BY_JOB: Record<string, PowerId> = {
   pop: 'pop-out', moves: 'one-more', serves: 'one-more', shots: 'one-more', bounce: 'one-more',
 };
 // By the default's own art next.
-const BY_ART: Record<string, PowerId> = { 'spin-wheel': 'spin-wheel', 'two-dice': 'double-dice' };
+const BY_ART: Record<string, PowerId> = { 'spin-wheel': 'spin-wheel', 'two-dice': 'double-dice', 'gem-pouch': 'gem-pouch', 'rainbow-fish': 'rainbow-fish', boot: 'boot' };
 const lookOf = (item: ThemeItem): PowerId | undefined => KIT[item.name] ?? BY_ART[item.art ?? ''] ?? BY_JOB[item.ability ?? ''];
 // Each game's default power-ups, by id and action, so a renamed default keeps
 // its kit picture (owner, 2026-12-05: renaming never changes the look).

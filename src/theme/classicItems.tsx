@@ -2,30 +2,16 @@
 // licenses). Every ability a game can do has a Classic item (teacher,
 // 2026-10-26), shown in Classic mode, in the Classic example pack and as the
 // example beside each "What it does" choice in the Theme Builder.
+import { CrayonPowerUp } from '../brand/CrayonKit';
+
 const INK = '#000';
 const S = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
 
 export const CLASSIC_ITEM_ART: Record<string, () => JSX.Element> = {
-  'rainbow-fish': () => (
-    <g>
-      <path d="M74 50 L96 30 L92 50 L96 70 Z" fill="#9b6cf0" {...S} />
-      <ellipse cx="44" cy="50" rx="36" ry="24" fill="#f6a5c0" {...S} />
-      <path d="M22 34 Q20 50 22 66" stroke="#f6c544" strokeWidth="7" fill="none" />
-      <path d="M34 28 Q31 50 34 72" stroke="#9fe7a0" strokeWidth="7" fill="none" />
-      <path d="M48 27 Q45 50 48 73" stroke="#8ec5ff" strokeWidth="7" fill="none" />
-      <path d="M62 30 Q59 50 62 70" stroke="#c9a3f5" strokeWidth="7" fill="none" />
-      <ellipse cx="44" cy="50" rx="36" ry="24" fill="none" {...S} />
-      <circle cx="18" cy="45" r="5" fill="#fff" {...S} strokeWidth={2} /><circle cx="17" cy="45" r="2.2" fill={INK} />
-    </g>
-  ),
-  boot: () => (
-    <g>
-      <path d="M30 12 H58 V56 L86 64 Q92 66 92 74 V84 H22 V70 L30 60 Z" fill="#9c6b45" {...S} />
-      <path d="M22 84 H92" {...S} strokeWidth={6} />
-      <path d="M34 22 H54 M34 32 H54 M34 42 H54" stroke="#e8d5b8" strokeWidth="3" />
-      <circle cx="74" cy="30" r="4" fill="#8ec5ff" {...S} strokeWidth={2} /><circle cx="82" cy="18" r="3" fill="#8ec5ff" {...S} strokeWidth={2} />
-    </g>
-  ),
+  // Drawn in the Brand Kit crayon set (owner, 2026-12-05: Classic power-ups on brand).
+  'rainbow-fish': () => <CrayonPowerUp id="rainbow-fish" size={100} />,
+  // Drawn in the Brand Kit crayon set (owner, 2026-12-05: Classic power-ups on brand).
+  boot: () => <CrayonPowerUp id="boot" size={100} />,
   watch: () => (
     <g>
       <rect x="44" y="6" width="12" height="10" rx="3" fill="#f6c544" {...S} />
@@ -105,14 +91,8 @@ export const CLASSIC_ITEM_ART: Record<string, () => JSX.Element> = {
       <circle cx="42" cy="70" r="9" fill="#f6c544" {...S} strokeWidth={2} /><circle cx="58" cy="78" r="9" fill="#f6c544" {...S} strokeWidth={2} /><circle cx="54" cy="58" r="9" fill="#f6c544" {...S} strokeWidth={2} />
     </g>
   ),
-  'gem-pouch': () => (
-    <g>
-      <path d="M30 34 Q16 54 18 76 Q20 92 50 92 Q80 92 82 76 Q84 54 70 34 Z" fill="#c9a27e" {...S} />
-      <path d="M30 34 H70" {...S} strokeWidth={6} />
-      <path d="M50 14 L64 26 L50 44 L36 26 Z" fill="#8ec5ff" {...S} />
-      <path d="M34 54 L44 62 L34 74 L24 62 Z" fill="#c9b6ff" {...S} strokeWidth={2} /><path d="M66 54 L76 62 L66 74 L56 62 Z" fill="#9fe7a0" {...S} strokeWidth={2} />
-    </g>
-  ),
+  // Drawn in the Brand Kit crayon set (owner, 2026-12-05: Classic power-ups on brand).
+  'gem-pouch': () => <CrayonPowerUp id="gem-pouch" size={100} />,
   'snow-globe': () => (
     <g>
       <rect x="22" y="76" width="56" height="16" rx="4" fill="#9c6b45" {...S} />
