@@ -898,3 +898,4 @@ Public pages (owner 2026-12-04):
 - [x] 226 "push the rest to main" (2026-12-05)
 - [ ] 227 "I want each one of the images to have one kind of general action within all of the games" (one symbol = one action everywhere; dictionary to approve first)
 - [ ] 228 Match Three: "the match 3 base theme will be gems ... a specific gem that will correspond with the action" (waiting on her answer to the advice: special gems carry the universal symbol mark)
+- [ ] 229 "Let's look at Blookit and Bamboozle. What kind of power up actions do they have? We can also have like power ups that have like negative action on, the player's XP score ... as long as there's no stealing points, I think we're okay with others." (research given 2026-12-05; new actions wait on her picks)
