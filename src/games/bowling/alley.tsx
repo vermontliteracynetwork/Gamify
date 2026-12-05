@@ -16,18 +16,9 @@ export const C = {
   lemon: '#fabe37', butter: '#fff1b8', pink: '#f055a5', teal: '#1fb5a8', lime: '#ccd537', sky: '#4ba3e8', kelly: '#22b04a',
 };
 
-// Ten Classic balls, one per player color: the brand brights (Ink last, with paper finger holes).
-export const BALL_COLORS = [C.grape, C.pink, C.kelly, C.sky, C.orange, C.teal, C.lemon, C.lime, C.lavender, INK];
 const holeFor = (c: string) => (c === INK ? C.paper : INK);
-// A flat ball as an SVG file, so it can be each player's icon everywhere
-// (scores, question header, results) as well as the ball they roll.
-export function ballUrl(k: number): string {
-  const c = BALL_COLORS[k % BALL_COLORS.length];
-  const h = holeFor(c);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="${c}" stroke="${INK}" stroke-width="6"/><circle cx="42" cy="34" r="6" fill="${h}"/><circle cx="58" cy="32" r="6" fill="${h}"/><circle cx="52" cy="48" r="6" fill="${h}"/><path d="M28 36 q4 -10 14 -12" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-// The rolling ball on the lane (radius 50 units, centered): the finger holes
+// A theme's ball in its own color (Classic rolls the player's icon instead,
+// owner 2026-12-05) on the lane (radius 50 units, centered): the finger holes
 // turn with the roll, the shine stays top left.
 export function FlatBall({ color, spin }: { color: string; spin: number }) {
   const h = holeFor(color);

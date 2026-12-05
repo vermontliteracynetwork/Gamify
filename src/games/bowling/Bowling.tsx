@@ -18,7 +18,7 @@ import ShareQuestion from '../../engine/ShareQuestion';
 import Meter from '../../ui/Meter';
 import { CHANCES } from '../../engine/turns';
 import TeamSetup from '../../engine/TeamSetup';
-import { TeamArt } from '../../engine/TeamBadge';
+import { PLAYER_ICONS, TeamArt } from '../../engine/TeamBadge';
 import { addPoints, current, leaders, nextTurn, startTurns, type CpuLevel, type TurnPlayer, type TurnState } from '../../engine/turns';
 import { usePlayClock } from '../../engine/playClock';
 import { useAsk } from '../../engine/useAsk';
@@ -48,7 +48,7 @@ import { PowerUpTray, useHeldPowerUps } from '../../engine/HeldPowerUps';
 import { bowlingManifest } from './manifest';
 import { PIN_OUTLINE } from '../../theme/builder/shapes';
 import { cpuPlan, fullRack, PIN_SPOTS, PIN_XY, rollPoints, simulateRoll, toView, type SimResult } from './lane';
-import { alley, BALL_COLORS, ballUrl, BowlCards, C, ClassicPin, FlatBall, INK, AlleyDefs, PinDeck, ZONES, type FrameMark } from './alley';
+import { alley, BowlCards, C, ClassicPin, FlatBall, INK, AlleyDefs, PinDeck, ZONES, type FrameMark } from './alley';
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
 type Step = 'question' | 'aim' | 'spin' | 'roll' | 'result';
@@ -363,10 +363,12 @@ export default function Bowling() {
   const myFrame = player ? (sheet[player.id]?.length ?? 0) : 0;
 
   // A theme's own ball for player icon k (an older design's team icon or its
-  // one Ball piece stand in). Classic balls are flat brand-color balls.
+  // one Ball piece stand in). Classic's ball is the player's own icon (owner,
+  // 2026-12-05: "Team avatars, player icons, all of those things are literally
+  // referring to the same thing"), so the badges fall back to PLAYER_ICONS too.
   const drawnBall = (k: number) => pieceImage(theme, `ball-${k + 1}`) ?? pieceImage(theme, `team-${k + 1}`) ?? pieceImage(theme, 'ball');
   const themedBallColor = pieceColor(theme, 'ball', '');
-  const ballIcons = Array.from({ length: BALLS }, (_, k) => drawnBall(k) ?? (themedBallColor ? undefined : ballUrl(k)));
+  const ballIcons = Array.from({ length: BALLS }, (_, k) => drawnBall(k));
   const tray = <PowerUpTray manifest={bowlingManifest} items={held.held} onUse={applyItem} disabled={(step !== 'aim' && step !== 'spin') || !!show || !!banner} auto={player?.kind === 'cpu'} who={player?.name} />;
   const canAim = phase === 'play' && (step === 'aim' || step === 'spin') && player?.kind !== 'cpu' && !show;
   const pinColor = pieceColor(theme, 'pin', C.paper);
@@ -376,7 +378,8 @@ export default function Bowling() {
   const classic = theme.id.endsWith(':classic');
   const ballK = (player?.colorIndex ?? 0) % BALLS;
   const ballArt = drawnBall(ballK);
-  const ballFill = themedBallColor || BALL_COLORS[ballK];
+  // Classic (no drawn ball, no ball color): the player's icon rolls, bare.
+  const ballIcon = !ballArt && !themedBallColor ? PLAYER_ICONS[(player?.colorIndex ?? 0) % PLAYER_ICONS.length] : undefined;
   // The stage: the alley fills the whole play space; the lane is measured to it.
   const portrait = box.w / box.h < 1.05;
   const many = (turns?.players.length ?? 1) > (portrait ? 6 : 5);
@@ -529,7 +532,9 @@ export default function Bowling() {
                     <ellipse cx={0} cy={r * 0.92} rx={r * 0.9} ry={r * 0.22} fill={INK} opacity={0.25} />
                     <g className={canAim && !still ? 'sb-ready' : ''}><g transform={`scale(${r / 50})`}>
                       {armed.includes('double') && <circle r={70} fill="none" stroke={C.lemon} strokeWidth={12} opacity={0.9} className={still ? '' : 'cq-glow'} />}
-                      {ballArt ? <g transform={`rotate(${rot})`}><circle r={47} fill="url(#sb-ball-art)" stroke={INK} strokeWidth={6} /></g> : <FlatBall color={ballFill} spin={rot} />}
+                      {ballArt ? <g transform={`rotate(${rot})`}><circle r={47} fill="url(#sb-ball-art)" stroke={INK} strokeWidth={6} /></g>
+                        : ballIcon ? <g transform={`rotate(${rot})`}><image href={ballIcon} x={-50} y={-50} width={100} height={100} preserveAspectRatio="xMidYMid meet" /></g>
+                        : <FlatBall color={themedBallColor} spin={rot} />}
                     </g></g>
                   </g>
                 );

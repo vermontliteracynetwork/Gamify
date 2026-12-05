@@ -13,13 +13,11 @@ import { useMySets } from '../../data/hooks';
 import { LIBRARY } from '../../data/library';
 import { playEffect } from '../../engine/feedback';
 import ResultsModal from '../../engine/ResultsModal';
-import { TEAM_ICONS } from '../../engine/TeamBadge';
+import { PLAYER_ICONS, TEAM_ICONS } from '../../engine/TeamBadge';
 import TeamSetup from '../../engine/TeamSetup';
 import { TEAM_COLORS, type CpuLevel, type TurnPlayer } from '../../engine/turns';
 import { useAsk } from '../../engine/useAsk';
 import { t } from '../../i18n';
-import { BALL_PACK, BALL_PACK_CLEARED } from '../../config';
-import type { StringKey } from '../../i18n/en';
 import { FullScreenButton, GameTopRow, GearButton, SettingsPanel } from '../../settings/SettingsPanel';
 import CloseGameButton from '../../engine/CloseGameButton';
 import { useSettings } from '../../settings/SettingsContext';
@@ -31,7 +29,7 @@ import WayToPlay from '../WayToPlay';
 import { fourInARowManifest } from './manifest';
 import { useHostTeams, useSavedSetup } from '../useSavedSetup';
 import { useGamePool } from '../../student/session';
-import { pieceFill, pieceImage } from '../../theme/library';
+import { pieceColor, pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import ThemeScreen from '../ThemeScreen';
 
@@ -45,10 +43,6 @@ type First = 'p1' | 'p2' | 'random';
 // Classic colors from the approved mockup (Brand Kit palette): Sky rack, Sky deep
 // press shade, Lemon drop win line.
 const SKY = '#4ba3e8', SKY_DEEP = '#1d1a33', GOLD = '#fabe37';
-// Classic's own pair (approved mockup, 2026-11-24): Grape pieces with a dot and
-// Lemon pieces with a star, so the sides differ by mark as well as color
-// (WCAG 1.4.1). The Ball Collection stays on the picker after them.
-const CLASSIC_PAIR = ['purple-dot', 'gold-star'];
 
 export default function FourInARow() {
   const { settings } = useSettings();
@@ -84,11 +78,10 @@ export default function FourInARow() {
   const link = useRef<VersusLink | null>(null);
   const placeRef = useRef<(col: number) => void>(() => undefined);
   // Pieces players choose before play (teacher, 2026-10-31): a theme's set
-  // (Animal Friends: ten animals), or the Ball Collection in Classic.
-  const discs = theme.discs?.length ? theme.discs : [
-    ...CLASSIC_PAIR.map((id) => ({ id, name: t(`fr.ball.${id}` as StringKey), image: `/classic/four-in-a-row/${id}.svg` })),
-    ...(BALL_PACK_CLEARED ? BALL_PACK.map((id) => ({ id, name: t(`fr.ball.${id}` as StringKey), image: `/classic/four-in-a-row/${id}.webp` })) : []),
-  ];
+  // (Animal Friends: ten animals). Classic's pieces are each player's own
+  // player icon (owner, 2026-12-05: "Team avatars, player icons, all of those
+  // things are literally referring to the same thing"), picked on the player card.
+  const discs = theme.discs ?? [];
   const [picks, setPicks] = useState<[number, number]>([0, 1]);
   useEffect(() => setPicks([0, 1]), [theme.id]);
 
@@ -251,12 +244,15 @@ export default function FourInARow() {
   }, [playing]);
   const Disc = ({ who, size = '86%' }: { who: 1 | 2; size?: string }) => {
     const p = players[who - 1];
-    const Icon = TEAM_ICONS[(p?.colorIndex ?? who - 1) % TEAM_ICONS.length];
+    const ci = p?.colorIndex ?? who - 1;
+    const Icon = TEAM_ICONS[ci % TEAM_ICONS.length];
+    // Classic: the player's icon, bare (a theme's own piece picture or color wins).
+    const classicPiece = !pieceImage(theme, `piece-${who}`) && !pieceColor(theme, `piece-${who}`, '');
     return (
-      discs.length >= 2 ? (
+      discs.length >= 2 || classicPiece ? (
         // The whole piece shows, never cropped to a circle (teacher, 2026-11-06).
         <span className="flex items-center justify-center" style={{ width: size, height: size }}>
-          <img src={discs[picks[who - 1]]?.image} alt="" className="w-full h-full object-contain" draggable="false" />
+          <img src={discs.length >= 2 ? discs[picks[who - 1]]?.image : PLAYER_ICONS[ci % PLAYER_ICONS.length]} alt="" className="w-full h-full object-contain" draggable="false" />
         </span>
       ) :
       <span className="rounded-full border-bold border-border flex items-center justify-center" style={{ width: size, height: size, ...pieceFill(theme, `piece-${who}`, TEAM_COLORS[p?.colorIndex ?? 0]) }}>
@@ -303,7 +299,7 @@ export default function FourInARow() {
           { id: 'players', title: t('setup.players'), ready: team.players.length === 2 && team.players.every((p) => p.name.trim()), content: (
             // Each player's team picture is their piece (teacher, 2026-11-06):
             // one picture, picked on the player card, the same on the board.
-            <TeamSetup key={`${theme.id}-${setup.way}`} mode="versus" vsComputer={setup.way === 'solo'} min={2} max={2} embedded characters={discs.length >= 2 ? discs : undefined} inOrder={!theme.discs?.length}
+            <TeamSetup key={`${theme.id}-${setup.way}`} mode="versus" vsComputer={setup.way === 'solo'} min={2} max={2} embedded characters={discs.length >= 2 ? discs : undefined}
               onChange={(players, level) => {
                 setTeam({ players, level });
                 if (discs.length >= 2) {
