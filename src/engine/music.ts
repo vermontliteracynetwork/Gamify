@@ -110,4 +110,6 @@ export const GAME_SONGS = {
   'cast-catch': { tropical: '/sounds/cast-catch/music-tropical.mp3' },
   // Owner, 2026-12-05: Funny music (orchestra) "add to bowling".
   bowling: { orchestra: '/sounds/bowling/music-funny-orchestra.mp3' },
+  // Owner, 2026-12-05: HipHopPiano for "match thee" (an 11-second loop).
+  'match-three': { piano: '/sounds/match-three/music-hiphop-piano.mp3' },
 } as const;

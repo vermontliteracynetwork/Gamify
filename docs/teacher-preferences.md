@@ -802,3 +802,4 @@ line that fits, and add each new preference the same turn she says it.
 - Teams step on short laptops (2026-12-05, predicted, to confirm): with 9 or 10 teams at 1190x540 the Teams step now scrolls top to bottom inside its box (safe centering) instead of cutting off the first row's Remove buttons. The reviewer asked whether she would rather the cards shrink so all 10 always fit with no scrolling.
 - Cast and Catch song (owner, 2026-12-05): code_box "Tropical Cruise" (Freesound 573973, CC0): "for cast and catch". Credited.
 - Bowling song (owner, 2026-12-05): Darkash28 "Funny music (orchestra)" (Freesound 529967, CC0): "add to bowling". Credited.
+- Match Three song (owner, 2026-12-05): "HipHopPiano0186BPM" (Freesound 69606, CC0, 11-second loop): "match thee". Every chart game now has a song.

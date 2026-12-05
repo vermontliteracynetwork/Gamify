@@ -32,7 +32,7 @@ import { useStageColor } from '../../theme/stageColor';
 import type { GameTheme, ThemeItem } from '../../theme/types';
 import TornadoSweep from '../../engine/TornadoSweep';
 import PlayOnMount from '../../ui/motion/PlayOnMount';
-import { playClip, POWER_SOUNDS } from '../../engine/music';
+import { GAME_SONGS, playClip, POWER_SOUNDS, useGameMusic } from '../../engine/music';
 import { ClassicPiece, PIECE_COLORS } from './pieces';
 import { useGamePool } from '../../student/session';
 import { pieceFill, pieceImage } from '../../theme/library';
@@ -72,6 +72,7 @@ export default function MatchThree() {
   const { ask, cancel, asking, element, missed } = useAsk({ gameId: 'match-three', mode: 'solo', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS['match-three'].piano, settings); // her hip hop piano (owner, 2026-12-05)
   const plan = useRef({ rounds: 3, perBreak: 2, moves: 3, size: 7 });
   const ROWS = plan.current.size;
   const COLS = plan.current.size;
