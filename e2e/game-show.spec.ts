@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import { answerShare, finishSetup, noPowerUps, openSetup, showSetting, startTurn } from './setup';
+import { answerShare, finishSetup, noPowerUps, openSetup, showSetting, startTurn, tapAway } from './setup';
+import { dealCards } from '../src/games/game-show/cards';
+import { gameShowManifest } from '../src/games/game-show/manifest';
 
 function watch(page: Page) {
   const problems: string[] = [];
@@ -175,4 +177,112 @@ test('Game Show: tap a team picture to pick another from the theme', async ({ pa
   await expect(menu).toHaveCount(0);
   await page.getByRole('button', { name: /^Pick a team picture for / }).nth(1).click();
   await expect(page.getByRole('group', { name: /^Pick a team picture for / }).getByRole('button', { name: 'Team picture 1', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+// The power-up chart (owner, 2026-12-05): each Game Show power-up is a card
+// on the board and plays the moment it turns over. Luck is fixed (every roll
+// 0.05), so the test knows where each power-up card sits on a 6 x 6 board.
+const ROLL = 0.05;
+const deckFor = () => dealCards(36, () => ROLL, gameShowManifest.items!.classic);
+const cardOf = (ability: string) => deckFor().findIndex((c) => c.kind === 'power' && c.item.ability === ability) + 1;
+const pointsCard = () => deckFor().findIndex((c) => c.kind === 'points') + 1;
+
+async function powerGame(page: Page) {
+  await page.addInitScript((roll) => {
+    Math.random = () => roll;
+    const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
+    localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'setup:game-show': { board: 'cards', cardCount: 36, who: 'teams', powerOff: [] } }));
+  }, ROLL);
+  await openSetup(page, '/games/game-show');
+  await finishSetup(page);
+  // Team 1 wins a points card first, so it has XP; Team 2 misses.
+  await answerShare(page, true);
+  await page.getByRole('button', { name: `Card ${pointsCard()}`, exact: true }).click();
+  await tapAway(page, page.getByRole('dialog', { name: '+10' }));
+  await answerShare(page, false);
+  await answerShare(page, true);
+}
+const score = (page: Page, n: number) => page.getByLabel(`${n} points`, { exact: true });
+
+test('Game Show power-ups: Wheel, Prize Chest and Bag O\' Gems', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const problems = watch(page);
+  await powerGame(page);
+  // Prize Chest: choose 1 of 3, then it plays.
+  await page.getByRole('button', { name: `Card ${cardOf('chest')}`, exact: true }).click();
+  const chest = page.getByRole('dialog', { name: 'Prize Chest' });
+  await expect(chest.getByRole('button')).toHaveCount(3, { timeout: 8000 });
+  await page.screenshot({ path: `test-results/gameshow-chest-${info.project.name}.png` });
+  await chest.getByRole('button').first().click();
+  await expect(chest).toBeHidden();
+  const next = page.getByRole('dialog').first();
+  await tapAway(page, next);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1);
+  expect(problems).toEqual([]);
+});
+
+for (const [ability, name, check] of [
+  ['gems', "Bag O' Gems", async (page: Page) => { await expect(score(page, 135)).toBeVisible(); await expect(score(page, 125)).toBeVisible(); }],
+  ['lightning', 'Lightning', async (page: Page) => { await expect(score(page, 5)).toBeVisible(); }],
+  ['double', 'Double Star', async (page: Page) => { await expect(score(page, 20)).toBeVisible(); }],
+  ['mystery', 'Mystery Box', async (page: Page) => { await expect(score(page, 20)).toBeVisible(); }],
+] as const) {
+  test(`Game Show power-up: ${name} plays its XP`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    const problems = watch(page);
+    await powerGame(page);
+    await page.getByRole('button', { name: `Card ${cardOf(ability)}`, exact: true }).click();
+    const pop = page.getByRole('dialog', { name: new RegExp(`^${name}`) });
+    await expect(pop).toBeVisible({ timeout: 8000 });
+    await page.screenshot({ path: `test-results/gameshow-${ability}-${info.project.name}.png` });
+    await tapAway(page, pop);
+    await check(page);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('Game Show power-up: the Wheel spins to a power-up, then it plays', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const problems = watch(page);
+  await powerGame(page);
+  await page.getByRole('button', { name: `Card ${cardOf('spinner')}`, exact: true }).click();
+  const wheel = page.getByRole('dialog', { name: 'Wheel' });
+  await expect(wheel).toBeVisible({ timeout: 8000 });
+  if (info.project.name === 'ipad-landscape') for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/gameshow-wheel-${f}.png` }); await page.waitForTimeout(350); }
+  await expect(wheel.getByText(/^You get .+!$/)).toBeVisible({ timeout: 10000 });
+  await page.screenshot({ path: `test-results/gameshow-wheel-${info.project.name}.png` });
+  await tapAway(page, wheel);
+  // The power-up it landed on plays next.
+  await expect(page.getByRole('dialog').first()).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('Game Show power-up: Tornado whirls every closed card to a new spot', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const problems = watch(page);
+  await powerGame(page);
+  const closed = async () => (await page.getByRole('button', { name: /^Card \d+$/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).join();
+  await page.getByRole('button', { name: `Card ${cardOf('tornado')}`, exact: true }).click();
+  const pop = page.getByRole('dialog', { name: /^Tornado/ });
+  await expect(pop).toBeVisible({ timeout: 8000 });
+  const before = await closed();
+  await page.waitForTimeout(600);
+  await page.mouse.click(6, page.viewportSize()!.height - 6);
+  if (info.project.name === 'ipad-landscape') for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/gameshow-tornado-${f}.png` }); await page.waitForTimeout(200); }
+  await expect.poll(closed).not.toBe(before);
+  await expect(page.getByRole('button', { name: 'Tap to start' })).toBeVisible({ timeout: 8000 });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1);
+  expect(problems).toEqual([]);
+});
+
+test('Game Show power-up: Freeze skips your next turn', async ({ page }) => {
+  test.setTimeout(120_000);
+  const problems = watch(page);
+  await powerGame(page);
+  await page.getByRole('button', { name: `Card ${cardOf('freeze')}`, exact: true }).click();
+  await tapAway(page, page.getByRole('dialog', { name: /^Freeze/ }));
+  // Team 2 misses; Team 1 is frozen, so Team 2 goes again.
+  await answerShare(page, false);
+  await expect(page.getByText(/is frozen and skips this turn\.$/)).toBeVisible({ timeout: 8000 });
+  expect(problems).toEqual([]);
 });

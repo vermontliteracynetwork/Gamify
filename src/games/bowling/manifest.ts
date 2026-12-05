@@ -29,7 +29,6 @@ export const bowlingManifest: GameManifest = {
     spinner: 'Spin a wheel of power-ups and get the one it lands on.',
     shield: 'Bumpers pop up along the gutters, so your next roll cannot be a gutter ball.',
     lightning: 'Takes away some XP right away.',
-    potion: 'Super rare: Double Star and Shield at once.',
   }),
   hasCpu: true,
   borrowedFrom: 'Dashboard src/games/spaceBowling/logic.ts (Bowling), rebuilt flat',

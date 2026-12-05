@@ -17,7 +17,7 @@ for (const g of [
     await openSetup(page, `/games/${g.id}`, /^Solo/);
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     // Each power-up has its own switch (teacher, 2026-11-01); the first starts on.
-    const first = page.getByRole('switch', { name: new RegExp(g.first) });
+    const first = page.getByRole('switch', { name: new RegExp(`^${g.first}`) });
     await showSetting(page, first);
     await expect(first).toHaveAttribute('aria-checked', 'true');
     await finishSetup(page);
