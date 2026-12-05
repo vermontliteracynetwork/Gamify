@@ -205,12 +205,14 @@ export async function fillEveryPiece(page: Page) {
       const empty = page.locator('input[type=file]').locator('xpath=..').filter({ hasNot: page.getByLabel('Added', { exact: true }) });
       while (await empty.count()) {
         const before = await page.getByLabel('Added', { exact: true }).count();
-        await empty.first().locator('input[type=file]').setInputFiles(file);
+        // A card can move to another page as the panel measures itself; try again then.
+        const ok = await empty.first().locator('input[type=file]').setInputFiles(file, { timeout: 3000 }).then(() => true, () => false);
+        if (!ok) continue;
         await expect.poll(() => page.getByLabel('Added', { exact: true }).count()).toBeGreaterThan(before);
         added++;
       }
       if (!(await next.isVisible()) || !(await next.isEnabled())) break;
-      await next.click();
+      if (!(await next.click({ timeout: 3000 }).then(() => true, () => false))) break;
     }
     if (!added) return;
   }
