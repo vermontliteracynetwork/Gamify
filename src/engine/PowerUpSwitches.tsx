@@ -1,10 +1,10 @@
-import { allowedItem } from './powerUps';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, X } from '@phosphor-icons/react';
 import type { GameManifest } from '../games/types';
 import { t } from '../i18n';
 import ItemArt from '../theme/ItemArt';
 import type { GameTheme } from '../theme/types';
+import { themeItems } from '../theme/items';
 
 export interface PowerCard { id: string; name: string; hint: string; art: ReactNode; on: boolean }
 
@@ -111,7 +111,7 @@ export function powerUpSwitches({ manifest, theme, on, off, change }: {
   manifest: GameManifest; theme: GameTheme; on: boolean; off: string[];
   change: (patch: { powerUps?: boolean; powerOff?: string[] }) => void;
 }): ReactNode {
-  const items = (theme.items?.length ? theme.items : manifest.items?.classic ?? []).filter(allowedItem);
+  const items = themeItems(manifest.items, theme.items);
   if (!items.length) return null;
   const isOn = (id: string) => on && !off.includes(id);
   function set(id: string, v: boolean) {

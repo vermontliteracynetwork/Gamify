@@ -23,7 +23,7 @@ export const pinballManifest: GameManifest = {
   ],
   rounds: { label: 'Rounds', min: 1, max: 10, default: 5 },
   items: {
-    label: 'Power-ups', hint: 'A star the ball grabs brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     // Classic roles (teacher, 2026-10-31): a theme can redraw and rename each
     // item, but its role stays. Held for the player's next turn.
     abilities: [
@@ -32,7 +32,6 @@ export const pinballManifest: GameManifest = {
       { id: 'magnet', label: 'Jackpot magnet', hint: 'Your next ball rolls straight to the biggest pocket.' },
       { id: 'bounce', label: 'Bounce bonus', hint: 'Your next ball earns 10 extra points for every bumper or wall it bounces off.' },
       { id: 'mystery', label: 'Mystery points', hint: 'A surprise: you get from 10 to 100 points right away.' },
-      { id: 'bonus', label: 'Bonus points', hint: 'Adds points to your score right away.', amount: { label: 'Points', min: 10, max: 200, step: 10, default: 50 } },
     ],
     classic: [
       { id: 'classic-golden-ball', name: 'Golden Ball', ability: 'double', motion: 'sparkle', art: 'golden-ball' },

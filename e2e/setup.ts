@@ -188,3 +188,30 @@ export async function showPiece(page: Page, target: Locator) {
     await next.click();
   }
 }
+
+// Gives every piece and power-up on the Edit tab its own picture, page by
+// page (a public theme needs them all, owner 2026-12-05). Starts on page 1.
+export async function fillEveryPiece(page: Page) {
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!; x.fillStyle = '#7fd1ae'; x.beginPath(); x.arc(32, 32, 26, 0, Math.PI * 2); x.fill(); return c.toDataURL('image/png').split(',')[1]; });
+  const file = { name: 'piece.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') };
+  const prev = page.getByRole('button', { name: 'Previous page', exact: true });
+  const next = page.getByRole('button', { name: 'Next page', exact: true });
+  // Cards can move between pages as the panel measures itself, so go over
+  // every page until a whole pass finds nothing left to add.
+  for (let pass = 0; pass < 4; pass++) {
+    while (await prev.isVisible() && await prev.isEnabled()) await prev.click();
+    let added = 0;
+    for (let k = 0; k < 16; k++) {
+      const empty = page.locator('input[type=file]').locator('xpath=..').filter({ hasNot: page.getByLabel('Added', { exact: true }) });
+      while (await empty.count()) {
+        const before = await page.getByLabel('Added', { exact: true }).count();
+        await empty.first().locator('input[type=file]').setInputFiles(file);
+        await expect.poll(() => page.getByLabel('Added', { exact: true }).count()).toBeGreaterThan(before);
+        added++;
+      }
+      if (!(await next.isVisible()) || !(await next.isEnabled())) break;
+      await next.click();
+    }
+    if (!added) return;
+  }
+}

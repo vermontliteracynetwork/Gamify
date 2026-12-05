@@ -26,7 +26,7 @@ export const googlerManifest: GameManifest = {
   rounds: { label: 'Drops before questions', min: 2, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     // Classic uses the default Classic power-up art (teacher, 2026-11-26).
     abilities: [
       { id: 'choices', label: 'More choices', hint: 'Five spots to pick from instead of three.', amount: { label: 'Drops', min: 1, max: 5, step: 1, default: 3 } },

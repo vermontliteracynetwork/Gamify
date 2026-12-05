@@ -1,4 +1,5 @@
 import type { GameTheme } from './types';
+import { missingArt } from './complete';
 
 // The automatic first look at a shared theme (owner, 2026-11-26: "theme
 // reviewer should have standard for auto strikes, the rest should be pushed
@@ -35,6 +36,9 @@ export function autoReview(th: GameTheme): AutoReview {
   const flagged = HOLD_WORDS.find((x) => joined.includes(` ${x} `));
   if (flagged) return { lane: 'hold', why: `Check for "${flagged}" (brands, politics, costumes or scary content need a person).` };
   if (!th.name.trim() || th.name.trim().length < 3) return { lane: 'hold', why: 'The theme needs a real name.' };
+  // Every piece rethemed, power-ups too (owner, 2026-12-05); the Theme Builder
+  // already blocks sending an incomplete theme, so this only catches old ones.
+  if (missingArt(th).length) return { lane: 'hold', why: 'Not every piece has its own picture yet.' };
   const pieces = Object.values(th.pieces ?? {});
   const photos = pieces.filter((p) => p.image?.startsWith('data:image/jpeg')).length;
   if (photos > 0) return { lane: 'hold', why: 'Has photos: check that no child, name or school shows.' };

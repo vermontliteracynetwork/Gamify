@@ -27,7 +27,7 @@ export const matchThreeManifest: GameManifest = {
   rounds: { label: 'Rounds', min: 1, max: 10, default: 3 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 10, default: 2 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     // Classic roles (teacher, 2026-10-31): held for the next round, listed
     // under the score, gone after it. Themes can redraw and rename them.
     abilities: [

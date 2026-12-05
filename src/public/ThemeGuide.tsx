@@ -8,7 +8,8 @@ import { t } from '../i18n';
 import { ClassicPiece, ROUND_LOOK } from '../theme/builder/classicArt';
 import { ZonesOverlay } from '../theme/builder/BoardZones';
 import { isRound, isSolid, templatePieces } from '../theme/builder/template';
-import { ClassicItemSvg } from '../theme/classicItems';
+import ItemArt from '../theme/ItemArt';
+import { allowedItem } from '../engine/powerUps';
 import type { ThemePieceSpec } from '../theme/types';
 import { QUESTION_BACKGROUND_ID } from '../theme/questionBackground';
 import { Button, buttonClasses } from '../ui/kit';
@@ -92,7 +93,7 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
             except for the game show one which is availble for free"). */}
         {access !== 'ok' ? (
           <div className="bg-butter border-bold border-border rounded-panel p-5 grid gap-3 max-w-3xl" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-            <p className="font-semibold">{t('guide.lockedSub', { n: game.themePieces.length + (items?.classic.length ?? 0) })}</p>
+            <p className="font-semibold">{t('guide.lockedSub', { n: game.themePieces.length + (items?.classic.filter(allowedItem).length ?? 0) })}</p>
             {access === 'loading' ? null : <TemplateLock access={access} />}
           </div>
         ) : <>
@@ -149,17 +150,17 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
           ))}
         </ol>
 
-        {items && items.classic.length > 0 && (
+        {items && items.classic.some(allowedItem) && (
           <>
             <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.powersTitle')}</h3>
-            <p className="text-lg">{t('guide.powersSub', { w: items.width, h: items.height, max: items.max })}</p>
+            <p className="text-lg">{t('guide.powersSub', { w: items.width, h: items.height })}</p>
             <ul className="grid sm:grid-cols-2 gap-3 list-none p-0 m-0">
-              {items.classic.map((it) => {
+              {items.classic.filter(allowedItem).map((it) => {
                 const ability = items.abilities.find((a) => a.id === it.ability);
                 return (
                   <li key={it.id} className="bg-surface border-bold border-border rounded-panel p-4 grid grid-cols-[84px_1fr] gap-3 items-center" style={{ boxShadow: 'var(--shadow-sticker)' }}>
                     <span className="relative w-20 h-20 flex items-center justify-center bg-surface-2 rounded-input border-std border-border-soft select-none" aria-hidden="true" onContextMenu={(e) => e.preventDefault()}>
-                      <span className="pointer-events-none"><ClassicItemSvg art={it.art ?? ''} size={64} /></span>
+                      <span className="pointer-events-none"><ItemArt item={it} size={64} still /></span>
                       <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
                     </span>
                     <span className="grid gap-1">

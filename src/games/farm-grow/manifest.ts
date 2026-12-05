@@ -22,7 +22,7 @@ export const farmGrowManifest: GameManifest = {
     questionBackgroundPiece,
   ],
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'jobs', label: 'Extra jobs', hint: 'Gives you more farm jobs to do today.', amount: { label: 'Jobs', min: 1, max: 6, step: 1, default: 2 } },
       { id: 'rain', label: 'Rain', hint: 'A rain cloud waters every planted plot at once.' },

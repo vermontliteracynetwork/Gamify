@@ -23,7 +23,7 @@ export const lunchRushManifest: GameManifest = {
   ],
   rounds: { label: 'Questions', min: 2, max: 15, default: 6 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'serves', label: 'More serves', hint: 'Gives you extra serves this turn.', amount: { label: 'Serves', min: 1, max: 3, step: 1, default: 1 } },
       { id: 'bonus', label: 'Bonus tips', hint: 'Adds tip points to your score right away.', amount: { label: 'Points', min: 1, max: 20, step: 1, default: 5 } },

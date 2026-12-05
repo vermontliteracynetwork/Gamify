@@ -28,6 +28,14 @@ strike). The attorney writes the exact wording.
 3. **Reads at a glance.** Pieces, board and buttons are easy to tell apart, and
    text keeps good contrast (WCAG 2.1 AA).
 4. **Honest name and description.** It says what the theme is.
+5. **Every piece rethemed (owner, 2026-12-05: "community public themes MUST
+   have all items rethemed (renaming is not required) to qualify for
+   public").** Every piece the game's Theme Builder lists, every default
+   power-up included, has its own picture. Names can stay the defaults. The
+   Theme Builder will not send a theme to the public gallery until every piece
+   has one, and lists the pieces still to do; Just my classes never needs it.
+   Power-ups are only renamed and retextured: what each one does is always
+   the game's own (owner, 2026-12-05).
 
 ## What gets a theme removed
 - A student's full name, face, photo, voice, school ID, or any contact details.

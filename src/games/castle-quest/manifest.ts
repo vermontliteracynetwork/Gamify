@@ -34,7 +34,7 @@ export const castleQuestManifest: GameManifest = {
   // Classic roles (teacher, 2026-11-08): basic in look and action; a theme
   // can redraw each one.
   items: {
-    label: 'Power-ups', hint: 'Hidden on the board. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'double', label: 'Double roll', hint: 'On your next turn you roll twice and move both rolls.' },
       { id: 'x2', label: '2x', hint: 'On your next turn your roll counts double.' },

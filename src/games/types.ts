@@ -26,7 +26,8 @@ export interface GameManifest {
   questionKinds: Question['kind'][];
   // The pieces a theme for this game can design (themes are per game).
   themePieces: ThemePieceSpec[];
-  // Power-up items a theme can add, and the abilities this game's code can do.
+  // The game's default power-ups (a theme only renames and retextures them,
+  // owner 2026-12-05) and the abilities this game's code can do.
   items?: ItemSlotsSpec;
   rounds?: RoundSetting;
   questionsPerBreak?: RoundSetting;

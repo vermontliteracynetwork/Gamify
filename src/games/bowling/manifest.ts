@@ -22,7 +22,7 @@ export const bowlingManifest: GameManifest = {
   ],
   rounds: { label: 'Frames', min: 1, max: 10, default: 3 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 7, width: 256, height: 256,
+    width: 256, height: 256,
     // Classic roles (teacher, 2026-10-31): held for the player's next turn,
     // shown under the scores, gone after that turn. Themes can redraw them.
     abilities: [
@@ -32,7 +32,6 @@ export const bowlingManifest: GameManifest = {
       { id: 'bumpers', label: 'Bumper rails', hint: 'Rails pop up along both gutters, so your next roll cannot be a gutter ball.' },
       { id: 'mega', label: 'Mega ball', hint: 'Your next ball is twice as big, so it is much easier to hit lots of pins.' },
       { id: 'mystery', label: 'Mystery points', hint: 'A surprise: you get from 1 to 10 points right away.' },
-      { id: 'bonus', label: 'Bonus points', hint: 'Adds points to your score right away.', amount: { label: 'Points', min: 1, max: 30, step: 1, default: 5 } },
     ],
     classic: [
       { id: 'classic-golden-pin', name: 'Golden Pin', ability: 'double', motion: 'sparkle', art: 'golden-pin' },
