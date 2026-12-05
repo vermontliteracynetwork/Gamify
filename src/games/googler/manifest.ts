@@ -14,8 +14,7 @@ export const googlerManifest: GameManifest = {
   modes: ['solo', 'live'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): covered is the UNION of where the board's own shape sits in the real game, measured by playing with this block as its background (never scoreboards, trackers, dice or meters). Everything else on the page is plain space to design on. Re-measured 2026-12-05 (owner: "ensure that all are accurate"): the board panel and its shadow at 1440x900, 1366x768, 1280x800, 1920x1080, 1190x540 and iPad landscape 1180x820. iPad landscape sets the edges; on iPad portrait the board is wider than the screen.
-    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the game board', covered: [{ x: 0.193, y: 0.123, w: 0.613, h: 0.823 }] },
+    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the game board' },
     { id: 'board', label: 'Game board space', width: 1200, height: 1200, hint: 'The space the blocks fall into. Square, 1 to 1 (the 12 by 12 grid)', color: '#fffaf0' },
     // Every shape designed on its own (teacher: "users can design the blocks
     // (all shapes individually)"): one square unit, used for every unit of that shape.

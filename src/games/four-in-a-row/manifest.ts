@@ -10,8 +10,7 @@ export const fourInARowManifest: GameManifest = {
   modes: ['versus'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): covered is the UNION of where the board's own shape sits in the real game, measured by playing with this block as its background (never scoreboards, trackers, dice or meters). Everything else on the page is plain space to design on. Re-measured 2026-12-05 (owner: "the background block out placement for four in a row is NOT accurate. ensure that all are accurate"): the rack, its feet and its shadow, in Solo and Share, at 1440x900, 1366x768, 1280x800, 1920x1080, 1190x540 and iPad landscape 1180x820. iPad landscape sets the edges (the rack fills the most of the picture there); laptops show a thin black edge around it. iPad portrait sees only the middle half of the picture, and the rack runs about 2% past the right edge there.
-    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board', covered: [{ x: 0.09, y: 0.183, w: 0.625, h: 0.757 }] },
+    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board' },
     { id: 'board', label: 'Board', width: 1000, height: 860, hint: 'The frame with holes', color: '#4f8fe0' },
     { id: 'piece-1', label: 'Player 1 piece', width: 128, height: 128, hint: 'The first player\'s round piece' },
     { id: 'piece-2', label: 'Player 2 piece', width: 128, height: 128, hint: 'The second player\'s round piece' },
