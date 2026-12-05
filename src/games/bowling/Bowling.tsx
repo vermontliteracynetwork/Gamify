@@ -1,5 +1,5 @@
 import HintButton from '../../engine/HintButton';
-import { BOWLING_SOUNDS, playClip, POWER_SOUNDS } from '../../engine/music';
+import { BOWLING_SOUNDS, GAME_SONGS, playClip, POWER_SOUNDS, useGameMusic } from '../../engine/music';
 import Title from '../../ui/Title';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
@@ -84,6 +84,7 @@ export default function Bowling() {
   const deck = useMemo(() => makeDeck(game.pool), [game.pool]);
   const [team, setTeam] = useState<{ players: TurnPlayer[]; level: CpuLevel }>({ players: [], level: 'medium' });
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS.bowling.orchestra, settings); // her funny orchestra song (owner, 2026-12-05)
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [turns, setTurns] = useState<TurnState | null>(null);
   // The teacher's play clock or score goal (2026-10-31) ends a solo game the usual way.

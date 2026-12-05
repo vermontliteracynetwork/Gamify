@@ -801,3 +801,4 @@ line that fits, and add each new preference the same turn she says it.
 - Bowling sound effects (owner, 2026-12-05): "Add the ball rolling and the D6 file, which is the pins crushing, to the bowling game for sound effects. This won't be the background." The roll plays on the throw, the crash when the ball hits the pins (replacing the whoosh and the tap clatter). Both CC0, credited.
 - Teams step on short laptops (2026-12-05, predicted, to confirm): with 9 or 10 teams at 1190x540 the Teams step now scrolls top to bottom inside its box (safe centering) instead of cutting off the first row's Remove buttons. The reviewer asked whether she would rather the cards shrink so all 10 always fit with no scrolling.
 - Cast and Catch song (owner, 2026-12-05): code_box "Tropical Cruise" (Freesound 573973, CC0): "for cast and catch". Credited.
+- Bowling song (owner, 2026-12-05): Darkash28 "Funny music (orchestra)" (Freesound 529967, CC0): "add to bowling". Credited.

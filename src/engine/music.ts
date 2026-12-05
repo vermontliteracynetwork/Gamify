@@ -108,4 +108,6 @@ export const GAME_SONGS = {
   'four-in-a-row': { cheerful: '/sounds/four-in-a-row/music-cheerful.mp3' },
   // Owner, 2026-12-05: Tropical Cruise "for cast and catch".
   'cast-catch': { tropical: '/sounds/cast-catch/music-tropical.mp3' },
+  // Owner, 2026-12-05: Funny music (orchestra) "add to bowling".
+  bowling: { orchestra: '/sounds/bowling/music-funny-orchestra.mp3' },
 } as const;
