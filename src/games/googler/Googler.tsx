@@ -9,7 +9,7 @@ import { impact } from '../../engine/impact';
 import { useMySets } from '../../data/hooks';
 import { LIBRARY } from '../../data/library';
 import { buzz, playEffect } from '../../engine/feedback';
-import { playClip } from '../../engine/music';
+import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 import ResultsModal from '../../engine/ResultsModal';
 import { usePlayClock } from '../../engine/playClock';
 import { useAsk } from '../../engine/useAsk';
@@ -92,6 +92,7 @@ export default function Googler() {
   async function openLive() { const q = new URLSearchParams({ drops: String(setup.drops), per: String(setup.perBreak), pu: setup.powerUps ? '1' : '0', off: (setup.powerOff ?? []).join(',') }); navigate(`/teacher/live/${(await makeGameCode('googler', setId, 'live')).code}?${classPlayQuery(classPlay)}&${q}`); }
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS.googler.funny, settings); // her Funny Song (owner, 2026-12-05)
   const live = !!getLive();
   // In Live, the teacher's drops, questions and power-up switches come from the room.
   const room = useLiveRoom();

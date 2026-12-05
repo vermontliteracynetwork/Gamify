@@ -96,4 +96,7 @@ export function useGameMusic(on: boolean, src: string, s: PlayerSettings, intro?
 // 2026-12-05); music.test.ts fails if two games share one.
 export const GAME_SONGS = {
   'game-show': { cards: '/sounds/game-show/music-cards.mp3', categories: '/sounds/game-show/music-categories.mp3' },
+  // Owner, 2026-12-05: "Splash Song is for Bubble Pop. Funny Song is for Googler."
+  googler: { funny: '/sounds/googler/music-funny.mp3' },
+  'bubble-pop': { splash: '/sounds/bubble-pop/music-splash.mp3' },
 } as const;

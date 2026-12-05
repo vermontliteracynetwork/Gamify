@@ -930,3 +930,4 @@ Public pages (owner 2026-12-04):
 - [x] 258 Bag O' Gems sound: her magic wand sparkle ("this for bag o gems")
 - [x] 259 Tornado sound replaced: her DZeDeNZ "result-8" ("replace this for tornado")
 - [x] 260 Turn card: "play this sound on click of the player turn icon thing here" (her Whoop, every game, shared TurnCard)
+- [x] 261 Songs: "Splash Song is for Bubble Pop. Funny Song is for Googler." (play during the game, music volume setting)

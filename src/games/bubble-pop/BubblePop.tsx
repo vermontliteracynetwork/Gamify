@@ -31,7 +31,7 @@ import { usePowerUps } from '../../engine/usePowerUps';
 import type { ThemeItem } from '../../theme/types';
 import TornadoSweep from '../../engine/TornadoSweep';
 import PlayOnMount from '../../ui/motion/PlayOnMount';
-import { playClip, POWER_SOUNDS } from '../../engine/music';
+import { GAME_SONGS, playClip, POWER_SOUNDS, useGameMusic } from '../../engine/music';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { BOARD_COLOR, BUBBLE_COLORS, bubblePopManifest } from './manifest';
 import { BubblePatternDefs, bubblePatterns, drawBubble, INK, PAPER } from './bubbleArt';
@@ -67,6 +67,7 @@ export default function BubblePop() {
   const { ask, cancel, asking, element, missed } = useAsk({ gameId: 'bubble-pop', mode: 'solo', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS['bubble-pop'].splash, settings); // her Splash Song (owner, 2026-12-05)
   const [step, setStep] = useState<Step>('question');
   const [board, setBoard] = useState<Board>(() => makeBoard(0));
   const [level, setLevel] = useState(0);
