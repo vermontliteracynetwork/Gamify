@@ -834,3 +834,4 @@ line that fits, and add each new preference the same turn she says it.
 - Prize Chest pictures (owner, 2026-12-05, answering the reviewer): "keep wiggle with a little more room": the pictures keep their motion, with room around them so they never touch a name.
 - Homework and choice boards (owner, 2026-12-05): "choice boards for game type and themes should still stay. homework must have class; that cant be anyone with link."
 - A game for each student (owner, 2026-12-05): "game for each student is only within choice boards"; never a separate per-student assignment.
+- How to Play steps (owner, 2026-12-05): "yes cap how to play at 1-2 lines. they must be middle aligned to the icon on the left." Guarded by src/games/howToPlayLines.test.ts (at most 84 characters); GameWelcome rows are items-center.
