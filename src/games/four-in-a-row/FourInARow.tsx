@@ -35,6 +35,7 @@ import ThemeScreen from '../ThemeScreen';
 
 import { COLS, cpuMove, drop, emptyBoard, isFull, ROWS, winningLine, type Board } from './board';
 import { ScoreRows } from '../../engine/ScoreBoard';
+import { GAME_SONGS, useGameMusic } from '../../engine/music';
 import Title from '../../ui/Title';
 
 
@@ -59,6 +60,7 @@ export default function FourInARow() {
   const { ask, element, missed } = useAsk({ gameId: 'four-in-a-row', mode: 'versus', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS['four-in-a-row'].cheerful, settings); // her Cheerful song (owner, 2026-12-05)
   const [players, setPlayers] = useState<TurnPlayer[]>([]);
   const [level, setLevel] = useState<CpuLevel>('medium');
   const [board, setBoard] = useState<Board>(emptyBoard);

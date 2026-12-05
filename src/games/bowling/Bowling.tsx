@@ -1,5 +1,5 @@
 import HintButton from '../../engine/HintButton';
-import { playClip, POWER_SOUNDS } from '../../engine/music';
+import { BOWLING_SOUNDS, playClip, POWER_SOUNDS } from '../../engine/music';
 import Title from '../../ui/Title';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
@@ -247,7 +247,7 @@ export default function Bowling() {
     const res = simulateRoll(standingRef.current, { ...plan, bumpers: boost.current.shield });
     boost.current.shield = false;
     setStep('roll');
-    playEffect('whoosh', settings);
+    playClip(BOWLING_SOUNDS.roll, settings); // her ball rolling (owner, 2026-12-05)
     const last = res.frames[res.frames.length - 1].t;
     const allDown = res.down.length === standingRef.current.filter(Boolean).length && res.down.length > 0;
     const t0 = performance.now();
@@ -260,10 +260,8 @@ export default function Bowling() {
       clock = Math.min(last, clock + real * rate);
       if (!hitShown && res.hitAt >= 0 && clock >= res.hitAt) {
         hitShown = true;
-        playEffect('right', settings); buzz(40, settings);
+        playClip(BOWLING_SOUNDS.pins, settings); buzz(40, settings); // her pins crashing (owner, 2026-12-05)
         if (!still && settings.screenShake) { setShake(true); later(() => setShake(false), 350); }
-        // Pin clatter: a few quick knocks.
-        res.down.slice(0, 5).forEach((_, k) => later(() => playEffect('tap', settings), 90 + k * 70));
       }
       setSim({ res, at: clock, zoom: atPins && !still, wobble: false });
       if (!alive.current) return;

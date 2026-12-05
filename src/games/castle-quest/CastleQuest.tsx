@@ -5,7 +5,7 @@ import { ChestPick, PotionShow, WheelSpin } from '../../engine/PowerShows';
 import { ScoreRows } from '../../engine/ScoreBoard';
 import TickNumber from '../../engine/TickNumber';
 import { impact } from '../../engine/impact';
-import { playClip, POWER_SOUNDS } from '../../engine/music';
+import { GAME_SONGS, playClip, POWER_SOUNDS, useGameMusic } from '../../engine/music';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
@@ -86,6 +86,7 @@ export default function CastleQuest() {
   const versus = setup.who === 'versus';
   const [team, setTeam] = useState<{ players: TurnPlayer[]; level: CpuLevel }>({ players: [], level: 'medium' });
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS['castle-quest'].happy, settings); // her Happy song (owner, 2026-12-05)
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [turns, setTurns] = useState<TurnState | null>(null);
   const [step, setStep] = useState<Step>('question');

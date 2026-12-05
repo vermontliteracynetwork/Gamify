@@ -16,6 +16,10 @@ const clips = new Map<string, HTMLAudioElement>();
 // The turn card's whoop when it is tapped (owner, 2026-12-05: "play this sound on click of the player turn icon thing"; cabled_mess "Whoop", CC0).
 export const TURN_TAP_SOUND = '/sounds/ui/turn-whoop.mp3';
 
+// Bowling's own sound effects, not its background (owner, 2026-12-05: "Add the
+// ball rolling and the D6 file, which is the pins crushing").
+export const BOWLING_SOUNDS = { roll: '/sounds/bowling/ball-roll.mp3', pins: '/sounds/bowling/pins-crash.mp3' };
+
 export const ANSWER_SOUNDS = { right: '/sounds/answers/level-up.mp3', wrong: '/sounds/answers/boing.mp3' };
 
 // Power-up sounds (teacher's uploads, 2026-11-01): a zap for magnets, wind
@@ -99,4 +103,7 @@ export const GAME_SONGS = {
   // Owner, 2026-12-05: "Splash Song is for Bubble Pop. Funny Song is for Googler."
   googler: { funny: '/sounds/googler/music-funny.mp3' },
   'bubble-pop': { splash: '/sounds/bubble-pop/music-splash.mp3' },
+  // Owner, 2026-12-05: "Happy is for board game, cheerful is for 4 in a row."
+  'castle-quest': { happy: '/sounds/castle-quest/music-happy.mp3' },
+  'four-in-a-row': { cheerful: '/sounds/four-in-a-row/music-cheerful.mp3' },
 } as const;

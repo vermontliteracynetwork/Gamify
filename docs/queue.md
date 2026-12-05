@@ -931,3 +931,5 @@ Public pages (owner 2026-12-04):
 - [x] 259 Tornado sound replaced: her DZeDeNZ "result-8" ("replace this for tornado")
 - [x] 260 Turn card: "play this sound on click of the player turn icon thing here" (her Whoop, every game, shared TurnCard)
 - [x] 261 Songs: "Splash Song is for Bubble Pop. Funny Song is for Googler." (play during the game, music volume setting)
+- [x] 262 Songs: "Happy is for board game, cheerful is for 4 in a row."
+- [x] 263 Bowling sounds: "Add the ball rolling and the D6 file, which is the pins crushing, to the bowling game for sound effects. This won't be the background."
