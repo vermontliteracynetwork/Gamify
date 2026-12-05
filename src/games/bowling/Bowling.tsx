@@ -139,7 +139,7 @@ export default function Bowling() {
   const zapFor = (state: TurnState, id: string) => lightningAmount(state.players.find((p) => p.id === id)?.score ?? 0, state.players.filter((p) => p.id !== id).map((p) => p.score));
   function zap(state: TurnState, id: string, n: number) {
     setT(addPoints(state, id, -n));
-    playClip(POWER_SOUNDS.lightning, settings); // her magic spell (owner, 2026-12-05)
+    playClip(POWER_SOUNDS.lightning, settings); // her Lightning sound (owner, 2026-12-05)
     buzz(60, settings);
     if (!still && settings.screenShake) { setShake(true); later(() => setShake(false), 350); }
   }

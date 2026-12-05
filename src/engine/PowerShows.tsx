@@ -30,7 +30,7 @@ export function WheelSpin({ items, onDone, rand = Math.random }: { items: ThemeI
   const jitter = useMemo(() => (rand() - 0.5) * 0.5, []); // eslint-disable-line react-hooks/exhaustive-deps
   const turn = 360 * 5 + (360 - (win * slice + slice / 2)) + jitter * slice;
   useEffect(() => { if (!choices.length) onDone(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (landed) playEffect('win', settings); }, [landed]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (landed) playClip(POWER_SOUNDS.spinner, settings); }, [landed]); // her Wheel jingle (owner, 2026-12-05) // eslint-disable-line react-hooks/exhaustive-deps
   if (!choices.length) return null;
   const got = choices[win];
   const grad = `conic-gradient(${choices.map((_, i) => `${WEDGE[i % WEDGE.length]} ${i * slice}deg ${(i + 1) * slice}deg`).join(', ')})`;

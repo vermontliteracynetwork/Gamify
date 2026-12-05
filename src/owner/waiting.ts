@@ -9,9 +9,6 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
-  { id: 'lightning-sound', kind: 'decide', added: '2026-12-05', title: 'Pick a new Lightning sound we are allowed to sell with',
-    why: 'You asked to replace the Lightning sound with "fine the end" by zagi2. Its Freesound license is CC BY-NC 4.0: non-commercial only, and Gamify is sold, so the magic spell still plays for now.',
-    how: 'On Freesound, use the Licenses filter and pick "Creative Commons 0" or "Attribution" (never "Attribution NonCommercial"), then send the sound.' },
   { id: 'double-star-slam', kind: 'decide', added: '2026-12-05', title: 'Later: the Double Star slam animation',
     why: 'You described it (2026-12-05): your XP shows, a copy appears beside it, they slam together, flash to the total, then tick up. You said "no slam yet. just add to my do to for the future". It is built and parked (DoubleSlam in src/engine/PowerShows.tsx), not used in any game.',
     how: 'When you want it, say "turn on the slam" and which games get it (Game Show only, or every game with a Double Star).' },
