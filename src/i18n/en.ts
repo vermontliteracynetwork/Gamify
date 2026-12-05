@@ -700,7 +700,7 @@ export const en = {
   'pw.wheelSpin': 'Spinning...',
   'pw.wheelGot': 'You get {name}!',
   'pw.chest': 'Prize Chest',
-  'pw.chestPick': 'Choose one power-up.',
+  'pw.chestPick': 'Select a power-up',
   'pw.chestCpu': 'Choosing a power-up...',
   'pw.potion': 'Two power-ups at once!',
   'pw.doubled': '{from} XP doubles to {to} XP!',

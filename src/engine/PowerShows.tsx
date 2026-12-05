@@ -8,7 +8,7 @@ import { playEffect } from './feedback';
 import { playClip, POWER_SOUNDS } from './music';
 import PlayOnMount from '../ui/motion/PlayOnMount';
 import { t } from '../i18n';
-import { chestChoices, potionPair, wheelChoices } from './powerSpec';
+import { CLASSIC, chestChoices, potionPair, wheelChoices } from './powerSpec';
 
 // The shared power-up shows (owner, 2026-12-05 chart): the Wheel, the Prize
 // Chest, the Potion and the Double Star slam look and move the same in every
@@ -75,21 +75,34 @@ export function ChestPick({ items, onPick, cpu = false, rand = Math.random }: { 
     const id = window.setTimeout(() => pick(choices[Math.floor(rand() * choices.length)]), still ? 400 : 1800);
     return () => window.clearTimeout(id);
   }, [cpu]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Pictures sized in pixels from the screen height, so a picture never
+  // grows past its box and covers a word (short laptop, 2026-12-05).
+  const vh = typeof window === 'undefined' ? 900 : window.innerHeight;
+  const chestPx = Math.round(Math.min(96, Math.max(56, vh * 0.1)));
+  const tilePx = Math.round(Math.min(88, Math.max(52, vh * 0.095)));
   if (!choices.length) return null;
+  // Her layout (owner, 2026-12-05: "make the white background larger. have a
+  // prize chest icon in top center of space. then the text "Prize Chest" enter
+  // to new line "Select a power up" improve the spacing of the pictures"):
+  // a big card, the chest on top, the title, the line under it, then three
+  // even tiles with room around each picture and its whole name.
   return (
-    <PlayOnMount><PopCard label={t('pw.chest')} onClose={() => undefined} dismiss={false} go={false} wide rays="gold">
-      <span className="relative font-display text-3xl">{t('pw.chest')}</span>
-      <span className="relative font-bold text-lg">{cpu ? t('pw.chestCpu') : t('pw.chestPick')}</span>
-      <span className="relative flex flex-wrap justify-center gap-3">
+    <PlayOnMount><PopCard label={t('pw.chest')} onClose={() => undefined} dismiss={false} go={false} wide="xl" rays="gold">
+      <span className="relative grid justify-items-center gap-[clamp(0.25rem,1vh,0.5rem)]">
+        <span className="grid place-items-center overflow-hidden" style={{ width: chestPx, height: chestPx }}><ItemArt item={CLASSIC.chest} size={chestPx} still /></span>
+        <span className="font-display text-[clamp(1.75rem,4.5vh,2.5rem)] leading-tight">{t('pw.chest')}</span>
+        <span className="font-bold text-[clamp(1rem,2.4vh,1.35rem)] leading-snug">{cpu ? t('pw.chestCpu') : t('pw.chestPick')}</span>
+      </span>
+      <span className="relative grid grid-cols-3 gap-[clamp(0.75rem,2.5vw,1.5rem)] w-full mt-[clamp(0.5rem,2vh,1.25rem)]">
         {choices.map((it, i) => (
           <motion.button key={it.id} type="button" disabled={cpu} onClick={() => pick(it)}
-            className="w-[7.5rem] min-h-[7.5rem] rounded-[16px] border-[2.5px] border-border bg-[var(--paper,#fffaf0)] grid grid-rows-[auto_auto] content-center justify-items-center gap-1 px-1.5 py-2 disabled:cursor-default"
-            style={{ boxShadow: '0 0 0 3px var(--butter), 0 3px 0 var(--color-border)' }}
+            className="min-w-0 rounded-[1.25rem] border-[3px] border-border bg-[var(--paper,#fffaf0)] grid grid-rows-[auto_auto] justify-items-center content-center gap-[clamp(0.4rem,1.2vh,0.75rem)] px-3 py-[clamp(0.75rem,2.2vh,1.25rem)] disabled:cursor-default"
+            style={{ boxShadow: '0 0 0 3px var(--butter), 0 4px 0 var(--color-border)' }}
             initial={still ? false : { y: 40, scale: 0.3, opacity: 0, rotate: -12 + i * 12 }} animate={{ y: 0, scale: 1, opacity: 1, rotate: 0 }}
             transition={still ? { duration: 0.01 } : { delay: 0.35 + i * 0.15, type: 'spring', stiffness: 220, damping: 12 }}
-            whileHover={still || cpu ? undefined : { scale: 1.07 }} whileTap={still || cpu ? undefined : { scale: 0.94 }}>
-            <span className="grid place-items-center w-[3.25rem] h-[3.25rem] [&>*]:!w-full [&>*]:!h-full"><ItemArt item={it} size={56} still={still} /></span>
-            <span className="text-[12px] font-bold leading-[1.1] text-center min-h-[2.3em] grid place-items-center break-words">{it.name}</span>
+            whileHover={still || cpu ? undefined : { scale: 1.06 }} whileTap={still || cpu ? undefined : { scale: 0.94 }}>
+            <span className="grid place-items-center overflow-hidden" style={{ width: tilePx, height: tilePx }}><ItemArt item={it} size={tilePx} still /></span>
+            <span className="font-bold text-[clamp(0.95rem,2.2vh,1.2rem)] leading-tight text-center text-balance">{it.name}</span>
           </motion.button>
         ))}
       </span>

@@ -37,7 +37,7 @@ const EDGE: [DoodleKind, string, string, string, number][] = [
 // keyboard Continue when the card has its own buttons. `rays`: sun rays behind it,
 // for big prizes. `tone`: gold (lemon card) or bad (blush card).
 export function PopCard({ label, onClose, children, tone, rays, dismiss = true, go = true, wide = false, z = 70 }: {
-  label: string; onClose: () => void; children: ReactNode; tone?: 'gold' | 'bad'; rays?: 'soft' | 'strong' | 'gold'; dismiss?: boolean; go?: boolean; wide?: boolean; z?: number;
+  label: string; onClose: () => void; children: ReactNode; tone?: 'gold' | 'bad'; rays?: 'soft' | 'strong' | 'gold'; dismiss?: boolean; go?: boolean; wide?: boolean | 'xl'; z?: number;
 }) {
   const { settings } = useSettings();
   const still = settings.motion === 'still';
@@ -58,7 +58,7 @@ export function PopCard({ label, onClose, children, tone, rays, dismiss = true, 
             style={{ background: rays === 'gold' ? 'repeating-conic-gradient(from 0deg, #fabe37 0deg 8deg, #fff1b8 8deg 12deg, transparent 12deg 20deg)' : 'repeating-conic-gradient(from 0deg, #fff1b8 0deg 10deg, transparent 10deg 20deg)', WebkitMaskImage: 'radial-gradient(circle, #000 30%, transparent 70%)', maskImage: 'radial-gradient(circle, #000 30%, transparent 70%)' }} />
         </motion.div>
       )}
-      <motion.div className={`pop-card relative grid gap-3 justify-items-center content-center text-center w-full ${wide ? 'max-w-[34rem] min-h-[18rem] px-10 pt-11 pb-10' : 'max-w-[28rem] px-8 pt-9 pb-8'}`}
+      <motion.div className={`pop-card relative grid gap-3 justify-items-center content-center text-center w-full ${wide === 'xl' ? 'max-w-[min(44rem,94vw)] px-[clamp(1.25rem,4vw,3rem)] pt-[clamp(1.25rem,4vh,2.75rem)] pb-[clamp(1.25rem,4vh,2.5rem)]' : wide ? 'max-w-[34rem] min-h-[18rem] px-10 pt-11 pb-10' : 'max-w-[28rem] px-8 pt-9 pb-8'}`}
         style={{ background: bg, border: '3px solid var(--ink, #1d1a33)', borderRadius: '1.5rem', boxShadow: '0 6px 0 var(--ink, #1d1a33), 0 24px 40px rgba(0,0,0,0.25)' }}
         initial={still ? { opacity: 0 } : { scale: 0.35, rotate: -9, y: 50, opacity: 0 }} animate={{ scale: 1, rotate: 0, y: 0, opacity: 1 }} exit={{ opacity: 0, scale: still ? 1 : 0.85 }}
         transition={still ? { duration: 0.01 } : { type: 'spring', stiffness: 150, damping: 10, mass: 1.05 }}>
