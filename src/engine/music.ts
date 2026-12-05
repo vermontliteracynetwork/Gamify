@@ -106,4 +106,6 @@ export const GAME_SONGS = {
   // Owner, 2026-12-05: "Happy is for board game, cheerful is for 4 in a row."
   'castle-quest': { happy: '/sounds/castle-quest/music-happy.mp3' },
   'four-in-a-row': { cheerful: '/sounds/four-in-a-row/music-cheerful.mp3' },
+  // Owner, 2026-12-05: Tropical Cruise "for cast and catch".
+  'cast-catch': { tropical: '/sounds/cast-catch/music-tropical.mp3' },
 } as const;

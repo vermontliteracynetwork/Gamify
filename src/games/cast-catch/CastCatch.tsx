@@ -8,7 +8,7 @@ import { Fish as FishIcon, HandGrabbing, Question, Timer, Waves, X } from '@phos
 import { LIBRARY } from '../../data/library';
 import { useMySets } from '../../data/hooks';
 import { buzz, playEffect } from '../../engine/feedback';
-import { playClip } from '../../engine/music';
+import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 // The teacher's Cast and Catch sounds (2026-11-01).
 const SND = '/sounds/cast-catch/';
 import ResultsModal from '../../engine/ResultsModal';
@@ -71,6 +71,7 @@ export default function CastCatch() {
   const game = useGamePool(picked);
   const { ask, cancel, asking, element, missed } = useAsk({ gameId: 'cast-catch', mode: 'solo', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
   const [phase, setPhase] = useState<Phase>('welcome');
+  useGameMusic(phase === 'play', GAME_SONGS['cast-catch'].tropical, settings); // her Tropical Cruise (owner, 2026-12-05)
   const [step, setStep] = useState<Step>('ready');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [cast, setCast] = useState(0.5);
