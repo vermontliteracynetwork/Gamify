@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The push gate (docs/working-agreement.md section 7, owner 2026-12-04):
-# nothing reaches main without today's review record, a reviewer PASS and a
-# full e2e run with 0 failed.
+# nothing reaches main without today's review record, a reviewer PASS and an
+# e2e line with 0 failed. Since 2026-12-05 main also takes changes only
+# through a pull request whose GitHub checks (the full suite) are green.
 set -u
 day=$(date -u +%F)
 rec="docs/reviews/$day.md"
