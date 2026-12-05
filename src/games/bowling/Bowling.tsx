@@ -1,10 +1,10 @@
 import HintButton from '../../engine/HintButton';
 import { BOWLING_SOUNDS, GAME_SONGS, playClip, POWER_SOUNDS, useGameMusic } from '../../engine/music';
 import Title from '../../ui/Title';
-import { CPU_THINK_MS, pace } from '../../engine/pace';
+import { cpuThink, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { CheckCircle, HandTap, Trophy } from '@phosphor-icons/react';
 import { data, newId } from '../../data';
@@ -346,7 +346,7 @@ export default function Bowling() {
   const cpuAim = phase === 'play' && step === 'aim' && player?.kind === 'cpu' && !held.held.length && !show && !banner;
   useEffect(() => {
     if (!cpuAim) return;
-    const id = window.setTimeout(() => throwBall(cpuPlan()), (still ? 600 : CPU_THINK_MS) * pace(settings));
+    const id = window.setTimeout(() => throwBall(cpuPlan()), still ? 600 * pace(settings) : cpuThink(settings));
     return () => window.clearTimeout(id);
   }, [cpuAim, player?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -581,7 +581,6 @@ export default function Bowling() {
             </div>
           )}
           <AnimatePresence>
-            {cpuAim && player && <motion.p key="think" className="absolute inset-x-0 z-30 text-center pointer-events-none" style={{ top: box.h * 0.42 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="status"><span className="font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-5 py-1.5">{t('cpu.thinking', { name: player.name })}</span></motion.p>}
           </AnimatePresence>
         </div>
       )}

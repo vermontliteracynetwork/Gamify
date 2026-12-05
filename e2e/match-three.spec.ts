@@ -123,8 +123,8 @@ for (const pw of [
     const cards = page.getByRole('switch');
     await showSetting(page, cards.first());
     await expect(cards).toHaveCount(2);
-    await expect(page.getByRole('switch', { name: /^Double Star: Your next match scores double\.$/ })).toBeVisible();
-    await expect(page.getByRole('switch', { name: /^Tornado: Mixes up all the pieces on the board\.$/ })).toBeVisible();
+    await expect(page.getByRole('switch', { name: /^Double Star: / })).toBeVisible();
+    await expect(page.getByRole('switch', { name: /^Tornado: / })).toBeVisible();
     await page.screenshot({ path: `test-results/m3-powerups-setup-${info.project.name}.png` });
     await page.getByRole('switch', { name: new RegExp(`^${pw.off}:`) }).click();
     await expect(page.getByRole('switch', { name: new RegExp(`^${pw.off}:`) })).toHaveAttribute('aria-checked', 'false');

@@ -148,7 +148,7 @@ export default function FourInARow() {
       // piece wanders over the columns, settles on its pick, then drops.
       const target = cpuMove(board, (turn + 1) as 1 | 2, level);
       // About 8 to 12 seconds at the normal (slower, 2026-11-24) pace.
-      const wait = (3500 + Math.random() * 2000) * pace(settings);
+      const wait = Math.max(1600, (3500 + Math.random() * 2000) * pace(settings) - 1500); // 1.5 s quicker (owner, 2026-12-05)
       const settle = window.setTimeout(() => { if (live) { pointedAt.current = Date.now(); setHeldCol(target); } }, wait - 1200);
       const timer = window.setTimeout(() => { if (live) place(target); }, wait);
       return () => { live = false; window.clearTimeout(timer); window.clearTimeout(settle); };
@@ -449,8 +449,8 @@ export default function FourInARow() {
           <div ref={cards} className="grid gap-2.5 justify-items-center w-full self-center landscape:w-[clamp(10rem,17vw,15rem)] landscape:shrink-0 landscape:self-start landscape:justify-items-stretch landscape:mt-[var(--rack-top)]" style={{ ['--rack-top' as string]: `${rackTop}px` }}>
             <ScoreRows players={players} now={phase === 'play' && player ? player.id : null} scores={false}
               piece={(_, i) => <Disc who={(i + 1) as 1 | 2} size="100%" />} className="max-w-full" />
-            {phase === 'play' && player && (remoteTurn || player.kind === 'cpu') && (
-              <p className="bg-[var(--paper)] border-std border-border rounded-input px-3 py-1.5 font-bold text-sm text-center" role="status">{remoteTurn ? t('fr.waitingFor', { name: player.name }) : t('fr.cpuThinking', { name: player.name })}</p>
+            {phase === 'play' && player && remoteTurn && (
+              <p className="bg-[var(--paper)] border-std border-border rounded-input px-3 py-1.5 font-bold text-sm text-center" role="status">{t('fr.waitingFor', { name: player.name })}</p>
             )}
           </div>
           {phase === 'play' && player && <p className="sr-only" aria-live="polite">{t('share.whoseTurn', { name: player.name })}</p>}

@@ -215,7 +215,6 @@ export default function RoadHop() {
                 {/* No turn directive (teacher, 2026-11-24): the player's yellow row in the
                     scores is the turn signal; the computer still says it is thinking. */}
                 <span className="sr-only">{t('share.whoseTurn', { name: player.name })}</span>
-                {player.kind === 'cpu' && step !== 'question' && <span className="font-display text-xl sm:text-2xl">{t('cpu.thinking', { name: player.name })}</span>}
                 <span className="ml-auto font-bold text-sm text-right">
                   {t('rh.turn', { n: Math.min(asked + 1, total), total })}<br />
                   <span className="inline-flex gap-1 align-middle" aria-label={t('rh.hops', { count: hops })}>

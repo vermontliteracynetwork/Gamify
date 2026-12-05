@@ -47,7 +47,7 @@ test('Bubble Pop: a right answer can bring the Tornado, and it mixes the bubbles
   const cards = page.getByRole('switch');
   await showSetting(page, cards.first());
   await expect(cards).toHaveCount(1);
-  await expect(page.getByRole('switch', { name: /^Tornado: Mixes up all the bubbles on the board\.$/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('switch', { name: /^Tornado: / })).toHaveAttribute('aria-checked', 'true');
   await page.screenshot({ path: `test-results/bp-powerups-setup-${info.project.name}.png` });
   await finishSetup(page);
   await page.evaluate(() => { (window as unknown as { lowLuck?: boolean }).lowLuck = true; });

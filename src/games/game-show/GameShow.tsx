@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import HintButton from '../../engine/HintButton';
-import { CPU_THINK_MS, pace } from '../../engine/pace';
+import { cpuThink, pace } from '../../engine/pace';
 import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 
 // Game Show's own sounds (teacher uploads, 2026-11-01; ledger: Pixabay).
@@ -478,7 +478,7 @@ export default function GameShow() {
         const open = cells.map((c, i) => (c.used ? -1 : i)).filter((i) => i >= 0);
         if (open.length) pickCell(open[Math.floor(Math.random() * open.length)]);
       }
-    }, (settings.motion === 'still' ? 800 : CPU_THINK_MS) * pace(settings));
+    }, settings.motion === 'still' ? 800 * pace(settings) : cpuThink(settings));
     return () => window.clearTimeout(timer);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -561,10 +561,6 @@ export default function GameShow() {
                 card and its prize have closed (owner, 2026-12-04: "never show two
                 messages stacked ... always pop the card first then the message"). */}
             {msgs.element}
-            {/* The computer thinks out loud before it picks (teacher, 2026-11-24). */}
-            {cpuTurn && step === 'pick' && !question && !reveal && !show && !whirling && flipping === null && player && (
-              <p className="fixed left-1/2 bottom-6 -translate-x-1/2 z-40 font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-6 py-2 pointer-events-none" style={{ boxShadow: 'var(--shadow-sticker)' }} role="status">{t('cpu.thinking', { name: player.name })}</p>
-            )}
             {/* Whose turn shows as the Butter row in the scores (teacher, 2026-11-24); screen readers hear it. */}
             {phase === 'play' && player && (
               <p className="sr-only" aria-live="polite">{step === 'pick' && !question ? (board === 'cards' ? t('tb.pickCard', { name: player.name }) : t('tb.pickCell', { name: player.name })) : t('share.whoseTurn', { name: player.name })}</p>

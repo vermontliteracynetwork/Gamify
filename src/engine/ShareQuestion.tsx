@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ANSWER_SOUNDS, playClip, TURN_TAP_SOUND } from './music';
-import { CPU_THINK_MS, pace, POP_IN } from './pace';
+import { cpuThink, pace, POP_IN } from './pace';
 import { motion } from 'motion/react';
 import type { MultipleChoiceQuestion } from '../data/types';
 import { t } from '../i18n';
@@ -93,7 +93,7 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
     if (player.kind !== 'cpu' || !ready) return;
     const right = Math.random() < CPU_ACCURACY[cpuLevel];
     // It thinks for a while first, so the class can follow its turn.
-    const a = window.setTimeout(() => { setCpu(right ? 'right' : 'miss'); setShown(true); answerSound(right); setDone(right); }, (settings.motion === 'still' ? 1000 : CPU_THINK_MS) * pace(settings));
+    const a = window.setTimeout(() => { setCpu(right ? 'right' : 'miss'); setShown(true); answerSound(right); setDone(right); }, settings.motion === 'still' ? 1000 * pace(settings) : cpuThink(settings));
     return () => { window.clearTimeout(a); };
   }, [q, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 

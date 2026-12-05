@@ -1,7 +1,7 @@
 import { playClip } from '../../engine/music';
 import HintButton from '../../engine/HintButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CPU_THINK_MS, pace } from '../../engine/pace';
+import { cpuThink, pace } from '../../engine/pace';
 import TapOk from '../../engine/TapOk';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
@@ -342,7 +342,7 @@ export default function Pinball() {
   const cpuAim = phase === 'play' && player?.kind === 'cpu' && step === 'aim' && !held.held.length;
   useEffect(() => {
     if (!cpuAim) return;
-    const id = window.setTimeout(() => pickLane(Math.floor(Math.random() * ZONES)), (still ? 600 : CPU_THINK_MS) * pace(settings));
+    const id = window.setTimeout(() => pickLane(Math.floor(Math.random() * ZONES)), still ? 600 * pace(settings) : cpuThink(settings));
     return () => window.clearTimeout(id);
   }, [cpuAim, player?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Keyboard: 1 to 5 pick a lane, Space or Enter shoots.
@@ -509,7 +509,6 @@ export default function Pinball() {
                       role="status">{banner.text}</motion.p>
                   )}
                   {waitTap && <motion.div key="ok" className="absolute inset-x-0 bottom-[8%] flex justify-center z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><TapOk onTap={goOn} label={t('tap.goOn')} /></motion.div>}
-                  {cpuAim && player && <motion.p key="think" className="absolute inset-x-0 top-[40%] text-center pointer-events-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="status"><span className="font-display text-2xl sm:text-3xl bg-surface border-heavy border-border rounded-pill px-5 py-1.5">{t('cpu.thinking', { name: player.name })}</span></motion.p>}
                 </AnimatePresence>
               </div>
             </section>

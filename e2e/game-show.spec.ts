@@ -105,7 +105,7 @@ test('Game Show: category grid, class vs the computer', async ({ page }, info) =
   await expect(page.getByLabel('300 points', { exact: true })).toBeVisible();
   // The class taps once to let the computer start (teacher, 2026-11-24), then it thinks and moves on its own.
   await startTurn(page);
-  await expect(page.getByText(/ is thinking\.\.\.$/)).toBeVisible({ timeout: 15000 });
+  // No thinking tag while the computer picks (owner, 2026-12-05); its question shows next.
   await page.screenshot({ path: `test-results/gameshow-grid-${info.project.name}.png`, fullPage: true });
   await expect(page.getByText(/ (got it|missed)!$/).first()).toBeVisible({ timeout: 15000 });
   // Its answer waits for a tap too.

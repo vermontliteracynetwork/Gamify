@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CPU_THINK_MS, pace } from '../../engine/pace';
+import { cpuThink, pace } from '../../engine/pace';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { CheckCircle, HandTap, Trophy } from '@phosphor-icons/react';
@@ -154,7 +154,7 @@ export default function LunchRush() {
   // The computer serves on its own.
   useEffect(() => {
     if (phase !== 'play' || step !== 'serve' || player?.kind !== 'cpu') return;
-    const id = window.setTimeout(() => give(cpuFood(counter)), (still ? 600 : CPU_THINK_MS) * pace(settings)); // it thinks first (teacher, 2026-11-24)
+    const id = window.setTimeout(() => give(cpuFood(counter)), still ? 600 * pace(settings) : cpuThink(settings)); // it thinks first (teacher, 2026-11-24)
     return () => window.clearTimeout(id);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -200,7 +200,6 @@ export default function LunchRush() {
                 {/* No turn directive (teacher, 2026-11-24): the player's yellow row in the
                     scores is the turn signal; the computer still says it is thinking. */}
                 <span className="sr-only">{t('share.whoseTurn', { name: player.name })}</span>
-                {player.kind === 'cpu' && step !== 'question' && <span className="font-display text-xl sm:text-2xl">{t('cpu.thinking', { name: player.name })}</span>}
                 <span className="ml-auto font-bold text-sm text-right">
                   {t('rh.turn', { n: Math.min(asked + 1, total), total })}<br />
                   <span className="inline-flex gap-1 align-middle" aria-label={t('lr.serves', { count: serves })}>

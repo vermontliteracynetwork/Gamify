@@ -20,6 +20,15 @@ function testPace(): number {
 // The computer always thinks for a moment before it moves, so the class can
 // follow its turn (teacher, 2026-11-24).
 export const CPU_THINK_MS = 2500;
+// 1.5 seconds quicker than before, with no "is thinking" tag (owner,
+// 2026-12-05: "no computer is thinking tag ever. reduce the thinking time for
+// computer players by 1.5 seconds").
+export const CPU_QUICKER_MS = 1500;
+export function cpuThink(s: Pick<PlayerSettings, 'gameSpeed'>, base: number = CPU_THINK_MS): number {
+  // Test runs keep their own quick pace untouched.
+  if (testPace()) return base * testPace();
+  return Math.max(250, base * pace(s) - CPU_QUICKER_MS);
+}
 
 // A gentle, easy-to-follow entrance for pop-ups and menus.
 export const POP_IN = { type: 'spring', stiffness: 110, damping: 18, mass: 1.1 } as const;

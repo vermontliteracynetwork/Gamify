@@ -7,7 +7,7 @@ import TickNumber from '../../engine/TickNumber';
 import { impact } from '../../engine/impact';
 import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CPU_THINK_MS, pace } from '../../engine/pace';
+import { pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
@@ -455,12 +455,13 @@ export default function CastleQuest() {
   }
 
   // The computer thinks for a moment, then rolls by itself (teacher, 2026-11-24).
-  const [thinking, setThinking] = useState(false);
+  const [, setThinking] = useState(false);
   const cpuRoll = phase === 'play' && player?.kind === 'cpu' && step === 'roll' && !held.held.length && !banner && !pop && !show;
   useEffect(() => {
     if (!cpuRoll) { setThinking(false); return; }
     setThinking(true);
-    const id = window.setTimeout(() => { setThinking(false); void rollDie(); }, (still ? 600 : CPU_THINK_MS) * pace(settings));
+    // No wait before the computer's roll (owner, 2026-12-05).
+    const id = window.setTimeout(() => { setThinking(false); void rollDie(); }, 0);
     return () => window.clearTimeout(id);
   }, [cpuRoll]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -529,8 +530,9 @@ export default function CastleQuest() {
               detail={(p) => { const i = turns.players.indexOf(p); return shield[i] || frozen[i] ? <span className="sr-only">{shield[i] && <span role="img" aria-label={t('cq.shielded')} />}{frozen[i] && <span role="img" aria-label={t('cq.frozen')} />}</span> : null; }} />
             {/* Held power-ups wait here until they are tapped (teacher, 2026-11-24); always the top layer. */}
             {tray}
-            <div className="relative grid justify-items-center content-center gap-2 shrink-0 lg:pt-1">
-              {dieButton(turns.players.length > 6 ? 'clamp(4rem, 13vh, 7rem)' : 'clamp(4.5rem, 17vh, 9rem)')}
+            {/* The die sits low, near the bottom, and a little larger (owner, 2026-12-05). */}
+            <div className="relative grid justify-items-center content-center gap-2 shrink-0 lg:mt-auto lg:pb-[clamp(1rem,7vh,4.5rem)]">
+              {dieButton(turns.players.length > 6 ? 'clamp(4.5rem, 15vh, 8rem)' : 'clamp(5.5rem, 21vh, 11rem)')}
               {boosted && <BoostTag boost={boost} still={still} />}
             </div>
           </div>
@@ -574,12 +576,6 @@ export default function CastleQuest() {
                 </motion.span>
               )}
               {swirl && !still && <Twister key={swirl.id} item={itemFor('tornado')} w={box.w} h={box.h} />}
-              {thinking && player && !banner && (
-                <motion.p key="thinking" className="absolute left-1/2 bottom-[6%] -translate-x-1/2 w-max max-w-[86%] text-2xl sm:text-3xl border-heavy border-border rounded-pill bg-surface px-5 py-1.5 pointer-events-none z-40" style={{ ...CHICLE, boxShadow: 'var(--shadow-sticker)' }}
-                  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0.01 : 0.5 }} role="status">
-                  {t('cpu.thinking', { name: player.name })}
-                </motion.p>
-              )}
             </AnimatePresence>
           </div>
           <div className="absolute top-3 right-3 flex items-center gap-1.5 z-30 [&_button]:!w-11 [&_button]:!h-11">

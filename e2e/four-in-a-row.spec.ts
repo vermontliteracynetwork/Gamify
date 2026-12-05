@@ -15,7 +15,7 @@ test('Four in a Row: a player answers, drops a piece, and the computer moves', a
     await answerSolo(page);
     await page.getByRole('button', { name: 'Drop in column 4' }).click();
     if (turn === 1 && info.project.name === 'ipad-landscape') for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/four-drop-${f}.png` }); await page.waitForTimeout(70); }
-    await expect(page.getByText(/ is choosing\.\.\.$/)).toBeVisible();
+    await expect(page.getByText(/ is choosing\.\.\.$/)).toHaveCount(0); // no thinking tag in play (owner, 2026-12-05)
     if (turn === 0) {
       // The lightbulb by Settings opens the game's tips; Got it closes them (teacher, 2026-11-24).
       await page.getByRole('button', { name: 'Tips' }).click();
@@ -92,7 +92,7 @@ test('Four in a Row has no power-ups: none in setup, none in play', async ({ pag
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('group', { name: 'Power-ups' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Drop in column 4' }).click();
-    await expect(page.getByText(/ is choosing\.\.\.$/)).toBeVisible();
+    await expect(page.getByText(/ is choosing\.\.\.$/)).toHaveCount(0); // no thinking tag in play (owner, 2026-12-05)
     await expect(page.getByRole('button', { name: 'Tap to start' })).toBeVisible({ timeout: 20000 });
   }
   await expect(page.getByRole('gridcell', { name: /: (?!empty)/ })).toHaveCount(4);
