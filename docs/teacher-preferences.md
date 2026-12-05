@@ -737,3 +737,7 @@ line that fits, and add each new preference the same turn she says it.
 - **Classic round team icons (owner, 2026-12-05):** "perfect! these dont need a license. ai tool. (dont say that on site) tire replaces bunny." Her ten pictures are the universal Classic team icons in every game. Never say on the site that they were made with AI.
 - Color-only pieces (owner, 2026-12-05): never a row of preset choices; always one picker for any color, plus the eyedropper under the Theme Builder preview to take a color from the game itself.
 - Backgrounds are never cut off (owner, 2026-12-05): widescreen is the recommended view; on portrait screens a background keeps its own shape at the top and its most prominent color fills the space below. Universal, every game.
+
+- Owner answers (2026-12-05): portrait fill color comes from the bottom edge of
+  the picture; the eyedropper keeps its default order (tap the color, then pick
+  the piece); the setup picture keeps its default look.
