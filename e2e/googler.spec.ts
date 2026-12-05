@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { finishSetup, openSetup, tapAway } from './setup';
+import { answerSolo, finishSetup, openSetup, tapAway } from './setup';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
