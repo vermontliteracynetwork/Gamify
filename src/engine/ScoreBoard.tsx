@@ -45,8 +45,11 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
   children?: ReactNode;
 }) {
   const nowP = players.find((p) => p.id === now);
-  const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? 'flex flex-wrap justify-center gap-1.5 p-2' : 'flex flex-wrap lg:grid lg:grid-cols-1 gap-1.5 lg:gap-2 p-2 lg:p-3';
-  const size = compact ? 32 : 44;
+  // Many teams (7 to 10) in the side column: denser rows, so ten fit beside
+  // the board on a short laptop (reviewer, 2026-12-05: 1190 x 540).
+  const dense = compact || players.length > 6;
+  const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? 'flex flex-wrap justify-center gap-1.5 p-2' : `flex flex-wrap lg:grid lg:grid-cols-1 gap-1.5 ${dense ? 'lg:gap-1 lg:p-2' : 'lg:gap-2 lg:p-3'}`;
+  const size = dense ? 32 : 44;
   // One rule for every game when the scores are a row (portrait, tall and
   // small screens; reviewer, 2026-12-04): the card is only as wide as its
   // players and centered, hugging the board, never a half-empty full-width
@@ -65,7 +68,7 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
             // Scoreboard row (Brand Kit, teacher 2026-11-24): Butter shading for whose
             // turn it is is the only turn signal: no glow and no crown.
             <motion.li key={p.id} aria-current={on ? 'true' : undefined}
-              className={`${layout === 'column' ? '' : layout === 'row' ? 'shrink-0' : 'shrink-0 lg:shrink'} grid gap-1.5 rounded-input border-std border-border ${compact ? 'p-1' : 'p-1.5 lg:p-2'}`}
+              className={`${layout === 'column' ? '' : layout === 'row' ? 'shrink-0' : 'shrink-0 lg:shrink'} grid gap-1.5 rounded-input border-std border-border ${dense ? 'p-1' : 'p-1.5 lg:p-2'}`}
               style={{ background: on ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 var(--color-border)', order: layout === 'row' && on ? -1 : undefined }}>
               <span className="flex items-center gap-2.5 min-w-0">
               {/* A player's picture is their game piece when they have one (teacher, 2026-11-06). */}
@@ -79,7 +82,7 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
               </span>
               {scores && (
               // XP ticks up fast, never a "+30" pop-up (owner, 2026-12-04).
-              <span className="font-score text-3xl tabular-nums min-w-[2.75rem] text-center" aria-label={t('share.points', { count: p.score })}><TickNumber value={p.score} /></span>
+              <span className={`font-score ${dense ? 'text-2xl' : 'text-3xl'} tabular-nums min-w-[2.75rem] text-center`} aria-label={t('share.points', { count: p.score })}><TickNumber value={p.score} /></span>
               )}
               </span>
               {extra}

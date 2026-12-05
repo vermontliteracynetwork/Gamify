@@ -44,7 +44,8 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
   const narrow = room.w < 500;
   const GAP = Math.round(rem * (narrow ? 0.75 : 1.1));
   const ratio = narrow ? 0.95 : 0.86;
-  const maxW = rem * (n <= 4 ? 12 : n <= 6 ? 11 : n <= 8 ? 10 : 9), minW = rem * 6;
+  // A little bigger (owner, 2026-12-05: "increase the size of the cards slightly").
+  const maxW = rem * (n <= 4 ? 13.5 : n <= 6 ? 12.5 : n <= 8 ? 11.25 : 10), minW = rem * 6.5;
   const fits = Array.from({ length: n }, (_, k) => {
     const cols = k + 1, rows = Math.ceil(n / cols);
     const byW = (room.w - GAP * (cols - 1)) / cols;
@@ -73,7 +74,8 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
     if (over) setFit({ sig, k: Math.round(k * 0.92 * 1000) / 1000 });
   });
   const art = Math.round(h * 0.3 * Math.max(0.7, k));
-  const nameSize = Math.max(11, Math.min(rem * 1.2, w / 10.5) * k);
+  // Bigger power-up names (owner, 2026-12-05: "increase the title of the power ups").
+  const nameSize = Math.max(12, Math.min(rem * 1.5, w / 8.6) * k);
   // Never under 10 px, so the hint stays readable (WCAG 1.4.4; Quality Reviewer, 2026-12-04);
   // a card grows a little taller before its words are cut.
   const hintSize = Math.max(10, Math.min(rem * 0.85, w / 16.5) * k);
@@ -82,12 +84,13 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
       {/* No heading or line of help: the step title says Power-ups and
           the check on each card says on or off (teacher, 2026-11-16). */}
       <div role="group" aria-label={hint} className="flex flex-wrap justify-center mx-auto" style={{ gap: GAP, maxWidth: best.cols * w + (best.cols - 1) * GAP }}>
-        {cards.map((c) => (
+        {cards.map((c, i) => (
           <button key={c.id} type="button" role="switch" aria-checked={c.on} onClick={() => onChange(c.id, !c.on)}
             aria-label={c.hint ? `${c.name}: ${c.hint}` : c.name}
             className={`relative rounded-[1.25rem] border-[3px] border-border tile-wiggle px-2 py-1.5 overflow-hidden grid justify-items-center content-center gap-0.5 text-center motion-safe:transition-all motion-safe:active:scale-95 shrink-0 ${c.on ? 'bg-surface' : 'border-dashed bg-[#f6f0e4]'}`}
             style={{ width: w, minHeight: h, ...(c.on ? { boxShadow: '0 5px 0 var(--ink)' } : {}) }}>
-            <span className={`grid place-items-center ${c.on ? 'pu-bob' : 'grayscale opacity-50'}`} style={{ width: art, height: art }}>
+            {/* Each icon wiggles on its own beat, never all in sync (owner, 2026-12-05). */}
+            <span className={`grid place-items-center ${c.on ? 'pu-bob' : 'grayscale opacity-50'}`} style={{ width: art, height: art, animationDuration: `${1.55 + (i % 4) * 0.22}s`, animationDelay: `${-((i * 0.61) % 1.8)}s` }}>
               <span className="grid place-items-center overflow-hidden [&>*]:!w-full [&>*]:!h-full [&_img]:!w-full [&_img]:!h-full [&_img]:object-contain [&_svg]:!w-full [&_svg]:!h-full w-full h-full">{c.art}</span>
             </span>
             <span data-fit className="max-w-full font-bold leading-tight text-balance" style={{ fontSize: nameSize }}>{c.name}</span>
