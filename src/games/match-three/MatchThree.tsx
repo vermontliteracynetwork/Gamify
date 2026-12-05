@@ -441,8 +441,8 @@ function matchRuns(g: Grid, cleared: Set<string>) {
   return out;
 }
 
-// The stage ground. Classic: Windowpane in the board's own lavender and blue
-// (owner, 2026-12-05; plain backgrounds: flat lavender). A theme's background picture or
+// The stage ground. Classic: Windowpane in the board's own colors, blue ground
+// and purple lines (owner, 2026-12-05; plain backgrounds: flat blue). A theme's background picture or
 // the teacher's own stage color wins.
 function Ground({ theme }: { theme: GameTheme }) {
   const { settings } = useSettings();
@@ -450,5 +450,5 @@ function Ground({ theme }: { theme: GameTheme }) {
   if (pieceImage(theme, 'background')) return <div className="absolute inset-0" style={pieceFill(theme, 'background', theme.colors.background)} aria-hidden="true" />;
   if (stage || theme.source !== 'house' || theme.name !== 'Classic') return null;
   const plain = settings.backgrounds === 'plain';
-  return <div className="absolute inset-0" style={plain ? { background: PP.lavender } : { backgroundColor: PP.lavender, ...windowpaneIn(PP.lavender, PP.blueCrystal, settings.calm) }} aria-hidden="true" />;
+  return <div className="absolute inset-0" style={plain ? { background: PP.blueCrystal } : { backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, settings.calm) }} aria-hidden="true" />;
 }
