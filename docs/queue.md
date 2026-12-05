@@ -896,3 +896,5 @@ Public pages (owner 2026-12-04):
 - [ ] 224 "the background block out placement for four in a row is NOT accurate. ensure that all are accurate. review and then make corrections as needed before updating"
 - [ ] 225 "remove game board black bozes entirely as you are just continuously getting them wrong" — every game's background template, sheet, PDF, guide, upload card and studio has no black board block; the whole background is designed. The question background keeps its "Question card goes here" block (her 223 ask, not a game board).
 - [ ] 226 "push the rest to main" (2026-12-05)
+- [ ] 227 "I want each one of the images to have one kind of general action within all of the games" (one symbol = one action everywhere; dictionary to approve first)
+- [ ] 228 Match Three: "the match 3 base theme will be gems ... a specific gem that will correspond with the action" (waiting on her answer to the advice: special gems carry the universal symbol mark)
