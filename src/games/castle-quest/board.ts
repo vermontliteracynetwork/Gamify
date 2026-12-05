@@ -32,12 +32,13 @@ export interface PathPattern { band: number; gap: number; profiles: Profile[] }
 const wave = (vals: number[], phase = 0): Profile => (k) => vals[(k + phase) % vals.length];
 export const PATTERNS = {
   snake: { band: 1, gap: 1, profiles: [() => 0] },
-  // Short: gentle rolling hills, or deep slow waves.
-  'short-a': { band: 3, gap: 1, profiles: [wave([0, 0, 1, 2, 2, 2, 1, 0])] },
-  'short-b': { band: 4, gap: 1, profiles: [wave([0, 1, 2, 3, 3, 2, 1, 0, 0])] },
-  // Medium: a hill then a valley, or quick ripples then a smooth swell.
-  'medium-a': { band: 3, gap: 1, profiles: [wave([0, 1, 2, 2, 1, 0, 0]), wave([2, 1, 0, 0, 1, 2, 2])] },
-  'medium-b': { band: 3, gap: 1, profiles: [wave([0, 0, 1, 1]), wave([0, 1, 2, 1])] },
+  // Short (redrawn 2026-12-05, finish bottom right): a big swoop, or steps.
+  'short-a': { band: 4, gap: 1, profiles: [wave([0, 1, 2, 3, 3, 2, 1, 1, 2, 3])] },
+  'short-b': { band: 3, gap: 1, profiles: [wave([0, 0, 1, 1, 2, 2]), wave([2, 2, 1, 1, 0, 0])] },
+  // Medium (redrawn 2026-12-05, finish bottom right): a double hump, or a
+  // swell that alternates with flat stretches.
+  'medium-a': { band: 3, gap: 1, profiles: [wave([0, 1, 2, 1, 0, 1, 2, 2, 1])] },
+  'medium-b': { band: 3, gap: 1, profiles: [wave([0, 0, 2, 2, 2, 0]), () => 1, wave([2, 1, 0, 0, 1, 2])] },
   // Long: long swells, or a zigzag with resting flats.
   'long-a': { band: 3, gap: 1, profiles: [wave([0, 0, 0, 1, 2, 2, 2, 1])] },
   'long-b': { band: 3, gap: 1, profiles: [wave([0, 1, 2, 1, 0, 0]), wave([2, 1, 0, 1, 2, 2])] },
@@ -76,11 +77,24 @@ function walk(n: number, cols: number, pat: PathPattern): Cell[] {
 
 // Lay `n` squares out along the pattern. The column count is the one that
 // gives the biggest squares in a w x h box, so the board always fills the screen.
+// The finish is always at the bottom right (owner, 2026-12-05: "I always want
+// the finish to be on the bottom right side, not the left"). A path that ends
+// anywhere else is turned end over end (spun half a turn and walked
+// backwards), so the same shape finishes in the bottom right corner.
+export function finishRight(cells: Cell[], cols: number): Cell[] {
+  const rows = Math.max(...cells.map((c) => c.y)) + 1;
+  const last = cells[cells.length - 1];
+  if (last.x === cols - 1 && last.y === rows - 1) return cells;
+  const back = cells.map((c) => ({ x: cols - 1 - c.x, y: rows - 1 - c.y })).reverse();
+  const dirOf = (a: { x: number; y: number }, b: { x: number; y: number }): Cell['dir'] => (b.x > a.x ? 'r' : b.x < a.x ? 'l' : b.y > a.y ? 'd' : 'u');
+  return back.map((c, i) => ({ ...c, dir: i === 0 ? dirOf(c, back[1] ?? c) : dirOf(back[i - 1], c) }));
+}
+
 export function layout(n: number, w: number, h: number, pattern: PatternId = 'snake'): Layout {
   const pat: PathPattern = PATTERNS[pattern];
   let best: Layout | null = null;
   for (let cols = 4; cols <= 22; cols++) {
-    const cells = walk(n, cols, pat);
+    const cells = pattern === 'snake' ? walk(n, cols, pat) : finishRight(walk(n, cols, pat), cols);
     const rows = Math.max(...cells.map((c) => c.y)) + 1;
     const size = Math.min(w / cols, h / rows);
     if (!best || size > best.size) best = { cols, rows, size, cells };

@@ -23,6 +23,8 @@ describe('Board Game board', () => {
       for (const c of L.cells) { expect(c.x).toBeGreaterThanOrEqual(0); expect(c.x).toBeLessThan(L.cols); expect(c.y).toBeGreaterThanOrEqual(0); expect(c.y).toBeLessThan(L.rows); }
       expect(L.cols * L.size).toBeLessThanOrEqual(w + 0.01);
       expect(L.rows * L.size).toBeLessThanOrEqual(h + 0.01);
+      // The finish is the bottom right square (owner, 2026-12-05).
+      if (pat !== 'snake') expect(L.cells[n - 1], `${pat} ${n} ${w}x${h}`).toMatchObject({ x: L.cols - 1, y: L.rows - 1 });
     }
   });
   it('keeps special squares apart and off the ends', () => {
