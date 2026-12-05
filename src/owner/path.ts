@@ -25,6 +25,7 @@ export const PATH: PathStop[] = [
   { id: 'business', title: 'Business', why: 'The company that sells Gamify, its name and its cover.', icon: Buildings, color: '#bfdff3', tasks: [
     { id: 'llc', label: 'Form the Gamify LLC', to: 'https://sos.vermont.gov/corporations/', source: { waiting: 'gamify-llc' } },
     { id: 'domain', label: 'Trademark search, then buy the domain', to: 'https://tmsearch.uspto.gov/', source: { waiting: 'domain' } },
+    { id: 'google-workspace', label: 'Buy your email at Google Workspace', to: 'https://workspace.google.com/', source: { waiting: 'google-workspace' } },
     { id: 'insurance', label: 'Liability and cyber insurance', to: '/owner?s=ceo', source: { waiting: 'insurance' } },
   ] },
   { id: 'legal', title: 'Legal', why: 'Schools sign only what an attorney has read.', icon: Scales, color: '#ffd3e6', tasks: [

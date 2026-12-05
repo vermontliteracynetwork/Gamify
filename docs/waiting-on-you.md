@@ -68,4 +68,4 @@ Things only Kayden can do (money, accounts, legal, going live). The same list sh
 - Answered: Territory early access; 14-day Plus trial; tester offer $61.44 kept; 5-10 beta classrooms; no Vermont footer line; Classic art licensed or her own; affiliate "active" rule, own-school rule and Stripe payouts; public challenge voting; affiliates measured by sales only, no post count (2026-12-04); strike 3 loses theme-making; strike process; beta = all features in month 1; board rebuilds follow the brand package; Pinterest parked.
 - Still open: affiliate "something else" who,  publish the theme guidelines; send docs/challenge-rules-draft.md to the attorney; beta application criteria and launch numbers.
 - (2026-12-05, later) The Double Star slam animation: "no slam yet. just add to my do to for the future". Parked; say "turn on the slam" and which games.
-
+- **Buy your email at Google Workspace, after the domain (2026-12-05, your choice).** you@learngamify.com in the Gamify LLC's name; verify the domain with Google's DNS record. Marketing emails are designed and sent from the Developer Portal (queue 302), not from this inbox.

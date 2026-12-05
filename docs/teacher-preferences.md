@@ -838,3 +838,4 @@ line that fits, and add each new preference the same turn she says it.
 - Sound levels (owner, 2026-12-05): "yes sound effects high is fine. on default all games sound effects and background music should be medium."
 - Game Show devices (owner, 2026-12-05): "ipad and computer only, no phones".
 - Many teams on an upright iPad (owner, 2026-12-05): the scoreboard sits at the "bottom", in a strip under the board.
+- Email (owner, 2026-12-05): her inbox is Google Workspace (she buys it); email marketing is designed and sent inside the Developer Portal (queue 302, after homework), not a separate marketing tool.
