@@ -20,7 +20,7 @@ export const gameShowManifest: GameManifest = {
     questionBackgroundPiece,
   ],
   items: {
-    label: 'Power-ups', hint: 'Cards that do something special when a team turns them over. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'double', label: 'Doubles your points', hint: "The team's score doubles" },
       { id: 'bonus', label: 'Bonus points', hint: 'A big prize: adds points to your score right away.', amount: { label: 'Points', min: 10, max: 200, step: 10, default: 100 } },
@@ -32,7 +32,6 @@ export const gameShowManifest: GameManifest = {
     classic: [
       { id: 'classic-double', name: 'Double Star', ability: 'double', motion: 'sparkle', art: 'double-star' },
       { id: 'classic-bonus', name: 'Prize Chest', ability: 'bonus', amount: 100, motion: 'bob', art: 'prize-bag' },
-      { id: 'classic-jar', name: 'Treasure Jar', ability: 'bonus', amount: 200, motion: 'bob', art: 'tip-jar' },
       { id: 'classic-spin', name: 'Spin Wheel', ability: 'mystery', amount: 100, motion: 'spin', art: 'spin-wheel' },
       { id: 'classic-again', name: 'Roll Again', ability: 'extra', motion: 'bob', art: 'two-dice' },
       { id: 'classic-gems', name: 'Gems for All', ability: 'everyone', amount: 20, motion: 'sparkle', art: 'gem-pouch' },

@@ -26,7 +26,7 @@ export const bubblePopManifest: GameManifest = {
   rounds: { label: 'Question breaks', min: 1, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'shots', label: 'More bubbles', hint: 'Gives you extra bubbles to shoot this round.', amount: { label: 'Bubbles', min: 1, max: 5, step: 1, default: 2 } },
       { id: 'bonus', label: 'Bonus points', hint: 'Adds points to your score right away.', amount: { label: 'Points', min: 10, max: 300, step: 10, default: 100 } },

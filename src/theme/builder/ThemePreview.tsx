@@ -16,6 +16,7 @@ import { ParkScene, PK } from '../../games/castle-quest/park';
 import { layout, spaceKinds, TRAIL_SPACES } from '../../games/castle-quest/board';
 import { PIN_XY, toView } from '../../games/bowling/lane';
 import { alley, AlleyDefs, BALL_COLORS, ballUrl, C, CARPET, ClassicPin, FlatBall, INK, PinDeck, ZONES } from '../../games/bowling/alley';
+import { themeItems } from '../items';
 
 // Each game's own preview, one file per game in ./previews, named by game id
 // (teacher, 2026-11-16: "ALWAYS show preview as the actual game template").
@@ -149,7 +150,7 @@ function QuestionView({ theme }: { theme: GameTheme }) {
 // The power-ups as they pop up in play: the theme's own, else Classic's,
 // sized to fill the preview without spilling out of it.
 function PowersView({ theme }: { theme: GameTheme }) {
-  const items: ThemeItem[] = (theme.items?.length ? theme.items : GAMES.find((g) => g.id === theme.gameId)?.items?.classic ?? []).slice(0, 8);
+  const items: ThemeItem[] = themeItems(GAMES.find((g) => g.id === theme.gameId)?.items, theme.items).slice(0, 8);
   const box = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ w: 300, h: 200 });
   useLayoutEffect(() => {

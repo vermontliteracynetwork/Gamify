@@ -43,20 +43,15 @@ export const SHARED_RULES = [
   'The gear opens sound, motion, calm mode, text size and more. Full screen fills a smart board.',
 ];
 
-// The power-ups a guide lists: each Classic power-up by name with what it
-// does, then any power a theme can add that Classic does not use. Only the
+// The power-ups a guide lists: each default power-up by name with what it
+// does (no custom power-ups, owner 2026-12-05). Only the
 // ones that really come up in play (owner, 2026-12-04): the same shared
 // allowedItem filter as the setup cards, play and the Theme Builder.
 export function guidePowerUps(game: GameManifest): { name: string; what: string }[] {
   const items = game.items;
   if (!items) return [];
   const hint = (ability: string) => items.abilities.find((a) => a.id === ability)?.hint ?? '';
-  const classic = items.classic.filter(allowedItem);
-  const used = new Set(classic.map((c) => c.ability));
-  return [
-    ...classic.map((c) => ({ name: c.name, what: hint(c.ability) })),
-    ...items.abilities.filter((a) => !used.has(a.id) && allowedItem({ ability: a.id }) && a.id !== 'lose').map((a) => ({ name: a.label, what: `${a.hint} (a theme can add this one)` })),
-  ];
+  return items.classic.filter(allowedItem).map((c) => ({ name: c.name, what: hint(c.ability) }));
 }
 
 const HOMEWORK = 'Send a link with a due date. Each student plays on their own device, and the report shows every answer.';

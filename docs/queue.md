@@ -879,3 +879,4 @@ Public pages (owner 2026-12-04):
 - [ ] 208 "note that all default power ups are required to be on the theme builder"
 - [ ] 209 "community public themes MUST have all items rethemed (renaming is not required) to qualify for public"
 - [ ] 210 Reviewer FAIL on 202: sideways 4:3 drawings must actually be bigger (taller drawing area on sideways pages); downloadHint says How-to guide; space under the preview chips on phones.
+- [ ] 211 "YOU MAY NEVER HAVE MORE THAN ONE OF THE SAME KIND OF POWER UP (SEE TREASURE CHESTS) AND NEVER HAVE CLASSIC POWER UPS THAT ARENT ALIGNED WITH MY THEME BRAND KIT FOR THE TEXTURE AND COLOR" (no duplicate default power-up kinds or art in any game; every Classic power-up in the crayon kit)

@@ -197,7 +197,6 @@ export default function Pinball() {
     if (ab === 'double' || ab === 'super' || ab === 'magnet' || ab === 'bounce') { boost.current.add(ab); setArmed((a) => [...a, ab]); return; }
     let next = state;
     if (ab === 'mystery') next = addPoints(state, me, 10 * (1 + Math.floor(Math.random() * 10)));
-    if (ab === 'bonus') next = addPoints(state, me, powers.amount(it));
     if (ab === 'swipe') {
       const n = powers.amount(it);
       const rivals = state.players.filter((p) => p.id !== me);

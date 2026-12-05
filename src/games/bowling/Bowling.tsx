@@ -134,12 +134,11 @@ export default function Bowling() {
     if (!it || !state) return;
     playEffect('win', settings);
     const me = current(state).id;
-    const ab = it.ability as keyof typeof boost.current | 'mystery' | 'swipe' | 'bonus' | 'twister';
+    const ab = it.ability as keyof typeof boost.current | 'mystery' | 'swipe' | 'twister';
     if (ab === 'magnet') playClip(POWER_SOUNDS.magnet, settings);
     if (ab === 'double' || ab === 'magnet' || ab === 'bumpers' || ab === 'mega') { boost.current[ab] = true; setArmed((a) => [...a, ab]); return; }
     if ((ab as string) === 'twister') { twist(); return; }
     if (ab === 'mystery') setT(addPoints(state, me, 1 + Math.floor(Math.random() * 10)));
-    if (ab === 'bonus') setT(addPoints(state, me, powers.amount(it)));
     if (ab === 'swipe') {
       const n = powers.amount(it);
       const top = state.players.filter((p) => p.id !== me).sort((a, b) => b.score - a.score)[0];

@@ -34,7 +34,6 @@ import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
 import { useStageColor } from '../../theme/stageColor';
 import ItemArt from '../../theme/ItemArt';
 import type { GameTheme, ThemeItem } from '../../theme/types';
-import { allowedItem } from '../../engine/powerUps';
 import { useGamePool } from '../../student/session';
 import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
@@ -46,6 +45,7 @@ import { getLive, liveScore, useLiveRoom } from '../../live/session';
 import { googlerManifest } from './manifest';
 import { CrayonBlock, GooglyEye, INK } from './art';
 import { chooseOptions, clearRows, COLS, createBoard, fullRows, newBlock, place, pushRow, risingRow, ROWS, SHAPES, squish, xpFor, type Block, type Board, type Spot } from './googler';
+import { themeItems } from '../../theme/items';
 
 // Googler (teacher, 2026-11-26): "like tetris, however, it should start out
 // with a halfway filled board and rows should appear after each turn from
@@ -142,7 +142,7 @@ export default function Googler() {
   // game); stack ones sit in the blocks and go off when their row clears.
   const powers = usePowerUps(googlerManifest, theme, puOn, puOff);
   const held = useHeldPowerUps();
-  const stackItems = useMemo(() => (puOn ? (theme.items?.length ? theme.items : googlerManifest.items!.classic).filter((it) => !puOff.includes(it.id) && allowedItem(it)) : []), [theme, puOn, puOff.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stackItems = useMemo(() => (puOn ? themeItems(googlerManifest.items, theme.items).filter((it) => !puOff.includes(it.id)) : []), [theme, puOn, puOff.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const itemFor = (roll: number) => (stackItems.length ? stackItems[roll % stackItems.length] : undefined);
   const amount = (it: ThemeItem) => powers.amount(it);
 
