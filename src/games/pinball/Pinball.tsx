@@ -1,4 +1,4 @@
-import { playClip, POWER_SOUNDS } from '../../engine/music';
+import { playClip } from '../../engine/music';
 import HintButton from '../../engine/HintButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
@@ -190,10 +190,9 @@ export default function Pinball() {
     const state = turnsNow.current;
     const it = held.use(i);
     if (!it || !state) return;
-    playEffect('win', settings);
+    // The tray plays the power-up's own clip as it is used.
     const me = current(state).id;
     const ab = it.ability;
-    if (ab === 'magnet') playClip(POWER_SOUNDS.magnet, settings);
     if (ab === 'double' || ab === 'super' || ab === 'magnet' || ab === 'bounce') { boost.current.add(ab); setArmed((a) => [...a, ab]); return; }
     let next = state;
     if (ab === 'mystery') next = addPoints(state, me, 10 * (1 + Math.floor(Math.random() * 10)));

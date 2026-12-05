@@ -25,10 +25,8 @@ export const bowlingManifest: GameManifest = {
   // name and picture per action in every game. Held ones wait for the player's
   // next turn under the scores (teacher, 2026-10-31); Lightning strikes right away.
   items: chartItems(['double', 'spinner', 'shield', 'lightning', 'potion'], {
-    double: 'The pins you knock down on your next roll count double.',
-    spinner: 'Spin a wheel of power-ups and get the one it lands on.',
-    shield: 'Bumpers pop up along the gutters, so your next roll cannot be a gutter ball.',
-    lightning: 'Takes away some XP right away.',
+    double: 'Your next roll counts double.',
+    shield: 'Bumpers stop gutter balls.',
   }),
   hasCpu: true,
   borrowedFrom: 'Dashboard src/games/spaceBowling/logic.ts (Bowling), rebuilt flat',

@@ -138,7 +138,6 @@ export default function GameShow() {
   // column of your own cards, and +10 for three right answers in a row.
   // A rare golden card (teacher, 2026-11-13): about one game in two hides one; it pays 100.
   const golden = useRef<number | null>(null);
-  const streak = useRef<Record<string, number>>({});
   // Game messages wait for the question, the flip and the prize, then show
   // one at a time until tapped (owner, 2026-12-04).
   const msgs = useGameMessages(!!reveal || !!show || !!whirling || !!question || flipping !== null);
@@ -190,7 +189,6 @@ export default function GameShow() {
       const deck = dealCards(grid.cols * grid.rows, Math.random, dealt).map((kind, id) => ({ id, kind, open: false }));
       cardsNow.current = deck;
       setCards(deck);
-      streak.current = {};
       // No hidden golden or lucky cards any more: anything past plain points is a power-up (owner, 2026-12-04).
       golden.current = null;
       startTurn(state, 'cards');
@@ -279,14 +277,7 @@ export default function GameShow() {
       return;
     }
     setQuestion(null);
-    // Three right answers in a row for a team: a hot streak bonus.
-    streak.current[player.id] = right ? (streak.current[player.id] ?? 0) + 1 : 0;
-    if (right && streak.current[player.id] >= 3) {
-      streak.current[player.id] = 0;
-      const me = player.id;
-      update((s0) => addPoints(s0, me, 10));
-      toast(t('tb.hotStreak', { name: player.name }));
-    }
+    // No hot-streak message or bonus (owner, 2026-12-05: "remove this from game show. not needed").
     if (right) {
       setStep('pick'); // now pick a card to turn over
     } else {

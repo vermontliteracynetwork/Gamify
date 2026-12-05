@@ -46,18 +46,38 @@ export function playClip(src: string, s: PlayerSettings, level = 0.8) {
   (a as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = false;
   a.playbackRate = rate;
   void a.play().catch(() => undefined);
+  // Dip the music for as long as the clip plays (her clips are about 3 seconds).
+  duckMusic(Number.isFinite(base.duration) && base.duration > 0 ? (base.duration * 1000) / rate : 1500);
 }
 let streak = 0;
 
 let current: { el: HTMLAudioElement; src: string; timer: number } | null = null;
+const fades = new WeakMap<HTMLAudioElement, number>();
 function fadeTo(el: HTMLAudioElement, target: number, ms: number, done?: () => void) {
   const from = el.volume, t0 = performance.now();
+  const me = (fades.get(el) ?? 0) + 1; fades.set(el, me); // the newest fade wins
   const step = () => {
+    if (fades.get(el) !== me) return;
     const f = Math.min(1, (performance.now() - t0) / ms);
     el.volume = Math.max(0, Math.min(1, from + (target - from) * f));
     if (f < 1) requestAnimationFrame(step); else done?.();
   };
   requestAnimationFrame(step);
+}
+
+// The music dips under a sound effect, then comes back (owner, 2026-12-05: "when
+// a sound effect happens from a power-up or otherwise, I need the background
+// music to like fade lower slightly so you can hear the sound effect ... and
+// then it can fade back up").
+let duckTimer = 0, musicSettings: PlayerSettings | null = null;
+export function duckMusic(ms = 900) {
+  const c = current;
+  if (!c || c.el.paused || !musicSettings) return;
+  const full = volume(musicSettings, 'music');
+  if (full <= 0) return;
+  fadeTo(c.el, full * 0.35, 180);
+  window.clearTimeout(duckTimer);
+  duckTimer = window.setTimeout(() => { if (current === c && musicSettings) fadeTo(c.el, volume(musicSettings, 'music'), 700); }, Math.max(400, ms));
 }
 
 export function stopMusic(ms = 800) {
@@ -72,6 +92,7 @@ export function stopMusic(ms = 800) {
 export function startMusic(src: string, s: PlayerSettings, opts: { intro?: string; delay?: number } = {}) {
   stopMusic(300);
   if (opts.intro) playClip(opts.intro, s, 0.9);
+  musicSettings = s;
   const target = volume(s, 'music');
   if (target <= 0 || typeof Audio === 'undefined') return;
   const el = new Audio(src);
@@ -93,7 +114,7 @@ export function useGameMusic(on: boolean, src: string, s: PlayerSettings, intro?
     return () => stopMusic();
   }, [on, src]); // eslint-disable-line react-hooks/exhaustive-deps
   // The Music volume follows the settings while it plays.
-  useEffect(() => { if (current) current.el.volume = volume(s, 'music'); }, [s.music, s.allSoundOff]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { musicSettings = s; if (current) current.el.volume = volume(s, 'music'); }, [s.music, s.allSoundOff]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 // Each game's background songs. A song belongs to one game only (owner,

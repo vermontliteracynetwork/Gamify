@@ -28,11 +28,9 @@ export const googlerManifest: GameManifest = {
   // The owner's power-up chart (2026-12-05): Double Star, Wheel, Tornado,
   // Shield and Prize Chest, the one Classic picture and name for each.
   items: chartItems(['double', 'spinner', 'tornado', 'shield', 'chest'], {
-    double: 'Your next rows cleared earn double XP.',
-    spinner: 'Spin a wheel of power-ups and get the one it lands on.',
-    tornado: 'Mixes up every piece on the board.',
-    shield: 'The next new row can\'t push up.',
-    chest: 'Opens to show 3 power-ups. You choose one.',
+    double: 'Your next rows earn double XP.',
+    tornado: 'Mixes up every piece.',
+    shield: 'Stops the next new row.',
   }),
   hasCpu: false,
 };

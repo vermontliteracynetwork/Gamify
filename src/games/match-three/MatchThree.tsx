@@ -23,6 +23,7 @@ import SetupWizard from '../SetupWizard';
 import { matchThreeManifest } from './manifest';
 import { useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
+import { playPowerSound } from '../../engine/PowerUpPop';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import ItemArt from '../../theme/ItemArt';
 import SoloLayout, { SoloMeter, SoloScore } from '../../engine/SoloStrip';
@@ -157,7 +158,7 @@ export default function MatchThree() {
   // spots while the twister sweeps over.
   async function play(items: ThemeItem[], g: Grid): Promise<Grid> {
     for (const it of items) {
-      if (it.ability === 'double') { doubleNext.current = true; setNote(t('bm.doubleReady')); }
+      if (it.ability === 'double') { playPowerSound(it, settings); doubleNext.current = true; setNote(t('bm.doubleReady')); }
       if (it.ability === 'tornado') {
         playClip(POWER_SOUNDS.tornado, settings);
         if (!still) { setTwister({ id: Date.now(), item: it }); await wait(450); }
@@ -250,7 +251,7 @@ export default function MatchThree() {
       const done = await ask({ count: plan.current.perBreak });
       if (!done || round >= plan.current.rounds) { finish(); setBusy(false); return; }
       setRound((r) => r + 1);
-      const it = powers.grant();
+      const it = powers.grant(false, undefined, undefined, undefined, true); // quiet: her clip plays when a match sets it off
       setMoves(MOVES_PER_ROUND);
       const corner = it ? pickCorner(ROWS, COLS, badgesNow.current.map((x) => x.corner)) : null;
       if (it && corner) setBadges([...badgesNow.current, { id: Date.now(), item: it, corner }]);

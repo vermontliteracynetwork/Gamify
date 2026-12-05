@@ -28,8 +28,8 @@ export const matchThreeManifest: GameManifest = {
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 10, default: 2 },
   // The power-up chart (owner, 2026-12-05): exactly Double Star and Tornado.
   items: chartItems(['double', 'tornado'], {
-    double: 'Your next match scores double.',
-    tornado: 'Mixes up all the pieces on the board.',
+    double: 'Your next match counts double.',
+    tornado: 'Mixes up the pieces.',
   }),
   hasCpu: false,
   borrowedFrom: 'Dashboard src/routes/student/MatchThree3.tsx and src/lib/matchThree.ts',

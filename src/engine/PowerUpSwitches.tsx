@@ -44,7 +44,7 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
   const narrow = room.w < 500;
   const GAP = Math.round(rem * (narrow ? 0.75 : 1.1));
   const ratio = narrow ? 0.95 : 0.86;
-  const maxW = rem * (n <= 4 ? 12 : n <= 6 ? 11 : n <= 8 ? 10 : 9), minW = rem * 6;
+  const maxW = rem * (n <= 4 ? 15 : n <= 6 ? 14 : n <= 8 ? 13 : 12), minW = rem * 6;
   const fits = Array.from({ length: n }, (_, k) => {
     const cols = k + 1, rows = Math.ceil(n / cols);
     const byW = (room.w - GAP * (cols - 1)) / cols;
@@ -72,11 +72,13 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
       b.scrollHeight > b.clientHeight + 1 || Array.from(b.querySelectorAll<HTMLElement>('[data-fit]')).some((x) => x.scrollWidth > x.clientWidth + 1));
     if (over) setFit({ sig, k: Math.round(k * 0.92 * 1000) / 1000 });
   });
-  const art = Math.round(h * 0.3 * Math.max(0.7, k));
-  const nameSize = Math.max(11, Math.min(rem * 1.2, w / 10.5) * k);
+  // Bigger pictures and names (owner, 2026-12-05: "Increase the size of the
+  // white icons ... the title word ... needs to be larger by a good margin").
+  const art = Math.round(h * 0.42 * Math.max(0.7, k));
+  const nameSize = Math.max(13, Math.min(rem * 1.6, w / 7.6) * k);
   // Never under 10 px, so the hint stays readable (WCAG 1.4.4; Quality Reviewer, 2026-12-04);
   // a card grows a little taller before its words are cut.
-  const hintSize = Math.max(10, Math.min(rem * 0.85, w / 16.5) * k);
+  const hintSize = Math.max(10, Math.min(rem * 1.1, w / 11.5) * k);
   return (
     <div ref={box} className="grid min-w-0 w-full">
       {/* No heading or line of help: the step title says Power-ups and
@@ -107,11 +109,12 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
 // The power-up cards for a game (modeled on Game Show's): the teacher turns
 // each one on or off. `on` is the game's old all-or-nothing switch; `off`
 // lists the ones turned off.
-export function powerUpSwitches({ manifest, theme, on, off, change }: {
-  manifest: GameManifest; theme: GameTheme; on: boolean; off: string[];
+export function powerUpSwitches({ manifest, theme, on, off, change, solo = false }: {
+  manifest: GameManifest; theme: GameTheme; on: boolean; off: string[]; solo?: boolean;
   change: (patch: { powerUps?: boolean; powerOff?: string[] }) => void;
 }): ReactNode {
-  const items = themeItems(manifest.items, theme.items);
+  // Bag O' Gems is simply not there in Solo (owner, 2026-12-05: "Just don't include it in solo").
+  const items = themeItems(manifest.items, theme.items).filter((it) => !(solo && it.ability === 'gems'));
   if (!items.length) return null;
   const isOn = (id: string) => on && !off.includes(id);
   function set(id: string, v: boolean) {

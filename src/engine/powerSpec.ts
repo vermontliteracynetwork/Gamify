@@ -95,18 +95,21 @@ export const CLASSIC: Record<PowerAction, ThemeItem> = {
   chest: { id: 'classic-chest', name: 'Prize Chest', ability: 'chest', motion: 'bob', art: 'prize-bag' },
 };
 // The hint for each action, shown in menus and How to Play ("you", "XP").
+// Short and simple, like a sticker label (owner, 2026-12-05: "Like double star
+// says your XP doubles ... it needs to be short. And don't ever include a tag
+// like not ever in solo. Just don't include it in solo").
 export const HINT: Record<PowerAction, string> = {
   double: 'Your XP doubles.',
-  mystery: 'A surprise amount of XP.',
-  spinner: 'Spin a wheel of 3 to 5 power-ups and get the one it lands on.',
-  gems: 'A surprise bag of XP, split evenly between everyone playing.',
-  dice: 'Roll two dice and add them.',
-  freeze: 'You skip your next turn.',
+  mystery: 'Surprise gift of XP.',
+  spinner: 'Spin for a power-up.',
+  gems: 'Surprise XP shared between players.',
+  dice: 'Roll 2 dice and add the score.',
+  freeze: 'Skip your next turn.',
   tornado: 'Mixes everything up.',
   shield: 'Keeps you safe.',
-  lightning: 'Takes away some XP right away.',
-  potion: 'Super rare: two good power-ups at once.',
-  chest: 'Opens to show 3 power-ups. You choose one.',
+  lightning: 'Takes away some XP.',
+  potion: 'Two power-ups at once!',
+  chest: 'Pick 1 of 3 power-ups.',
 };
 export const LABEL: Record<PowerAction, string> = {
   double: 'Double Star', mystery: 'Mystery Box', spinner: 'Wheel', gems: "Bag O' Gems", dice: 'Two Dice', freeze: 'Freeze',

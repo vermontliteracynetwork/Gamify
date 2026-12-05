@@ -28,14 +28,13 @@ export const castCatchManifest: GameManifest = {
   // 60-second Shield, plus the game's own catches (not Classic power-ups):
   // Rainbow Fish, Old Boot and Message in a Bottle. No time power-ups.
   items: chartItems(['double', 'spinner', 'shield'], {
-    double: 'The next fish you reel in counts double.',
-    spinner: 'Spin a wheel of catches and get the one it lands on.',
-    shield: 'For 60 seconds nothing can take your XP.',
+    double: 'Your next fish counts double.',
+    shield: 'No lost XP for 60 seconds.',
   }, {
     abilities: [
-      { id: 'points', label: 'Gives XP', hint: 'A great catch: adds XP.' },
-      { id: 'lose', label: 'Takes away XP', hint: 'A silly catch, like an old boot: takes some XP away.' },
-      { id: 'mystery', label: 'Surprise catch', hint: 'A surprise catch: it could take away 50 XP or give up to 500.' },
+      { id: 'points', label: 'Gives XP', hint: 'Adds XP.' },
+      { id: 'lose', label: 'Takes away XP', hint: 'Takes away some XP.' },
+      { id: 'mystery', label: 'Surprise catch', hint: 'Could win or lose XP.' },
     ],
     classic: [
       { id: 'classic-rainbow-fish', name: 'Rainbow Fish', ability: 'points', amount: 500, motion: 'sparkle', art: 'rainbow-fish' },

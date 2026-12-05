@@ -8,7 +8,8 @@ import { Fish as FishIcon, HandGrabbing, Question, Timer, Waves, X } from '@phos
 import { LIBRARY } from '../../data/library';
 import { useMySets } from '../../data/hooks';
 import { buzz, playEffect } from '../../engine/feedback';
-import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
+import { GAME_SONGS, playClip, POWER_SOUNDS, useGameMusic } from '../../engine/music';
+import { playPowerSound } from '../../engine/PowerUpPop';
 // The teacher's Cast and Catch sounds (2026-11-01).
 const SND = '/sounds/cast-catch/';
 import ResultsModal from '../../engine/ResultsModal';
@@ -205,7 +206,9 @@ export default function CastCatch() {
     setLast(c);
     setApproach(null);
     setStep('caught');
-    if (c.points < 0) playEffect('miss', settings); else playClip(`${SND}catch-bell.mp3`, settings); // ding! a catch
+    // A power-up catch (Double Star, Shield) plays her own clip; a fish or a silly catch dings.
+    if (item && item.ability in POWER_SOUNDS) playPowerSound(item, settings);
+    else if (c.points < 0) playEffect('miss', settings); else playClip(`${SND}catch-bell.mp3`, settings); // ding! a catch
     // The catch card stays until it is tapped (teacher, 2026-11-13).
   }
 

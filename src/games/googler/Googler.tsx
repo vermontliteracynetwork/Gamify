@@ -27,7 +27,7 @@ import { useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { PowerUpTray, roleOf, useHeldPowerUps } from '../../engine/HeldPowerUps';
-import { PowerUpCard } from '../../engine/PowerUpPop';
+import { PowerUpCard, playPowerSound } from '../../engine/PowerUpPop';
 import { ChestPick, WheelSpin } from '../../engine/PowerShows';
 import { CLASSIC } from '../../engine/powerSpec';
 import TickNumber from '../../engine/TickNumber';
@@ -327,8 +327,10 @@ export default function Googler() {
   // for a tap; a held one was already shown on its Use it card; one the Wheel
   // or the Chest gave was just shown there.
   async function firePower(it: ThemeItem, b: Board, from: 'stack' | 'held' | 'show'): Promise<Board> {
+    // Her clip plays once: on the stack card, on the tray's Use it, or here
+    // for one the Wheel or the Chest gave.
     if (from === 'stack') await new Promise<void>((done) => setAnnounce({ id: Date.now(), item: it, done }));
-    else if (from === 'held') playEffect('win', settings);
+    else if (from === 'show') playPowerSound(it, settings);
     if (over()) return b;
     switch (it.ability) {
       case 'double': boosts.current.double = true; syncBoosts(); break;
@@ -348,8 +350,7 @@ export default function Googler() {
   async function blowTornado(it: ThemeItem, b: Board): Promise<Board> {
     if (!b.some((row) => row.some(Boolean))) return b;
     impact(settings, true);
-    buzz(60, settings);
-    playClip(`${SND}wind.mp3`, settings, 0.6);
+    buzz(60, settings); // her Tornado sound already played as it went off
     setShake((k) => k + 1);
     setTwist(it);
     await wait(900);

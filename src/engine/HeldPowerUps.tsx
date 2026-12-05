@@ -3,7 +3,7 @@ import { pace, POP_IN } from './pace';
 import { AnimatePresence, motion } from 'motion/react';
 import TapOk from './TapOk';
 import ItemArt from '../theme/ItemArt';
-import { PowerUpCard } from './PowerUpPop';
+import { PowerUpCard, playPowerSound } from './PowerUpPop';
 import type { GameManifest } from '../games/types';
 import { t } from '../i18n';
 import { useSettings } from '../settings/SettingsContext';
@@ -55,7 +55,10 @@ export function PowerUpTray({ manifest, items, onUse, disabled = false, auto = f
     const id = window.setTimeout(() => setAsk({ id: Date.now(), index: 0, item: items[0], cpu: true }), (still ? 300 : 1200) * pace(settings));
     return () => window.clearTimeout(id);
   }, [auto, disabled, ask, items]); // eslint-disable-line react-hooks/exhaustive-deps
-  const use = () => { if (!ask) return; const i = items.indexOf(ask.item); setAsk(null); if (i >= 0) onUse(i); };
+  // Her clip plays once as it is used: on Use it for a player (the computer's
+  // card already played it as it was announced). The Wheel, Potion and Chest
+  // shows play their own.
+  const use = () => { if (!ask) return; const i = items.indexOf(ask.item); setAsk(null); if (i < 0) return; if (!ask.cpu) playPowerSound(ask.item, settings); onUse(i); };
   const tray = items.length > 0 && (
     <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={t('pu.tray')}>
       {items.map((it, i) => {

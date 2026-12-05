@@ -68,7 +68,8 @@ export function ChestPick({ items, onPick, cpu = false, rand = Math.random }: { 
   const choices = useMemo(() => chestChoices(items, rand), []); // eslint-disable-line react-hooks/exhaustive-deps
   const done = useRef(false);
   const pick = (it: ThemeItem | null) => { if (done.current) return; done.current = true; onPick(it); };
-  useEffect(() => { if (!choices.length) pick(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Her 8-bit chest opening as it opens (owner, 2026-12-05), once, here only.
+  useEffect(() => { if (!choices.length) pick(null); else playClip(POWER_SOUNDS.chest, settings); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!cpu || !choices.length) return;
     const id = window.setTimeout(() => pick(choices[Math.floor(rand() * choices.length)]), still ? 400 : 1800);

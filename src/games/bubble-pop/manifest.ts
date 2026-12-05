@@ -26,7 +26,7 @@ export const bubblePopManifest: GameManifest = {
   rounds: { label: 'Question breaks', min: 1, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },
   // The power-up chart (owner, 2026-12-05): exactly Tornado.
-  items: chartItems(['tornado'], { tornado: 'Mixes up all the bubbles on the board.' }),
+  items: chartItems(['tornado'], { tornado: 'Mixes up the bubbles.' }),
   hasCpu: false,
   borrowedFrom: 'Dashboard src/games/bubbleShooter/engine.ts (Bubble Shooter), trimmed and rebuilt',
 };

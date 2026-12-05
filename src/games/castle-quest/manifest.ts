@@ -36,11 +36,9 @@ export const castleQuestManifest: GameManifest = {
   // = one action, the same name in every game.
   items: chartItems(['double', 'spinner', 'gems', 'dice', 'freeze', 'tornado', 'shield', 'lightning', 'potion', 'chest'], {
     double: 'Your next roll counts double.',
-    gems: 'A surprise bag of XP, split evenly between everyone playing. Never in Solo.',
-    dice: 'Your next roll is two dice, added together.',
-    freeze: 'You skip your next turn and can\'t move from your spot.',
-    tornado: 'Every player moves to a new square, spread out along the board. A Shield keeps you in place.',
-    shield: 'Kept all game: Lightning and Tornado can\'t touch you.',
+    freeze: 'Skip a turn and stay put.',
+    tornado: 'Everyone moves to a new square.',
+    shield: 'Safe from Lightning and Tornado.',
   }),
   hasCpu: true,
   borrowedFrom: 'New (teacher design, 2026-10-31; classic board redesign 2026-11-08)',

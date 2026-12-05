@@ -22,8 +22,7 @@ export const gameShowManifest: GameManifest = {
   // The power-up chart (owner, 2026-12-05): power-ups are cards on the board
   // and each plays the moment its card turns over.
   items: chartItems(['double', 'mystery', 'spinner', 'gems', 'freeze', 'tornado', 'lightning', 'potion', 'chest'], {
-    tornado: 'Every card still closed whirls to a new spot and takes that spot\'s XP.',
-    gems: 'A surprise bag of XP, split evenly between every team. Never in Solo.',
+    tornado: 'Closed cards swap spots.',
   }),
   hasCpu: true,
   borrowedFrom: 'Dashboard team games (Plinko turns) and Baamboozle-style rules, rebuilt',

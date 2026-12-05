@@ -1,6 +1,5 @@
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { TEAM_COLORS } from '../../engine/turns';
-import { TeamBadge } from '../../engine/TeamBadge';
 import ItemArt from '../../theme/ItemArt';
 import { backdropStyle, pieceColor } from '../../theme/library';
 import type { GameTheme } from '../../theme/types';
@@ -268,13 +267,13 @@ export function ClosedFace({ fill, art, w, edge, style, dash = STUDIO.orange }: 
   );
 }
 
-// A won card: the team's pastel, its badge small in the corner and the prize
+// A won card: the team's pastel and the prize
 // (+points or the power-up), so the board shows who won what at a glance.
 export function OpenFace({ kind, by, w, edge, style }: { kind: CardKind; by: number; w: number; edge?: boolean; style?: CSSProperties }) {
   const gold = isGolden(kind);
   return (
     <span className="absolute inset-0 grid place-items-center overflow-hidden" style={{ background: gold ? STUDIO.lemon : teamPastel(by), borderRadius: '0.9rem', ...(edge ? { border: `3px solid ${STUDIO.ink}` } : {}), ...style }}>
-      <span className="absolute" style={{ top: Math.max(3, w * 0.035), left: Math.max(3, w * 0.035) }}><TeamBadge colorIndex={by} size={Math.round(Math.max(16, Math.min(40, w * 0.17)))} /></span>
+      {/* No team icon in the corner (owner, 2026-12-05: "remove the icon from the top left corner when cards are turned over for both versions of game show"); the team's color still shows who won it. */}
       {kind.kind === 'power'
         ? <ItemArt item={kind.item} size={Math.round(Math.max(24, w * 0.4))} still />
         : <b className="font-display tabular-nums leading-none" style={{ fontSize: Math.max(16, w * 0.26), color: STUDIO.ink }}>+{kind.points}</b>}

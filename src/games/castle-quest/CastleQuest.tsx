@@ -5,7 +5,7 @@ import { ChestPick, PotionShow, WheelSpin } from '../../engine/PowerShows';
 import { ScoreRows } from '../../engine/ScoreBoard';
 import TickNumber from '../../engine/TickNumber';
 import { impact } from '../../engine/impact';
-import { GAME_SONGS, playClip, POWER_SOUNDS, useGameMusic } from '../../engine/music';
+import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
@@ -117,7 +117,7 @@ export default function CastleQuest() {
   const dealer = useRef(makeDealer(Math.random, 1));
   const devTurn = useRef(0);
   const [banner, setBanner] = useState<{ id: number; text: string; icon?: 'lose' | 'again' | 'shield'; bad?: boolean } | null>(null);
-  const [pop, setPop] = useState<{ id: number; item: ThemeItem; text: string } | null>(null);
+  const [pop, setPop] = useState<{ id: number; item: ThemeItem; text: string; quiet?: boolean } | null>(null);
   const [winner, setWinner] = useState<TurnPlayer | null>(null);
   const [puff, setPuff] = useState<{ id: number; at: number } | null>(null);
   const live = useRef(true);
@@ -220,8 +220,9 @@ export default function CastleQuest() {
       setShow({ id: Date.now(), kind, item, items: list, cpu });
     });
   }
-  async function popCard(item: ThemeItem, text: string) {
-    setPop({ id: Date.now() + Math.random(), item, text });
+  // `quiet`: a held one plays her clip when it is used from the tray instead.
+  async function popCard(item: ThemeItem, text: string, quiet = false) {
+    setPop({ id: Date.now() + Math.random(), item, text, quiet });
     await tapToGo();
     setPop(null);
   }
@@ -348,7 +349,7 @@ export default function CastleQuest() {
     switch (it.ability as Power) {
       case 'double': case 'dice':
         held.earn(p.id, it);
-        await popCard(it, t('pu.later', { role: hint }));
+        await popCard(it, t('pu.later', { role: hint }), true);
         return false;
       case 'shield':
         shieldRef.current = shieldRef.current.map((v, k) => (k === who ? true : v)); setShield(shieldRef.current);
@@ -357,8 +358,7 @@ export default function CastleQuest() {
       case 'freeze':
         setSkip((v) => v.map((x, k) => (k === who ? true : x)));
         frozenRef.current = frozenRef.current.map((v, k) => (k === who ? true : v)); setFrozen(frozenRef.current);
-        playEffect('miss', settings);
-        await popCard(it, t('pw.freeze'));
+        await popCard(it, t('pw.freeze')); // the pop card plays her Freeze sound
         return false;
       case 'lightning': {
         const zap = shieldRef.current[who] ? null : lightningAmount(p.score, s.players.filter((_, k) => k !== who).map((x) => x.score));
@@ -371,8 +371,7 @@ export default function CastleQuest() {
       case 'gems': {
         const each = gemsShare(gemsBag(), s.players.length);
         addXp(Object.fromEntries(s.players.map((x) => [x.id, each])));
-        playEffect('win', settings);
-        await popCard(it, t('pw.gems', { points: each }));
+        await popCard(it, t('pw.gems', { points: each })); // the pop card plays her Bag O' Gems sound
         return false;
       }
       case 'tornado':
@@ -400,15 +399,15 @@ export default function CastleQuest() {
   function applyItem(i: number) {
     const it = held.use(i);
     if (!it) return;
+    // The tray plays her clip as it is used (the computer's card as it is announced).
     if (it.ability === 'double') setBoost((b) => ({ ...b, double: true }));
-    // Her Two Dice jingle when it is used (the computer's card already plays it).
-    if (it.ability === 'dice') { setBoost((b) => ({ ...b, dice: true })); if (human) playClip(POWER_SOUNDS.dice, settings); }
+    if (it.ability === 'dice') setBoost((b) => ({ ...b, dice: true }));
   }
   // Tornado (teacher, 2026-11-08; owner's chart 2026-12-05): every piece is
   // lifted, swirled round and dropped on a new square, spread evenly along the
   // board. A Shield holds you down, and so does a Freeze.
+  // Her Tornado sound already played on its pop card, just before the swirl.
   async function blowAway(who: number) {
-    playClip(POWER_SOUNDS.tornado, settings);
     const lifted = posRef.current.map((_, i) => !shieldRef.current[i] && !frozenRef.current[i]);
     if (lifted.some(Boolean)) {
       const to = tornadoSpots(posRef.current, lifted, finish);
@@ -423,7 +422,7 @@ export default function CastleQuest() {
     }
     // The Shield shows when it blocks something (pw.shield).
     const kept = turnsRef.current!.players.filter((_, i) => shieldRef.current[i]);
-    if (kept.length) playClip(POWER_SOUNDS.shield, settings); // her Shield fanfare when it blocks
+    // Her Shield fanfare played once, when the Shield was found.
     if (kept.length === 1 && shieldRef.current[who]) await say(t('pw.shield'), 'shield');
     else if (kept.length) await say(t('cq.shieldKept', { name: kept.map((x) => x.name).join(', ') }), 'shield');
   }
@@ -502,7 +501,7 @@ export default function CastleQuest() {
               <ChoiceRow label={t('cq.trail')} value={trailOf(setup.trail)} onChange={(v) => change({ trail: v as typeof TRAILS[number] })}
                 options={TRAILS.map((tr) => ({ value: tr, label: t(`cq.trail.${tr}` as 'cq.trail.short'), art: <TrailMock n={TRAIL_SPACES[tr]} /> }))} />
               <Toggle label={t('cq.exact')} hint={t('cq.exactHint')} value={!!setup.exact} onChange={(v) => change({ exact: v })} />
-              {powerUpSwitches({ manifest: castleQuestManifest, theme, on: setup.powerUps, off: setup.powerOff ?? [], change })}
+              {powerUpSwitches({ manifest: castleQuestManifest, theme, on: setup.powerUps, off: setup.powerOff ?? [], change, solo: versus })}
             </>
           ) },
           versus

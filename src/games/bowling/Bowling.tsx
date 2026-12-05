@@ -39,6 +39,7 @@ import SetupWizard from '../SetupWizard';
 import ThemeScreen from '../ThemeScreen';
 import { useHostTeams, useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
+import { playPowerSound } from '../../engine/PowerUpPop';
 import { isGood, lightningAmount } from '../../engine/powerSpec';
 import { PotionShow, WheelSpin } from '../../engine/PowerShows';
 import { themeItems } from '../../theme/items';
@@ -149,26 +150,27 @@ export default function Bowling() {
     const me = current(state).id;
     const n = zapFor(state, me);
     // Lightning is never dealt when it would take too much; its pop says how much.
-    const it = powers.grant(false, (x) => { if (x.ability !== 'lightning') return true; if (n === null) return false; x.amount = n; return true; }, me, state.players.map((p) => p.id));
+    // Quiet pop: her clip plays when it is used from the tray (Lightning: as it zaps).
+    const it = powers.grant(false, (x) => { if (x.ability !== 'lightning') return true; if (n === null) return false; x.amount = n; return true; }, me, state.players.map((p) => p.id), true);
     if (!it) return;
     if (it.ability === 'lightning') { zap(state, me, n ?? 0); return; }
     held.earn(me, it);
   }
-  // Play one power-up (from the tray, the Wheel or the Potion).
-  function play(it: ThemeItem) {
+  // Play one power-up (from the tray, the Wheel or the Potion). `sounded`: the
+  // tray already played her clip as it was used.
+  function play(it: ThemeItem, sounded = false) {
     const state = turnsNow.current;
     if (!state) return;
     const me = current(state).id;
     const ab = it.ability;
-    if (ab === 'double' || ab === 'shield') { boost.current[ab] = true; setArmed((a) => (a.includes(ab) ? a : [...a, ab])); return; }
+    if (ab === 'double' || ab === 'shield') { if (!sounded) playPowerSound(it, settings); boost.current[ab] = true; setArmed((a) => (a.includes(ab) ? a : [...a, ab])); return; }
     if (ab === 'lightning') { const n = zapFor(state, me); if (n === null) return; zap(state, me, n); afterBanner.current = null; setBanner({ id: Date.now(), text: t('pw.lightning', { points: n }), kind: 'miss' }); return; }
     if (ab === 'spinner' || ab === 'potion') setShow({ id: Date.now(), kind: ab === 'spinner' ? 'wheel' : 'potion', item: it });
   }
   function applyItem(i: number) {
     const it = held.use(i);
     if (!it) return;
-    playEffect('win', settings);
-    play(it);
+    play(it, true);
   }
   const player = turns ? current(turns) : null;
   const totalFrames = (turns?.players.length ?? 1) * setup.frames;
@@ -593,7 +595,7 @@ export default function Bowling() {
       {powers.element}
       <AnimatePresence>
         {show?.kind === 'wheel' && <WheelSpin key={show.id} items={pool((x) => !['spinner', 'potion'].includes(x.ability) && (x.ability !== 'lightning' || (!!turns && !!player && zapFor(turns, player.id) !== null)), 1)} onDone={(it) => { setShow(null); if (it) play(it); }} />}
-        {show?.kind === 'potion' && <PotionShow key={show.id} potion={show.item} items={pool(isGood, 2)} onDone={(pair) => { setShow(null); pair.forEach(play); }} />}
+        {show?.kind === 'potion' && <PotionShow key={show.id} potion={show.item} items={pool(isGood, 2)} onDone={(pair) => { setShow(null); pair.forEach((x, k) => later(() => play(x), k * 700)); }} />}
       </AnimatePresence>
       {element}
     </main>

@@ -109,7 +109,12 @@ const ENTER: Record<string, { scale: number[]; rotate: number[]; x?: number[]; y
 // Each power-up's own sound: its kit sound when it has one (magnet, tornado,
 // chest, mystery), else one of two power-up stings so it never feels canned.
 const SFX = '/sounds/library/';
-function soundFor(item: ThemeItem, seed: number): string {
+// The Wheel, the Potion and the Prize Chest play her clip in their own shared
+// show (WheelSpin when it lands, PotionShow and ChestPick when they open), so
+// a card for one of them stays quiet: one clip per power-up, never two
+// (owner, 2026-12-05: "add all the music and sound effects to real games").
+export const SHOW_POWERS: readonly string[] = ['spinner', 'potion', 'chest'];
+export function soundFor(item: ThemeItem, seed = 0): string {
   const own = (POWER_SOUNDS as Record<string, string>)[item.ability];
   if (own) return own;
   const kit = kitFor(item);
@@ -118,6 +123,13 @@ function soundFor(item: ThemeItem, seed: number): string {
   if (kit === 'tornado') return POWER_SOUNDS.tornado;
   if (kit === 'mystery-box') return `${SFX}mysterious/mysterious-fx-1.mp3`;
   return `${SFX}success-power-up/power-up-fx-${seed % 2 ? 2 : 1}.mp3`;
+}
+
+// Her clip for a power-up as it takes effect (a held one when it is used).
+// The shows play their own, so this skips the Wheel, the Potion and the Chest.
+export function playPowerSound(item: ThemeItem, settings: Parameters<typeof playClip>[1]) {
+  if (SHOW_POWERS.includes(item.ability)) return;
+  playClip(soundFor(item), settings);
 }
 
 // The power-up's face on THE pop card: its art bursting in with crayon
@@ -156,7 +168,7 @@ export function PowerUpCard({ id, item, title, text, onClose, actions, sound = f
   const { settings } = useSettings();
   const seed = typeof id === 'number' ? id : id.length;
   useEffect(() => {
-    if (!sound) return;
+    if (!sound || SHOW_POWERS.includes(item.ability)) return;
     const src = soundFor(item, seed);
     if (src) playClip(src, settings); else playEffect('win', settings);
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -169,10 +181,12 @@ export function PowerUpCard({ id, item, title, text, onClose, actions, sound = f
 }
 
 // The power-up a right answer brought, as a power-up card. `onDone` runs when it is closed.
-export default function PowerUpPop({ pop, onDone }: { pop: { id: number; item: ThemeItem; text: string } | null; onDone: () => void }) {
+// `quiet`: the card shows it without its clip, because the clip plays when it
+// is used (a held power-up) or when the game plays it.
+export default function PowerUpPop({ pop, onDone }: { pop: { id: number; item: ThemeItem; text: string; quiet?: boolean } | null; onDone: () => void }) {
   return (
     <AnimatePresence>
-      {pop && <PowerUpCard key={pop.id} id={pop.id} item={pop.item} title={pop.item.name} text={pop.text} onClose={onDone} sound />}
+      {pop && <PowerUpCard key={pop.id} id={pop.id} item={pop.item} title={pop.item.name} text={pop.text} onClose={onDone} sound={!pop.quiet} />}
     </AnimatePresence>
   );
 }

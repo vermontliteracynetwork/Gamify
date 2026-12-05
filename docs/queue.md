@@ -936,3 +936,10 @@ Public pages (owner 2026-12-04):
 - [x] 264 Song: Tropical Cruise "for cast and catch"
 - [x] 265 Song: Funny music (orchestra) "add to bowling"
 - [x] 266 Song: HipHopPiano "match thee"
+- [ ] 267 "shrink the team cards so all 10 fit" (shared TeamSetup; checked at four sizes, no scroll, every Remove reachable)
+- [ ] 268 "add all the music and sound effects to real games" (every power-up clip in every game, songs during play; then main)
+- [ ] 269 Power-up cards: bigger pictures and names, short hints, no "never in Solo" tag, Bag O' Gems left out of Solo, universal
+- [ ] 270 Sound levels: Music and Sound effects out of 3 (Low, Medium, High), start on Medium; Music High = old Game Show 1/5; music dips under every sound effect
+- [x] 271 Game Show: no team icon in the corner of won cards (both boards)
+- [x] 272 Game Show: no "3 right in a row" message
+- [ ] 273 "everything that's currently ready to be pushed to main", plus a list of what is being worked on and not done (both chats)

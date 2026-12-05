@@ -31,7 +31,7 @@ import { usePowerUps } from '../../engine/usePowerUps';
 import type { ThemeItem } from '../../theme/types';
 import TornadoSweep from '../../engine/TornadoSweep';
 import PlayOnMount from '../../ui/motion/PlayOnMount';
-import { GAME_SONGS, playClip, POWER_SOUNDS, useGameMusic } from '../../engine/music';
+import { GAME_SONGS, useGameMusic } from '../../engine/music';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { BOARD_COLOR, BUBBLE_COLORS, bubblePopManifest } from './manifest';
 import { BubblePatternDefs, bubblePatterns, drawBubble, INK, PAPER } from './bubbleArt';
@@ -105,12 +105,10 @@ export default function BubblePop() {
     if (it) applyNow(it);
   }
   function applyNow(it: ThemeItem) {
-    // The power-up card already showed it; the board shows what it did.
-    playEffect('win', settings);
+    // The tray played her Tornado sound as it was used; the board shows what it did.
     if (it.ability === 'tornado') {
       // Tornado: it sweeps over the board and the bubbles swirl into new places.
       const res = mixBoard(board);
-      playClip(POWER_SOUNDS.tornado, settings);
       mixing.current = true;
       setBoard(res.board);
       setNote(t('bp.mixed'));
@@ -143,7 +141,7 @@ export default function BubblePop() {
     held.endTurn(); // unused power-ups are gone after the round
     const ok = await ask({ count: plan.current.perBreak });
     if (!ok) { finish(); return; }
-    const it = powers.grant();
+    const it = powers.grant(false, undefined, undefined, undefined, true); // quiet: her clip plays when it is used
     setShots(plan.current.shots);
     setNote('');
     setStep('aim');
