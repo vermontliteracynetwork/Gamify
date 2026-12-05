@@ -46,7 +46,7 @@ import Title from '../../ui/Title';
 import { useGameMessages } from '../../ui/GameMessage';
 import { PopCard, PowerUpFace } from '../../engine/PowerUpPop';
 import { useStageColor } from '../../theme/stageColor';
-import { ClosedFace, Doodle, isGolden, OpenFace, STUDIO, Marquee, StudioBack, studioLook, useBoxSize, type StudioLook } from './studio';
+import { BulbRing, ClosedFace, Doodle, isGolden, OpenFace, STUDIO, Marquee, StudioBack, studioLook, useBoxSize, type StudioLook } from './studio';
 
 
 type Board = 'cards' | 'grid';
@@ -475,7 +475,7 @@ export default function GameShow() {
               // 2026-11-01). On a tall screen the grid stands on its side, so a
               // 4 x 3 board is 3 across and 4 down; rows and columns swap together,
               // so a full row or column is still a full line.
-              <Frame look={look} bulbs={bulbs} chase={settings.motion === 'full'}>
+              <Frame look={look} bulbs={bulbs} chase={settings.motion === 'full' && !settings.calm}>
               <div ref={gridRef} className="grid"
                 style={{ gap, gridTemplateColumns: `repeat(${dCols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${dRows}, minmax(0, 1fr))`,
                   width: `calc(100cqw - 2 * ${FRAME})`,
@@ -519,7 +519,7 @@ export default function GameShow() {
             {board === 'grid' && (
               // Category squares in the same marquee; room inside the scroll box for
               // the bottom row's outline and shadow (teacher, 2026-10-31: never cut off).
-              <Frame look={look} bulbs={bulbs} chase={settings.motion === 'full'}>
+              <Frame look={look} bulbs={bulbs} chase={settings.motion === 'full' && !settings.calm}>
               <div className="overflow-x-auto p-1.5 -m-1.5" style={{ width: `calc(100cqw - 2 * ${FRAME})` }}>
                 <div className="grid gap-2 min-w-[min(560px,100%)]" style={{ gridTemplateColumns: `repeat(${Math.min(5, chosenSets.length)}, minmax(0, 1fr))` }}>
                   {chosenSets.slice(0, 5).map((s) => (
@@ -534,7 +534,8 @@ export default function GameShow() {
                         aria-label={cell?.used ? t('tb.cellUsed', { set: s.name, points }) : t('tb.cell', { set: s.name, points })}
                         className={`rounded-[0.8rem] text-2xl sm:text-3xl tabular-nums ${cell?.used ? 'text-faint' : 'tile-wiggle'}`}
                         // Point numbers in Grow Year (owner, 2026-12-04).
-                        style={{ fontFamily: "'Grow Year', var(--font-display)", minHeight: `max(2.6rem, calc((var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - 2 * ${FRAME} - 7.75rem) / 5))`, border: `3px solid ${STUDIO.ink}`,
+                        // No pill behind the number, just a slight lift so it stands out (owner, 2026-12-05).
+                        style={{ fontFamily: "'Grow Year', var(--font-display)", color: STUDIO.ink, textShadow: '0 3px 0 rgba(255,250,240,0.95), 0 5px 6px rgba(29,26,51,0.28)', minHeight: `max(2.6rem, calc((var(--play-h) - var(--gs-top) - var(--gs-bottom) - var(--gs-extra) - 2 * ${FRAME} - 7.75rem) / 5))`, border: `3px solid ${STUDIO.ink}`,
                           ...(cell?.used ? { visibility: 'hidden' as const } : { boxShadow: `0 4px 0 ${STUDIO.ink}`, ...cardBack }) }}>
                         {cell?.used ? '' : points}
                       </button>
@@ -554,7 +555,8 @@ export default function GameShow() {
 
           {/* The scoreboard's top lines up with the board's top (owner, 2026-12-04). */}
           <div className="min-w-0 grid lg:self-start">
-          <ScoreBoard turns={turns} playing={phase === 'play'} />
+          {/* Lights round the scoreboard (owner, 2026-12-05): chasing as the game goes on, solid in calm mode, the same in every theme. */}
+          <BulbRing chase={settings.motion === 'full' && !settings.calm}><ScoreBoard turns={turns} playing={phase === 'play'} /></BulbRing>
           </div>
           </div>
         </div>

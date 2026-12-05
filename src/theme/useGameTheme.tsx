@@ -4,7 +4,8 @@ import { TIERS } from '../config';
 import { data } from '../data';
 import { useTier } from '../data/hooks';
 import { useSettings } from '../settings/SettingsContext';
-import { backdropStyle, questionGroundStyle, themesFor } from './library';
+import { backdropStyle, pieceColor, questionGroundStyle, themesFor } from './library';
+import { CLASSIC_BOARD_BACK } from './colorPieces';
 import { QuestionGround } from '../engine/questionGround';
 import { useMadeThemes } from './made';
 import { TeamArt } from '../engine/TeamBadge';
@@ -61,6 +62,9 @@ export function ThemedPage({ theme, children, menu = false }: { theme: GameTheme
       ...(stage ? { background: stage } : backdropStyle(theme, settings.backgrounds === 'plain', settings.calm)),
       ['--stage-bg-text' as string]: stage ? inkFor(stage) : theme.colors.backgroundText,
       ['--color-accent' as string]: theme.colors.accent,
+      // The scoreboard back is the theme's one color (owner, 2026-12-05; Classic dark purple).
+      ['--score-back' as string]: pieceColor(theme, 'scoreboard-back', CLASSIC_BOARD_BACK),
+      ['--score-back-ink' as string]: inkFor(pieceColor(theme, 'scoreboard-back', CLASSIC_BOARD_BACK)),
       ['--color-accent-ink' as string]: theme.colors.accentText,
     }}>
       <TeamArt.Provider value={Array.from({ length: 10 }, (_, k) => theme.pieces[`team-${k + 1}`]?.image)}><QuestionGround.Provider value={questionGroundStyle(theme, settings.backgrounds === 'plain')}>{children}</QuestionGround.Provider></TeamArt.Provider>

@@ -53,7 +53,9 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
   // panel. Each game puts the row right against its board.
   const hug = layout === 'row' ? 'w-fit max-w-full mx-auto' : layout === 'auto' ? 'max-lg:w-fit max-lg:max-w-full max-lg:mx-auto' : '';
   return (
-    <aside className={`score-card grid min-w-0 overflow-hidden ${hug} ${className}`} aria-label={t('share.scores')}>
+    // The back of the scoreboard is the theme's color piece (owner, 2026-12-05: Classic
+    // dark purple); the player rows stay Paper and Butter.
+    <aside className={`score-card grid min-w-0 overflow-hidden ${hug} ${className}`} style={{ background: 'var(--score-back, var(--surface))' }} aria-label={t('share.scores')}>
       {/* No title, just the scores; every name shown whole (teacher, 2026-11-16). */}
       <ol className={`${list} list-none m-0`}>
         {players.map((p, i) => {
@@ -103,7 +105,7 @@ export default function ScoreBoard({ turns, playing, round, roundLabel }: { turn
     <div className="order-first lg:order-none min-w-0 lg:h-full lg:flex lg:flex-col lg:gap-3">
     <ScoreRows players={turns.players} now={now?.id ?? null}>
       {/* Small screens: the round sits at the end of the one row, so the board keeps its room. */}
-      {round && <li className="lg:hidden shrink-0 self-center px-2 text-xs font-bold tabular-nums whitespace-nowrap">{round}</li>}
+      {round && <li className="lg:hidden shrink-0 self-center px-2 text-xs font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--score-back-ink, inherit)' }}>{round}</li>}
     </ScoreRows>
     {round && <RoundMeter round={round} label={roundLabel} className="hidden lg:block mt-auto self-stretch" />}
     </div>

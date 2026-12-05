@@ -4,19 +4,21 @@ import { STARTER_THEMES } from '../../theme/starters';
 import { apart, CLASSIC_STUDIO, CLEAR, PAIRS, studioLook, type StudioLook } from './studio';
 
 const starter = (id: string) => STARTER_THEMES.find((s) => s.gameId === 'game-show' && s.id === id)!.theme;
-const PALETTE = new Set([...PAIRS.flat(), '#1d1a33', '#f6f0e4', '#fffaf0']);
+// Grape deep is the board back (owner, 2026-12-05).
+const PALETTE = new Set([...PAIRS.flat(), '#1d1a33', '#f6f0e4', '#fffaf0', '#4b2fc9']);
 // The colors the studio adds itself (not the theme's own background, accent or floor).
 const added = (l: StudioLook) => [l.beam, l.boards, l.rim, l.rimShadow, l.inner, l.bulbA, l.bulbB, l.dash, l.tie];
 
 describe('Game Show studio look', () => {
   it('Classic wears the approved studio colors', () => {
-    expect(studioLook(classicTheme('game-show'))).toBe(CLASSIC_STUDIO);
+    expect(studioLook(classicTheme('game-show'))).toEqual(CLASSIC_STUDIO);
   });
   it('Classic stays Classic with a teacher stage color: only the backdrop changes', () => {
     const navy = studioLook(classicTheme('game-show'), '#22336e');
     expect(navy).toEqual({ ...CLASSIC_STUDIO, back: '#22336e' });
     const lilac = studioLook(classicTheme('game-show'), '#ddd6ff');
-    expect(lilac).toEqual({ ...CLASSIC_STUDIO, back: '#ddd6ff', beam: '#fffaf0', inner: '#fffaf0' });
+    // The board back stays its color piece (dark purple), whatever the stage.
+    expect(lilac).toEqual({ ...CLASSIC_STUDIO, back: '#ddd6ff', beam: '#fffaf0' });
   });
   it('a theme draws the studio from its own colors and backdrop', () => {
     const ocean = studioLook(starter('ocean'));

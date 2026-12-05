@@ -48,7 +48,7 @@ export function pieceTips(p: ThemePieceSpec): string[] {
 export const guideGames = (): GameManifest[] => GAMES;
 
 export function ThemeGuideCard({ game }: { game: GameManifest }) {
-  return <BlogCard to={`/blog/themes/${gameSlug(game.id)}`} header={<GameHeader gameId={game.id} />} title={t('guide.cardTitle', { game: game.name })} sub={t('guide.cardSub', { n: game.themePieces.length + (game.items?.classic.length ?? 0) })}
+  return <BlogCard to={`/blog/themes/${gameSlug(game.id)}`} header={<GameHeader gameId={game.id} />} title={t('guide.cardTitle', { game: game.name })} sub={t('guide.cardSub', { n: game.themePieces.filter((p) => !p.colorOnly).length + (game.items?.classic.length ?? 0) })}
     meta={<span className="inline-flex items-center gap-1 text-xs font-bold text-muted"><PaintBrush weight="bold" size={16} aria-hidden="true" />{t('guide.tag')}</span>} />;
 }
 
@@ -105,8 +105,8 @@ export function ThemeGuidePage() {
           <div className="grid gap-4 content-start">
             <nav aria-label={t('guide.atGlance')} className="grid gap-2">
               <h2 className="font-heading font-bold text-xl">{t('guide.atGlance')}</h2>
-              <ul className={`grid gap-2 list-none p-0 m-0 ${game.themePieces.length > 8 ? 'sm:grid-cols-2' : ''}`}>
-                {game.themePieces.map((p) => (
+              <ul className={`grid gap-2 list-none p-0 m-0 ${game.themePieces.filter((p) => !p.colorOnly).length > 8 ? 'sm:grid-cols-2' : ''}`}>
+                {game.themePieces.filter((p) => !p.colorOnly).map((p) => (
                   <li key={p.id}><a href={`#piece-${p.id}`} className="hover-lift bg-surface border-std border-border rounded-input px-3 py-2 grid grid-cols-[1fr_auto] gap-x-3 items-center no-underline text-text" style={{ boxShadow: 'var(--shadow-sticker)' }}>
                     <span className="font-bold leading-tight">{p.label}</span>
                     <span className="px-2.5 py-0.5 rounded-pill bg-lavender border-thin border-border text-xs font-bold whitespace-nowrap">{t('guide.size', { w: p.width, h: p.height })}</span>
@@ -131,7 +131,7 @@ export function ThemeGuidePage() {
 
         <h2 className="font-heading font-bold text-3xl mt-2">{t('guide.piecesTitle')}</h2>
         <ol className="grid lg:grid-cols-2 gap-3 list-none p-0 m-0">
-          {game.themePieces.map((p, i) => (
+          {game.themePieces.filter((p) => !p.colorOnly).map((p, i) => (
             <li key={p.id} id={`piece-${p.id}`} className="scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid sm:grid-cols-[170px_1fr] gap-4 items-start" style={{ boxShadow: 'var(--shadow-sticker)' }}>
               <span className="flex items-center justify-center min-h-[150px] bg-surface-2 rounded-input border-std border-border-soft p-2"><ClassicLook piece={p} gameId={game.id} /></span>
               <div className="grid gap-1.5">

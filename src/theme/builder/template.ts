@@ -102,4 +102,5 @@ export function itemPages(spec: ItemSlotsSpec | undefined): ThemePieceSpec[] {
 }
 
 // Every page a game's template has: its pieces, then its power-ups.
-export const templatePieces = (game: { themePieces: ThemePieceSpec[]; items?: ItemSlotsSpec }) => [...game.themePieces, ...itemPages(game.items)];
+// Color pieces have no page: they are a color, never drawn (owner, 2026-12-05).
+export const templatePieces = (game: { themePieces: ThemePieceSpec[]; items?: ItemSlotsSpec }) => [...game.themePieces.filter((p) => !p.colorOnly), ...itemPages(game.items)];

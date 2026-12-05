@@ -1128,6 +1128,8 @@ export const en = {
   'builder.solidOn': 'The {piece} keeps a solid background.',
   'builder.clearReupload': 'Upload its picture again to change it.',
   'builder.drawPiece': 'Draw the {piece}',
+  'builder.pieceColor': 'Color for the {piece}',
+  'builder.anyColor': 'Any color',
   'builder.findPiece': 'Find a piece',
   'builder.noPieces': 'No piece has that name.',
   'studio.title': 'Draw: {piece}',

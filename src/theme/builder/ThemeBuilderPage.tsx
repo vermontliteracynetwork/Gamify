@@ -16,6 +16,7 @@ import TeacherNav from '../../ui/TeacherNav';
 import { Slider } from '../../ui/fields';
 import { teacherUsername } from '../credit';
 import { classicTheme } from '../classic';
+import { COLOR_PIECE_IDS } from '../colorPieces';
 import { deleteMadeTheme, saveMadeTheme, useMadeThemes } from '../made';
 import { type GameTheme, type ItemSlotsSpec, type ThemeItem, type ThemePieceSpec } from '../types';
 import ItemArt from '../ItemArt';
@@ -179,7 +180,8 @@ function blankTheme(gameId: string, owner: boolean): GameTheme {
 // design"). Piece colors are dropped too; only pictures and power-ups change.
 function classicLook(th: GameTheme): GameTheme {
   const c = classicTheme(th.gameId);
-  const pieces = Object.fromEntries(Object.entries(th.pieces).map(([k, v]) => { const { color: _c, ...rest } = v ?? {}; void _c; return [k, rest]; }));
+  // Except the color pieces (owner, 2026-12-05): their one color is the whole design.
+  const pieces = Object.fromEntries(Object.entries(th.pieces).map(([k, v]) => { if (COLOR_PIECE_IDS.has(k)) return [k, v]; const { color: _c, ...rest } = v ?? {}; void _c; return [k, rest]; }));
   return { ...th, colors: c.colors, fonts: c.fonts, sounds: c.sounds, pieces };
 }
 // The power-ups are always the game's own (owner, 2026-11-28: "it should only
@@ -309,6 +311,11 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
       if (id === 'background') next.backdrop = image ? { kind: 'image', src: image, alt: `${d.name || game.name} background` } : { kind: 'color' };
       return next;
     });
+  }
+  // A color piece keeps only its color (owner, 2026-12-05).
+  function setPieceColor(id: string, color: string) {
+    touched.current = true;
+    setDraft((d) => ({ ...d, pieces: { ...d.pieces, [id]: { ...d.pieces[id], color } } }));
   }
   // Every picture is cut out for its piece (teacher, 2026-11-01): a photo
   // of a template page (any version) or of a drawing on paper.
@@ -462,7 +469,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
                 <>
                   {shownPieces.length === 0 && shownItems.length === 0 && <p className="font-bold text-sm text-muted">{t('builder.noPieces')}</p>}
                   <Pages key="edit" per={tall ? 12 : 8} tall={shownPieces.length} given={tight} onSpare={setSpare} items={[
-                    ...shownPieces.map((p) => <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />),
+                    ...shownPieces.map((p) => p.colorOnly ? <ColorPieceCard key={p.id} piece={p} color={draft.pieces[p.id]?.color ?? p.color ?? '#4b2fc9'} onColor={(c) => setPieceColor(p.id, c)} /> : <PieceCard key={p.id} piece={p} image={draft.pieces[p.id]?.image} clear={isClear(p)} onClearBg={() => toggleClear(p)} onFile={(f) => void upload(p, f)} onDraw={() => setDrawing(p)} onClear={() => { setPiece(p.id, undefined); void saveOriginal(draft.id, p.id, undefined); }} />),
                     ...(game.items ? shownItems.map(({ it, i }) => <ItemCard key={it.id} spec={game.items!} item={it} onChange={(patch) => { touched.current = true; setDraft((d) => { const list = fixedItems(game.items!, d.items); list[i] = { ...list[i], ...patch }; return { ...d, items: list }; }); }} onDraw={() => setDrawingItem(i)} onProblem={setStatus} />) : []),
                   ]} />
                 </>
@@ -586,6 +593,32 @@ function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear }: 
           // The whole circle shows the choice (owner, 2026-11-28): solid is a solid black circle, see-through is gray checks inside the black ring.
           style={clear ? { ...CHECKER, backgroundSize: '8px 8px' } : { background: '#1d1a33' }} />
         {image && <IconButton className="!w-8 !h-8" label={t('builder.removePiece', { piece: piece.label })} onClick={onClear}><Trash weight="bold" size={14} /></IconButton>}
+      </div>
+    </div>
+  );
+}
+
+// A color piece (owner, 2026-12-05): parts that change size with the board or
+// the players get a color, never an upload or the paintbrush. The palette's
+// colors are one tap; the last circle opens any color.
+const PIECE_COLORS = ['#4b2fc9', '#6a45f0', '#7a88fe', '#4ba3e8', '#f055a5', '#fabe37', '#ff9b28', '#22b04a', '#1fb5a8', '#ccd537', '#1d1a33', '#ddd6ff', '#bfdff3', '#ffd3e6', '#fff1b8', '#c8f0dc', '#fffaf0'];
+function ColorPieceCard({ piece, color, onColor }: { piece: ThemePieceSpec; color: string; onColor: (c: string) => void }) {
+  return (
+    <div className="rounded-input border-std border-border-soft bg-surface p-2 grid gap-1.5" data-tip={piece.hint}>
+      <p className="font-bold text-sm leading-tight flex items-center gap-2 min-w-0">
+        <span className="shrink-0 w-6 h-6 rounded-full border-std border-border" style={{ background: color }} aria-hidden="true" />
+        <span>{piece.label}</span>
+      </p>
+      <p className="sr-only">{piece.hint}</p>
+      <div role="radiogroup" aria-label={t('builder.pieceColor', { piece: piece.label })} className="flex flex-wrap gap-1">
+        {PIECE_COLORS.map((c) => (
+          <button key={c} type="button" role="radio" aria-checked={c.toLowerCase() === color.toLowerCase()} aria-label={c} onClick={() => onColor(c)}
+            className={`w-6 h-6 rounded-full border-std border-border active:scale-95 motion-safe:transition ${c.toLowerCase() === color.toLowerCase() ? 'ring-2 ring-offset-2 ring-border' : ''}`} style={{ background: c }} />
+        ))}
+        <label className="relative w-6 h-6 rounded-full border-std border-border overflow-hidden cursor-pointer" style={{ background: 'conic-gradient(#f055a5, #fabe37, #22b04a, #4ba3e8, #6a45f0, #f055a5)' }} data-tip={t('builder.anyColor')}>
+          <span className="sr-only">{t('builder.anyColor')}</span>
+          <input type="color" value={color} onChange={(e) => onColor(e.target.value)} className="absolute inset-0 opacity-0 cursor-pointer" />
+        </label>
       </div>
     </div>
   );
