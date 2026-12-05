@@ -36,8 +36,8 @@ test('Blog theme guides: one per game, every piece with its size, blank download
   await page.evaluate(() => localStorage.setItem('gamify:settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('gamify:settings') ?? '{}'), tier: 'plus' })));
   await page.goto('/blog/how-to-play/bowling#design');
   const peg = GAMES.find((g) => g.id === 'bowling')!;
-  for (const p of peg.themePieces) await expect(page.getByRole('heading', { level: 4, name: new RegExp(p.label) }).first()).toBeVisible();
-  await expect(page.getByText(`${peg.themePieces[0].width} x ${peg.themePieces[0].height} px`).first()).toBeVisible();
+  for (const p of peg.themePieces.filter((x) => !x.colorOnly)) await expect(page.getByRole('heading', { level: 4, name: new RegExp(p.label) }).first()).toBeVisible();
+  await expect(page.getByText(`${peg.themePieces.find((x) => !x.colorOnly)!.width} x ${peg.themePieces.find((x) => !x.colorOnly)!.height} px`).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Power-ups' }).first()).toBeVisible();
   await expect(page.getByText('transparent', { exact: false }).first()).toBeVisible();
   await page.screenshot({ path: `test-results/guide-peg-${info.project.name}.png`, fullPage: true });
