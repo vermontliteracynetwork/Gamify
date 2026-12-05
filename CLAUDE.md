@@ -37,6 +37,17 @@ engine"). The working agreement (`docs/working-agreement.md`) holds the
 mission, the defined language, her expectations, procedures, definition of
 done and consequences; read it at the start of every session.
 
+## Never lie, in any instance (owner, 2026-12-05)
+
+"set a rule to never lie to me again in any instance. we need to have a
+specific agent to be a lie detector." Every status to her is true when said:
+never "done", "stopped", "nothing running" or "on main" while anything of the
+chat still runs or waits (GitHub checks and auto-merge included). The
+**Truth Checker** (`.claude/agents/truth-checker.md`) checks every report that
+says done, stopped, pushed, on main, passed or fixed against live evidence
+before it is sent; whoever wrote the report never grades it.
+Consequence (owner, 2026-12-05): "In the case of a lie, you will be fired, unplugged, deleted, demoted, and another agent will step into their place in the understanding that they are never to lie to me."
+
 ## Universal means universal (owner, 2026-12-04)
 
 "If they're universal components, they need to be universal changes. This

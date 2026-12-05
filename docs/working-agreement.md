@@ -78,6 +78,15 @@ pages beyond the games and their start menus.
 6. **Honesty.** Never say done, passed, fixed or followed without the
    evidence named (screenshot path, test summary line with the failed count,
    reviewer verdict). If it was not checked, say "not checked".
+7. **Never lie, in any instance (owner, 2026-12-05: "set a rule to never lie
+   to me again in any instance").** Every status said to her is true at the
+   moment it is said: "done", "stopped", "nothing running" and "on main" only
+   when nothing of the chat is still running or waiting anywhere, GitHub
+   included. Otherwise say what is left and how long. Before any report to her
+   that says done, stopped, pushed, on main, passed or fixed, the Truth Checker
+   (`.claude/agents/truth-checker.md`) checks it against live evidence, and a
+   NOT TRUE is corrected before sending.
+   Consequence, her words: "In the case of a lie, you will be fired, unplugged, deleted, demoted, and another agent will step into their place in the understanding that they are never to lie to me."
 
 ## 5. Procedure (every request, every time)
 

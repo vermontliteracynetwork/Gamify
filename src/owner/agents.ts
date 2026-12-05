@@ -109,6 +109,7 @@ export const TEAM: TeamAgent[] = [
     id: 'classic-art-director', name: 'Classic Art Director', role: 'Passes or fails every Classic theme asset on screenshots', file: '.claude/agents/classic-art-director.md', color: '#b4c4fb',
     status: 'waiting', updated: '2026-11-24', reportsTo: 'design-chair', workingOn: ['Territory: waiting for your uploaded cats and mice'], needsYou: [{ text: 'Upload the Territory cats and mice again (the pictures from your earlier chat are not in the project)' }],
   },
+  { id: 'truth-checker', name: 'Truth Checker', role: 'Lie detector: checks every status report to you against live evidence before it is sent', file: '.claude/agents/truth-checker.md', color: '#fdfd94', status: 'idle', updated: '2026-12-05', reportsTo: CEO_ID, workingOn: [], needsYou: [] },
   {
     id: 'marketing-director', name: 'Marketing Director', role: 'Leads marketing; every post and ad waits for your OK in Marketing', file: '.claude/agents/marketing-director.md', color: '#f4a6a6',
     status: 'waiting', updated: '2026-11-24', reportsTo: CEO_ID, workingOn: ['December posts and two campaigns, drafted'], needsYou: [{ text: 'Review the posts waiting in Marketing', link: '/owner?s=marketing' }],
