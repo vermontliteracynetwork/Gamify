@@ -219,12 +219,13 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
               // The whole card width for the name; FitInput shrinks long names so none is cut off.
               // A white pill name tag like the Back button, the dice inside on its right (owner, 2026-12-04).
               <div className="relative w-full">
-                <FitInput id={`slot-${i}`} value={s.name} aria-label={t('teams.name', { n: i + 1 })} maxLength={24} placeholder={t('teams.placeholder')}
+                <FitInput id={`slot-${i}`} value={s.name} aria-label={t('teams.name', { n: i + 1 })} maxLength={24}
                   onChange={(e) => setSlots((cur) => cur.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
-                  className="w-full min-w-0 min-h-12 pl-4 pr-12 max-sm:pl-2 max-sm:pr-11 rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] text-lg text-center placeholder:text-muted placeholder:font-semibold max-sm:placeholder:text-[1rem]" />
+                  className="w-full min-w-0 min-h-12 pl-4 pr-12 max-sm:pl-2 max-sm:pr-11 rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] text-lg text-center" />
+                {/* Blank until a name is typed, and a bare die (owner, 2026-12-05: "don't show a background or a circle outline around the dice ... don't have text like type a name waiting, just make it a blank"). */}
                 <button type="button" aria-label={t('teams.roll', { name: nameOf(i) })}
                   onClick={() => setSlots((cur) => cur.map((x, j) => (j === i ? { ...x, name: rollName(Math.random, names()) } : x)))}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full border-std border-border bg-accent flex items-center justify-center active:scale-90 motion-safe:transition-transform"><DiceFive weight="fill" size={20} /></button>
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-ink active:scale-90 motion-safe:transition-transform motion-safe:hover:rotate-12"><DiceFive weight="fill" size={26} /></button>
               </div>
             )}
             {/* Each player on the team as their own card (owner, 2026-11-27). */}
