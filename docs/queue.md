@@ -916,3 +916,4 @@ Public pages (owner 2026-12-04):
 - [ ] 244 Potion: super rare, 2 random positive power-ups at once, in Game Show, Board Game and Bowling (teacher-preferences.md 2026-12-05)
 - [ ] 245 Remove the Lucky Key entirely (teacher-preferences.md 2026-12-05)
 - [ ] 246 Match Three: power-ups sit on the board between squares (never in a cell, never a match piece); a match in a square touching one engages it (teacher-preferences.md 2026-12-05)
+- [ ] 247 Player icons = team avatars: her 10 crayon circles (assets/player-icons) in every game, bare with a glow on the picked one; the team setup name is a white input (teacher-preferences.md 2026-12-05; mockup waiting on her OK)
