@@ -95,12 +95,21 @@ pages beyond the games and their start menus.
    classic-art-director for Classic art, design-chair for brand, playtest-lead
    for game feel) checks it against her words and returns PASS or FAIL. FAIL
    goes back to step 4.
-7. **Tests:** `npm run check` and the full `npm run e2e`; quote the summary
-   line. Zero failures, or it does not ship.
+7. **Tests:** `npm run check`, then only the e2e specs for what changed and
+   any test that failed (`npx playwright test e2e/<spec>.spec.ts`), a few
+   minutes, never the whole suite after every small fix (owner, 2026-12-05).
+   The one full run is GitHub's on the pull request (step 9): zero failures,
+   or it does not ship.
 8. **Record:** write `docs/reviews/YYYY-MM-DD.md` (what changed, scope,
    screenshots, reviewer verdicts, test summary line). The push gate reads it.
-9. **Ship:** push to main only after steps 5 to 8. Tick the queue items and
-   the dev plan Progress log.
+9. **Ship:** after steps 5 to 8, merge the newest main into the branch, push
+   the branch, open a pull request to main and turn on auto-merge
+   (`gh api -X PUT repos/vermontliteracynetwork/Gamify/pulls/<n>/ccr/auto_merge -f merge_method=merge`).
+   Main's ruleset (owner, 2026-12-05) lets nothing in until `check` and
+   `e2e (1)`, `e2e (2)`, `e2e (3)` pass and the branch is up to date with main,
+   so the other chat's newer work is never overwritten. Watch the pull
+   request; a red check is fixed at its cause the same hour. Tick the queue
+   items and the dev plan Progress log.
 10. **Report** to her: starts "Miss Kayden,", open Waiting items first, then
     short bullets of what shipped with evidence, what is not done and why.
 
@@ -125,10 +134,13 @@ recommendation, the research) and wait.
 
 ## 7. Consequences (built into the work, not left to memory)
 
-- **Push gate:** `scripts/ready-for-main.sh` must pass before any push to
-  main. It fails unless today's `docs/reviews/YYYY-MM-DD.md` exists with a
-  reviewer PASS and an e2e summary line showing 0 failed. A Claude Code hook
-  (.claude/settings.json) runs it on every `git push` that names main.
+- **Push gate:** main takes changes only through a pull request whose
+  GitHub checks are all green (the owner's ruleset, 2026-12-05). Before
+  opening it, `scripts/ready-for-main.sh` must pass: today's
+  `docs/reviews/YYYY-MM-DD.md` with a reviewer PASS and an e2e line showing 0
+  failed (the targeted runs; GitHub's full run is added after the merge). A
+  Claude Code hook (.claude/settings.json) also runs it on any `git push`
+  that names main.
 - **Repeat log:** `docs/repeat-log.md`. Every time she has to restate a
   request, add a row (date, her words, what we missed, why). Every row triggers
   a full re-audit of that whole area in every game, and the report to her
@@ -146,6 +158,7 @@ All true, or it is not done:
 2. It matches her words, the Brand Kit and the Golden Rule.
 3. Screenshots at every size in 4.5 were looked at; no console errors.
 4. A reviewer who did not build it said PASS.
-5. `npm run check` passed and the full e2e summary shows 0 failed (quoted).
+5. `npm run check` passed, the changed specs passed, and GitHub's full run on
+   the pull request shows every check green (quoted).
 6. Queue, preferences, Waiting log, dev plan and review record are updated.
 7. It is on main and the report to her names the evidence.
