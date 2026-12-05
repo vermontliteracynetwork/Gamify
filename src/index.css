@@ -1160,3 +1160,19 @@ body:has(.live-lobby) .game-corner-logo, body:has(.live-stage) .game-corner-logo
 .pick-row-box { container-type: inline-size; }
 .pick-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); justify-content: stretch; }
 @container (max-width: 36rem) { .pick-row { grid-template-columns: repeat(var(--half), minmax(0, 1fr)); } }
+
+/* The Theme Builder eyedropper reads the preview under a tap (owner, 2026-12-05). */
+.picking, .picking * { pointer-events: auto !important; }
+
+/* Background pictures are never cut off (owner, 2026-12-05): they fill wide
+   screens; on portrait screens they show whole at the top at their own shape,
+   over their most prominent color (src/theme/photoFill.ts). Widescreen is the
+   recommended view. */
+:root { --photo-size: cover; --photo-pos: center; }
+.photo-fit { object-fit: cover; object-position: center; }
+[style*="--photo-wide"] { --photo-now: var(--photo-wide); }
+@media (orientation: portrait) {
+  :root { --photo-size: contain; --photo-pos: center top; --photo-pos-portrait: center top; }
+  .photo-fit { object-fit: contain; object-position: center top; }
+  [style*="--photo-wide"] { --photo-now: var(--photo-tall); }
+}

@@ -78,7 +78,7 @@ export const checkCell = (box: { width: number; height: number }) => Math.min(bo
 
 // Pieces that fill their whole shape: never see-through (a cover with a
 // see-through background gets white behind it; teacher, 2026-10-31).
-const SOLID = /^(background|board|road|soil|lane|square|space|space-2|space-3|space-4|space-lose|space-again|start|finish|card-back|card-front|question-tile|answer-tile|counter|question-background)$/;
+const SOLID = /^(background|board|road|soil|lane|square|space|space-2|space-3|space-4|start|finish|card-back|card-front|question-tile|answer-tile|counter|question-background)$/;
 export const isSolid = (piece: Pick<ThemePieceSpec, 'id'>) => SOLID.test(piece.id);
 
 // Round pieces (discs, team icons, sign-in pictures, the star, Bowling's
@@ -99,4 +99,5 @@ export function itemPages(spec: ItemSlotsSpec | undefined): ThemePieceSpec[] {
 }
 
 // Every page a game's template has: its pieces, then its power-ups.
-export const templatePieces = (game: { themePieces: ThemePieceSpec[]; items?: ItemSlotsSpec }) => [...game.themePieces, ...itemPages(game.items)];
+// Color pieces have no page: they are a color, never drawn (owner, 2026-12-05).
+export const templatePieces = (game: { themePieces: ThemePieceSpec[]; items?: ItemSlotsSpec }) => [...game.themePieces.filter((p) => !p.colorOnly), ...itemPages(game.items)];

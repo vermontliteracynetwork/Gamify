@@ -45,15 +45,20 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
   children?: ReactNode;
 }) {
   const nowP = players.find((p) => p.id === now);
-  const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? 'flex flex-wrap justify-center gap-1.5 p-2' : 'flex flex-wrap lg:grid lg:grid-cols-1 gap-1.5 lg:gap-2 p-2 lg:p-3';
-  const size = compact ? 32 : 44;
+  // Many teams (7 to 10) in the side column: denser rows, so ten fit beside
+  // the board on a short laptop (reviewer, 2026-12-05: 1190 x 540).
+  const dense = compact || players.length > 6;
+  const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? 'flex flex-wrap justify-center gap-1.5 p-2' : `flex flex-wrap lg:grid lg:grid-cols-1 gap-1.5 ${dense ? 'lg:gap-1 lg:p-2' : 'lg:gap-2 lg:p-3'}`;
+  const size = dense ? 28 : 44;
   // One rule for every game when the scores are a row (portrait, tall and
   // small screens; reviewer, 2026-12-04): the card is only as wide as its
   // players and centered, hugging the board, never a half-empty full-width
   // panel. Each game puts the row right against its board.
   const hug = layout === 'row' ? 'w-fit max-w-full mx-auto' : layout === 'auto' ? 'max-lg:w-fit max-lg:max-w-full max-lg:mx-auto' : '';
   return (
-    <aside className={`score-card grid min-w-0 overflow-hidden ${hug} ${className}`} aria-label={t('share.scores')}>
+    // The back of the scoreboard is the theme's color piece (owner, 2026-12-05: Classic
+    // dark purple); the player rows stay Paper and Butter.
+    <aside className={`score-card grid min-w-0 overflow-hidden ${hug} ${className}`} style={{ background: 'var(--score-back, var(--surface))' }} aria-label={t('share.scores')}>
       {/* No title, just the scores; every name shown whole (teacher, 2026-11-16). */}
       <ol className={`${list} list-none m-0`}>
         {players.map((p, i) => {
@@ -63,7 +68,7 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
             // Scoreboard row (Brand Kit, teacher 2026-11-24): Butter shading for whose
             // turn it is is the only turn signal: no glow and no crown.
             <motion.li key={p.id} aria-current={on ? 'true' : undefined}
-              className={`${layout === 'column' ? '' : layout === 'row' ? 'shrink-0' : 'shrink-0 lg:shrink'} grid gap-1.5 rounded-input border-std border-border ${compact ? 'p-1' : 'p-1.5 lg:p-2'}`}
+              className={`${layout === 'column' ? '' : layout === 'row' ? 'shrink-0' : 'shrink-0 lg:shrink'} grid gap-1.5 rounded-input border-std border-border ${dense ? 'px-1 py-0.5' : 'p-1.5 lg:p-2'}`}
               style={{ background: on ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 var(--color-border)', order: layout === 'row' && on ? -1 : undefined }}>
               <span className="flex items-center gap-2.5 min-w-0">
               {/* A player's picture is their game piece when they have one (teacher, 2026-11-06). */}
@@ -72,12 +77,12 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
               </span>
               {/* Whole names, never cut off or hidden (teacher, 2026-11-16). */}
               <span className="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)]">
-                <span className="font-bold leading-tight break-words">{p.name}</span>
+                <span className={`font-bold leading-tight break-words ${dense ? 'text-sm' : ''}`}>{p.name}</span>
                 {p.members && <span className="hidden lg:block text-xs font-semibold text-muted" title={p.members.join(', ')}>{p.members.join(', ')}</span>}
               </span>
               {scores && (
               // XP ticks up fast, never a "+30" pop-up (owner, 2026-12-04).
-              <span className="font-score text-3xl tabular-nums min-w-[2.75rem] text-center" aria-label={t('share.points', { count: p.score })}><TickNumber value={p.score} /></span>
+              <span className={`font-score ${dense ? 'text-xl' : 'text-3xl'} tabular-nums min-w-[2.75rem] text-center`} aria-label={t('share.points', { count: p.score })}><TickNumber value={p.score} /></span>
               )}
               </span>
               {extra}
@@ -103,7 +108,7 @@ export default function ScoreBoard({ turns, playing, round, roundLabel }: { turn
     <div className="order-first lg:order-none min-w-0 lg:h-full lg:flex lg:flex-col lg:gap-3">
     <ScoreRows players={turns.players} now={now?.id ?? null}>
       {/* Small screens: the round sits at the end of the one row, so the board keeps its room. */}
-      {round && <li className="lg:hidden shrink-0 self-center px-2 text-xs font-bold tabular-nums whitespace-nowrap">{round}</li>}
+      {round && <li className="lg:hidden shrink-0 self-center px-2 text-xs font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--score-back-ink, inherit)' }}>{round}</li>}
     </ScoreRows>
     {round && <RoundMeter round={round} label={roundLabel} className="hidden lg:block mt-auto self-stretch" />}
     </div>

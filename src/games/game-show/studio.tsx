@@ -1,7 +1,9 @@
+import { photoGround } from '../../theme/photoFill';
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { TEAM_COLORS } from '../../engine/turns';
 import ItemArt from '../../theme/ItemArt';
 import { backdropStyle, pieceColor } from '../../theme/library';
+import { CLASSIC_BOARD_BACK } from '../../theme/colorPieces';
 import type { GameTheme } from '../../theme/types';
 import type { CardKind } from './cards';
 
@@ -40,7 +42,8 @@ export interface StudioLook {
 }
 export const CLASSIC_STUDIO: StudioLook = {
   back: STUDIO.grape, beam: STUDIO.lavender, beams: true, curtain: STUDIO.pink, tie: STUDIO.lemon, floor: STUDIO.lemon, boards: STUDIO.orange,
-  rim: STUDIO.grape, rimShadow: STUDIO.grapeDeep, inner: STUDIO.lavender, bulbA: STUDIO.lemon, bulbB: STUDIO.paper, dash: STUDIO.orange,
+  // The whole back of the board is dark purple (owner, 2026-12-05).
+  rim: CLASSIC_BOARD_BACK, rimShadow: STUDIO.grapeDeep, inner: CLASSIC_BOARD_BACK, bulbA: STUDIO.lemon, bulbB: STUDIO.paper, dash: STUDIO.orange,
 };
 // Classic Game Show's own accent (src/theme/classic.ts), to tell what a theme changed.
 const CLASSIC_ACCENT = '#fdfd94';
@@ -96,7 +99,13 @@ export function isPastel(hex: string): boolean {
   return apart(hex, p) <= apart(hex, b);
 }
 
-export function studioLook(theme: GameTheme, stage?: string, { plain = false, calm = false }: { plain?: boolean; calm?: boolean } = {}): StudioLook {
+// The board back is the theme's color piece in every theme (owner, 2026-12-05:
+// it changes size with the cards, so a theme picks a color; Classic dark purple).
+export function studioLook(theme: GameTheme, stage?: string, opts: { plain?: boolean; calm?: boolean } = {}): StudioLook {
+  const back = pieceColor(theme, 'board-back', CLASSIC_BOARD_BACK);
+  return { ...studioLookBase(theme, stage, opts), rim: back, inner: back };
+}
+function studioLookBase(theme: GameTheme, stage?: string, { plain = false, calm = false }: { plain?: boolean; calm?: boolean } = {}): StudioLook {
   // Classic stays Classic (Classic Art Director, 2026-11-26): a color the
   // teacher picks replaces the Grape backdrop and nothing else; the spotlights
   // and lit panel step to Paper only if Lavender would vanish into her color.
@@ -114,7 +123,7 @@ export function studioLook(theme: GameTheme, stage?: string, { plain = false, ca
   // A picture shows whole in the open stage (cover, a little above center), so the owner's drawing is never cut by the curtains.
   const picture: CSSProperties | undefined = image && (image.tile
     ? { background: `${back} 0 0 / 240px repeat url("${image.src}")` }
-    : { backgroundColor: back, backgroundImage: `url("${image.src}")`, backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'center 35%' });
+    : photoGround(image.src, back, { pos: 'center 35%' }));
   // A blank draft still on Classic's Grape and accent is Classic: start from
   // the approved studio and layer only the theme's own ground, picture and card dash.
   if (!stage && same(back, STUDIO.grape) && !ownAccent) {
@@ -219,6 +228,42 @@ export function StudioBack({ w, h, rem, back, look = CLASSIC_STUDIO }: { w: numb
   );
 }
 
+// The lights never change with a theme (owner, 2026-12-05: "automatic and
+// cannot be changed at all with any theme"): Lemon and Paper, chasing as the
+// game goes on, solid in calm mode or with motion off.
+const BULB_A = STUDIO.lemon, BULB_B = STUDIO.paper;
+
+// The lights round the scoreboard (owner, 2026-12-05): the same bulbs studded
+// on the scoreboard's own ink edge, all four sides, as many as fit its size.
+// They take no room (reviewer, 2026-12-05): the scoreboard keeps the size every
+// layout gave it, on phones, iPads and laptops alike.
+export function BulbRing({ children, chase, className = '' }: { children: ReactNode; chase: boolean; className?: string }) {
+  const [ref, box] = useBoxSize<HTMLDivElement>();
+  const gap = box.rem * 1.9;
+  const across = Math.max(3, Math.round((box.w - box.rem * 2) / gap));
+  const down = Math.max(2, Math.round((box.h - box.rem * 2) / gap));
+  const bulb = (i: number, key: string) => (
+    <span key={key} className={`w-[0.55rem] h-[0.55rem] rounded-full shrink-0 ${chase ? (i % 2 ? 'gs-bulb gs-bulb-b' : 'gs-bulb') : ''}`} style={{ background: i % 2 ? BULB_B : BULB_A, border: `1.5px solid ${I}` }} />
+  );
+  // Centered on the scoreboard's 2.5px ink border.
+  const edge = 'calc(-0.275rem + 1.25px)';
+  return (
+    <div ref={ref} className={`relative min-w-0 max-lg:w-fit max-lg:max-w-full max-lg:mx-auto ${className}`}>
+      {children}
+      {box.w > 0 && (['top', 'bottom'] as const).map((s) => (
+        <span key={s} className="absolute inset-x-[1.25rem] flex justify-between pointer-events-none" style={{ [s]: edge }} aria-hidden="true">
+          {Array.from({ length: across }, (_, i) => bulb(s === 'top' ? i : across + down + i, `${s}${i}`))}
+        </span>
+      ))}
+      {box.w > 0 && (['left', 'right'] as const).map((s) => (
+        <span key={s} className="absolute inset-y-[1.25rem] flex flex-col justify-evenly pointer-events-none" style={{ [s]: edge }} aria-hidden="true">
+          {Array.from({ length: Math.max(0, down - 2) }, (_, i) => bulb(s === 'left' ? i + 1 : across + i + 1, `${s}${i}`))}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 // The purple bulb marquee round the board: bulbs on the top and bottom edges
 // that chase (lemon and paper swap) when motion is full.
 export function Marquee({ children, bulbs, chase, className = '', style, look = CLASSIC_STUDIO }: { children: ReactNode; bulbs: number; chase: boolean; className?: string; style?: CSSProperties; look?: StudioLook }) {
@@ -228,7 +273,7 @@ export function Marquee({ children, bulbs, chase, className = '', style, look = 
         <span key={s} className="absolute inset-x-[1.4rem] flex justify-between pointer-events-none" style={{ [s]: 'calc(var(--gs-rim) / 2 - 0.34rem)' }} aria-hidden="true">
           {Array.from({ length: bulbs }, (_, i) => (
             <span key={i} className={`w-[0.68rem] h-[0.68rem] rounded-full ${chase ? (i % 2 ? 'gs-bulb gs-bulb-b' : 'gs-bulb') : ''}`}
-              style={{ background: i % 2 ? look.bulbB : look.bulbA, border: `1.5px solid ${I}` }} />
+              style={{ background: i % 2 ? BULB_B : BULB_A, border: `1.5px solid ${I}` }} />
           ))}
         </span>
       ))}

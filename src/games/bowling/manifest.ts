@@ -1,6 +1,7 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
 import { chartItems } from '../../engine/powerSpec';
+import { scoreboardBackPiece } from '../../theme/colorPieces';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const bowlingManifest: GameManifest = {
@@ -19,6 +20,8 @@ export const bowlingManifest: GameManifest = {
     ...Array.from({ length: 10 }, (_, i) => ({ id: `ball-${i + 1}`, label: `Ball ${i + 1}`, width: 256, height: 256, hint: i === 0 ? 'A bowling ball. Each player picks a ball; it is the ball they roll and their icon' : `Bowling ball ${i + 1} (leave it blank to keep a Classic ball)` })),
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
     questionBackgroundPiece,
+    // The scoreboard back is a color piece in every game with a scoreboard (owner, 2026-12-05).
+    scoreboardBackPiece,
   ],
   rounds: { label: 'Frames', min: 1, max: 30, default: 10 },
   // The power-up chart (owner, 2026-12-05): Classic items from powerSpec, one

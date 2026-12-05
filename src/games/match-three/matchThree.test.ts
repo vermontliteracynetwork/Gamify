@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, cornerSquares, isAdjacent, mixGrid, pickCorner, pointsFor, touchedCorners, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Grid } from './matchThree';
+import { tapSpecial, armedBlast, armSecond, specialSwap, clearAndRefill, createGrid, findMatches, hasAnyValidMove, cornerSquares, isAdjacent, mixGrid, pickCorner, pointsFor, touchedCorners, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Grid } from './matchThree';
 
 const g = (kinds: number[][]): Grid => kinds.map((row) => row.map((kind, i) => ({ id: i + kind * 100 + Math.random(), kind })));
 
@@ -113,5 +113,31 @@ describe('match three', () => {
     const res = resolveMatches(grid, [{ row: 0, col: 2 }]);
     expect(res.fired.map((f) => f.special)).toEqual(['col']);
     expect(res.cleared.has('2,2')).toBe(true);
+  });
+  it('special pieces have no color and go off when swapped (owner, 2026-12-05)', () => {
+    const grid = g([[1, 2, 3, 4], [5, 0, 1, 2], [3, 4, 5, 0]]);
+    grid[1][1] = { id: 999, kind: -1, special: 'row' };
+    expect(wouldMatch(grid, { row: 1, col: 1 }, { row: 1, col: 2 })).toBe(true);
+    const res = specialSwap(grid, { row: 1, col: 1 }, { row: 0, col: 1 })!;
+    expect([...res.cleared].sort()).toEqual(['1,0', '1,1', '1,2', '1,3']);
+  });
+  it('the star bursts the 3 by 3 twice: it stays for a second blast after the fall', () => {
+    const grid = g([[1, 2, 3, 4], [5, 0, 1, 2], [3, 4, 5, 0]]);
+    grid[1][1] = { id: 999, kind: -1, special: 'burst' };
+    const first = armSecond(grid, specialSwap(grid, { row: 1, col: 1 }, { row: 1, col: 2 })!);
+    expect(first.cleared.size).toBe(9);
+    expect(first.made.map((m) => m.tile.special)).toEqual(['burst2']);
+    const after = clearAndRefill(grid, first.cleared, Math.random, first.made);
+    const second = armedBlast(after)!;
+    expect(second.cleared.size).toBeGreaterThanOrEqual(4);
+    expect(armSecond(after, second).made).toHaveLength(0);
+  });
+  it('a tapped special goes off; a match beside one sets it off (owner, 2026-12-05)', () => {
+    const grid = g([[1, 1, 1, 4], [5, 0, 3, 2], [3, 4, 5, 0]]);
+    grid[1][1] = { id: 998, kind: -1, special: 'col' };
+    expect([...resolveMatches(grid).cleared]).toContain('2,1');
+    const tapped = tapSpecial(grid, { row: 1, col: 1 })!;
+    expect([...tapped.cleared].sort()).toEqual(['0,1', '1,1', '2,1']);
+    expect(tapSpecial(grid, { row: 0, col: 0 })).toBeNull();
   });
 });

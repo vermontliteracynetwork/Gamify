@@ -123,10 +123,10 @@ test('settings panel opens from the gear and changes text size', async ({ page }
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'larger');
 });
 
-// The question background is the theme's solid color or simple pattern, never
-// the game (owner, 2026-12-04): the night sky and the hint lightbulb never show
-// behind or over the question card, and the stars are still all in the sky.
-test('Question Tracker: the question sits on its own background, never the sky or the hint', async ({ page }, info) => {
+// Question Tracker has no question background (owner, 2026-12-05): the night
+// sky shows behind the question, the stars caught frame the card without
+// going under it, and the hint lightbulb is never over the question.
+test('Question Tracker: the question sits on the sky, framed by the stars, never the hint', async ({ page }, info) => {
   test.setTimeout(120_000);
   await openSetup(page, '/games/star-quiz');
   await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
@@ -139,13 +139,19 @@ test('Question Tracker: the question sits on its own background, never the sky o
   await expect(dialog.getByRole('heading', { level: 2 })).toBeVisible();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `test-results/sky-${info.project.name}.png` });
-  // A solid question background fills the screen behind the card.
+  // No question background: the sky shows behind the card.
   const ground = await dialog.first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(ground).not.toMatch(/rgba\(\d+, \d+, \d+, 0(\.\d+)?\)|transparent/);
+  expect(ground).toMatch(/rgba\(\d+, \d+, \d+, 0\)|transparent/);
   // The lightbulb is under the question background, never over it.
   const hint = page.getByRole('button', { name: 'Tips' });
   const covered = await hint.evaluate((el) => { const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !el.contains(top); });
   expect(covered).toBe(true);
   // Every star caught is still in the sky behind it.
-  expect(await page.locator('[role=img] > span svg, [role=img] > span img').count()).toBe(11);
+  const stars = page.locator('[role=img] > span svg, [role=img] > span img');
+  expect(await stars.count()).toBe(11);
+  // None of them is under the question card.
+  const card = await dialog.locator('.q-card').first().boundingBox();
+  if (card) for (const b of await stars.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }))) {
+    expect(b.x > card.x && b.x < card.x + card.width && b.y > card.y && b.y < card.y + card.height).toBe(false);
+  }
 });

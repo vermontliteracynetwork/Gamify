@@ -84,12 +84,13 @@ export function PowerUpCards({ cards, hint, onChange }: { cards: PowerCard[]; hi
       {/* No heading or line of help: the step title says Power-ups and
           the check on each card says on or off (teacher, 2026-11-16). */}
       <div role="group" aria-label={hint} className="flex flex-wrap justify-center mx-auto" style={{ gap: GAP, maxWidth: best.cols * w + (best.cols - 1) * GAP }}>
-        {cards.map((c) => (
+        {cards.map((c, i) => (
           <button key={c.id} type="button" role="switch" aria-checked={c.on} onClick={() => onChange(c.id, !c.on)}
             aria-label={c.hint ? `${c.name}: ${c.hint}` : c.name}
             className={`relative rounded-[1.25rem] border-[3px] border-border tile-wiggle px-2 py-1.5 overflow-hidden grid justify-items-center content-center gap-0.5 text-center motion-safe:transition-all motion-safe:active:scale-95 shrink-0 ${c.on ? 'bg-surface' : 'border-dashed bg-[#f6f0e4]'}`}
             style={{ width: w, minHeight: h, ...(c.on ? { boxShadow: '0 5px 0 var(--ink)' } : {}) }}>
-            <span className={`grid place-items-center ${c.on ? 'pu-bob' : 'grayscale opacity-50'}`} style={{ width: art, height: art }}>
+            {/* Each icon wiggles on its own beat, never all in sync (owner, 2026-12-05). */}
+            <span className={`grid place-items-center ${c.on ? 'pu-bob' : 'grayscale opacity-50'}`} style={{ width: art, height: art, animationDuration: `${1.55 + (i % 4) * 0.22}s`, animationDelay: `${-((i * 0.61) % 1.8)}s` }}>
               <span className="grid place-items-center overflow-hidden [&>*]:!w-full [&>*]:!h-full [&_img]:!w-full [&_img]:!h-full [&_img]:object-contain [&_svg]:!w-full [&_svg]:!h-full w-full h-full">{c.art}</span>
             </span>
             <span data-fit className="max-w-full font-bold leading-tight text-balance" style={{ fontSize: nameSize }}>{c.name}</span>

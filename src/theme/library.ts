@@ -1,3 +1,4 @@
+import { photoGround } from './photoFill';
 import { classicTheme } from './classic';
 import { startersFor } from './starters';
 import { houseFor } from './house';
@@ -25,6 +26,8 @@ export function pieceImage(theme: GameTheme | undefined, piece: string): string 
 export function pieceFill(theme: GameTheme | undefined, piece: string, fallback: string): React.CSSProperties {
   const color = pieceColor(theme, piece, fallback);
   const image = pieceImage(theme, piece);
+  // A background is never cut off on a portrait screen (owner, 2026-12-05).
+  if (image && piece === 'background') return photoGround(image, color);
   return { background: image ? `${color} center / cover no-repeat url("${image}")` : color };
 }
 
@@ -61,6 +64,7 @@ export function backdropStyle(theme: GameTheme, plain: boolean, calm = false): R
     const p = PATTERNS.find((x) => x.id === id);
     return p ? { backgroundColor: bg, ...p.make(calm) } : { background: bg };
   }
-  if (theme.backdrop.kind === 'image') return { background: theme.backdrop.tile ? `${bg} 0 0 / 240px repeat url("${theme.backdrop.src}")` : `${bg} center / cover no-repeat url("${theme.backdrop.src}")` };
+  // Never cut off on a portrait screen (owner, 2026-12-05): photoGround.
+  if (theme.backdrop.kind === 'image') return theme.backdrop.tile ? { background: `${bg} 0 0 / 240px repeat url("${theme.backdrop.src}")` } : photoGround(theme.backdrop.src, bg);
   return patternStyle(bg, theme.backdrop.pattern);
 }

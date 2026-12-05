@@ -52,6 +52,10 @@ export interface ThemePieceSpec {
   hint: string;
   // The Classic color a theme can change (pieces without one are art only).
   color?: string;
+  // A color piece (owner, 2026-12-05): a part that changes size with the board
+  // or the players (scoreboard back, game board back). The Theme Builder offers
+  // only a color for it: no upload, no paintbrush, no template page.
+  colorOnly?: boolean;
   // Backgrounds only (teacher, 2026-12-04): the parts the game board and
   // its panels sit on top of, measured in the real game on laptop and iPad
   // screens, in fractions (0 to 1) of the piece. Every template fills them

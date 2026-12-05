@@ -396,7 +396,7 @@ export default function Pinball() {
       {(phase === 'play' || phase === 'end') && turns && (
         // The table fills the play space, the same in full screen; small
         // controls sit on top and the scores sit right beside it, top aligned.
-        <div className="relative play-fill grid grid-cols-[minmax(0,1fr)] content-center gap-3 px-3 py-3 lg:flex lg:justify-center lg:items-center">
+        <div className="relative play-fill grid grid-cols-[minmax(0,1fr)] content-center gap-3 px-3 pt-[4.25rem] pb-3 lg:py-3 lg:flex lg:justify-center lg:items-center">
           <h1 className="sr-only"><Title text={pinballManifest.name} /></h1>
           <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10 [&_button]:!w-11 [&_button]:!h-11">
             {/* One order everywhere (Brand Kit, 2026-11-24): Hint, Settings, Full screen, Close. */}
@@ -406,9 +406,10 @@ export default function Pinball() {
             <CloseGameButton />
           </div>
           <div className="contents lg:flex lg:items-start lg:gap-4">
-            <section className="relative grid gap-2 min-w-0 [--pb-extra:4.5rem] lg:[--pb-extra:0rem]">
-              <div ref={boardRef} className="relative mx-auto rounded-[28px] border-heavy border-border overflow-hidden select-none touch-none"
-                style={{ ...pieceFill(theme, 'board', '#314677'), aspectRatio: `${W} / ${H}`, width: boardW, maxWidth: '100%', boxShadow: 'var(--shadow-sticker-lg)' }}>
+            {/* Below lg the top strip (logo and buttons) and the score row take room; more teams wrap to more rows (reviewer, 2026-12-05). */}
+            <section className={`relative grid gap-2 min-w-0 ${turns.players.length > 6 ? '[--pb-extra:12.5rem]' : turns.players.length > 3 ? '[--pb-extra:10rem]' : '[--pb-extra:7.75rem]'} lg:[--pb-extra:0rem]`}>
+              <div ref={boardRef} className="relative mx-auto rounded-[28px] border-heavy border-border overflow-hidden select-none touch-none w-[min(var(--pb-w),100%)] lg:w-[var(--pb-w)]"
+                style={{ ...pieceFill(theme, 'board', '#314677'), aspectRatio: `${W} / ${H}`, ['--pb-w' as string]: boardW, maxWidth: '100%', boxShadow: 'var(--shadow-sticker-lg)' }}>
                 <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full" role="img" aria-label={t('pb.board', { n: values.length })}>
                   <TableDefs theme={theme} />
                   {/* Table art (Golden Rule pass, 2026-10-31), drawn over the table

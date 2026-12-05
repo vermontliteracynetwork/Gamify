@@ -9,17 +9,22 @@ export const TEAM_ICONS: Icon[] = [Star, Heart, Lightning, Moon, Sun, Leaf, Fish
 // The Classic player icons (owner, 2026-12-05: "Team avatars, player icons,
 // all of those things are literally referring to the same thing"): her ten
 // crayon circles, the same in every game, shown bare with no circle behind.
-export const PLAYER_ICONS = ['dumpling', 'chick', 'donut', 'basketball', 'beach-ball', 'pizza', 'lemon', 'tire', 'cookie', 'smiley'].map((n) => `/classic/players/${n}.webp`);
 
 // Team icons a game's theme designed (pieces team-1 to team-10), set by the
 // themed page so every badge in the game wears them.
 export const TeamArt = createContext<(string | undefined)[]>([]);
 
+// The Classic round icons (owner, 2026-12-05: "lets use these for the classic
+// round icons", tire in place of the bunny): one picture per team, universal in
+// every game that shows team badges. Each is a full circle with its own ink edge.
+export const CLASSIC_TEAM_ART = ['beach-ball', 'donut', 'chicken', 'basketball', 'pizza', 'lemon', 'tire', 'cookie', 'dumpling', 'smiley'].map((n) => `/classic/team/${n}.webp`);
+// The same ten as player icons, Four in a Row pieces and Bowling balls: one list.
+export const PLAYER_ICONS = CLASSIC_TEAM_ART;
+
 export function TeamBadge({ colorIndex, size = 36 }: { colorIndex: number; size?: number }) {
   const Icon = TEAM_ICONS[colorIndex % TEAM_ICONS.length];
-  const art = useContext(TeamArt)[colorIndex % TEAM_ICONS.length];
-  const src = art ?? PLAYER_ICONS[colorIndex % PLAYER_ICONS.length];
-  if (src) return <img src={src} alt="" aria-hidden="true" draggable={false} className={`shrink-0 ${art ? 'rounded-full object-cover' : 'object-contain'}`} style={{ width: size, height: size }} />;
+  const art = useContext(TeamArt)[colorIndex % TEAM_ICONS.length] ?? CLASSIC_TEAM_ART[colorIndex % CLASSIC_TEAM_ART.length];
+  if (art) return <img src={art} alt="" aria-hidden="true" className="shrink-0 object-contain max-w-full max-h-full aspect-square" style={{ width: size, height: size }} />;
   return (
     <span
       className="inline-flex items-center justify-center rounded-full border-bold border-border shrink-0"

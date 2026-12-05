@@ -163,7 +163,7 @@ export default function LunchRush() {
   const guestPics = [1, 2, 3].map((n) => pieceImage(theme, `guest-${n}`)).filter((x): x is string => !!x);
   // Wider than tall on a landscape screen, square on a portrait one, so the
   // board fills the screen without leaving empty space below.
-  const boardWidth = 'min(100%, calc((100dvh - 22.5rem + var(--chrome-save, 0rem) + var(--wide-save, 0rem) - var(--lr-extra)) * var(--lr-ratio)))';
+  const boardWidth = 'min(100%, calc((100dvh - 23rem + var(--chrome-save, 0rem) + var(--wide-save, 0rem) - var(--lr-extra)) * var(--lr-ratio)))';
   const foodName = (f: Food) => t(`lr.food.${f}` as StringKey);
 
   return (

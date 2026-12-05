@@ -47,7 +47,7 @@ describe('missingArt', () => {
   it('lists every piece and power-up still Classic, and nothing once all have pictures', () => {
     const blank = classicTheme('game-show');
     const g = getGame('game-show')!;
-    expect(missingArt(blank)).toEqual([...g.themePieces.map((p) => p.label), ...g.items!.classic.filter(allowedItem).map((c) => c.name)]);
+    expect(missingArt(blank)).toEqual([...g.themePieces.filter((p) => !p.colorOnly && !blank.pieces[p.id]?.image).map((p) => p.label), ...g.items!.classic.filter(allowedItem).map((c) => c.name)]);
     const done = { ...blank, pieces: Object.fromEntries(g.themePieces.map((p) => [p.id, { image: 'data:image/png;base64,A' }])), items: blank.items!.map((it) => ({ ...it, image: 'data:image/png;base64,B' })) };
     expect(missingArt(done)).toEqual([]);
     // Names can stay the defaults; a renamed power-up with no picture still counts as missing.

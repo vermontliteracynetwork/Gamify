@@ -1,3 +1,4 @@
+import { fadedPhoto, usePhotoFill } from '../theme/photoFill';
 import { createContext, useContext, type CSSProperties } from 'react';
 
 // The question screen's background (owner, 2026-12-04): the theme's question
@@ -11,6 +12,16 @@ export const useQuestionGround = () => useContext(QuestionGround);
 // The question background picture fills the screen behind the card (the
 // name stays for the question screens that import it).
 export function QuestionFrame({ src }: { src?: string }) {
+  // Never cut off on a portrait screen (owner, 2026-12-05): whole at the top,
+  // its own most prominent color below it.
+  const fill = usePhotoFill(src);
   if (!src) return null;
-  return <img src={src} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" />;
+  return (
+    <span className="absolute inset-0 pointer-events-none" style={fill ? { background: fill } : undefined} aria-hidden="true">
+      <picture>
+        {fill && fadedPhoto(src) && <source media="(orientation: portrait)" srcSet={fadedPhoto(src)} />}
+        <img src={src} alt="" className="photo-fit absolute inset-0 w-full h-full select-none" />
+      </picture>
+    </span>
+  );
 }

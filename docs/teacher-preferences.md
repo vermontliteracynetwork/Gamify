@@ -808,3 +808,21 @@ line that fits, and add each new preference the same turn she says it.
 - Game Show won cards (owner, 2026-12-05): "remove the icon from the top left corner when cards are turned over for both versions of game show". The team's color alone shows who won it.
 - Game Show (owner, 2026-12-05): the "{name}: 3 right in a row!" message is gone ("remove this from game show. not needed"), and its hidden +10 bonus with it.
 - Sound levels (owner, 2026-12-05): Music and Sound effects are Off, Low, Medium, High, starting on Medium. Music High = the old Game Show song at 1 of 5 ("the very loudest the background music ever gets"). Every song and clip file is evened to one loudness. When a sound effect plays, the music dips and fades back up.
+- **Classic matches the Brand Kit power-ups (owner, 2026-12-05):** every Classic theme asset for every published game wears the texture, colors and feel of the /brand power-ups (crayon kit: flat solid fills, wobbly ink outline, white shine, palette pairs). Each Theme Builder piece is designed as its own asset. Mockups come to her in chat for approval before anything goes to a preview or main link.
+- **Round icons (owner, 2026-12-05):** Classic round icons fill the whole circle with the picture (no background behind it), one circle outline. The universal ten: beach ball, pink frosted donut, chicken head, basketball, pepperoni pizza, lemon slice, bunny face, chocolate chip cookie, gold squishy dumpling, yellow smiley face. Faces are fine on these (she asked).
+- **No white shine lines; perfect circles; hand-drawn texture (owner, 2026-12-05):** "stop putting the white curved line everywhere. i said they must be perfectly circle and fill the space and also make it look more handdrawn, natural and human. THAT IS THE BRAND EXPECTATIONS." No white curved highlight on any new Classic art. Round icons are a true circle with the picture filling all of it. Fills carry visible colored-pencil texture (light and dark strokes, color built up at the edges), like the /brand power-up cards.
+- **Gems for All (owner, 2026-12-05):** "just three gems with one center focus gem and two smaller, slightly tilted behind it." No pouch. Treasure Jar has no white line.
+- **Key power-up (owner, 2026-12-05):** "remove the white line from the key power up everywhere." No white shine stroke on the Key.
+- **Classic round team icons (owner, 2026-12-05):** "perfect! these dont need a license. ai tool. (dont say that on site) tire replaces bunny." Her ten pictures are the universal Classic team icons in every game. Never say on the site that they were made with AI.
+- Color-only pieces (owner, 2026-12-05): never a row of preset choices; always one picker for any color, plus the eyedropper under the Theme Builder preview to take a color from the game itself.
+- Backgrounds are never cut off (owner, 2026-12-05): widescreen is the recommended view; on portrait screens a background keeps its own shape at the top and its most prominent color fills the space below. Universal, every game.
+
+- Owner answers (2026-12-05): portrait fill color comes from the bottom edge of
+  the picture; the eyedropper keeps its default order (tap the color, then pick
+  the piece); the setup picture keeps its default look.
+
+- Her art is used as drawn (owner, 2026-12-05: "DO NOT REDESIGN OR ADD ANY
+  STRIPES"): never add stripes, marks or changes to the pictures she sends.
+  Match Three's line piece is her green gem as is, for rows and columns.
+- Match Three special pieces (owner, 2026-12-05): they look exactly as she uploaded them, are used like power-ups (tap to set off) and go off when a piece next to them is matched.
+- Game Show music (owner, 2026-12-05): "the background music thats on suprise should be on category mode too". Both boards play the Surprise cards track.

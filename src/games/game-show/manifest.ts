@@ -1,6 +1,7 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
 import { chartItems } from '../../engine/powerSpec';
+import { boardBackPiece, scoreboardBackPiece } from '../../theme/colorPieces';
 
 // Kept apart from the game so the game list loads without loading every game.
 export const gameShowManifest: GameManifest = {
@@ -18,6 +19,9 @@ export const gameShowManifest: GameManifest = {
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
     questionBackgroundPiece,
+    // Color pieces (owner, 2026-12-05): the board and the scoreboard change size, so each is one color.
+    boardBackPiece,
+    scoreboardBackPiece,
   ],
   // The power-up chart (owner, 2026-12-05): power-ups are cards on the board
   // and each plays the moment its card turns over.

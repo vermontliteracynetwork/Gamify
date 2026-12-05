@@ -3,7 +3,10 @@
 // a traditional race board game. Answer right, roll, move that many spaces,
 // first to the end wins. Every hop lands on one square.
 
-export type SpaceKind = 'regular' | 'lose' | 'again';
+// Every square is a regular square (owner, 2026-12-05: "remove the roll again
+// and lose a turn squares entirely from the board game. Let's rely heavier on
+// the power-ups to make it interesting.").
+export type SpaceKind = 'regular';
 // The Board Game's power-ups (owner's chart, 2026-12-05), one Classic picture each.
 export type Power = 'double' | 'spinner' | 'gems' | 'dice' | 'freeze' | 'tornado' | 'shield' | 'lightning' | 'potion' | 'chest';
 export const POWERS: Power[] = ['double', 'spinner', 'gems', 'dice', 'freeze', 'tornado', 'shield', 'lightning', 'potion', 'chest'];
@@ -181,20 +184,10 @@ export function layout(n: number, w: number, h: number, pattern: PathId = TRAIL_
   return best!;
 }
 
-// Lose-a-turn and roll-again squares, scattered (never side by side, never
-// in the first or last few squares). Everything else is a regular square.
-export function spaceKinds(n: number, rnd: Rnd = Math.random): SpaceKind[] {
-  const kinds: SpaceKind[] = Array.from({ length: n }, () => 'regular');
-  // About one in seven squares is special: half lose a turn, half roll again.
-  const want = Math.max(2, Math.round(n / 14));
-  let tries = 0, made = 0;
-  while (made < want * 2 && tries++ < 500) {
-    const i = 3 + Math.floor(rnd() * (n - 6));
-    if (kinds[i] !== 'regular' || kinds[i - 1] !== 'regular' || kinds[i + 1] !== 'regular') continue;
-    kinds[i] = made % 2 ? 'again' : 'lose';
-    made++;
-  }
-  return kinds;
+// The board's squares: all regular (owner, 2026-12-05). The hidden power-ups
+// make the board interesting.
+export function spaceKinds(n: number, _rnd: Rnd = Math.random): SpaceKind[] {
+  return Array.from({ length: n }, () => 'regular');
 }
 
 // Hidden power-up squares (teacher, 2026-11-01: no sign of a power-up until
@@ -205,7 +198,8 @@ export function spaceKinds(n: number, rnd: Rnd = Math.random): SpaceKind[] {
 export function placePowers(kinds: SpaceKind[], rnd: Rnd = Math.random): Set<number> {
   const out = new Set<number>();
   const n = kinds.length;
-  const want = Math.max(3, Math.round(n / 6));
+  // About one in four squares (owner, 2026-12-05: "rely heavier on the power-ups"; was one in six).
+  const want = Math.max(4, Math.round(n / 4));
   let tries = 0;
   while (out.size < want && tries++ < 500) {
     const i = 2 + Math.floor(rnd() * (n - 4));

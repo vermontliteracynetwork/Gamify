@@ -4,13 +4,15 @@ import { TIERS } from '../config';
 import { data } from '../data';
 import { useTier } from '../data/hooks';
 import { useSettings } from '../settings/SettingsContext';
-import { backdropStyle, questionGroundStyle, themesFor } from './library';
+import { backdropStyle, pieceColor, questionGroundStyle, themesFor } from './library';
+import { CLASSIC_BOARD_BACK } from './colorPieces';
 import { QuestionGround } from '../engine/questionGround';
 import { useMadeThemes } from './made';
 import { TeamArt } from '../engine/TeamBadge';
 import { setSoundPack } from '../engine/feedback';
 import { THEME_FONTS, type GameTheme } from './types';
 import { calmVersion } from './validate';
+import { photoVars, usePhotoFill } from './photoFill';
 import { useArcade, useSession } from '../student/session';
 import { useSignedIn } from '../auth/session';
 
@@ -53,6 +55,9 @@ export function ThemedPage({ theme, children, menu = false }: { theme: GameTheme
   const { settings } = useSettings();
   const stageColor = useStageColor(theme.gameId);
   useEffect(() => { setSoundPack(menu ? 'classic' : theme.sounds); return () => setSoundPack('classic'); }, [theme.sounds, menu]);
+  // The background picture's own fill color, below it on portrait screens (owner, 2026-12-05).
+  const photo = theme.backdrop.kind === 'image' && !theme.backdrop.tile ? theme.backdrop.src : theme.pieces.background?.image;
+  const photoFill = usePhotoFill(menu ? undefined : photo);
   if (menu) return <div className="game-stage brand-menu min-h-[calc(100dvh-4rem)]">{children}</div>;
   // The teacher's own background color for this game, if picked (2026-11-01).
   const stage = stageColor;
@@ -64,7 +69,12 @@ export function ThemedPage({ theme, children, menu = false }: { theme: GameTheme
       ...(stage ? { background: stage } : backdropStyle(theme, settings.backgrounds === 'plain', settings.calm)),
       ['--stage-bg-text' as string]: stage ? inkFor(stage) : theme.colors.backgroundText,
       ['--color-accent' as string]: theme.colors.accent,
+      // The scoreboard back is the theme's one color (owner, 2026-12-05; Classic dark purple).
+      ['--score-back' as string]: pieceColor(theme, 'scoreboard-back', CLASSIC_BOARD_BACK),
+      ['--score-back-ink' as string]: inkFor(pieceColor(theme, 'scoreboard-back', CLASSIC_BOARD_BACK)),
       ['--color-accent-ink' as string]: theme.colors.accentText,
+      ...(photoFill ? { ['--photo-fill' as string]: photoFill } : {}),
+      ...photoVars(photo, photoFill),
     }}>
       <TeamArt.Provider value={Array.from({ length: 10 }, (_, k) => theme.pieces[`team-${k + 1}`]?.image)}><QuestionGround.Provider value={questionGroundStyle(theme, settings.backgrounds === 'plain')}>{children}</QuestionGround.Provider></TeamArt.Provider>
     </div>

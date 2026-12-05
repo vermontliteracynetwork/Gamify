@@ -11,7 +11,7 @@ import { CPU_THINK_MS, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { ArrowsClockwise, CheckCircle, DiceFive, FlagCheckered, HourglassHigh, Trophy } from '@phosphor-icons/react';
+import { CheckCircle, DiceFive, FlagCheckered, Trophy } from '@phosphor-icons/react';
 import { data, newId } from '../../data';
 import { LIBRARY } from '../../data/library';
 import { useMySets } from '../../data/hooks';
@@ -69,8 +69,8 @@ function devPowers(): string[] {
 
 // Board Game (teacher redesign, 2026-11-08): "solve the question, roll the
 // dice, move the corresponding places, first to the end wins". A flat classic
-// board of squares winds from Start to Finish; lose-a-turn and roll-again
-// squares, and power-ups hidden under ordinary squares.
+// board of squares winds from Start to Finish, with power-ups hidden under
+// about one square in four (no lose-a-turn or roll-again squares, owner 2026-12-05).
 export default function CastleQuest() {
   const { settings } = useSettings();
   const still = settings.motion === 'still';
@@ -107,6 +107,7 @@ export default function CastleQuest() {
   // Shield: kept for the rest of the game (owner's chart, 2026-12-05).
   const [shield, setShield] = useState<boolean[]>([]);
   const [skip, setSkip] = useState<boolean[]>([]);
+  const skipRef = useRef(skip); skipRef.current = skip;
   // Freeze: you skip your next turn and can't move from your spot until then.
   const [frozen, setFrozen] = useState<boolean[]>([]);
   // Double Star (next roll counts double) and Two Dice (next roll is two dice).
@@ -126,7 +127,6 @@ export default function CastleQuest() {
   const shieldRef = useRef<boolean[]>([]); shieldRef.current = shield;
   const frozenRef = useRef<boolean[]>([]); frozenRef.current = frozen;
   const boostRef = useRef(boost); boostRef.current = boost;
-  const skipRef = useRef<boolean[]>([]); skipRef.current = skip;
   const held = useHeldPowerUps();
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
@@ -186,7 +186,7 @@ export default function CastleQuest() {
   useEffect(() => { if (toss) playClip(DICE, settings, 0.8); }, [toss?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A message card that stays until it is tapped (teacher, 2026-11-24).
-  async function say(text: string, icon?: 'lose' | 'again' | 'shield', bad = false) {
+  async function say(text: string, icon?: 'shield', bad = false) {
     setBanner({ id: Date.now() + Math.random(), text, icon, bad });
     await tapToGo();
     setBanner(null);
@@ -255,7 +255,7 @@ export default function CastleQuest() {
       // The skipped turn thaws a Freeze.
       frozenRef.current = frozenRef.current.map((v, k) => (k === i ? false : v)); setFrozen(frozenRef.current);
       setStep('busy');
-      await say(t('cq.skipped', { name: p.name }), 'lose', true);
+      await say(t('cq.skipped', { name: p.name }), undefined, true);
       return advance();
     }
     held.beginTurn(p.id);
@@ -332,9 +332,7 @@ export default function CastleQuest() {
       // A Tornado moves everyone: the turn ends where it dropped you.
       if (it && (await play(who, it))) return endTurn();
     }
-    const kind = kinds[posRef.current[who]];
-    if (kind === 'lose') { setSkip((s) => s.map((v, k) => (k === who ? true : v))); playEffect('miss', settings); await say(t('cq.loseTurn'), 'lose', true); return endTurn(); }
-    if (kind === 'again') { playEffect('win', settings); impact(settings); if (!still && settings.celebrations !== 'off' && boardRef.current) { const r = boardRef.current.getBoundingClientRect(); const p = at(posRef.current[who]); void confetti({ particleCount: 45, spread: 70, startVelocity: 28, origin: { x: (r.left + p.x) / window.innerWidth, y: (r.top + p.y) / window.innerHeight }, colors: PARTY_COLORS, disableForReducedMotion: true }); } await say(t('cq.rollAgain'), 'again'); setStep('roll'); return; }
+    // No lose-a-turn or roll-again squares (owner, 2026-12-05): the power-ups carry the surprises.
     return endTurn();
   }
   // A hidden power-up plays as soon as it is found (owner's chart,
@@ -620,7 +618,7 @@ export default function CastleQuest() {
       {/* Every message is THE game message (owner, 2026-12-04): centered on the
           top layer, a tap anywhere goes on; a setback gets the blush card. */}
       {banner && <GameMessage key={banner.id} text={banner.text} tone={banner.bad ? 'bad' : undefined} onClose={() => goRef.current?.()}
-        icon={banner.icon === 'lose' ? <HourglassHigh weight="fill" size={44} /> : banner.icon === 'again' ? <ArrowsClockwise weight="bold" size={44} /> : banner.icon === 'shield' ? <ItemArt item={itemFor('shield')} size={64} still={still} /> : undefined} />}
+        icon={banner.icon === 'shield' ? <ItemArt item={itemFor('shield')} size={64} still={still} /> : undefined} />}
       <PowerUpPop pop={pop} onDone={() => { if (goRef.current) goRef.current(); else setPop(null); }} />
     </main>
     </ThemedPage>

@@ -104,7 +104,7 @@ export default function QuestionCard({ q, who, extra, note, onListen, speaking =
               ? <span className="q-piece shrink-0 grid place-items-center [&>*]:!w-full [&>*]:!h-full" style={iconBox} aria-hidden="true">{who.piece}</span>
               : who.avatar
                 ? <img src={who.avatar} alt="" className="q-piece object-contain shrink-0 drop-shadow-[0_3px_0_rgba(0,0,0,0.2)]" style={iconBox} />
-                : who.colorIndex !== undefined && <span className="q-piece shrink-0 grid place-items-center" style={iconBox}><TeamBadge colorIndex={who.colorIndex} size={40} /></span>)}
+                : who.colorIndex !== undefined && <span className="q-piece shrink-0 grid place-items-center [&>*]:!w-full [&>*]:!h-full" style={iconBox}><TeamBadge colorIndex={who.colorIndex} size={40} /></span>)}
             {who && (
               <span className="grid min-w-0">
                 <b className="font-heading leading-tight line-clamp-2 [word-break:keep-all] [overflow-wrap:normal]" style={{ fontSize: qfpx('--q-name') }}>{t('q.turn', { name: who.name })}</b>

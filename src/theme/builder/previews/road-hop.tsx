@@ -1,5 +1,6 @@
 import { ArrowFatLeft, ArrowFatRight, ArrowFatUp, HourglassMedium } from '@phosphor-icons/react';
 import { TeamArt, TeamBadge } from '../../../engine/TeamBadge';
+import { ScoreBack } from './scores';
 import { carBox, Hopper, Lanes, roadLook, Vehicle } from '../../../games/road-hop/art';
 import { COLS, makeMap, ROWS, START } from '../../../games/road-hop/road';
 import { backdropStyle, pieceFill } from '../../library';
@@ -35,16 +36,16 @@ export default function RoadHopPreview({ theme }: { theme: GameTheme }) {
           </div>
         </div>
         <div className="min-w-0 grid content-start gap-2">
-          <div className="score-card overflow-hidden">
-            <ol className="grid gap-1 list-none p-1.5 m-0">
+          <ScoreBack theme={theme}>
+            <ol className="grid gap-1 list-none p-0.5 m-0">
               {TEAMS.map((name, i) => (
-                <li key={name} className={`flex items-center gap-1.5 rounded-md border-std p-1 ${i === 0 ? 'border-border bg-accent' : 'border-border-soft'}`}>
+                <li key={name} className="flex items-center gap-1.5 rounded-md border-std border-border p-1" style={{ background: i === 0 ? 'var(--butter)' : 'var(--paper)' }}>
                   <TeamBadge colorIndex={i} size={20} /><span className="font-bold text-[11px] leading-tight flex-1 min-w-0 truncate">{name}</span>
                   <span className="font-display text-sm tabular-nums">{[3, 2, 0][i]}</span>
                 </li>
               ))}
             </ol>
-          </div>
+          </ScoreBack>
         </div>
       </TeamArt.Provider>
     </div>

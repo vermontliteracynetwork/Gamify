@@ -4,19 +4,21 @@ import { STARTER_THEMES } from '../../theme/starters';
 import { apart, CLASSIC_STUDIO, CLEAR, PAIRS, studioLook, type StudioLook } from './studio';
 
 const starter = (id: string) => STARTER_THEMES.find((s) => s.gameId === 'game-show' && s.id === id)!.theme;
-const PALETTE = new Set([...PAIRS.flat(), '#1d1a33', '#f6f0e4', '#fffaf0']);
+// Grape deep is the board back (owner, 2026-12-05).
+const PALETTE = new Set([...PAIRS.flat(), '#1d1a33', '#f6f0e4', '#fffaf0', '#4b2fc9']);
 // The colors the studio adds itself (not the theme's own background, accent or floor).
 const added = (l: StudioLook) => [l.beam, l.boards, l.rim, l.rimShadow, l.inner, l.bulbA, l.bulbB, l.dash, l.tie];
 
 describe('Game Show studio look', () => {
   it('Classic wears the approved studio colors', () => {
-    expect(studioLook(classicTheme('game-show'))).toBe(CLASSIC_STUDIO);
+    expect(studioLook(classicTheme('game-show'))).toEqual(CLASSIC_STUDIO);
   });
   it('Classic stays Classic with a teacher stage color: only the backdrop changes', () => {
     const navy = studioLook(classicTheme('game-show'), '#22336e');
     expect(navy).toEqual({ ...CLASSIC_STUDIO, back: '#22336e' });
     const lilac = studioLook(classicTheme('game-show'), '#ddd6ff');
-    expect(lilac).toEqual({ ...CLASSIC_STUDIO, back: '#ddd6ff', beam: '#fffaf0', inner: '#fffaf0' });
+    // The board back stays its color piece (dark purple), whatever the stage.
+    expect(lilac).toEqual({ ...CLASSIC_STUDIO, back: '#ddd6ff', beam: '#fffaf0' });
   });
   it('a theme draws the studio from its own colors and backdrop', () => {
     const ocean = studioLook(starter('ocean'));
@@ -44,7 +46,9 @@ describe('Game Show studio look', () => {
     const base = classicTheme('game-show');
     const pic = studioLook({ ...base, id: 'mine', backdrop: { kind: 'image', src: '/x.png', alt: 'A drawing' } });
     expect(pic.beams).toBe(false);
-    expect(pic.picture?.backgroundPosition).toBe('center 35%');
+    // A little above center on wide screens; whole at the top on portrait ones (owner, 2026-12-05).
+    expect(pic.picture?.backgroundPosition).toBe('var(--photo-pos-portrait, center 35%)');
+    expect(pic.picture?.backgroundSize).toBe('var(--photo-size)');
   });
   it('Classic colors the theme left alone stay Classic, unless they would vanish', () => {
     const base = { ...classicTheme('game-show'), id: 'mine' };

@@ -38,11 +38,8 @@ describe('Board Game board', () => {
     }
   });
 
-  it('keeps special squares apart and off the ends', () => {
-    const k = spaceKinds(40, seeded(3));
-    k.forEach((v, i) => { if (v !== 'regular') { expect(i).toBeGreaterThan(2); expect(i).toBeLessThan(37); expect(k[i + 1]).toBe('regular'); } });
-    expect(k.filter((v) => v === 'lose').length).toBeGreaterThan(0);
-    expect(k.filter((v) => v === 'again').length).toBeGreaterThan(0);
+  it('has no lose-a-turn or roll-again squares (owner, 2026-12-05)', () => {
+    expect(spaceKinds(40, seeded(3)).every((v) => v === 'regular')).toBe(true);
   });
   it('hides power-ups only on regular squares, never side by side', () => {
     for (let seed = 1; seed < 20; seed++) {

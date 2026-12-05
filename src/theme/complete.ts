@@ -19,7 +19,8 @@ export function missingArt(theme: GameTheme): string[] {
     if (id === 'question-background') return !!theme.questionGround;
     return false;
   };
-  const pieces = game.themePieces.filter((p) => !has(p.id)).map((p) => p.label);
+  // Color pieces always have a color (Classic's by default), so they are never missing.
+  const pieces = game.themePieces.filter((p) => !p.colorOnly && !has(p.id)).map((p) => p.label);
   const mine = savedItems(game.items, theme.items);
   const items = defaultItems(game.items).filter((c, i) => !ownItemImage(c, mine[i])).map((c) => c.name);
   return [...pieces, ...items];

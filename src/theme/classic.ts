@@ -53,6 +53,28 @@ export function classicTheme(gameId: string): GameTheme {
     pieces: night ? {
       background: { image: '/classic/star-quiz/background.webp' },
       ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`item-${n}`, { image: `/classic/star-quiz/item-${n}.webp` }])),
+    } : gameId === 'castle-quest' ? {
+      // The owner's crayon squares (2026-12-05): four regular squares in turn
+      // (pink, yellow, teal, orange), the arrow Start, the flag Finish and the
+      // meadow. Seen in play only.
+      space: { image: '/classic/castle-quest/squares/square-1.webp' },
+      'space-2': { image: '/classic/castle-quest/squares/square-2.webp' },
+      'space-3': { image: '/classic/castle-quest/squares/square-3.webp' },
+      'space-4': { image: '/classic/castle-quest/squares/square-4.webp' },
+      finish: { image: '/classic/castle-quest/squares/finish.webp' },
+      // Her arrow Start and crayon meadow background (owner, 2026-12-05).
+      start: { image: '/classic/castle-quest/squares/start.webp' },
+      background: { image: '/classic/castle-quest/meadow.webp' },
+    } : gameId === 'match-three' ? {
+      // The owner's crayon gems (2026-12-05): six regular pieces and three
+      // special pieces (her green gem, used as drawn, for 4, gold star for an L or T,
+      // purple crystals for 5). Seen in play only.
+      ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [`tile-${k}`, { image: `/classic/match-three/gem-${k}.webp` }])),
+      ...Object.fromEntries(['row', 'burst', 'rainbow'].map((k) => [`special-${k}`, { image: `/classic/match-three/special-${k}.webp` }])),
+    } : show ? {
+      // Classic Game Show's card back is the owner's pale yellow crayon stripes
+      // (owner, 2026-12-05: "replace the card backs with this"). Seen in play only.
+      'card-back': { image: '/classic/game-show/card-back.webp' },
     } : {},
     // Every power-up the game can do, in its Classic look (teacher, 2026-10-26).
     ...(getGame(gameId)?.items && { items: getGame(gameId)!.items!.classic.map((it) => ({ ...it })) }),

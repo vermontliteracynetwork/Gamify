@@ -310,8 +310,8 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
     case 'castle-quest': {
       // The approved park (batch 7, 2026-11-24): the squares straight on the
       // paper-craft park (owner, 2026-12-04: no board panel behind the
-      // squares), pastel squares with no dots or numbers, the ink Lose a turn
-      // and paper Roll again squares, two round team pieces and the die.
+      // squares), pastel squares with no dots or numbers (no lose-a-turn or roll-again
+      // squares, owner 2026-12-05), two round team pieces and the die.
       const P4 = [PK.lavender, PK.crystal, PK.blush, PK.butter];
       const path: [number, number][] = [...Array.from({ length: 7 }, (_, i) => [i, 0] as [number, number]), [6, 1], ...Array.from({ length: 7 }, (_, i) => [6 - i, 2] as [number, number]), [0, 3], ...Array.from({ length: 7 }, (_, i) => [i, 4] as [number, number])];
       return (
@@ -320,12 +320,11 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
             <svg className="absolute inset-0 w-full h-full" viewBox="0 -7 80 64">
               {path.map(([c, r], i) => {
                 const x = 4 + c * 10.4, y = 3.5 + r * 9;
-                const kind = i === 0 ? 'start' : i === path.length - 1 ? 'finish' : i === 9 ? 'lose' : i === 15 ? 'again' : '';
-                const fill = kind === 'start' ? PK.mint : kind === 'finish' ? PK.lemon : kind === 'lose' ? INK : kind === 'again' ? PK.paper : P4[i % 4];
+                const kind = i === 0 ? 'start' : i === path.length - 1 ? 'finish' : '';
+                const fill = kind === 'start' ? PK.mint : kind === 'finish' ? PK.lemon : P4[i % 4];
                 return (
                   <g key={i}>
                     <rect x={x} y={y} width="8.6" height="7.4" rx="1.6" fill={fill} stroke={INK} strokeWidth="0.7" />
-                    {kind === 'lose' && <path d={`M${x + 2.6} ${y + 1.4} h3.4 l-1.7 2.3 1.7 2.3 h-3.4 l1.7 -2.3 Z`} fill={PK.lemon} />}
                   </g>
                 );
               })}

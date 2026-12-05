@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { TeamArt, TeamBadge } from '../../../engine/TeamBadge';
 import { ClosedFace, Marquee, StudioBack, studioLook, teamPastel } from '../../../games/game-show/studio';
-import { pieceFill, pieceImage } from '../../library';
+import { pieceColor, pieceFill, pieceImage } from '../../library';
+import { CLASSIC_BOARD_BACK } from '../../colorPieces';
 import { THEME_FONTS, type GameTheme } from '../../types';
 
 // Game Show mid-game in the theme's own studio (owner, 2026-11-26): the same
@@ -77,10 +78,20 @@ export default function GameShowPreview({ theme, cover = false }: { theme: GameT
                 ))}
               </div>
             </Marquee>
-            {/* The scoreboard beside it, team icons in their round badges. */}
-            <div className="absolute grid gap-[4px] p-[5px] rounded-[10px] bg-white" style={{ ...SCORES_BOX, border: '2px solid #000', boxShadow: '0 3px 0 #000' }}>
+            {/* The scoreboard beside it (owner, 2026-12-05): its back is the theme's
+                scoreboard-back color (Classic dark purple) with the fixed Lemon and
+                Paper lights all round; the team rows stay Paper. */}
+            <div className="absolute rounded-[12px]" style={{ left: SCORES_BOX.left - 10, top: SCORES_BOX.top - 10, width: SCORES_BOX.width + 20, height: SCORES_BOX.height + 20, background: pieceColor(theme, 'scoreboard-back', CLASSIC_BOARD_BACK), border: '2px solid #1d1a33', boxShadow: '0 3px 0 #1d1a33' }}>
+              {Array.from({ length: 16 }, (_, i) => {
+                // 5 bulbs on top and bottom, 3 down each side.
+                const w = SCORES_BOX.width + 20, h = SCORES_BOX.height + 20;
+                const pos = i < 5 ? { left: 12 + i * (w - 28) / 4, top: 3 } : i < 10 ? { left: 12 + (i - 5) * (w - 28) / 4, top: h - 11 } : i < 13 ? { left: 3, top: 22 + (i - 10) * (h - 48) / 2 } : { left: w - 11, top: 22 + (i - 13) * (h - 48) / 2 };
+                return <span key={i} className="absolute rounded-full" style={{ ...pos, width: 6, height: 6, marginLeft: -2, background: i % 2 ? '#fffaf0' : '#fabe37', border: '1px solid #1d1a33' }} />;
+              })}
+            </div>
+            <div className="absolute grid gap-[4px]" style={SCORES_BOX}>
               {[0, 1].map((k) => (
-                <span key={k} className="flex items-center gap-[6px] rounded-[8px] px-[5px]" style={{ border: '1.5px solid #000', background: '#fff' }}>
+                <span key={k} className="flex items-center gap-[6px] rounded-[8px] px-[5px]" style={{ border: '1.5px solid #1d1a33', background: k === 0 ? '#fff1b8' : '#fffaf0', boxShadow: '0 2px 0 #1d1a33' }}>
                   <TeamBadge colorIndex={k} size={26} />
                   <span className="flex-1 text-[9px] font-bold leading-none">Team {k + 1}</span>
                   <span className="font-score text-[15px] leading-none">0</span>

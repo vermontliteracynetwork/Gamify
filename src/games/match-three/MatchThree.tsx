@@ -28,7 +28,8 @@ import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import ItemArt from '../../theme/ItemArt';
 import SoloLayout, { SoloMeter, SoloScore } from '../../engine/SoloStrip';
 import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
-import { PATTERNS } from '../../brand/PatternProposal';
+import { PATTERNS, windowpaneIn } from '../../brand/PatternProposal';
+import { PP } from '../../brand/PaletteProposal';
 import { useStageColor } from '../../theme/stageColor';
 import type { GameTheme, ThemeItem } from '../../theme/types';
 import TornadoSweep from '../../engine/TornadoSweep';
@@ -40,7 +41,7 @@ import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import ThemeScreen from '../ThemeScreen';
 
-import { clearAndRefill, createGrid, findMatches, hasAnyValidMove, isAdjacent, mixGrid, pickCorner, pointsFor, touchedCorners, rainbowSwap, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
+import { clearAndRefill, createGrid, findMatches, armedBlast, armSecond, hasAnyValidMove, isAdjacent, mixGrid, pickCorner, pointsFor, touchedCorners, specialSwap, tapSpecial, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
 
 
 // Classic look (approved mockup, teacher 2026-11-24): six bold shapes in six
@@ -58,7 +59,7 @@ type Badge = { id: number; item: ThemeItem; corner: Pos };
 // and the board size (bigger boards chain more). Tuned so a careful player
 // earns 3 and most players earn 1 or 2 (Claudia's simulation, 2026-10-31).
 const starGoals = (totalMoves: number, size: number) => [40, 80, 125].map((k) => Math.round((totalMoves * k * (size / 7) ** 1.5) / 10) * 10);
-const SPECIAL_KEY: Record<Special, StringKey> = { row: 'm3.special.row', col: 'm3.special.col', burst: 'm3.special.burst', rainbow: 'm3.special.rainbow' };
+const SPECIAL_KEY: Record<Special, StringKey> = { row: 'm3.special.row', col: 'm3.special.col', burst: 'm3.special.burst', burst2: 'm3.special.burst', rainbow: 'm3.special.rainbow' };
 
 export default function MatchThree() {
   const { settings } = useSettings();
@@ -179,9 +180,10 @@ export default function MatchThree() {
     let gained = 0;
     const engaged: ThemeItem[] = [];
     for (let cascade = 1; cascade <= 12; cascade++) {
-      const res = first ?? (findMatches(g).size ? resolveMatches(g, cascade === 1 ? swapped : []) : null);
+      const found = first ?? armedBlast(g) ?? (findMatches(g).size ? resolveMatches(g, cascade === 1 ? swapped : []) : null);
       first = null;
-      if (!res) break;
+      if (!found) break;
+      const res = armSecond(g, found);
       const id = Date.now() + cascade;
       // The spot where a special piece is born does not pop: it turns into it.
       const born = new Set(res.made.map((m) => `${m.pos.row},${m.pos.col}`));
@@ -237,7 +239,7 @@ export default function MatchThree() {
     await wait(220);
     const mult = doubleNext.current ? 2 : 1;
     doubleNext.current = false;
-    const run = await runClears(g, rainbowSwap(g, a, b), [a, b], mult);
+    const run = await runClears(g, specialSwap(g, a, b), [a, b], mult);
     g = await play(run.engaged, run.g);
     await reshuffleIfStuck(g);
     const left = moves - 1;
@@ -271,10 +273,25 @@ export default function MatchThree() {
   function tap(pos: Pos) {
     if (busy || phase !== 'play') return;
     playEffect('tap', settings);
+    // A special piece is used like a power-up: tap it and it goes off, no
+    // move spent (owner, 2026-12-05).
+    if (grid[pos.row][pos.col].special) { setSelected(null); void launch(pos); return; }
     if (!selected) { setSelected(pos); return; }
     if (selected.row === pos.row && selected.col === pos.col) { setSelected(null); return; }
     if (isAdjacent(selected, pos)) void trySwap(selected, pos);
     else setSelected(pos);
+  }
+
+  async function launch(pos: Pos) {
+    const res = tapSpecial(grid, pos);
+    if (!res) return;
+    setBusy(true);
+    setNote('');
+    const mult = doubleNext.current ? 2 : 1;
+    doubleNext.current = false;
+    const run = await runClears(grid, res, [], mult);
+    await reshuffleIfStuck(run.g);
+    setBusy(false);
   }
 
   // Swiping a gem also swaps it (unless the player chose tap only).
@@ -351,7 +368,7 @@ export default function MatchThree() {
                 const isSel = selected?.row === r && selected?.col === c;
                 const sp = tileItem.special;
                 const pop = popping.has(key);
-                const kindName = sp === 'rainbow' ? t('m3.rainbow') : `${theme.pieces[`tile-${tileItem.kind}`]?.alt ?? t(`bm.${PUZZLE_PACK_CLEARED ? "gem" : "kind"}.${tileItem.kind}` as StringKey)}${sp ? `, ${t(SPECIAL_KEY[sp])}` : ''}`;
+                const kindName = sp ? t(`m3.piece.${sp === 'burst2' ? 'burst' : sp}` as StringKey) : `${theme.pieces[`tile-${tileItem.kind}`]?.alt ?? t(`bm.${PUZZLE_PACK_CLEARED ? "gem" : "kind"}.${tileItem.kind}` as StringKey)}${sp ? `, ${t(SPECIAL_KEY[sp])}` : ''}`;
                 return (
                   <motion.button
                     key={tileItem.id}
@@ -383,11 +400,11 @@ export default function MatchThree() {
                     {(() => {
                       // A piece made by a combo is its own design (teacher, 2026-11-18:
                       // like a wrapped candy): a theme's picture for it, else Classic's.
-                      const made = sp ? pieceImage(theme, `special-${sp}`) : undefined;
+                      const made = sp ? pieceImage(theme, `special-${sp === 'burst2' ? 'burst' : sp === 'col' ? 'row' : sp}`) : undefined;
                       if (made) return <img src={made} alt="" aria-hidden="true" draggable="false" className={`relative w-[92%] h-[92%] object-contain pointer-events-none ${loop ? 'm3-pulse' : ''}`} />;
                       const own = sp === 'rainbow' ? undefined : pieceImage(theme, `tile-${tileItem.kind}`);
                       if (own) return <img src={own} alt="" aria-hidden="true" draggable="false" className="relative w-[84%] h-[84%] object-contain pointer-events-none" />;
-                      return <ClassicPiece kind={tileItem.kind} made={sp} className={`relative w-[78%] h-[78%] pointer-events-none ${sp === 'rainbow' && loop ? 'm3-spin' : sp && loop ? 'm3-pulse' : ''}`} />;
+                      return <ClassicPiece kind={tileItem.kind} made={sp === 'burst2' ? 'burst' : sp} className={`relative w-[78%] h-[78%] pointer-events-none ${sp === 'rainbow' && loop ? 'm3-spin' : sp && loop ? 'm3-pulse' : ''}`} />;
                     })()}
                   </motion.button>
                 );
@@ -499,8 +516,8 @@ function matchRuns(g: Grid, cleared: Set<string>) {
   return out;
 }
 
-// The stage ground. Classic: the pastel cut-paper desk (calm: the softer
-// version; plain backgrounds: flat cream). A theme's background picture or
+// The stage ground. Classic: Windowpane in the board's own colors, blue ground
+// and purple lines (owner, 2026-12-05; plain backgrounds: flat blue). A theme's background picture or
 // the teacher's own stage color wins.
 function Ground({ theme }: { theme: GameTheme }) {
   const { settings } = useSettings();
@@ -508,5 +525,5 @@ function Ground({ theme }: { theme: GameTheme }) {
   if (pieceImage(theme, 'background')) return <div className="absolute inset-0" style={pieceFill(theme, 'background', theme.colors.background)} aria-hidden="true" />;
   if (stage || theme.source !== 'house' || theme.name !== 'Classic') return null;
   const plain = settings.backgrounds === 'plain';
-  return <div className="absolute inset-0" style={plain ? { background: '#f6f0e4' } : { backgroundColor: '#f6f0e4', ...pattern('cutpaper-pastel', settings.calm) }} aria-hidden="true" />;
+  return <div className="absolute inset-0" style={plain ? { background: PP.blueCrystal } : { backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, settings.calm) }} aria-hidden="true" />;
 }
