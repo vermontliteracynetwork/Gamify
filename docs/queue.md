@@ -884,3 +884,9 @@ Public pages (owner 2026-12-04):
 - [ ] 213 "Make only one main guide for each game": How to Play and the theme guide are one How-to Guide per game (/blog/how-to-play/:game, design part at #design); old theme guide addresses open it.
 - [ ] 214 Pricing chart "Live class lobby" row: "this is confusing" (Free cell said "Students join on their own devices" beside Plus/Pro checks). Free now reads "Codes: each student plays at their own pace"; the tip says the whole class plays at the same time.
 - [ ] 215 "theme guides should only be availabel to paid plans except for the game show one which is availble for free" (the design part of each How-to Guide is locked on Free and signed out, except Game Show)
+- [ ] 216 "I need all of the digital themes remove the dotted borders around the outside and keep the text box where it is." (digital design PDF: no dashed outline around square/wide pages; name text box stays)
+- [ ] 217 Territory: "don't say room, say background."
+- [ ] 218 Territory: "for the entrance, have the person in the digital one and on the physical one create the entrance on the background itself" (no separate Entrance piece; templates say draw the entrance on the background).
+- [ ] 219 Theme Builder requirement: after the background is uploaded, a red asterisk shows and "the paintbrush icon should turn red"; clicking it opens the paintbrush editor already on a toolbar "Setting" tool with a red drawing pen; she draws across the entrance ("closing the gap") and the game reads that line as where invaders enter. The theme cannot be finished until it is drawn.
+- [ ] 220 Territory invaders always enter by "shrink growing in": they spawn at the entrance small and grow to full size.
+- [ ] 221 Territory layout: "the top third of the view should be like the background. And then the bottom 2/3 is where the defenders and the invaders will be."

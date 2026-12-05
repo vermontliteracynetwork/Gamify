@@ -39,6 +39,8 @@ describe('board zones on backgrounds (teacher, 2026-12-04)', () => {
     // No gray checks and no cut-off note (owner, 2026-12-04).
     expect(pdf).not.toContain('(May be cut off) Tj');
     expect(pdf).not.toContain('W* n');
+    // No dotted border around the outside (owner, 2026-12-05).
+    expect(pdf).not.toContain(' re S');
   });
 });
 

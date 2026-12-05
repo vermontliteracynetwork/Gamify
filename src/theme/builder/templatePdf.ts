@@ -7,8 +7,8 @@ import { hasShape, shapePdf } from './shapes';
 // The digital template as one PDF (teacher, 2026-10-31): a page per piece at
 // the piece's exact size, so a design app opens it as one project with every
 // page the right size. Design apps read a PDF at 96 dpi, so a piece W px wide is a
-// page W x 0.75 points wide. Each page holds a faint dashed guide of the
-// piece's shape and its name in a corner; nothing else, never Classic art.
+// page W x 0.75 points wide. Each page holds its name in a corner (and a
+// faint dashed guide when the piece is round or shaped); nothing else, never Classic art.
 // Written by hand like the quote PDF, no library.
 
 const PT = 0.75;
@@ -31,9 +31,11 @@ function pageStream(p: ThemePieceSpec, n: number): string {
       `${f(cx - k)} ${f(cy + r)} ${f(cx - r)} ${f(cy + k)} ${f(cx - r)} ${f(cy)} c`,
       `${f(cx - r)} ${f(cy - k)} ${f(cx - k)} ${f(cy - r)} ${f(cx)} ${f(cy - r)} c`,
       `${f(cx + k)} ${f(cy - r)} ${f(cx + r)} ${f(cy - k)} ${f(cx + r)} ${f(cy)} c`, 'S');
-  } else {
-    ops.push(`${inset.toFixed(2)} ${inset.toFixed(2)} ${(w - inset * 2).toFixed(2)} ${(h - inset * 2).toFixed(2)} re S`);
   }
+  // No dotted border around the outside of a square or wide page (owner,
+  // 2026-12-05: "all of the digital themes remove the dotted borders around
+  // the outside and keep the text box where it is"). Round and shaped pieces
+  // keep their dashed shape, which is not a border: it shows what gets cut.
   ops.push('Q');
   ops.push(...zonesPdf(p, w, h));
   // The piece's name and size, then what it is for (a power-up's power),
