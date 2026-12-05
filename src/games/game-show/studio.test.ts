@@ -46,7 +46,9 @@ describe('Game Show studio look', () => {
     const base = classicTheme('game-show');
     const pic = studioLook({ ...base, id: 'mine', backdrop: { kind: 'image', src: '/x.png', alt: 'A drawing' } });
     expect(pic.beams).toBe(false);
-    expect(pic.picture?.backgroundPosition).toBe('center 35%');
+    // A little above center on wide screens; whole at the top on portrait ones (owner, 2026-12-05).
+    expect(pic.picture?.backgroundPosition).toBe('var(--photo-pos-portrait, center 35%)');
+    expect(pic.picture?.backgroundSize).toBe('var(--photo-size)');
   });
   it('Classic colors the theme left alone stay Classic, unless they would vanish', () => {
     const base = { ...classicTheme('game-show'), id: 'mine' };
