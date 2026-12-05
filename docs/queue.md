@@ -970,6 +970,7 @@ Public pages (owner 2026-12-04):
 - [ ] 296 Class page: "Homework should take over assignments in the tab" (the Assignments tab becomes Homework; her screenshot of George School, 3 "Assigned set" cards)
 - [ ] 297 "remove the sets assigned per student's logic entirely ... There's never going to be sets assigned per student that aren't in a homework assignment ... scrape the whole website for it, make sure that it's removed and that we never use it in the future" (every page, code path, string, test, doc, blog post and help line; homework links are the only "later" way to play)
 - [ ] 298 Owner answers 2026-12-05: "choice boards for game type and themes should still stay. homework must have class; that cant be anyone with link." Homework is made only for a class (Who's Playing lists that class); choice boards (a choice of games and of themes) stay. "A game for each student" lives only inside choice boards (owner 2026-12-05: "game for each student is only within choice boards"); it stays there and nowhere else. Older items 137-181 approved ("confirm remaining"); 172 closed as replaced by 210.
+- [ ] 299 "dont do it, just add to the queue to confirm the grow year license" (she sent the font's More_Info.txt and Read_Me.pdf on 2026-12-05; read both, confirm commercial use for web, app and marketing, and record it in docs/asset-ledger.md)
 
 ## P. Owner requests 2026-12-05 (Classic redesign for launch; numbered on its own branch, so 202-207 here are P202-P207)
 
