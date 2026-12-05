@@ -915,3 +915,4 @@ Public pages (owner 2026-12-04):
 - [ ] 243 Prize Chest: choose 1 of 3 power-ups, in Game Show, Board Game and Googler (teacher-preferences.md 2026-12-05)
 - [ ] 244 Potion: super rare, 2 random positive power-ups at once, in Game Show, Board Game and Bowling (teacher-preferences.md 2026-12-05)
 - [ ] 245 Remove the Lucky Key entirely (teacher-preferences.md 2026-12-05)
+- [ ] 246 Match Three: power-ups sit on the board between squares (never in a cell, never a match piece); a match in a square touching one engages it (teacher-preferences.md 2026-12-05)

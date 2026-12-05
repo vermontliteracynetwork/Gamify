@@ -772,3 +772,4 @@ line that fits, and add each new preference the same turn she says it.
 - **Double Star slam (owner, 2026-12-05):** "no slam yet. just add to my do to for the future." Double Star just doubles; the slam is parked in her to-do.
 - **Free Game Show theme guide (owner, 2026-12-05):** "free Game Show theme guide is for free users with an account and every paid plan." (Signed-out visitors sign in first; the code already worked this way.)
 - **Blue ideas (owner, 2026-12-05):** "im not seeing any remaining blue ideas." None are left on the chart; that question is closed.
+- **Match Three power-ups on the board (owner, 2026-12-05):** "no power ups should sit inside the cell as if they are match pieces themselves. if a match is made in a square that is touching the power up, then the power up engages." (Answers the gems option C question: no symbol gems. A power-up sits on a grid corner between 4 squares; a match in any square touching it engages it.)
