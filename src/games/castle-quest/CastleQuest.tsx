@@ -547,7 +547,7 @@ function Racers({ players, now, shield, wide, shieldItem }: { players: TurnPlaye
         {players.map((p, i) => (
           <li key={p.id} aria-current={i === now ? 'true' : undefined} className={`min-w-0 flex items-center gap-2 rounded-input border-std border-border px-2 ${wide ? 'py-1' : 'py-1 lg:py-1.5'}`}
             style={{ background: i === now ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 var(--color-border)' }}>
-            <span className="shrink-0 grid place-items-center" style={{ width: wide ? '1.6rem' : '2.25rem', height: wide ? '1.6rem' : '2.25rem' }}><Piece player={p} size={wide ? 26 : 36} /></span>
+            <span className="shrink-0 grid place-items-center [&>*]:!w-full [&>*]:!h-full" style={{ width: wide ? '1.6rem' : '2.25rem', height: wide ? '1.6rem' : '2.25rem' }}><Piece player={p} size={wide ? 26 : 36} /></span>
             <span className={`flex-1 min-w-0 font-bold leading-tight ${wide ? 'text-xs' : 'text-sm lg:text-base'}`}>{p.name}</span>
             {shield[i] && <span role="img" aria-label={t('cq.shielded')} className="shrink-0"><ItemArt item={shieldItem} size={wide ? 22 : 28} still /></span>}
           </li>

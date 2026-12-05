@@ -18,7 +18,7 @@ export const CLASSIC_TEAM_ART = ['beach-ball', 'donut', 'chicken', 'basketball',
 export function TeamBadge({ colorIndex, size = 36 }: { colorIndex: number; size?: number }) {
   const Icon = TEAM_ICONS[colorIndex % TEAM_ICONS.length];
   const art = useContext(TeamArt)[colorIndex % TEAM_ICONS.length] ?? CLASSIC_TEAM_ART[colorIndex % CLASSIC_TEAM_ART.length];
-  if (art) return <img src={art} alt="" aria-hidden="true" className="rounded-full shrink-0 object-cover" style={{ width: size, height: size }} />;
+  if (art) return <img src={art} alt="" aria-hidden="true" className="shrink-0 object-contain max-w-full max-h-full aspect-square" style={{ width: size, height: size }} />;
   return (
     <span
       className="inline-flex items-center justify-center rounded-full border-bold border-border shrink-0"
