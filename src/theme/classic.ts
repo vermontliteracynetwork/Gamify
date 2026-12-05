@@ -65,6 +65,12 @@ export function classicTheme(gameId: string): GameTheme {
       // Her arrow Start and crayon meadow background (owner, 2026-12-05).
       start: { image: '/classic/castle-quest/squares/start.webp' },
       background: { image: '/classic/castle-quest/meadow.webp' },
+    } : gameId === 'match-three' ? {
+      // The owner's crayon gems (2026-12-05): six regular pieces and three
+      // special pieces (her green gem, used as drawn, for 4, gold star for an L or T,
+      // purple crystals for 5). Seen in play only.
+      ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [`tile-${k}`, { image: `/classic/match-three/gem-${k}.webp` }])),
+      ...Object.fromEntries(['row', 'burst', 'rainbow'].map((k) => [`special-${k}`, { image: `/classic/match-three/special-${k}.webp` }])),
     } : show ? {
       // Classic Game Show's card back is the owner's pale yellow crayon stripes
       // (owner, 2026-12-05: "replace the card backs with this"). Seen in play only.

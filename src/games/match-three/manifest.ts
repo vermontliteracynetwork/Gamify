@@ -16,11 +16,11 @@ export const matchThreeManifest: GameManifest = {
     { id: 'board', label: 'Board', width: 900, height: 900, hint: 'The board the pieces sit on', color: '#ffffff' },
     // Pieces a combo makes (teacher, 2026-11-18: like a wrapped candy), each
     // its own design: a row of 4 makes a line piece, an L or T a bomb, a row
-    // of 5 a rainbow.
-    { id: 'special-row', label: 'Sideways line piece', width: 128, height: 128, hint: 'Made by 4 in a row. When matched it clears its whole row.' },
-    { id: 'special-col', label: 'Up and down line piece', width: 128, height: 128, hint: 'Made by 4 in a column. When matched it clears its whole column.' },
-    { id: 'special-burst', label: 'Bomb piece', width: 128, height: 128, hint: 'Made by an L or T shape. When matched it pops everything around it.' },
-    { id: 'special-rainbow', label: 'Rainbow piece', width: 128, height: 128, hint: 'Made by 5 in a row. Swap it with any piece to pop all of that kind.' },
+    // of 5 a rainbow. One picture for the row and column piece; labels in her
+    // words (owner, 2026-12-05: "Special Piece: 4 in a row/column").
+    { id: 'special-row', label: 'Special Piece: 4 in a row/column', width: 128, height: 128, hint: 'Swap it to clear the whole row or column it was made in.' },
+    { id: 'special-burst', label: 'Special Piece: 5 in an L or T', width: 128, height: 128, hint: 'Swap it to pop the 8 pieces around it, twice.' },
+    { id: 'special-rainbow', label: 'Special Piece: 5 in a straight line', width: 128, height: 128, hint: 'Swap it with any piece to pop every piece of that kind.' },
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
     questionBackgroundPiece,
   ],

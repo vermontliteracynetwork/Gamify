@@ -741,3 +741,7 @@ line that fits, and add each new preference the same turn she says it.
 - Owner answers (2026-12-05): portrait fill color comes from the bottom edge of
   the picture; the eyedropper keeps its default order (tap the color, then pick
   the piece); the setup picture keeps its default look.
+
+- Her art is used as drawn (owner, 2026-12-05: "DO NOT REDESIGN OR ADD ANY
+  STRIPES"): never add stripes, marks or changes to the pictures she sends.
+  Match Three's line piece is her green gem as is, for rows and columns.

@@ -7,7 +7,11 @@ export const TILE_KINDS = 6;
 // piece that clears its row or column; an L or T shape makes a star burst
 // that clears the 3 by 3 around it; a match of 5 makes a rainbow that, swapped
 // with any piece, clears every piece of that kind. Rainbows have no kind (-1).
-export type Special = 'row' | 'col' | 'burst' | 'rainbow';
+// The owner's special pieces (2026-12-05) are their own pictures (a green gem,
+// a gold star, purple crystals), so no special has a color (-1): each goes off
+// when it is swapped or caught in a clear. The star bursts twice: once where
+// it is, then again where it lands ('burst2' waits for the second blast).
+export type Special = 'row' | 'col' | 'burst' | 'burst2' | 'rainbow';
 export const RAINBOW = -1;
 export interface Tile { id: number; kind: number; special?: Special }
 export interface Pos { row: number; col: number }
@@ -52,7 +56,7 @@ export function findMatches(grid: Grid): Set<string> {
 }
 
 export function wouldMatch(grid: Grid, a: Pos, b: Pos): boolean {
-  if (grid[a.row][a.col].special === 'rainbow' || grid[b.row][b.col].special === 'rainbow') return true;
+  if (grid[a.row][a.col].special || grid[b.row][b.col].special) return true;
   return findMatches(swapTiles(grid, a, b)).size > 0;
 }
 
@@ -100,7 +104,8 @@ export function resolveMatches(grid: Grid, swapped: Pos[] = []): Clear {
   const make = (pos: Pos, special: Special, kind: number) => {
     if (taken.has(key(pos))) return;
     taken.add(key(pos));
-    made.push({ pos, tile: tile(special === 'rainbow' ? RAINBOW : kind) });
+    void kind;
+    made.push({ pos, tile: tile(RAINBOW) });
     made[made.length - 1].tile.special = special;
   };
   // Five in a row: a rainbow.
@@ -118,18 +123,58 @@ export function resolveMatches(grid: Grid, swapped: Pos[] = []): Clear {
   return { cleared, made, fired };
 }
 
-// A rainbow swapped with a piece clears every piece of that kind (two
-// rainbows clear the whole board).
-export function rainbowSwap(grid: Grid, a: Pos, b: Pos): Clear | null {
+// A special piece swapped goes off (owner, 2026-12-05). A rainbow takes every
+// piece of the kind it was swapped with (two rainbows clear the whole board);
+// a line piece clears its row or column; a star bursts the 3 by 3 round it.
+export function specialSwap(grid: Grid, a: Pos, b: Pos): Clear | null {
   const ta = grid[a.row][a.col], tb = grid[b.row][b.col];
-  if (ta.special !== 'rainbow' && tb.special !== 'rainbow') return null;
-  const [rain, other] = ta.special === 'rainbow' ? [a, tb] : [b, ta];
-  const cleared = new Set<string>([key(a), key(b)]);
-  const both = ta.special === 'rainbow' && tb.special === 'rainbow';
-  grid.forEach((row, r) => row.forEach((tl, c) => { if (both || tl.kind === other.kind) cleared.add(`${r},${c}`); }));
-  const fired: Clear['fired'] = [{ pos: rain, special: 'rainbow', kind: other.kind }];
-  const rest = fire(grid, cleared, new Set([key(rain)]));
+  if (!ta.special && !tb.special) return null;
+  const cleared = new Set<string>();
+  const fired: Clear['fired'] = [];
+  const skip = new Set<string>();
+  if (ta.special === 'rainbow' || tb.special === 'rainbow') {
+    const [rain, other] = ta.special === 'rainbow' ? [a, tb] : [b, ta];
+    const both = ta.special === 'rainbow' && tb.special === 'rainbow';
+    const kind = other.kind === RAINBOW ? mostCommon(grid) : other.kind;
+    cleared.add(key(a)); cleared.add(key(b));
+    grid.forEach((row, r) => row.forEach((tl, c) => { if (both || tl.kind === kind) cleared.add(`${r},${c}`); }));
+    fired.push({ pos: rain, special: 'rainbow', ...(kind === undefined ? {} : { kind }) });
+    skip.add(key(rain));
+  } else {
+    [a, b].forEach((p) => { if (grid[p.row][p.col].special) cleared.add(key(p)); });
+  }
+  const rest = fire(grid, cleared, skip);
   return { cleared, made: [], fired: [...fired, ...rest] };
+}
+/** @deprecated kept for older callers: a swap with any special piece. */
+export const rainbowSwap = specialSwap;
+
+function mostCommon(grid: Grid): number | undefined {
+  const counts = new Map<number, number>();
+  grid.forEach((row) => row.forEach((tl) => { if (tl.kind !== RAINBOW) counts.set(tl.kind, (counts.get(tl.kind) ?? 0) + 1); }));
+  return [...counts.entries()].sort((x, y) => y[1] - x[1])[0]?.[0];
+}
+
+// Stars waiting for their second blast go off on their own after the fall.
+export function armedBlast(grid: Grid): Clear | null {
+  const cleared = new Set<string>();
+  grid.forEach((row, r) => row.forEach((tl, c) => { if (tl.special === 'burst2') cleared.add(`${r},${c}`); }));
+  if (!cleared.size) return null;
+  return { cleared, made: [], fired: fire(grid, cleared, new Set()) };
+}
+
+// A star's first blast leaves it in place for the second (it does not pop yet).
+export function armSecond(grid: Grid, res: Clear): Clear {
+  const taken = new Set(res.made.map((m) => key(m.pos)));
+  const made = [...res.made];
+  res.fired.forEach((f) => {
+    if (f.special !== 'burst' || taken.has(key(f.pos))) return;
+    if (grid[f.pos.row][f.pos.col].special !== 'burst') return;
+    taken.add(key(f.pos));
+    const t2 = tile(RAINBOW); t2.special = 'burst2';
+    made.push({ pos: f.pos, tile: t2 });
+  });
+  return { ...res, made };
 }
 
 // Specials inside the cleared cells go off, adding their cells, in a chain.
@@ -149,13 +194,11 @@ export function fire(grid: Grid, cleared: Set<string>, skip: Set<string>): Clear
       const add = (rr: number, cc: number) => { if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) cleared.add(`${rr},${cc}`); };
       if (sp === 'row') for (let cc = 0; cc < cols; cc++) add(r, cc);
       if (sp === 'col') for (let rr = 0; rr < rows; rr++) add(rr, c);
-      if (sp === 'burst') for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(r + dr, c + dc);
+      if (sp === 'burst' || sp === 'burst2') for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(r + dr, c + dc);
       let kind: number | undefined;
       if (sp === 'rainbow') {
         // Caught in a clear, a rainbow takes the most common piece with it.
-        const counts = new Map<number, number>();
-        grid.forEach((row) => row.forEach((tl) => { if (tl.kind !== RAINBOW) counts.set(tl.kind, (counts.get(tl.kind) ?? 0) + 1); }));
-        kind = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+        kind = mostCommon(grid);
         grid.forEach((row, rr) => row.forEach((tl, cc) => { if (tl.kind === kind) add(rr, cc); }));
       }
       fired.push({ pos: { row: r, col: c }, special: sp, ...(kind === undefined ? {} : { kind }) });
@@ -183,7 +226,7 @@ export function clearAndRefill(grid: Grid, matched: Set<string>, rand: () => num
 }
 
 export function hasAnyValidMove(grid: Grid): boolean {
-  if (grid.some((row) => row.some((tl) => tl.special === 'rainbow'))) return true;
+  if (grid.some((row) => row.some((tl) => tl.special))) return true;
   for (let r = 0; r < grid.length; r++) {
     for (let c = 0; c < grid[0].length; c++) {
       if (c + 1 < grid[0].length && wouldMatch(grid, { row: r, col: c }, { row: r, col: c + 1 })) return true;
