@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Grow Year';src:url('../../../public/fonts/grow-year.woff2')}
+@font-face{font-family:'IS';font-weight:700;src:url('../../../node_modules/@fontsource/inclusive-sans/files/inclusive-sans-latin-700-normal.woff2')}
+*{box-sizing:border-box;margin:0}html,body{width:100vw;height:100vh;overflow:hidden;font-family:'IS',sans-serif;color:#1d1a33}
+.stage{position:absolute;inset:0;background:url(background.jpg) center/cover}
+.board{position:absolute;left:9.5%;top:23%;width:60%;height:57%;background:#6a45f0;border:4px solid #1d1a33;border-radius:22px;box-shadow:0 6px 0 #1d1a33;padding:2.2% 1.4%}
+.bulbs{position:absolute;left:2%;right:2%;display:flex;justify-content:space-between}.bulbs i{width:10px;height:10px;border-radius:50%;background:#fff1b8;border:2px solid #1d1a33}.bulbs i:nth-child(2n){background:#fabe37}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:12px;height:100%}
+.card{border:4px solid #1d1a33;border-radius:16px;box-shadow:0 5px 0 #1d1a33;background:url(card-back.jpg) center/cover;display:grid;place-items:center}
+.card span{font-family:'Grow Year';font-size:44px;color:#1d1a33;-webkit-text-stroke:0;text-shadow:0 0 0 #fff;paint-order:stroke;background:#fffaf0;border:3px solid #1d1a33;border-radius:999px;padding:0 18px;line-height:1.25}
+.score{position:absolute;right:9%;top:23%;width:18%;background:#fffaf0;border:4px solid #1d1a33;border-radius:20px;box-shadow:0 6px 0 #1d1a33;padding:10px;display:grid;gap:8px}
+.t{display:flex;align-items:center;gap:10px;border:3px solid #1d1a33;border-radius:14px;padding:6px 10px;font-size:17px;background:#fffaf0}.t img{width:44px;height:44px}.t em{margin-left:auto;font-style:normal;font-family:'Grow Year';font-size:24px}
+.t.now{background:#fff1b8}
+.logo{position:absolute;left:16px;top:12px;background:#fffaf0;border:3px solid #1d1a33;border-radius:999px;padding:4px 14px;font-family:'Grow Year';font-size:22px}
+@media (max-aspect-ratio:1/1){.board{left:5%;width:90%;top:14%;height:52%}.score{left:5%;right:5%;width:auto;top:70%;grid-template-columns:1fr 1fr}}
+</style></head><body><div class="stage"></div><div class="logo">Gamify</div>
+<div class="board"><div class="bulbs" style="top:5px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bulbs" style="bottom:5px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="grid"><div class="card"><span>10</span></div><div class="card"><span>20</span></div><div class="card"><span>30</span></div><div class="card"><span>50</span></div><div class="card"><span>20</span></div><div class="card"><span>40</span></div><div class="card"><span>60</span></div><div class="card"><span>100</span></div><div class="card"><span>30</span></div><div class="card"><span>60</span></div><div class="card"><span>90</span></div><div class="card"><span>150</span></div></div></div>
+<div class="score">
+<div class="t now"><img src="../../../public/classic/team/beach-ball.webp">Team 1<em>120</em></div>
+<div class="t"><img src="../../../public/classic/team/donut.webp">Team 2<em>90</em></div>
+<div class="t"><img src="../../../public/classic/team/chicken.webp">Team 3<em>60</em></div>
+<div class="t"><img src="../../../public/classic/team/basketball.webp">Team 4<em>40</em></div></div></body></html>
