@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import HintButton from '../../engine/HintButton';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
-import { playClip, useGameMusic } from '../../engine/music';
+import { GAME_SONGS, playClip, useGameMusic } from '../../engine/music';
 
 // Game Show's own sounds (teacher uploads, 2026-11-01; ledger: Pixabay).
 const GS = '/sounds/game-show/';
@@ -159,7 +159,7 @@ export default function GameShow() {
   const bulbs = Math.max(8, Math.min(26, Math.round((gridBox.w || box.w * 0.6) / (box.rem * 2.3))));
   // The brass intro when play starts, then the music fades in: one track for
   // the cards board, another for the category grid (teacher, 2026-11-01).
-  useGameMusic(phase === 'play', board === 'grid' ? `${GS}music-categories.mp3` : `${GS}music-cards.mp3`, settings, `${GS}intro.mp3`);
+  useGameMusic(phase === 'play', board === 'grid' ? GAME_SONGS['game-show'].categories : GAME_SONGS['game-show'].cards, settings, `${GS}intro.mp3`);
   const flipTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(flipTimer.current), []);
   const [missed, setMissed] = useState<MultipleChoiceQuestion[]>([]);

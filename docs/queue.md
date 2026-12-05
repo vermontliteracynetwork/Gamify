@@ -918,3 +918,6 @@ Public pages (owner 2026-12-04):
 - [ ] 246 Match Three: power-ups sit on the board between squares (never in a cell, never a match piece); a match in a square touching one engages it (teacher-preferences.md 2026-12-05)
 - [ ] 247 Player icons = team avatars: her 10 crayon circles (assets/player-icons) in every game, bare with a glow on the picked one; the team setup name is a white input (teacher-preferences.md 2026-12-05; mockup waiting on her OK)
 - [ ] 248 Name input: bare randomizer die, no placeholder text; no turn banner anywhere (teacher-preferences.md 2026-12-05)
+- [x] 249 Chart: "the little note of whether or not I've uploaded a sound for each of the power-ups, and then a background song for each of the game" (song in the left column, sound note at the bottom of the yellow row)
+- [x] 250 Tornado sound: her "kid blowing into the microphone" ("use this for tornado")
+- [x] 251 "never allow me to upload the same sound effect to multiple power ups, or background songs to the same games" (music.test.ts guards it; Territory no longer borrows Game Show's song)

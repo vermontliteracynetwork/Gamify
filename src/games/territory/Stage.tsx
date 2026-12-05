@@ -4,7 +4,6 @@ import { AnimatePresence, motion, type TargetAndTransition, type Transition } fr
 import { t } from '../../i18n';
 import { useSettings } from '../../settings/SettingsContext';
 import { playClip } from '../../engine/music';
-import { useGameMusic } from '../../engine/music';
 import type { GameTheme } from '../../theme/types';
 import { entranceFor, pieceFor } from './looks';
 import type { LivePlayer } from '../../live/protocol';
@@ -25,7 +24,6 @@ export const SOUNDS = {
   pounce: '/sounds/board/jump.mp3',
   poof: '/sounds/library/pop-bubble/pop-fx-2.mp3',
   cheer: '/sounds/library/success-power-up/celebration-fx-1.mp3',
-  music: '/sounds/game-show/music-cards.mp3',
 };
 
 // Dev builds and local test builds only (never a real site): localStorage 'dev:territory-seed' = N fills the room with up
@@ -56,7 +54,7 @@ export default function TerritoryStage({ theme, players, mode, teams, pace, rule
   const setRoom = (r: Room) => { roomRef.current = r; setRoomState(r); };
   const [now, setNow] = useState(Date.now());
   const [note, setNote] = useState<Note | null>(null);
-  useGameMusic(phase === 'play', SOUNDS.music, settings);
+  // No song yet: Game Show's cards song was borrowed here, and a song belongs to one game only (owner, 2026-12-05).
 
   // The Together clock: new mice at the teacher's pace, waiting catches, and
   // tidy-up. Paused stops the clock (the next mouse waits its full time).

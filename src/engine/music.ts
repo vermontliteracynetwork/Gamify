@@ -18,7 +18,9 @@ export const ANSWER_SOUNDS = { right: '/sounds/answers/level-up.mp3', wrong: '/s
 // Power-up sounds (teacher's uploads, 2026-11-01): a zap for magnets, wind
 // for the tornado, an 8-bit chest opening for prize chests.
 // Mystery Box: her level-win sound (owner, 2026-12-05: "play this sound when a mystery box is earned"). Shield: her fanfare ("play for shield"). Two Dice: her jingle ("play for two dice").
-export const POWER_SOUNDS = { magnet: '/sounds/board/magnet.mp3', tornado: '/sounds/board/wind.mp3', chest: '/sounds/board/chest.mp3', mystery: '/sounds/board/mystery-win.mp3', shield: '/sounds/board/shield-fanfare.mp3', dice: '/sounds/board/two-dice-win.mp3' };
+// Tornado: her blowing sound (owner, 2026-12-05: "use this for tornado"; replaces the wind).
+// One sound per power-up and one song per game (owner, 2026-12-05: "never allow me to upload the same sound effect to multiple power ups, or background songs to the same games"); music.test.ts fails on a repeat.
+export const POWER_SOUNDS = { magnet: '/sounds/board/magnet.mp3', tornado: '/sounds/board/tornado-blow.mp3', chest: '/sounds/board/chest.mp3', mystery: '/sounds/board/mystery-win.mp3', shield: '/sounds/board/shield-fanfare.mp3', dice: '/sounds/board/two-dice-win.mp3' };
 
 export function playClip(src: string, s: PlayerSettings, level = 0.8) {
   const v = volume(s, 'effects') * level * (isSpeaking() ? 0.35 : 1);
@@ -85,3 +87,9 @@ export function useGameMusic(on: boolean, src: string, s: PlayerSettings, intro?
   // The Music volume follows the settings while it plays.
   useEffect(() => { if (current) current.el.volume = volume(s, 'music'); }, [s.music, s.allSoundOff]); // eslint-disable-line react-hooks/exhaustive-deps
 }
+
+// Each game's background songs. A song belongs to one game only (owner,
+// 2026-12-05); music.test.ts fails if two games share one.
+export const GAME_SONGS = {
+  'game-show': { cards: '/sounds/game-show/music-cards.mp3', categories: '/sounds/game-show/music-categories.mp3' },
+} as const;
