@@ -4,6 +4,7 @@
 // power-ups' wobble, ink outline, flat fills and white shine.
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
+import { ICONS2, RoundIcon, GrainDefs } from './icons2';
 import { Shell, Wax, Line, Shine, CrayonPowerUp, BlobPatch, Doodle, type DoodleKind } from '../../../src/brand/CrayonKit';
 
 const P = {
@@ -160,21 +161,25 @@ const NEW_POWERS: Record<string, () => ReactNode> = {
     ))}
     <Wax d={rr(20, 18, 60, 14, 6)} color={P.orange} />
     <Line d="M32 22 V28 M44 22 V28 M56 22 V28 M68 22 V28" color={P.ink} w={2.4} />
-    <Shine d="M22 48 C21 58 22 66 25 74" />
   </>),
-  // Gems for All: a grape pouch spilling three gems.
-  gems: () => (<>
-    <Wax d="M30 44 C14 54 12 74 22 86 C30 94 70 94 78 86 C88 74 86 54 70 44 Z" color={P.grape} />
-    <Wax d="M32 44 C30 38 34 34 40 36 C44 30 56 30 60 36 C66 34 70 38 68 44 C60 48 40 48 32 44 Z" color={P.grape} />
-    <Line d="M30 46 C42 52 58 52 70 46" color={P.lemon} w={4} ink />
-    <Wax d="M10 30 L18 20 H30 L38 30 L24 44 Z" color={P.sky} width={3.6} />
-    <Line d="M10 30 H38 M18 20 L24 30 L30 20 M24 30 V44" color={P.ink} w={2} />
-    <Wax d="M38 18 L46 6 H58 L66 18 L52 34 Z" color={P.pink} width={3.6} />
-    <Line d="M38 18 H66 M46 6 L52 18 L58 6 M52 18 V34" color={P.ink} w={2} />
-    <Wax d="M64 30 L72 20 H84 L92 30 L78 44 Z" color={P.kelly} width={3.6} />
-    <Line d="M64 30 H92 M72 20 L78 30 L84 20 M78 30 V44" color={P.ink} w={2} />
-    <Shine d="M28 64 C28 58 30 54 34 52" />
-  </>),
+  // Gems for All (owner, 2026-12-05): "just three gems with one center focus gem
+  // and two smaller, slightly tilted behind it". No shine line.
+  gems: () => {
+    const gem = (cx: number, top: number, w: number, h: number, c: string, rot: number) => {
+      const y1 = top + h * 0.3, l = cx - w / 2, r = cx + w / 2, b = top + h;
+      return (
+        <g transform={`rotate(${rot} ${cx} ${top + h / 2})`}>
+          <Wax d={`M${l} ${y1} L${l + w * 0.24} ${top} H${r - w * 0.24} L${r} ${y1} L${cx} ${b} Z`} color={c} width={4.4} />
+          <Line d={`M${l} ${y1} H${r} M${l + w * 0.24} ${top} L${cx - w * 0.17} ${y1} L${cx} ${top} L${cx + w * 0.17} ${y1} L${r - w * 0.24} ${top} M${cx - w * 0.17} ${y1} L${cx} ${b} L${cx + w * 0.17} ${y1}`} color={P.ink} w={2.4} />
+        </g>
+      );
+    };
+    return (<>
+      {gem(22, 8, 34, 46, P.sky, -18)}
+      {gem(78, 8, 34, 46, P.kelly, 18)}
+      {gem(50, 30, 46, 62, P.pink, 0)}
+    </>);
+  },
 };
 const GS_POWERS: { name: string; job: string; art: ReactNode; note?: string }[] = [
   { name: 'Double Star', job: 'Doubles your points', art: <CrayonPowerUp id="double-points" size={150} /> },
@@ -319,18 +324,18 @@ p.sub { font-size: 20px; margin: 0 0 24px; max-width: 1200px; }
 .score .t { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; padding: 5px 0; } .score .t em { margin-left: auto; font-style: normal; font-family: 'Grow Year'; font-size: 24px; }
 `;
 function page(title: string, body: ReactNode) {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${css}</style></head><body>${renderToStaticMarkup(<>{body}</>)}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${css}</style></head><body>${renderToStaticMarkup(<><GrainDefs />{body}</>)}</body></html>`;
 }
 
 export const iconsPage = page('Classic icons', (
   <div className="sheet">
     <h1>Classic round icons</h1>
-    <p className="sub">Ten universal icons for every Classic theme that uses round pictures (Game Show team icons first). The whole circle is the picture, with one ink edge and no background behind it. Same kit parts as the power-ups: flat solid fills, the wobbly ink outline, one white shine.</p>
+    <p className="sub">Ten universal icons for every Classic theme that uses round pictures (Game Show team icons first). The whole circle is the picture, with a perfect circle edge, no background behind it. Colored-pencil texture in every fill, hand-drawn ink details, no shine marks.</p>
     <div className="panel">
       <div className="grid5">
-        {ICONS.map((ic, k) => (
+        {ICONS2.map((ic, k) => (
           <div key={ic.id} style={{ textAlign: 'center' }}>
-            <Shell size={200} seed={100 + k}>{ic.art()}</Shell>
+            <RoundIcon art={ic.art} size={200} seed={100 + k} />
             <div className="tag">{ic.name}</div>
           </div>
         ))}
@@ -338,8 +343,8 @@ export const iconsPage = page('Classic icons', (
     </div>
     <h2>Small sizes (scoreboard 64px and 48px) next to three kit power-ups</h2>
     <div className="panel">
-      <div className="row">{ICONS.map((ic, k) => <Shell key={ic.id} size={64} seed={100 + k}>{ic.art()}</Shell>)}<span style={{ width: 30 }} /><CrayonPowerUp id="shield" size={64} /><CrayonPowerUp id="spin-wheel" size={64} /><CrayonPowerUp id="double-points" size={64} /></div>
-      <div className="row" style={{ marginTop: 20 }}>{ICONS.map((ic, k) => <Shell key={ic.id} size={48} seed={100 + k}>{ic.art()}</Shell>)}<span style={{ width: 62 }} /><CrayonPowerUp id="shield" size={48} /><CrayonPowerUp id="spin-wheel" size={48} /><CrayonPowerUp id="double-points" size={48} /></div>
+      <div className="row">{ICONS2.map((ic, k) => <RoundIcon key={ic.id} art={ic.art} size={64} seed={100 + k} />)}<span style={{ width: 30 }} /><CrayonPowerUp id="shield" size={64} /><CrayonPowerUp id="spin-wheel" size={64} /><CrayonPowerUp id="double-points" size={64} /></div>
+      <div className="row" style={{ marginTop: 20 }}>{ICONS2.map((ic, k) => <RoundIcon key={ic.id} art={ic.art} size={48} seed={100 + k} />)}<span style={{ width: 62 }} /><CrayonPowerUp id="shield" size={48} /><CrayonPowerUp id="spin-wheel" size={48} /><CrayonPowerUp id="double-points" size={48} /></div>
     </div>
   </div>
 ));
@@ -359,7 +364,7 @@ export const gameShowPage = page('Classic Game Show', (
     <div className="panel"><div className="row"><CardBack w={300} /><CardBack w={300} num="200" /><CardBack w={150} num="50" /><span style={{ fontSize: 19, maxWidth: 420 }}>Left: the piece. Middle and right: with a point number on it, at full and half size, so the numbers stay easy to read.</span></div></div>
 
     <h2>3. Team 1 to 10 icons (256 x 256)</h2>
-    <div className="panel"><div className="grid5">{ICONS.map((ic, k) => <div key={ic.id} style={{ textAlign: 'center' }}><Shell size={130} seed={100 + k}>{ic.art()}</Shell><div className="tag">Team {k + 1}: {ic.name}</div></div>)}</div></div>
+    <div className="panel"><div className="grid5">{ICONS2.map((ic, k) => <div key={ic.id} style={{ textAlign: 'center' }}><RoundIcon art={ic.art} size={130} seed={100 + k} /><div className="tag">Team {k + 1}: {ic.name}</div></div>)}</div></div>
 
     <h2>4. Question background (1280 x 720)</h2>
     <div className="two">
@@ -385,7 +390,7 @@ export const gameShowPage = page('Classic Game Show', (
         {Array.from({ length: 12 }, (_, k) => <div key={k} style={{ display: 'grid', placeItems: 'center' }}>{k === 5 ? <div style={{ width: '100%', display: 'grid', placeItems: 'center', background: P.paper, border: `5px solid ${P.ink}`, borderRadius: 22, aspectRatio: '300/220' }}><CrayonPowerUp id="treasure-chest" size={90} /></div> : <CardBack w={190} num={String([10, 20, 30, 50][k % 4] * (1 + Math.floor(k / 4)))} />}</div>)}
       </div>
       <div className="score">
-        {ICONS.slice(0, 4).map((ic, k) => <div className="t" key={ic.id}><Shell size={46} seed={100 + k}>{ic.art()}</Shell>Team {k + 1}<em>{[120, 90, 60, 40][k]}</em></div>)}
+        {ICONS2.slice(0, 4).map((ic, k) => <div className="t" key={ic.id}><RoundIcon art={ic.art} size={46} seed={100 + k} />Team {k + 1}<em>{[120, 90, 60, 40][k]}</em></div>)}
       </div>
     </div>
   </div>
