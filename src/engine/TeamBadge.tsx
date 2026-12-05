@@ -10,9 +10,14 @@ export const TEAM_ICONS: Icon[] = [Star, Heart, Lightning, Moon, Sun, Leaf, Fish
 // themed page so every badge in the game wears them.
 export const TeamArt = createContext<(string | undefined)[]>([]);
 
+// The Classic round icons (owner, 2026-12-05: "lets use these for the classic
+// round icons", tire in place of the bunny): one picture per team, universal in
+// every game that shows team badges. Each is a full circle with its own ink edge.
+export const CLASSIC_TEAM_ART = ['beach-ball', 'donut', 'chicken', 'basketball', 'pizza', 'lemon', 'tire', 'cookie', 'dumpling', 'smiley'].map((n) => `/classic/team/${n}.webp`);
+
 export function TeamBadge({ colorIndex, size = 36 }: { colorIndex: number; size?: number }) {
   const Icon = TEAM_ICONS[colorIndex % TEAM_ICONS.length];
-  const art = useContext(TeamArt)[colorIndex % TEAM_ICONS.length];
+  const art = useContext(TeamArt)[colorIndex % TEAM_ICONS.length] ?? CLASSIC_TEAM_ART[colorIndex % CLASSIC_TEAM_ART.length];
   if (art) return <img src={art} alt="" aria-hidden="true" className="rounded-full shrink-0 object-cover" style={{ width: size, height: size }} />;
   return (
     <span
