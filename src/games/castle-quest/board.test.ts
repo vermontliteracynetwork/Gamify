@@ -31,7 +31,8 @@ describe('Board Game board', () => {
     for (const [shape, n] of [['short-loop', TRAIL_SPACES.short], ['medium-zig', TRAIL_SPACES.medium]] as const) for (const [w, h] of [[1000, 600], [600, 900], [1400, 700], [1200, 500], [900, 640]]) {
       const L = layout(n, w, h, shape);
       expect(L.cells, `${shape} ${w}x${h}`).toHaveLength(n);
-      expect(L.cells[0].x, `${shape} ${w}x${h} start`).toBe(0);
+      expect(L.cells[0].x, `${shape} ${w}x${h} start`).toBeLessThan(L.cols / 3);
+      if (shape === 'short-loop') expect(L.rows).toBeLessThanOrEqual(5);
       expect(L.cells[n - 1], `${shape} ${w}x${h} finish`).toMatchObject({ x: L.cols - 1, y: L.rows - 1 });
       for (let i = 1; i < n; i++) expect(Math.abs(L.cells[i].x - L.cells[i - 1].x) + Math.abs(L.cells[i].y - L.cells[i - 1].y)).toBe(1);
     }

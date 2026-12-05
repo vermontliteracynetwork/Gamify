@@ -84,10 +84,11 @@ function walk(n: number, cols: number, pat: PathPattern): Cell[] {
 // bottom corner on a diagonal, and then back up to the right on a diagonal,
 // and then straight down, ending on the bottom right corner". Each shape is
 // waypoints in fractions of the board; `a` and `b` (0 to 1) stretch it a
-// little so some grid fits the exact number of squares.
+// little so some grid fits the exact number of squares (Short may start a
+// square or two in from the left edge).
 type Pt = [number, number];
 export const SHAPES: Record<string, (a: number, b: number) => Pt[]> = {
-  'short-loop': (a, b) => { const r = 0.7 + a * 0.2, t = 0.2 + b * 0.15; return [[0, 0], [r, 0], [1, t], [r, 0.5], [1 - r, 0.5], [0, 1 - t], [1 - r, 1], [1, 1]]; },
+  'short-loop': (a, b) => { const r = 0.6 + a * 0.35, t = 0.25, s0 = b * 0.25; return [[s0, 0], [r, 0], [1, t], [1, 0.5], [1 - r, 0.5], [0, 0.5 + t], [0, 1], [1, 1]]; },
   'medium-zig': (a, b) => { const hi = 0.3 + a * 0.1, low = 0.6 + b * 0.15, run = 0.25 + b * 0.25, up = 0.55 + a * 0.15;
     return [[0, 0.15], [0.25, 0], [0.5, 0.15], [0.75, 0], [1, 0.15], [1, hi], [0, low], [0, 1], [run, 1], [1, up], [1, 1]]; },
 };
@@ -114,12 +115,15 @@ export function trace(pts: Pt[], cols: number, rows: number): Cell[] | null {
   }
   return cells;
 }
-function shapeLayout(n: number, w: number, h: number, shape: (a: number, b: number) => Pt[]): Layout | null {
+// Short is a short board, so it stays low (owner, 2026-12-05: "the short
+// needs to be more compact in hight. remmeber that this is a short board").
+const MAX_ROWS: Record<string, number> = { 'short-loop': 5 };
+function shapeLayout(n: number, w: number, h: number, shape: (a: number, b: number) => Pt[], maxRows = 16): Layout | null {
   let best: Layout | null = null;
-  for (let cols = 4; cols <= 24; cols++) for (let rows = 4; rows <= 16; rows++) {
+  for (let cols = 4; cols <= 24; cols++) for (let rows = 4; rows <= maxRows; rows++) {
     const size = Math.min(w / cols, h / rows);
     if (best && size <= best.size) continue;
-    for (let a = 0; a <= 1; a += 0.25) for (let b = 0; b <= 1; b += 0.25) {
+    for (let a = 0; a <= 1; a += 0.1) for (let b = 0; b <= 1; b += 0.25) {
       const cells = trace(shape(a, b), cols, rows);
       if (cells && cells.length === n) { best = { cols, rows, size, cells }; a = b = 2; }
     }
@@ -141,8 +145,12 @@ export function finishRight(cells: Cell[], cols: number): Cell[] {
 }
 
 export type PathId = PatternId | keyof typeof SHAPES;
-export function layout(n: number, w: number, h: number, pattern: PathId = 'snake'): Layout {
-  if (pattern in SHAPES) { const L = shapeLayout(n, w, h, SHAPES[pattern]); if (L) return L; pattern = pattern === 'short-loop' ? 'short-a' : 'medium-a'; }
+// Each board length's path (owner, 2026-12-05): "I like long and extra long
+// option A"; Medium "i approve the medium"; Short redrawn lower ("the short
+// needs to be more compact in hight"). Any other count snakes back and forth.
+export const TRAIL_PATH: Record<number, PathId> = { [TRAIL_SPACES.short]: 'short-loop', [TRAIL_SPACES.medium]: 'medium-zig', [TRAIL_SPACES.long]: 'long-a', [TRAIL_SPACES.xlong]: 'xlong-a' };
+export function layout(n: number, w: number, h: number, pattern: PathId = TRAIL_PATH[n] ?? 'snake'): Layout {
+  if (pattern in SHAPES) { const L = shapeLayout(n, w, h, SHAPES[pattern], MAX_ROWS[pattern]); if (L) return L; pattern = pattern === 'short-loop' ? 'short-a' : 'medium-a'; }
   const pat: PathPattern = PATTERNS[pattern as PatternId];
   let best: Layout | null = null;
   for (let cols = 4; cols <= 22; cols++) {
