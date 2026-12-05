@@ -867,3 +867,9 @@ Public pages (owner 2026-12-04):
 ## N. Owner requests 2026-12-04 (evening)
 
 - [x] 201 "remove circles around icons. just have a little glow boarder on select. no circle placeholder otherwise." Universal (shared TeamBadge and TeamSetup): no ring around themed team pictures anywhere; the picture pickers show bare pictures with a small glow on the picked one.
+
+## O. Owner answers 2026-12-05
+
+- [ ] 202 4:3 backgrounds print sideways ("yes"): Board Game, Four in a Row, Match Three, Bubble Pop, Googler.
+- [ ] 203 "offer download and also view how to guide for the game which will have the classic theme": Download PDF plus a How-to guide link on the Download tab and the template pages.
+- [ ] 204 Classic team badges: "show me a mock up" (mockups/team-badge-mockup.png sent; waiting on A or B).

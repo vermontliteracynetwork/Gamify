@@ -1097,7 +1097,7 @@ export const en = {
   'builder.downloadTitle': 'Download',
   'builder.editTitle': 'Edit',
   'builder.downloadHint': 'Pick how your class will design. Every set comes blank. To see what each piece is, open this game\'s theme guide.',
-  'builder.dl.guide': 'Theme guide',
+  'builder.dl.guide': 'How-to guide',
   'builder.dl.print': 'Physical design',
   'builder.dl.printText': 'Paint, collage, sculpt or build each piece. Print the pages at 100%, then photo or scan your work.',
   'builder.dl.materials': 'Try clay or modeling dough, textured paint, collage, recycled things like bottle caps and cardboard, or leaves, sticks and stones. Photograph it from above on plain white paper in good light. Keep faces and names out of every photo.',

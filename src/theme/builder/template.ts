@@ -12,9 +12,10 @@ export const PAGE = { width: 1700, height: 2200 };
 // Wide scenes (a background, the question background) print on a sideways
 // page (owner, 2026-12-04: "fix this sizing and formatting"): on an upright
 // page a 16:9 drawing used a third of the sheet with empty space above and
-// below; sideways it fills the page and is nearly twice the size.
+// below; sideways it fills the page and is nearly twice the size. 4:3
+// backgrounds print sideways too (owner, 2026-12-05: "yes").
 type Sized = { id?: string; width: number; height: number };
-export const sideways = (p: Sized) => p.id !== 'dice' && p.width >= 1000 && p.width / p.height >= 1.5;
+export const sideways = (p: Sized) => p.id !== 'dice' && p.width >= 1000 && p.width / p.height >= 1.3;
 export const pageSize = (land = false) => (land ? { width: PAGE.height, height: PAGE.width } : PAGE);
 
 // Four solid corner squares; the top left one has a white center, so a photo

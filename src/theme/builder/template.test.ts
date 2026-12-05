@@ -57,6 +57,8 @@ describe('theme template', () => {
     expect(sideways({ id: 'background', width: 1920, height: 1080 })).toBe(true);
     expect(sideways({ id: 'dice', width: 1200, height: 200 })).toBe(false);
     expect(sideways({ id: 'card-back', width: 300, height: 220 })).toBe(false);
+    expect(sideways({ id: 'background', width: 1280, height: 960 })).toBe(true);
+    expect(sideways({ id: 'background', width: 1000, height: 1300 })).toBe(false);
     const b = outlineBox({ id: 'background', width: 1280, height: 720 });
     expect(b.width).toBeGreaterThan(1800); // was 1400 on an upright page
   });

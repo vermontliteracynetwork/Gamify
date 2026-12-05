@@ -1,7 +1,7 @@
 import { TemplateLock, useTemplateAccess } from './templateAccess';
 import { Link, useParams } from 'react-router-dom';
 import { useState } from 'react';
-import { ArrowLeft, DownloadSimple, Printer } from '@phosphor-icons/react';
+import { ArrowLeft, BookOpen, DownloadSimple, Printer } from '@phosphor-icons/react';
 import { GAMES } from '../../games/registry';
 import { t } from '../../i18n';
 import type { ThemePieceSpec } from '../types';
@@ -120,6 +120,8 @@ export default function TemplatePage({ guide = false }: { guide?: boolean }) {
         <Link to={guide ? `/blog/themes/${gameSlug(game.id)}` : `/teacher/themes/${gameSlug(game.id)}`} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.back' : 'builder.backToBuilder')}</Link>
         <button type="button" disabled={making === 'busy'} onClick={() => void download()} className={buttonClasses('main')}><DownloadSimple weight="bold" size={18} />{t('builder.dl.blank')}</button>
         <button type="button" onClick={() => window.print()} className={buttonClasses('secondary')}><Printer weight="bold" size={18} />{t('builder.print')}</button>
+        {/* The game's how-to guide shows the Classic example (owner, 2026-12-05: "offer download and also view how to guide for the game which will have the classic theme"). */}
+        {!guide && <Link to={`/blog/themes/${gameSlug(game.id)}`} className={buttonClasses('secondary')}><BookOpen weight="bold" size={18} />{t('builder.dl.guide')}</Link>}
         <p className="font-bold" role="status">{making === 'busy' ? t('builder.dl.making') : making === 'failed' ? t('builder.dl.failed') : t('builder.printNote', { count: pages.length })}</p>
       </div>
       <div className="template-list grid gap-6 bg-border-soft border-std border-border rounded-panel p-4 sm:p-8 print:bg-transparent print:border-0 print:p-0 print:rounded-none">
