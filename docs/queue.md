@@ -873,3 +873,9 @@ Public pages (owner 2026-12-04):
 - [ ] 202 4:3 backgrounds print sideways ("yes"): Board Game, Four in a Row, Match Three, Bubble Pop, Googler.
 - [ ] 203 "offer download and also view how to guide for the game which will have the classic theme": Download PDF plus a How-to guide link on the Download tab and the template pages.
 - [ ] 204 Classic team badges: "show me a mock up" (mockups/team-badge-mockup.png sent; waiting on A or B).
+- [ ] 205 Board Game pathway: "keep the board game tiles square but i want the pattern of the board (pathway i guess) to be curvier, more squiggle variety to the lines. make sure each pattern for each game board length is different. show me mockups (2 options for each size) before pushing so i can decide"
+- [ ] 206 "REMOVE CUSTOM POWER UP FROM ALL GAMES. the only custom will be the retexture/retheme of the designs for the power ups we have set as default for the game." (no custom power-up slot in any game, template, guide or builder)
+- [ ] 207 "in the theme builder itself, the user should NOT be able to change the action of the power up. they should only be able to rename and retexture and i want the input on the theme builder to look more like image 3" (the standard piece card: dashed upload box, paintbrush, color dot, label) plus a name field.
+- [ ] 208 "note that all default power ups are required to be on the theme builder"
+- [ ] 209 "community public themes MUST have all items rethemed (renaming is not required) to qualify for public"
+- [ ] 210 Reviewer FAIL on 202: sideways 4:3 drawings must actually be bigger (taller drawing area on sideways pages); downloadHint says How-to guide; space under the preview chips on phones.
