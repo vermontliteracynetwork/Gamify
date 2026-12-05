@@ -928,3 +928,4 @@ Public pages (owner 2026-12-04):
 - [x] 256 Wheel sound: her LittleRobotSoundFactory "Jingle_Achievement_00" ("use for wheel"), plays when the Wheel lands in every game
 - [x] 257 Double Star sound: her violin riff, "at the same volume as all others" (all power-up sounds evened to about -18 LUFS)
 - [x] 258 Bag O' Gems sound: her magic wand sparkle ("this for bag o gems")
+- [x] 259 Tornado sound replaced: her DZeDeNZ "result-8" ("replace this for tornado")
