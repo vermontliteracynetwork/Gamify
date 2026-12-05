@@ -735,3 +735,4 @@ line that fits, and add each new preference the same turn she says it.
 - **Gems for All (owner, 2026-12-05):** "just three gems with one center focus gem and two smaller, slightly tilted behind it." No pouch. Treasure Jar has no white line.
 - **Key power-up (owner, 2026-12-05):** "remove the white line from the key power up everywhere." No white shine stroke on the Key.
 - **Classic round team icons (owner, 2026-12-05):** "perfect! these dont need a license. ai tool. (dont say that on site) tire replaces bunny." Her ten pictures are the universal Classic team icons in every game. Never say on the site that they were made with AI.
+- Color-only pieces (owner, 2026-12-05): never a row of preset choices; always one picker for any color, plus the eyedropper under the Theme Builder preview to take a color from the game itself.

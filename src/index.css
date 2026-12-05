@@ -1157,3 +1157,6 @@ body:has(.live-lobby) .game-corner-logo, body:has(.live-stage) .game-corner-logo
 .pick-row-box { container-type: inline-size; }
 .pick-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); justify-content: stretch; }
 @container (max-width: 36rem) { .pick-row { grid-template-columns: repeat(var(--half), minmax(0, 1fr)); } }
+
+/* The Theme Builder eyedropper reads the preview under a tap (owner, 2026-12-05). */
+.picking, .picking * { pointer-events: auto !important; }

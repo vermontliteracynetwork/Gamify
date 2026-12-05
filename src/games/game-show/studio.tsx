@@ -233,30 +233,33 @@ export function StudioBack({ w, h, rem, back, look = CLASSIC_STUDIO }: { w: numb
 // game goes on, solid in calm mode or with motion off.
 const BULB_A = STUDIO.lemon, BULB_B = STUDIO.paper;
 
-// The lights round the scoreboard (owner, 2026-12-05): the same bulbs on all
-// four sides of a rim in the scoreboard's back color, as many as fit its size.
+// The lights round the scoreboard (owner, 2026-12-05): the same bulbs studded
+// on the scoreboard's own ink edge, all four sides, as many as fit its size.
+// They take no room (reviewer, 2026-12-05): the scoreboard keeps the size every
+// layout gave it, on phones, iPads and laptops alike.
 export function BulbRing({ children, chase, className = '' }: { children: ReactNode; chase: boolean; className?: string }) {
   const [ref, box] = useBoxSize<HTMLDivElement>();
-  const gap = box.rem * 2.1;
-  const across = Math.max(3, Math.round((box.w - box.rem * 2.4) / gap));
-  const down = Math.max(2, Math.round((box.h - box.rem * 2.4) / gap));
+  const gap = box.rem * 1.9;
+  const across = Math.max(3, Math.round((box.w - box.rem * 2) / gap));
+  const down = Math.max(2, Math.round((box.h - box.rem * 2) / gap));
   const bulb = (i: number, key: string) => (
-    <span key={key} className={`w-[0.6rem] h-[0.6rem] rounded-full shrink-0 ${chase ? (i % 2 ? 'gs-bulb gs-bulb-b' : 'gs-bulb') : ''}`} style={{ background: i % 2 ? BULB_B : BULB_A, border: `1.5px solid ${I}` }} />
+    <span key={key} className={`w-[0.55rem] h-[0.55rem] rounded-full shrink-0 ${chase ? (i % 2 ? 'gs-bulb gs-bulb-b' : 'gs-bulb') : ''}`} style={{ background: i % 2 ? BULB_B : BULB_A, border: `1.5px solid ${I}` }} />
   );
-  const edge = 'calc(var(--gs-ring) / 2 - 0.3rem)';
+  // Centered on the scoreboard's 2.5px ink border.
+  const edge = 'calc(-0.275rem + 1.25px)';
   return (
-    <div ref={ref} className={`relative rounded-[1.6rem] [--gs-ring:1.05rem] ${className}`} style={{ background: 'var(--score-back, #4b2fc9)', border: `4px solid ${I}`, boxShadow: `0 6px 0 ${STUDIO.grapeDeep}`, padding: 'var(--gs-ring)' }}>
+    <div ref={ref} className={`relative min-w-0 max-lg:w-fit max-lg:max-w-full max-lg:mx-auto ${className}`}>
+      {children}
       {box.w > 0 && (['top', 'bottom'] as const).map((s) => (
-        <span key={s} className="absolute inset-x-[1.2rem] flex justify-between pointer-events-none" style={{ [s]: edge }} aria-hidden="true">
+        <span key={s} className="absolute inset-x-[1.25rem] flex justify-between pointer-events-none" style={{ [s]: edge }} aria-hidden="true">
           {Array.from({ length: across }, (_, i) => bulb(s === 'top' ? i : across + down + i, `${s}${i}`))}
         </span>
       ))}
       {box.w > 0 && (['left', 'right'] as const).map((s) => (
-        <span key={s} className="absolute inset-y-[1.2rem] flex flex-col justify-evenly pointer-events-none" style={{ [s]: edge }} aria-hidden="true">
+        <span key={s} className="absolute inset-y-[1.25rem] flex flex-col justify-evenly pointer-events-none" style={{ [s]: edge }} aria-hidden="true">
           {Array.from({ length: Math.max(0, down - 2) }, (_, i) => bulb(s === 'left' ? i + 1 : across + i + 1, `${s}${i}`))}
         </span>
       ))}
-      {children}
     </div>
   );
 }

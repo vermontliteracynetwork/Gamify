@@ -7,6 +7,7 @@ import { PATTERNS } from '../../brand/PatternProposal';
 import { PICTURES } from '../../student/pictures';
 import PictureBadge from '../../student/PictureBadge';
 import { TeamBadge, TeamArt } from '../../engine/TeamBadge';
+import { ScoreBack } from './previews/scores';
 import { type GameTheme, type ThemeItem } from '../types';
 import ItemArt from '../ItemArt';
 import { PIN_OUTLINE } from './shapes';
@@ -298,7 +299,7 @@ function BowlingLane({ theme }: { theme: GameTheme }) {
         </g>
       </svg>
       {/* The team cards at the left, each with its ball. */}
-      <div className="absolute grid gap-[1.1%]" style={{ left: `${(13 / W) * 100}%`, top: `${(55 / H) * 100}%`, width: `${(188 / W) * 100}%` }}>
+      <ScoreBack theme={theme} className="absolute grid gap-[4px]" style={{ left: `${(13 / W) * 100}%`, top: `${(55 / H) * 100}%`, width: `${(188 / W) * 100}%` }}>
         {[0, 1].map((k) => {
           // Each team's ball: its drawn one, else Classic's flat ball (drawn here, so no ball picture stands in a preview).
           const own = pieceImage(theme, `ball-${k + 1}`) ?? pieceImage(theme, `team-${k + 1}`) ?? pieceImage(theme, 'ball');
@@ -311,7 +312,7 @@ function BowlingLane({ theme }: { theme: GameTheme }) {
             </span>
           );
         })}
-      </div>
+      </ScoreBack>
     </div>
   );
 }
@@ -355,10 +356,12 @@ function FourInARowReal({ theme }: { theme: GameTheme }) {
   return (
     <div className="absolute inset-0" style={backdropStyle(theme, false)}>
       {[0, 1].map((k) => (
-        <span key={k} className="absolute grid justify-items-center content-center gap-[6%] rounded-[0.5rem] border-std border-border" style={{ left: pctX(k ? 1003 : 37), top: pctY(204), width: pctX(161), height: pctY(120), background: k === 0 ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 2px 0 #000' }}>
+        <ScoreBack key={k} theme={theme} className="absolute grid" style={{ left: pctX(k ? 1003 : 37), top: pctY(204), width: pctX(161), height: pctY(120) }}>
+        <span className="grid justify-items-center content-center gap-[6%] rounded-[0.4rem] border-std border-border" style={{ background: k === 0 ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 2px 0 #000' }}>
           <img src={discs[k]} alt="" className="w-[38%] aspect-square object-contain" />
           <span className="text-[0.55rem] leading-none" style={{ fontFamily: 'var(--font-display)', textTransform: 'uppercase' }}>Player {k + 1}</span>
         </span>
+        </ScoreBack>
       ))}
       {[0, 1].map((side) => (
         <span key={side} className="absolute" style={{ left: pctX(side ? 883 : 278), top: pctY(780), width: pctX(39), height: pctY(62), background: shade, border: '2px solid #000', borderTop: 0, borderRadius: '0 0 6px 6px' }} />

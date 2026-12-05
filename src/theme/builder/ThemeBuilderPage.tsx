@@ -2,7 +2,7 @@ import { allowedItem } from '../../engine/powerUps';
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { lazyPage } from '../../lib/lazyPage';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, DownloadSimple, FloppyDisk, Info, LockSimple, PaintBrush, Play, Printer, Trash, UploadSimple, WarningCircle } from '@phosphor-icons/react';
+import { ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, DownloadSimple, Eyedropper, FloppyDisk, Info, LockSimple, PaintBrush, Play, Printer, Trash, UploadSimple, WarningCircle } from '@phosphor-icons/react';
 import { THEME_TRIAL_GAME, TIERS } from '../../config';
 import { newId } from '../../data';
 import { useTier } from '../../data/hooks';
@@ -25,6 +25,7 @@ import { themeProblems } from '../validate';
 import { cutPhotoForPiece } from './scan';
 import { loadDraft, loadOriginal, saveDraft, saveOriginal } from './draftStore';
 import { isRound, isSolid } from './template';
+import { colorAt } from './pickColor';
 import { ZonesOverlay } from './BoardZones';
 import ThemePreview, { previewViews, type PreviewView } from './ThemePreview';
 import TagPicker from './TagPicker';
@@ -299,6 +300,24 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   // Every piece is an upload card, the question background too (owner,
   // 2026-12-04: "shown like every other upload"); it is in every game's pieces.
   const shownPieces = game.themePieces;
+  // The eyedropper under the preview (owner, 2026-12-05): tap it, tap a color in
+  // the game, and it goes to a color piece (asked which one when there are two).
+  const colorSpecs = game.themePieces.filter((p) => p.colorOnly);
+  const [dropper, setDropper] = useState(false);
+  const [dropped, setDropped] = useState<string | null>(null);
+  function sample(e: React.PointerEvent<HTMLDivElement>) {
+    const box = previewBox.current, cover = e.currentTarget;
+    if (!box) return;
+    cover.style.display = 'none';
+    box.classList.add('picking');
+    const c = colorAt(e.clientX, e.clientY, box);
+    box.classList.remove('picking');
+    cover.style.display = '';
+    if (!c) return;
+    setDropper(false);
+    if (colorSpecs.length === 1) setPieceColor(colorSpecs[0].id, c);
+    else setDropped(c);
+  }
   const items = game.items ? fixedItems(game.items, draft.items) : [];
   const shownItems = items.map((it, i) => ({ it, i }));
   const [drawingItem, setDrawingItem] = useState<number | null>(null);
@@ -403,12 +422,32 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
           <div className="flex-1 min-w-0 grid justify-items-center">
             {/* The dots hang under the preview, so the preview itself sits in
                 the middle and the panel beside it can match its height. */}
-            <div ref={previewBox} className="relative w-full" style={{ maxWidth: `calc((100cqh - ${views.length > 1 ? 3.75 : 0}rem) * 4 / 3)` }}><ThemePreview theme={draft} gameName={game.name} view={view} />
-            {views.length > 1 && (
+            <div ref={previewBox} className="relative w-full" style={{ maxWidth: `calc((100cqh - ${views.length > 1 || colorSpecs.length > 0 ? 3.75 : 0}rem) * 4 / 3)` }}><ThemePreview theme={draft} gameName={game.name} view={view} />
+            {dropper && (
+              <div className="absolute inset-0 z-10 cursor-crosshair rounded-panel grid place-items-start justify-center" onPointerUp={sample} role="button" aria-label={t('builder.dropperTap')}>
+                <span className="mt-3 px-3 py-1.5 rounded-pill border-std border-border bg-butter text-sm font-bold shadow-[0_3px_0_var(--color-border)] pointer-events-none flex items-center gap-1.5"><Eyedropper size={18} weight="bold" aria-hidden="true" />{t('builder.dropperTap')}</span>
+              </div>
+            )}
+            {dropped && (
+              <div className="absolute inset-0 z-10 grid place-items-center rounded-panel bg-[rgba(29,26,51,0.35)]" role="dialog" aria-label={t('builder.dropperUse')}>
+                <div className="bg-surface border-bold border-border rounded-panel p-4 grid gap-2 shadow-[0_4px_0_var(--color-border)] max-w-[90%]">
+                  <p className="font-bold flex items-center gap-2"><span className="w-8 h-8 rounded-full border-std border-border shrink-0" style={{ background: dropped }} aria-hidden="true" />{t('builder.dropperUse')}</p>
+                  {colorSpecs.map((p) => <Button key={p.id} variant="secondary" size="sm" onClick={() => { setPieceColor(p.id, dropped); setDropped(null); }}>{p.label}</Button>)}
+                  <Button variant="ghost" size="sm" onClick={() => setDropped(null)}>{t('builder.dropperCancel')}</Button>
+                </div>
+              </div>
+            )}
+            {(views.length > 1 || colorSpecs.length > 0) && (
               // Named screens under the preview, tap one to jump to it (owner, 2026-11-27:
               // "easier to navigate. specifically the previews"); replaces the tiny dots.
               <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-max max-w-[100cqw] flex flex-wrap justify-center gap-1.5" role="group" aria-label={t('builder.views')}>
-                {views.map((v) => (
+                {colorSpecs.length > 0 && (
+                  <button type="button" aria-pressed={dropper} onClick={() => { setDropped(null); setDropper((d) => !d); }} data-tip={t('builder.dropper')}
+                    className={`min-h-8 px-3 rounded-pill border-std text-xs font-bold whitespace-nowrap hover-pop flex items-center gap-1 ${dropper ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>
+                    <Eyedropper size={16} weight="bold" aria-hidden="true" />{t('builder.dropper')}
+                  </button>
+                )}
+                {views.length > 1 && views.map((v) => (
                   <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => setView(v.id)}
                     className={`min-h-8 px-3 rounded-pill border-std text-xs font-bold whitespace-nowrap hover-pop ${v.id === view ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>{v.label}</button>
                 ))}
@@ -599,27 +638,19 @@ function PieceCard({ piece, image, clear, onClearBg, onFile, onDraw, onClear }: 
 }
 
 // A color piece (owner, 2026-12-05): parts that change size with the board or
-// the players get a color, never an upload or the paintbrush. The palette's
-// colors are one tap; the last circle opens any color.
-const PIECE_COLORS = ['#4b2fc9', '#6a45f0', '#7a88fe', '#4ba3e8', '#f055a5', '#fabe37', '#ff9b28', '#22b04a', '#1fb5a8', '#ccd537', '#1d1a33', '#ddd6ff', '#bfdff3', '#ffd3e6', '#fff1b8', '#c8f0dc', '#fffaf0'];
+// the players get a color, never an upload or the paintbrush. One color
+// picker, any color ("it should always just be a random color selector"); the
+// eyedropper under the preview takes a color from the game itself.
 function ColorPieceCard({ piece, color, onColor }: { piece: ThemePieceSpec; color: string; onColor: (c: string) => void }) {
   return (
-    <div className="rounded-input border-std border-border-soft bg-surface p-2 grid gap-1.5" data-tip={piece.hint}>
-      <p className="font-bold text-sm leading-tight flex items-center gap-2 min-w-0">
-        <span className="shrink-0 w-6 h-6 rounded-full border-std border-border" style={{ background: color }} aria-hidden="true" />
-        <span>{piece.label}</span>
-      </p>
+    <div className="rounded-input border-std border-border-soft bg-surface p-2 grid gap-1.5 content-start" data-tip={piece.hint}>
+      <p className="font-bold text-sm leading-tight">{piece.label}</p>
       <p className="sr-only">{piece.hint}</p>
-      <div role="radiogroup" aria-label={t('builder.pieceColor', { piece: piece.label })} className="flex flex-wrap gap-1">
-        {PIECE_COLORS.map((c) => (
-          <button key={c} type="button" role="radio" aria-checked={c.toLowerCase() === color.toLowerCase()} aria-label={c} onClick={() => onColor(c)}
-            className={`w-6 h-6 rounded-full border-std border-border active:scale-95 motion-safe:transition ${c.toLowerCase() === color.toLowerCase() ? 'ring-2 ring-offset-2 ring-border' : ''}`} style={{ background: c }} />
-        ))}
-        <label className="relative w-6 h-6 rounded-full border-std border-border overflow-hidden cursor-pointer" style={{ background: 'conic-gradient(#f055a5, #fabe37, #22b04a, #4ba3e8, #6a45f0, #f055a5)' }} data-tip={t('builder.anyColor')}>
-          <span className="sr-only">{t('builder.anyColor')}</span>
-          <input type="color" value={color} onChange={(e) => onColor(e.target.value)} className="absolute inset-0 opacity-0 cursor-pointer" />
-        </label>
-      </div>
+      <label className="relative min-h-11 rounded-pill border-std border-border cursor-pointer flex items-center justify-center hover-pop shadow-[0_3px_0_var(--color-border)]" style={{ background: color }}>
+        <span className="px-2 py-0.5 rounded-pill bg-surface border-std border-border text-xs font-bold tabular-nums uppercase">{color}</span>
+        <span className="sr-only">{t('builder.pieceColor', { piece: piece.label })}</span>
+        <input type="color" value={color} onChange={(e) => onColor(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+      </label>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { FoodFace, foodBg, GuestArt, OrderBubble } from '../../../games/lunch-ru
 import { FOODS, PATIENCE, SEATS, type Food } from '../../../games/lunch-rush/lunch';
 import { backdropStyle, pieceColor, pieceFill, pieceImage } from '../../library';
 import type { GameTheme } from '../../types';
+import { PreviewScores } from './scores';
 
 // Lunch Rush as play draws it (teacher, 2026-11-16): the wall and its
 // awning, three guests at the counter with their orders, and the four food
@@ -28,6 +29,8 @@ export default function LunchRushPreview({ theme }: { theme: GameTheme }) {
             {guestPics.length ? <img src={guestPics[g.look % guestPics.length]} alt="" className="w-[78%] h-auto block object-contain" /> : <GuestArt look={g.look} happy={false} worried={g.patience <= 2} />}
           </div>
         ))}
+        {/* The scoreboard in the wall's corner, wearing the theme's Scoreboard back. */}
+        <PreviewScores theme={theme} className="absolute right-[2%] top-[17%] w-[26%]" />
       </div>
       <div className="grid grid-cols-4 gap-[2%] mx-auto w-full" style={{ maxWidth: 'calc((100cqh - 6cqh) * 0.82 * 1.5)' }}>
         {FOODS.map((f) => (

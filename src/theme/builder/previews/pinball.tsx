@@ -3,6 +3,7 @@ import { BallArt, Flippers, LANE_COLORS, PegArt, Plunger, pocketStyle, StarArt, 
 import { H, LANE_H, LANE_Y, LAUNCH, W, WALL, ZONE_X } from '../../../games/pinball/table';
 import { backdropStyle, pieceFill } from '../../library';
 import type { GameTheme } from '../../types';
+import { PreviewScores } from './scores';
 
 // Pinball as play draws it (teacher, 2026-11-16): the whole table, standing
 // tall on the page, with its pockets, numbered lanes, pegs, a star, the
@@ -50,6 +51,8 @@ export default function PinballPreview({ theme }: { theme: GameTheme }) {
           ))}
         </div>
       </div>
+      {/* The scoreboard beside the table, wearing the theme's Scoreboard back. */}
+      <PreviewScores theme={theme} className="absolute right-[3%] top-[4%] w-[24%]" />
     </div>
   );
 }
