@@ -413,7 +413,7 @@ export default function GameShow() {
         pop(t('pw.lightning', { points: n }), { tone: 'bad' });
         return;
       }
-      case 'freeze': frozen.current.add(me.id); pop(t('pw.freeze'), { tone: 'bad' }); return;
+      case 'freeze': frozen.current.add(me.id); playClip(POWER_SOUNDS.freeze, settings); pop(t('pw.freeze'), { tone: 'bad' }); return;
       case 'tornado': pop(t('pu.game-show.tornado'), { whirl: true }); return;
       default: next(rest);
     }

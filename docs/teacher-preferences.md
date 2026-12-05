@@ -788,3 +788,4 @@ line that fits, and add each new preference the same turn she says it.
 - Lightning sound (owner, 2026-12-05): her "Elemental Magic Spell" (mokasza, CC BY 4.0): "use for lightning". Potion sound: her "Heal Restore" (qvantor, CC0): "use this for potion". Both credited on /credits.
 - Freeze sound (owner, 2026-12-05): "play this for freeze" with NotR's "saddertrombones" (Freesound 172950). Not used: its license is CC BY-NC 3.0 (non-commercial) and Gamify is sold. She wants a sad-trombone "wah wah" for Freeze; offered CC0 sad-trombone picks from Freesound to choose from.
 - Lightning sound swap (owner, 2026-12-05): "replace the licgning sound" with zagi2's "fine the end" (Freesound 257215). Not used: CC BY-NC 4.0 (non-commercial). The magic spell stays until she picks a commercial-safe one.
+- Freeze sound chosen (owner, 2026-12-05): Benboncan "Sad Trombone" (Freesound 73581, CC BY 4.0): "is this okay" (yes). Credited on /credits.

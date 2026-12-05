@@ -69,4 +69,3 @@ Things only Kayden can do (money, accounts, legal, going live). The same list sh
 - Still open: affiliate "something else" who,  publish the theme guidelines; send docs/challenge-rules-draft.md to the attorney; beta application criteria and launch numbers.
 - (2026-12-05, later) The Double Star slam animation: "no slam yet. just add to my do to for the future". Parked; say "turn on the slam" and which games.
 
-- Freeze sound (2026-12-05): her pick is CC BY-NC (non-commercial); waiting on her to choose a CC0 one (kirbydx 175409, TaranP 362206, SpliceSound 369873) or another.
