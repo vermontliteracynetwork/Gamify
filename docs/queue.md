@@ -944,6 +944,27 @@ Public pages (owner 2026-12-04):
 - [x] 272 Game Show: no "3 right in a row" message
 - [ ] 273 "everything that's currently ready to be pushed to main", plus a list of what is being worked on and not done (both chats)
 - [ ] 274 "for prize chest pop up on all games, make the white backround larger. have a prize chest icon in top center of space. then the text "Prize Chest" enter to new line "Select a power up" improve the spacing of the pictures by pixel and sight." (built in the shared ChestPick; browser-checked in Game Show and Googler at 820x1180, 1180x820, 1440x900, 1190x540; reviewer pending)
+
+### Homework and Create an Activity (owner, 2026-12-05: "Do not do this, just add it to the queue"; her screenshot of How Will They Play? with "Due")
+- [ ] 275 **Homework dates.** Homework has a start date and an end date, never "Due" ("Homework should be able to have a start and end date, so don't say due"). Create an Activity, How step: Start and End fields; the "until the due date" line reworded.
+- [ ] 276 **No "look at your teacher".** Homework never shows a "look at your teacher" screen or heads-up ("there is absolutely no ability for them to look up and see the teacher").
+- [ ] 277 **Homework done screen: background.** When homework ends: a full screen on the regular purple Gamify background of the public pages.
+- [ ] 278 **Homework done screen: title.** Center middle: "You've completed your homework!" in Grow Year, black, all capitals, with an animation like the "You got it" text on the question screen.
+- [ ] 279 **Homework done screen: next step.** Under it, small Inclusive Sans text like "Have another assignment?" and a Join button that returns to the join page.
+- [ ] 280 **How homework ends: teacher picks.** Create an Activity, homework: a drop-down "How the game ends" with four choices: (a) finish the question set or a number of questions, (b) reach an accuracy percentage, (c) at a certain time, (d) reach a game XP. Choosing one shows the field to set it (number of questions, percent, time, XP). Replaces "Every game ends in" and "End at a score".
+- [ ] 281 **Homework link made once.** Bug: pressing "Make the homework link" twice makes 2 different codes. One activity = one code; a second press shows the same link.
+- [ ] 282 **Homework link: loading.** A small loading animation while the homework link is being made.
+- [ ] 283 **Homework join: straight to loading.** "serious note": opening a homework link joins automatically. No join code shown filled in: a loading screen, then Who's Playing.
+- [ ] 284 **Who's Playing: centered.** Student names are centered on the screen, never left aligned.
+- [ ] 285 **Game choice: even rows.** After a student taps their name, the games sit in even rows (4 games = 2 and 2, never 3 and 1).
+- [ ] 286 **Homework: tap a game, then Play.** After choosing the game, the student only presses Play. Pick a Theme shows only if the teacher gave theme choices.
+- [ ] 287 **Homework: no Share or Solo.** Students never see Share or Solo on homework. It is always Solo: one player, or the student against the computer for 2-player games.
+- [ ] 288 **All game settings in Create an Activity.** Every setup choice a game has (board length, exact roll to win, rounds, frames and the rest, as each game needs) is set by the teacher in Create an Activity for every game, because students never set them.
+- [ ] 289 **Homework player screen.** The student sees their name filled in as Player 1 and picks their own picture; a picture that is left goes to the computer player, which has a silly random name already filled in.
+- [ ] 290 **Computer level set by the teacher.** The computer player's level is chosen by the teacher in Create an Activity; students never see it.
+- [ ] 291 **No power-up picking for students.** Students never pick power-ups; the teacher sets them in Create an Activity.
+- [ ] 292 **Create an Activity: Additional settings.** Don't overwhelm the teacher: Create an Activity shows defaults, and power-ups and the other game settings sit behind an "Additional settings" button she can open before making the homework or any activity.
+
 ## P. Owner requests 2026-12-05 (Classic redesign for launch; numbered on its own branch, so 202-207 here are P202-P207)
 
 - [ ] 202 "develop all of the assets for the classic themes for the currently published games that are in alignment with the texture, colors, and general design feel of the power-ups and everything else listed in the brand page." Start with Game Show: every Theme Builder piece as its own asset (Background, Card back, Team 1-10 icons, Question background, six power-ups). Mockups: docs/mockups/2026-12-05-classic-game-show/ (waiting on her approval).
