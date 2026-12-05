@@ -1,3 +1,4 @@
+import { photoGround } from '../../theme/photoFill';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Star } from '@phosphor-icons/react';
@@ -169,7 +170,7 @@ export default function Sky({ theme, filled, total, still, label, colors, height
   }, [filled, flying]);
   return (
     <div ref={ref} className={`relative w-full overflow-hidden ${bleed ? '' : 'rounded-panel border-bold border-border'}`} role="img" aria-label={label}
-      style={{ containerType: 'size', height, background: theme.pieces.background?.image ? `center / cover url("${theme.pieces.background.image}")` : `linear-gradient(180deg, #0d1638 0%, ${theme.colors.background} ${40 + (filled / total) * 60}%)` }}>
+      style={{ containerType: 'size', height, ...(theme.pieces.background?.image ? photoGround(theme.pieces.background.image, '#0d1638') : { background: `linear-gradient(180deg, #0d1638 0%, ${theme.colors.background} ${40 + (filled / total) * 60}%)` }) }}>
       {!theme.pieces.background?.image && dust.map((d, i) => (
         <span key={`d${i}`} className="absolute rounded-full bg-white" style={{ left: `${d.x}%`, top: `${d.y}%`, width: 2 + (i % 3), height: 2 + (i % 3), opacity: 0.25 + 0.5 * (filled / total) }} aria-hidden="true" />
       ))}

@@ -40,6 +40,8 @@ export function pieceTips(p: ThemePieceSpec): string[] {
   const tips = [t(`guide.tip.${kind}`)];
   if (kind === 'object') tips.push(t('guide.tip.transparent'));
   if (kind === 'surface' || kind === 'background') tips.push(t('guide.tip.contrast'));
+  // Widescreen is the recommended view (owner, 2026-12-05).
+  if (kind === 'background') tips.push(t('guide.tip.wide'));
   if (p.covered?.length) tips.push(t('guide.tip.boardZone'));
   if (p.color) tips.push(t('guide.tip.color'));
   return tips;

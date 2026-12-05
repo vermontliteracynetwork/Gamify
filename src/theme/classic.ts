@@ -53,6 +53,10 @@ export function classicTheme(gameId: string): GameTheme {
     pieces: night ? {
       background: { image: '/classic/star-quiz/background.webp' },
       ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`item-${n}`, { image: `/classic/star-quiz/item-${n}.webp` }])),
+    } : show ? {
+      // Classic Game Show's card back is the owner's pale yellow crayon stripes
+      // (owner, 2026-12-05: "replace the card backs with this"). Seen in play only.
+      'card-back': { image: '/classic/game-show/card-back.webp' },
     } : {},
     // Every power-up the game can do, in its Classic look (teacher, 2026-10-26).
     ...(getGame(gameId)?.items && { items: getGame(gameId)!.items!.classic.map((it) => ({ ...it })) }),

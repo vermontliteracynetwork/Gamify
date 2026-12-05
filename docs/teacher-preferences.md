@@ -736,3 +736,4 @@ line that fits, and add each new preference the same turn she says it.
 - **Key power-up (owner, 2026-12-05):** "remove the white line from the key power up everywhere." No white shine stroke on the Key.
 - **Classic round team icons (owner, 2026-12-05):** "perfect! these dont need a license. ai tool. (dont say that on site) tire replaces bunny." Her ten pictures are the universal Classic team icons in every game. Never say on the site that they were made with AI.
 - Color-only pieces (owner, 2026-12-05): never a row of preset choices; always one picker for any color, plus the eyedropper under the Theme Builder preview to take a color from the game itself.
+- Backgrounds are never cut off (owner, 2026-12-05): widescreen is the recommended view; on portrait screens a background keeps its own shape at the top and its most prominent color fills the space below. Universal, every game.

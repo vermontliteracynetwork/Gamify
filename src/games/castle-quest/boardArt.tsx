@@ -1,3 +1,4 @@
+import { photoGround } from '../../theme/photoFill';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowsClockwise, FlagCheckered, HourglassHigh, Play } from '@phosphor-icons/react';
 import { t } from '../../i18n';
@@ -28,7 +29,7 @@ export const WOBBLE = Array.from({ length: 80 }, (_, i) => ({ r: (((i * 37) % 5)
 // The ground behind the board: the theme's background, or Classic's park.
 export function boardGround(theme: GameTheme): CSSProperties {
   const bg = pieceImage(theme, 'background');
-  if (bg) return { background: `center / cover no-repeat url("${bg}")` };
+  if (bg) return photoGround(bg, PK.sky);
   return { backgroundColor: PK.sky, backgroundImage: PARK_BG, backgroundSize: 'cover', backgroundPosition: 'center bottom' };
 }
 

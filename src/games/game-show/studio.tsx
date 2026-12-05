@@ -1,3 +1,4 @@
+import { photoGround } from '../../theme/photoFill';
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { TEAM_COLORS } from '../../engine/turns';
 import { TeamBadge } from '../../engine/TeamBadge';
@@ -123,7 +124,7 @@ function studioLookBase(theme: GameTheme, stage?: string, { plain = false, calm 
   // A picture shows whole in the open stage (cover, a little above center), so the owner's drawing is never cut by the curtains.
   const picture: CSSProperties | undefined = image && (image.tile
     ? { background: `${back} 0 0 / 240px repeat url("${image.src}")` }
-    : { backgroundColor: back, backgroundImage: `url("${image.src}")`, backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'center 35%' });
+    : photoGround(image.src, back, { pos: 'center 35%' }));
   // A blank draft still on Classic's Grape and accent is Classic: start from
   // the approved studio and layer only the theme's own ground, picture and card dash.
   if (!stage && same(back, STUDIO.grape) && !ownAccent) {

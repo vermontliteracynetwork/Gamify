@@ -4268,6 +4268,7 @@ export const en = {
   'guide.tip.surface': 'Fill the whole shape. Keep it plain or softly patterned so pieces and words on top are easy to see.',
   'guide.tip.object': 'Make just the thing itself, big and in the middle, with a dark outline so it shows on any background.',
   'guide.tip.transparent': 'Save it as a PNG with a see-through (transparent) background, so the game shows around it. A white box around it will show in the game.',
+  'guide.tip.wide': 'Design it wide, like a TV screen: games look best on a widescreen view. On a tablet held upright, the whole picture shows at the top and its main color fills the space below, so nothing is cut off.',
   'guide.tip.contrast': 'Contrast: things on top must stand out. Light pieces need a darker surface, and dark pieces a lighter one.',
   'guide.tip.color': 'No picture? You can pick just a color for this piece in the Theme Builder.',
   'guide.tip.powerName': 'Give every power-up its own name, and pick what it does in the Theme Builder.',
