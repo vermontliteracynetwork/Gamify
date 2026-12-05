@@ -28,7 +28,7 @@ test('Bowling: a right answer earns a roll; point to aim, tap to throw, and the 
   await expect(result).toBeVisible({ timeout: 9000 });
   await page.screenshot({ path: `test-results/bowling-result-${info.project.name}.png` });
   await tapAway(page, result);
-  // Then the same team's second roll, or the next team's turn: a new question either way.
+  // Then the next frame (one roll each, owner 2026-12-05): a new question.
   await startTurn(page);
   await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 6000 });
   expect(problems).toEqual([]);

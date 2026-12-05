@@ -129,7 +129,9 @@ export function BowlCards({ players, now, sheet, frames, frame, compact, row, pl
         const marks = sheet[p.id] ?? [];
         return (
           <span className="grid grid-cols-5 gap-1 justify-items-center" role="img" aria-label={t('sb.sheet', { name: p.name, marks: marks.map((m) => m.mark).join(', ') || '-' })}>
-            {Array.from({ length: frames }, (_, fi) => {
+            {/* Up to 30 frames: the sheet shows the ten around the frame being played, so it never grows past two rows. */}
+            {Array.from({ length: Math.min(10, frames - Math.floor(Math.min(frame, frames - 1) / 10) * 10) }, (_, k) => {
+              const fi = Math.floor(Math.min(frame, frames - 1) / 10) * 10 + k;
               const mark = marks[fi]?.mark ?? '';
               return (
                 <span key={fi} className="w-[1.9rem] h-[1.9rem] grid place-items-center rounded-[0.5rem] font-display tabular-nums leading-none"

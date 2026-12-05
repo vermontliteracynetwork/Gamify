@@ -3648,7 +3648,7 @@ export const en = {
   'sb.how2': 'Point at the lane to aim, tap to throw, and watch the pins fly.',
   'sb.how3': 'Knock over the pins. Most points wins!',
   'sb.frames': 'Frames for each team',
-  'sb.framesHint': 'Each frame is two rolls; a question comes first.',
+  'sb.framesHint': 'Each frame is one roll; a question comes first.',
   'sb.frame': 'Frame {n} of {total}',
   'sb.frameWord': 'Frame',
   'sb.sheet': "{name}'s frames: {marks}",

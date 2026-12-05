@@ -70,7 +70,7 @@ export default function Bowling() {
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
   const hostTeams = useHostTeams();
-  const [setup, change] = useSavedSetup('bowling', { setId: LIBRARY[0].id, frames: 3, who: 'solo' as 'teams' | 'solo' | 'versus', powerUps: true , powerOff: [] as string[]}, hostTeams ? { who: 'teams' as const } : undefined);
+  const [setup, change] = useSavedSetup('bowling', { setId: LIBRARY[0].id, frames: 10, who: 'solo' as 'teams' | 'solo' | 'versus', powerUps: true , powerOff: [] as string[]}, hostTeams ? { who: 'teams' as const } : undefined);
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const picked = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
   const game = useGamePool(picked);
@@ -308,8 +308,8 @@ export default function Bowling() {
     afterBanner.current = () => {
       if (!alive.current) return;
       const now = turnsNow.current ?? scored;
-      if (roll === 0 && left > 0) { setRoll(1); askFor(now, 1); }
-      else endFrame(now);
+      // One roll each frame (owner, 2026-12-05: "bowling should only be 1 turn. We're not doing 2 turns per frame").
+      endFrame(now);
     };
   }
   function endFrame(state: TurnState) {
@@ -434,7 +434,7 @@ export default function Bowling() {
           ...(game.assigned ? [] : [{ id: 'questions', title: t('setup.questions'), content: <SetPicker sets={sets} value={[setId]} onChange={(ids) => change({ setId: ids[0] })} /> }]),
           { id: 'options', title: t('setup.options'), content: (
             <>
-              <Slider label={t('sb.frames')} hint={t('sb.framesHint')} min={1} max={10} value={setup.frames} onChange={(v) => change({ frames: v })} />
+              <Slider label={t('sb.frames')} hint={t('sb.framesHint')} min={1} max={30} value={setup.frames} onChange={(v) => change({ frames: v })} />
               {powerUpSwitches({ manifest: bowlingManifest, theme, on: setup.powerUps, off: setup.powerOff ?? [], change })}
             </>
           ) },

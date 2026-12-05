@@ -19,7 +19,7 @@ export const bowlingManifest: GameManifest = {
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
     questionBackgroundPiece,
   ],
-  rounds: { label: 'Frames', min: 1, max: 10, default: 3 },
+  rounds: { label: 'Frames', min: 1, max: 30, default: 10 },
   items: {
     width: 256, height: 256,
     // Classic roles (teacher, 2026-10-31): held for the player's next turn,
