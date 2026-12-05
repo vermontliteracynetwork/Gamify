@@ -181,7 +181,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
       { name: 'Burst piece', what: 'Made from an L or T shape. Match it to pop the 3 by 3 around it.' },
       { name: 'Rainbow piece', what: 'Made from 5 in a row. Swap it with any piece to pop every piece of that kind.' },
     ],
-    powerNote: 'Sometimes a right answer brings a power-up. It waits in your tray beside the score until you tap it. Double Star: your next match scores double. Tornado: every piece on the board gets mixed up.',
+    powerNote: 'Sometimes a right answer puts a power-up on the board, on a corner where four pieces meet. Make a match with one of those four pieces to set it off. Unused, it is gone after the round. Double Star: your next match scores double. Tornado: every piece on the board gets mixed up.',
     rules: ['Only swaps that make a match count.', 'Bigger matches and chains score more.', 'No moves left on the board? It shuffles by itself.'],
     settings: ['Question set.', 'Number of rounds (1 to 10).', 'Moves each round (2 to 6).', 'Questions each round (1 to 5).', 'Board size: small, medium or big.', 'Each power-up on or off.'],
     tips: ['Great for quiet independent practice after a lesson.', 'Younger players: a small board and more moves each round.'],

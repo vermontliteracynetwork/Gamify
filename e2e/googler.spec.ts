@@ -98,13 +98,13 @@ test('Googler Shield: the next new row can\'t push up', async ({ page }, info) =
   const on = page.getByRole('group', { name: 'Power-ups that are on' });
   await expect(on.getByLabel(/Shield: the next new row/)).toBeVisible();
   await page.screenshot({ path: `test-results/googler-shield-on-${info.project.name}.png` });
-  await page.waitForTimeout(600);
-  await page.keyboard.press('ArrowDown');
-  // A row cleared on this drop says so first; the Shield holds back the new row after.
-  await page.waitForTimeout(1200);
+  // Watch for the Shield slamming down over the bottom row on the next drop.
+  await page.evaluate(() => { const w = window as unknown as { sawShield: boolean }; w.sawShield = false; new MutationObserver(() => { if (document.querySelector('[data-gg-shield]')) w.sawShield = true; }).observe(document.body, { childList: true, subtree: true }); });
   const pop = page.getByRole('dialog').filter({ has: page.locator('.pop-card') });
-  if (await pop.count()) await tapAway(page, pop.first());
-  await expect(page.locator('[data-gg-shield]')).toBeAttached({ timeout: 6000 });
+  for (let k = 0; k < 4 && await pop.count(); k++) await tapAway(page, pop.first());
+  await page.keyboard.press('ArrowDown');
+  // A row cleared on this drop says so too; its message waits for a tap.
+  await expect.poll(async () => { if (await pop.count()) await page.mouse.click(6, page.viewportSize()!.height - 6); return page.evaluate(() => (window as unknown as { sawShield: boolean }).sawShield); }, { timeout: 10000 }).toBe(true);
   await page.screenshot({ path: `test-results/googler-shield-block-${info.project.name}.png` });
   await expect(on).toHaveCount(0, { timeout: 6000 });
 });

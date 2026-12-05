@@ -132,11 +132,13 @@ for (const pw of [
     const cell = (r: number, c: number) => page.getByRole('gridcell', { name: new RegExp(`row ${r + 1}, column ${c + 1}(,|$)`) });
     for (let move = 0; move < 6; move++) {
       await expect(page.getByLabel(`Moves left this round: ${6 - move}`)).toBeVisible({ timeout: 15000 });
-      if (move === 5) await page.evaluate(() => { (window as unknown as { lowLuck?: boolean }).lowLuck = true; });
       const swap = findSwap(await readGrid(page))!;
       await cell(...swap[0]).click();
       await cell(...swap[1]).click();
     }
+    // Low luck only once the question is up (a board refill with it would never end).
+    await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 15000 });
+    await page.evaluate(() => { (window as unknown as { lowLuck?: boolean }).lowLuck = true; });
     for (let k = 0; k < 2; k++) await answerSolo(page);
     // The card says it is on the board; a tap anywhere closes it.
     const card = page.getByRole('dialog').filter({ hasText: `${pw.name} is on the board` });
@@ -170,6 +172,7 @@ for (const pw of [
         // Frames of the engage moment: the burst, the badge leaving, then the power.
         for (let f = 0; f < 8; f++) { await page.screenshot({ path: `test-results/m3-engage-${pw.name.replace(' ', '')}-${info.project.name}-${f}.png` }); await page.waitForTimeout(140); }
       }
+      await page.waitForTimeout(2500); // the chain settles
       engaged = (await badge.count()) === 0;
     }
     expect(engaged).toBe(true);

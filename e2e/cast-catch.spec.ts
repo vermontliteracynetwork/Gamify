@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerSolo, finishSetup, openSetup } from './setup';
+import { answerSolo, finishSetup, openSetup, tapAway } from './setup';
 
 test('Cast and Catch: cast, answer while the bobber floats, reel in a fish', async ({ page }, info) => {
   test.setTimeout(90_000);
@@ -30,4 +30,53 @@ test('Cast and Catch: cast, answer while the bobber floats, reel in a fish', asy
   await expect(caught).toBeHidden();
   await expect(page.getByLabel('1 fish caught')).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+// The owner's power-up chart (2026-12-05): Cast and Catch has Double Star,
+// Wheel and a 60-second Shield, plus its own catches (Rainbow Fish, Old Boot,
+// Message in a Bottle). Luck is forced and only the catch under test is on.
+const CC_ITEMS = ['classic-double', 'classic-spinner', 'classic-shield', 'classic-rainbow-fish', 'classic-boot', 'classic-bottle'];
+async function reelCatch(page: import('@playwright/test').Page, id: string) {
+  await page.addInitScript((off) => {
+    const real = Math.random; Math.random = () => real() * 0.09;
+    const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
+    localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'setup:cast-catch': { minutes: 8, endBy: 'time', powerUps: true, powerOff: off } }));
+  }, CC_ITEMS.filter((x) => x !== id));
+  await openSetup(page, '/games/cast-catch', /^Solo/);
+  await finishSetup(page);
+  await page.getByRole('button', { name: 'Cast', exact: true }).click({ force: true });
+  await answerSolo(page);
+  await page.getByRole('button', { name: 'Reel it in!' }).click({ timeout: 8000 });
+}
+
+test('Cast and Catch Shield: 60 seconds when nothing can take your XP, with a countdown', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  await reelCatch(page, 'classic-shield');
+  const card = page.getByRole('dialog', { name: 'Shield' });
+  await expect(card.getByText('Shield on! For 60 seconds nothing can take your XP.')).toBeVisible();
+  await card.getByRole('button', { name: 'Close' }).click();
+  const timer = page.getByRole('timer', { name: /^Shield: \d+ seconds left$/ });
+  await expect(timer).toBeVisible();
+  const first = Number((await timer.innerText()).trim());
+  expect(first).toBeLessThanOrEqual(60);
+  await page.waitForTimeout(2100);
+  expect(Number((await timer.innerText()).trim())).toBeLessThan(first);
+  await page.screenshot({ path: `test-results/cast-shield-${info.project.name}.png` });
+  expect(problems).toEqual([]);
+});
+
+test('Cast and Catch Wheel: spins over the catches, then you reel in the one it lands on', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await reelCatch(page, 'classic-spinner');
+  const wheel = page.getByRole('dialog', { name: 'Wheel' });
+  await expect(wheel).toBeVisible();
+  if (info.project.name === 'laptop') for (let f = 0; f < 5; f++) { await page.screenshot({ path: `test-results/cast-wheel-${f}.png` }); await page.waitForTimeout(700); }
+  await expect(wheel.getByText(/^You get .+!$/)).toBeVisible({ timeout: 6000 });
+  await tapAway(page, wheel);
+  const caught = page.getByRole('dialog').filter({ hasText: /You reeled in/ });
+  await expect(caught).toBeVisible();
+  await expect(caught).toHaveAccessibleName(/^(Double Star|Shield|Rainbow Fish|Old Boot|Message in a Bottle)$/);
+  await page.screenshot({ path: `test-results/cast-wheel-caught-${info.project.name}.png` });
 });
