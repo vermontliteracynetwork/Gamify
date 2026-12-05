@@ -30,6 +30,7 @@ import { useSavedSetup } from '../useSavedSetup';
 import { usePowerUps } from '../../engine/usePowerUps';
 import type { ThemeItem } from '../../theme/types';
 import TornadoSweep from '../../engine/TornadoSweep';
+import PlayOnMount from '../../ui/motion/PlayOnMount';
 import { playClip, POWER_SOUNDS } from '../../engine/music';
 import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { BOARD_COLOR, BUBBLE_COLORS, bubblePopManifest } from './manifest';
@@ -377,6 +378,7 @@ export default function BubblePop() {
                   <defs><BubblePatternDefs patterns={patterns} /></defs>
                   {/* The danger line: a fixed black dashed outline, in every theme (owner, 2026-12-04). */}
                   <line x1={0.2} x2={W - 0.2} y1={dangerY} y2={dangerY} stroke="#1d1a33" strokeWidth={0.2} strokeDasharray="0.55 0.45" strokeLinecap="round" />
+                  <PlayOnMount>
                   {board.rows.slice(0, MAX_ROWS).map((row, r) => row.slice(0, rowLen(board, r)).map((k, c) => {
                     if (k === null) return null;
                     const p = center(board, r, c);
@@ -393,6 +395,7 @@ export default function BubblePop() {
                       </motion.g>
                     );
                   }))}
+                  </PlayOnMount>
                   {fx.map((f) => f.hits.map(([r, c, k]) => {
                     const p = center(f.board, r, c);
                     return bubble(k, p.x, p.y, `fx-${f.id}-${r}-${c}`, 'bp-fx', { animation: f.kind === 'pop' ? 'bp-pop 0.7s ease-in forwards' : 'bp-fall 0.8s ease-in forwards', pointerEvents: 'none' });
@@ -419,7 +422,7 @@ export default function BubblePop() {
                       initial={{ r: 0.5, opacity: 1 }} animate={{ r: blast.kind === 'burst' ? 5.5 : 3.5, opacity: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }} onAnimationComplete={() => setBlast(null)} />
                   )}
                 </svg>
-                {mix && <TornadoSweep key={mix.id} item={mix.item} />}
+                {mix && <TornadoSweep key={mix.id} item={mix.item} y={mixMid.y / H} />}
                 {/* Short messages sit low on the board, clear of the bubbles. */}
                 {(() => { const msg = note || (step === 'aim' ? (shooter.now === 'rainbow' ? t('bp.rainbowReady') : shooter.now === 'burst' ? t('bp.burstReady') : undefined) : undefined); return msg ? <p className="absolute left-1/2 bottom-[13%] -translate-x-1/2 max-w-[90%] text-center rounded-pill bg-[var(--paper)] px-3 py-0.5 text-sm font-bold pointer-events-none" style={{ border: `2.5px solid ${INK}`, boxShadow: `0 2px 0 ${INK}` }} role="status">{msg}</p> : null; })()}
               </div>

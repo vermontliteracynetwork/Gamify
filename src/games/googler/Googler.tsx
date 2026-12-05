@@ -676,7 +676,7 @@ export default function Googler() {
                   <AnimatePresence>
                     {shieldHit > 0 && (
                       <motion.span key={shieldHit} data-gg-shield="" aria-hidden="true" className="absolute left-1/2 z-[14] pointer-events-none grid place-items-center" style={{ width: cellPx * 2.8, height: cellPx * 2.8, bottom: cellPx * 0.2, marginLeft: -cellPx * 1.4 }}
-                        initial={still ? false : { y: -cellPx * 6, scale: 1.6, rotate: -20 }} animate={{ y: 0, scale: [1.6, 0.9, 1.05, 1], rotate: 0 }} exit={{ opacity: 0, scale: 0.6 }}
+                        initial={still ? false : { y: -cellPx * 6, scale: 1.6, rotate: -20 }} animate={{ y: 0, scale: [1.6, 0.9, 1.05, 1], rotate: 0 }} exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.18 } }}
                         transition={{ duration: 0.45, ease: [0.5, 0, 0.75, 0] }}>
                         <ItemArt item={shield} size={cellPx * 2.8} still />
                       </motion.span>

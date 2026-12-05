@@ -31,6 +31,7 @@ import { PATTERNS } from '../../brand/PatternProposal';
 import { useStageColor } from '../../theme/stageColor';
 import type { GameTheme, ThemeItem } from '../../theme/types';
 import TornadoSweep from '../../engine/TornadoSweep';
+import PlayOnMount from '../../ui/motion/PlayOnMount';
 import { playClip, POWER_SOUNDS } from '../../engine/music';
 import { ClassicPiece, PIECE_COLORS } from './pieces';
 import { useGamePool } from '../../student/session';
@@ -430,7 +431,7 @@ export default function MatchThree() {
                 ))}
               </AnimatePresence>
               {/* The engage moment: a Lemon ring and doodle sparkles burst from the corner. */}
-              {bursts.map((b) => (
+              <PlayOnMount>{bursts.map((b) => (
                 <span key={b.id} className="absolute" style={{ left: `${(b.corner.col / COLS) * 100}%`, top: `${(b.corner.row / ROWS) * 100}%` }}>
                   <motion.span className="absolute rounded-full border-[5px] border-[#fabe37]" style={{ width: '10rem', height: '10rem', left: '-5rem', top: '-5rem' }}
                     initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} />
@@ -441,7 +442,7 @@ export default function MatchThree() {
                     </motion.span>
                   ))}
                 </span>
-              ))}
+              ))}</PlayOnMount>
             </div>
             {twister && <TornadoSweep key={twister.id} item={twister.item} />}
             </div>

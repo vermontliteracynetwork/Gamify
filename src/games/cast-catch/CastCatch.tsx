@@ -356,7 +356,9 @@ export default function CastCatch() {
             <span className="inline-flex items-center gap-1.5 bg-surface border-std border-border rounded-pill px-3 min-h-10 font-display text-lg tabular-nums" style={{ boxShadow: 'var(--shadow-sticker)' }} aria-label={byCasts ? t('cc.castsLeft', { count: castsLeft }) : t('cc.timeLeft', { s: left })}>{byCasts ? <><Waves weight="bold" size={20} />{castsLeft}</> : <><Timer weight="bold" size={20} />{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</>}</span>
             <span className="inline-flex items-center gap-1.5 bg-surface border-std border-border rounded-pill px-3 min-h-10 font-display text-lg tabular-nums" style={{ boxShadow: 'var(--shadow-sticker)' }} aria-label={t('cc.points', { count: score })}>{score} {t('cc.pts')}</span>
             <span className="inline-flex items-center gap-1.5 bg-surface border-std border-border rounded-pill px-3 min-h-10 font-display text-lg" style={{ boxShadow: 'var(--shadow-sticker)' }} aria-label={t('cc.caught', { count: catches.length })}><FishIcon weight="fill" size={20} />{catches.length}</span>
-            {/* The Shield's 60 seconds count down beside the score. */}
+          </div>
+          {/* The Shield's 60 seconds count down just under the score chips. */}
+          <div className="absolute top-[4.1rem] left-1/2 -translate-x-1/2 z-10 pointer-events-none">
             <AnimatePresence>
               {shieldLeft > 0 && (
                 <motion.span key="shield" className="inline-flex items-center gap-1 bg-[var(--mint,#c8f0dc)] border-std border-border rounded-pill pl-1 pr-3 min-h-10 font-display text-lg tabular-nums" style={{ boxShadow: 'var(--shadow-sticker)' }}

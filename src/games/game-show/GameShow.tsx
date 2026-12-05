@@ -754,12 +754,11 @@ const WHIRL_MS = 1500;
 // The Tornado itself, spinning across the board while the cards whirl.
 function Twister({ item, still }: { item: ThemeItem; still: boolean }) {
   if (still) return null;
+  // A CSS keyframe sweep: Motion skipped straight to the end while the cards' layout moved.
   return (
-    <motion.span aria-hidden="true" className="absolute left-1/2 top-1/2 -ml-16 -mt-16 w-32 h-32 grid place-items-center pointer-events-none z-20"
-      initial={{ x: '-140%', opacity: 0, scale: 0.6, rotate: 0 }} animate={{ x: ['-140%', '40%', '-30%', '150%'], opacity: [0, 1, 1, 0], scale: [0.6, 1.3, 1.2, 0.7], rotate: [0, -12, 12, 0] }}
-      transition={{ duration: WHIRL_S + 0.3, ease: 'easeInOut' }}>
-      <ItemArt item={item} size={128} />
-    </motion.span>
+    <span aria-hidden="true" className="gs-twister absolute left-1/2 top-1/2 -ml-20 -mt-20 w-40 h-40 grid place-items-center pointer-events-none z-20">
+      <ItemArt item={item} size={160} />
+    </span>
   );
 }
 // A surprise number of points, in tens, from 10 up to the amount.
