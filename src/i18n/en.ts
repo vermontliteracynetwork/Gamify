@@ -625,7 +625,7 @@ export const en = {
   'bm.done': 'You scored {score} points!',
   'bm.kind.0': 'Cookie', 'bm.kind.1': 'Cake', 'bm.kind.2': 'Ice cream', 'bm.kind.3': 'Pizza', 'bm.kind.4': 'Popcorn', 'bm.kind.5': 'Cocoa',
   // Gem names for when the Puzzle Games Graphics Pack is cleared:
-  'bm.gem.0': 'Blue diamond', 'bm.gem.1': 'Pink heart', 'bm.gem.2': 'Green square', 'bm.gem.3': 'Yellow star', 'bm.gem.4': 'Purple circle', 'bm.gem.5': 'Orange triangle',
+  'bm.gem.0': 'Blue diamond', 'bm.gem.1': 'Pink crystal', 'bm.gem.2': 'Green crystal', 'bm.gem.3': 'Yellow triangle', 'bm.gem.4': 'Purple gem', 'bm.gem.5': 'Orange square',
 
   'fr.rightsHint': 'Right answers',
   'fr.title': 'Four in a Row',

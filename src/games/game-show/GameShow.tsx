@@ -115,6 +115,9 @@ export default function GameShow() {
   const look = useMemo(() => studioLook(theme, stageColor, { plain: settings.backgrounds === 'plain', calm: settings.calm }), [theme, stageColor, settings.backgrounds, settings.calm]);
   const [stageRef, box] = useBoxSize<HTMLDivElement>();
   const [gridRef, gridBox] = useBoxSize<HTMLDivElement>();
+  // Below lg the scoreboard sits under the board: the board leaves room for
+  // its real height (1 to 5 rows of teams) and a margin (reviewer, 2026-12-05).
+  const [scoreRef, scoreBox] = useBoxSize<HTMLDivElement>();
   // A tall screen stands the card grid on its side (4 x 3 shows 3 across, 4 down).
   const tall = box.h > box.w * 1.05 && grid.cols > grid.rows;
   const dCols = tall ? grid.rows : grid.cols, dRows = tall ? grid.cols : grid.rows;
@@ -443,8 +446,8 @@ export default function GameShow() {
         <div ref={stageRef} className="relative play-fill overflow-hidden" data-gs-stage="studio">
           <StudioBack w={box.w} h={box.h} rem={box.rem} look={look} />
           <div className={`relative h-full grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_clamp(12rem,19vw,17rem)] gap-3 lg:gap-[clamp(1rem,3vw,3rem)] content-center items-center max-w-[110rem] mx-auto
-            [--gs-extra:6rem] lg:[--gs-extra:0rem] [--gs-rim:1.05rem] [--gs-inner:0.6rem] [--gs-top:3.1rem] [--gs-bottom:1.25rem]`}
-            style={{ padding: 'var(--gs-top) max(9.5%, 3rem) var(--gs-bottom)' }}>
+            [--gs-extra:var(--gs-score,6rem)] lg:[--gs-extra:0rem] [--gs-rim:1.05rem] [--gs-inner:0.6rem] [--gs-top:3.6rem] lg:[--gs-top:3.1rem] [--gs-bottom:1.25rem]`}
+            style={{ padding: 'var(--gs-top) max(9.5%, 3rem) var(--gs-bottom)', ...(scoreBox.h ? { ['--gs-score' as string]: `${Math.ceil(scoreBox.h + 0.75 * scoreBox.rem + 12)}px` } : {}) }}>
           <h1 className="sr-only"><Title text={t('tb.title')} /></h1>
           <div className={`absolute top-[0.45rem] right-[max(1rem,2%)] flex items-center gap-1.5 z-10 [&_button]:!w-11 [&_button]:!h-11`}>
             {/* One order everywhere (Brand Kit, 2026-11-24): Hint, Settings, Full screen, Close. */}
@@ -556,7 +559,7 @@ export default function GameShow() {
           </section>
 
           {/* The scoreboard's top lines up with the board's top (owner, 2026-12-04). */}
-          <div className="min-w-0 grid lg:self-start">
+          <div ref={scoreRef} className="min-w-0 grid lg:self-start">
           {/* Lights round the scoreboard (owner, 2026-12-05): chasing as the game goes on, solid in calm mode, the same in every theme. */}
           <BulbRing chase={settings.motion === 'full' && !settings.calm}><ScoreBoard turns={turns} playing={phase === 'play'} /></BulbRing>
           </div>

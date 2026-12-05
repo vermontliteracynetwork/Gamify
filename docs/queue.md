@@ -900,3 +900,11 @@ Public pages (owner 2026-12-04):
 - [ ] 229 (reviewer FAIL on the results box, fixed in the icons merge, re-check running) Results box with 5+ teams tied: icons wrap into rows and size by count (150/96/76/60px).
 - [ ] 230 (built in the shared power-up cards, browser-checked in Game Show, Match Three and Board Game at 1440x900, 1190x540, 820x1180, 390x844: nothing cut off, no scroll; reviewer pending) "change the motion here so the wiggle for the icons is not all in sync with eachother increase the size of the cards slightly and increase the title of the power ups" Each icon bobs on its own beat and offset; cards up about 1.5rem at the top size; names up to 1.5rem.
 - [x] 231 "for game show, the background music thats on suprise should be on category mode too" Categories now plays music-cards.mp3 (the Surprise track); the intro stays.
+- [ ] 232 (reviewer FAIL 2026-12-05, fixed; re-check pending) Pinball on upright screens: the score row sits below the logo and buttons, the board leaves room for 1 to 3 score rows (2, 4, 10 teams at 820x1180, 390x844, 1180x820: no overlap, no scroll).
+- [ ] 233 (reviewer FAIL, fixed; re-check pending) Game Show on upright screens: the board starts below the top buttons and leaves room for the measured scoreboard plus a margin (Categories and Surprise cards, 2, 4, 10 teams).
+- [ ] 234 (reviewer FAIL, fixed) Match Three piece names now match her gems: Blue diamond, Pink crystal, Green crystal, Yellow triangle, Purple gem, Orange square.
+- [ ] 235 (reviewer, not blocking) Question Tracker: the "A star for your sky!" message covers a star for 2 seconds; keep its spot clear.
+- [ ] 236 (reviewer, not blocking) Match Three Theme Builder preview still shows the pastel desk, not Windowpane; game cards on Play still show the old Match Three and Board Game pictures.
+- [ ] 237 (reviewer, not blocking) Board Game: the team pieces cover her arrow Start square at the start.
+- [ ] 238 (reviewer, not blocking) Power-up cards could be bigger on upright iPads (about 300px empty above and below).
+- [ ] 239 Tied teams in the results box split into even rows (2+2, 5+5), like the power-up cards (predicted from "3 and 3, never 5 and 1").

@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { answerSolo, finishSetup, openSetup, noPowerUps } from './setup';
 
 
-const KINDS = ['Blue diamond', 'Pink heart', 'Green square', 'Yellow star', 'Purple circle', 'Orange triangle'];
+const KINDS = ['Blue diamond', 'Pink crystal', 'Green crystal', 'Yellow triangle', 'Purple gem', 'Orange square'];
 
 async function readGrid(page: Page): Promise<number[][]> {
   const labels = await page.getByRole('gridcell').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
