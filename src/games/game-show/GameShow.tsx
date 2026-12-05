@@ -117,6 +117,9 @@ export default function GameShow() {
   const frozen = useRef(new Set<string>());
   // Tornado: the cards are whirling to new spots right now.
   const [whirling, setWhirling] = useState<ThemeItem | null>(null);
+  // Cards and squares track their spots only around a Tornado: Motion's layout
+  // tracking on every render made other power-up shows (the Wheel) skip to the end.
+  const layoutOn = settings.motion !== 'still' && ((show?.kind === 'pop' && !!show.whirl) || !!whirling);
   const whirlTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(whirlTimer.current), []);
   const [question, setQuestion] = useState<{ q: MultipleChoiceQuestion; setId?: string; cell?: number; chance: number } | null>(null);
@@ -390,6 +393,8 @@ export default function GameShow() {
         // A surprise amount of XP, in tens, up to the Mystery Box's amount.
         const n = rollMystery(powerAmount(item)) * scale;
         update((s0) => addPoints(s0, me.id, n));
+        // Her level-win sound when a Mystery Box is earned (owner, 2026-12-05).
+        playClip(POWER_SOUNDS.mystery, settings);
         pop(t('pu.game-show.mystery', { points: n }));
         return;
       }
@@ -592,7 +597,7 @@ export default function GameShow() {
                     disabled={c.open || step !== 'pick' || !!reveal || !!show || !!whirling || !!question || player?.kind === 'cpu'}
                     aria-label={c.open ? t('tb.cardTaken', { n: i + 1, team: turns.players.find((p) => p.colorIndex === c.by)?.name ?? '' }) : t('tb.card', { n: i + 1 })}
                     // Tornado: the closed cards fly to their new spots, tumbling as they go.
-                    layout={settings.motion !== 'still' ? 'position' : false}
+                    layout={layoutOn ? 'position' : false}
                     animate={whirling && !c.open && settings.motion !== 'still' ? { rotate: [0, -16, 12, -7, 0], scale: [1, 0.82, 0.88, 1.06, 1] } : c.open && settings.motion !== 'still' ? { rotateY: [90, 0] } : undefined}
                     transition={whirling ? { duration: WHIRL_S, ease: 'easeInOut', layout: { duration: WHIRL_S, ease: [0.45, 0, 0.2, 1], delay: (c.id % 5) * 0.04 } } : { duration: 0.35 }}
                     className={`relative w-full h-full min-h-0 rounded-[0.9rem] ${flipping === i || whirling ? 'overflow-visible z-10' : 'overflow-hidden'} ${!c.open && !whirling ? 'tile-wiggle' : ''} ${chosen === i ? 'ring-[6px] ring-accent -translate-y-1' : ''}`}
@@ -636,7 +641,7 @@ export default function GameShow() {
                       <motion.button key={cell?.id ?? `${col}-${points}`} type="button" onClick={() => pickCell(i)}
                         disabled={!cell || cell.used || step !== 'pick' || !!question || !!show || !!whirling || player?.kind === 'cpu'}
                         aria-label={cell?.used ? t('tb.cellUsed', { set: s.name, points }) : t('tb.cell', { set: s.name, points })}
-                        layout={settings.motion !== 'still' ? 'position' : false}
+                        layout={layoutOn ? 'position' : false}
                         animate={whirling && !cell?.used && settings.motion !== 'still' ? { rotate: [0, -16, 12, -7, 0], scale: [1, 0.82, 0.88, 1.06, 1] } : undefined}
                         transition={{ duration: WHIRL_S, ease: 'easeInOut', layout: { duration: WHIRL_S, ease: [0.45, 0, 0.2, 1], delay: ((cell?.id ?? 0) % 5) * 0.04 } }}
                         className={`relative rounded-[0.8rem] text-2xl sm:text-3xl tabular-nums ${cell?.used ? 'text-faint' : whirling ? 'z-10' : 'tile-wiggle'}`}
