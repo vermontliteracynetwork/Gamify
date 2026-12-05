@@ -767,3 +767,4 @@ line that fits, and add each new preference the same turn she says it.
 - **Lucky Key, Potion, Prize Chest (owner, 2026-12-05):** "Give me new ideas for the key, potion, and chest. Remove key, potion, current actions. I don't want them as they currently are." (Googler Key five spots and Board Game Potion double rolls come out.)
 - **Prize Chest (owner, 2026-12-05):** "Let's make prize chest. You get to choose between 3 power-up options. And that would be available on Game Show, Board Game, Googler,"
 - **Potion (owner, 2026-12-05):** "Potion should be super rare and allows you to use 2 power-ups at once. Those power-ups should be random and they both must be positive power-ups. This is available in Game Show, Board Game, and bowling."
+- **Lucky Key (owner, 2026-12-05):** "Remove key." Removed entirely, from the chart and every game (Googler's five spots come out).

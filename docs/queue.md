@@ -914,3 +914,4 @@ Public pages (owner 2026-12-04):
 - [ ] 242 Remove the Lucky Key and Potion actions as they are now (Googler five spots, Board Game double rolls); new actions once she picks (teacher-preferences.md 2026-12-05)
 - [ ] 243 Prize Chest: choose 1 of 3 power-ups, in Game Show, Board Game and Googler (teacher-preferences.md 2026-12-05)
 - [ ] 244 Potion: super rare, 2 random positive power-ups at once, in Game Show, Board Game and Bowling (teacher-preferences.md 2026-12-05)
+- [ ] 245 Remove the Lucky Key entirely (teacher-preferences.md 2026-12-05)
