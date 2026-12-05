@@ -204,7 +204,6 @@ const ART: Record<PowerId, () => ReactNode> = {
   key: () => (<g transform="translate(1 -7) rotate(38 50 50)">
     <Wax rule="evenodd" color={ND.yellow}
       d="M42.7 43 H94 C96 43 97 44 97 46 V68 C97 70 96 71 94 71 H86 C84 71 83 70 83 68 V57 H79 V64 C79 66 78 67 76 67 H71 C69 67 68 66 68 64 V57 H42.7 A20 20 0 1 1 42.7 43 Z M32.5 49.5 a8.5 8 0 1 0 -17 0 a8.5 8 0 1 0 17 0 Z" />
-    <Shine d="M12 43 C14 39 17 37 20.5 36.5" />
   </g>),
   'extra-time': () => (<>
     <Wax d="M42 6 H58 V20 H42 Z" color={ND.tangerine} />
