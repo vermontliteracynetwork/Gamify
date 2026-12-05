@@ -1,3 +1,4 @@
+import { photoGround, usePhotoFill } from '../../theme/photoFill';
 import { createContext, memo, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 // Territory's Classic art (teacher, 2026-11-24): her own Canva Territory pack
@@ -374,12 +375,15 @@ export function RoomArt({ background, entrance, className = '', children }: { ba
   const { rw, rh, s, coreLeft } = fit;
   const left = (dims.w - rw) / 2 + coreLeft; const top = (dims.h - rh) / 2 + (fit.floor / 100) * rh - FLOOR_Y * s;
   const filters = 'f' + cleanId(useId());
+  // A background picture is never cut off (owner, 2026-12-05): its own most
+  // prominent color fills round the room, not a fixed yellow.
+  const photoFill = usePhotoFill(background);
   return (
-    <div ref={box} className={`${/\b(absolute|fixed)\b/.test(className) ? '' : 'relative'} grid place-items-center overflow-hidden ${className}`} style={{ background: background ? P.butter : P.crystal }}>
+    <div ref={box} className={`${/\b(absolute|fixed)\b/.test(className) ? '' : 'relative'} grid place-items-center overflow-hidden ${className}`} style={{ background: background ? photoFill ?? P.butter : P.crystal }}>
       {!background && (
         <svg viewBox="-1600 -1000 4800 4000" className="absolute" style={{ width: 4800 * s, height: 4000 * s, left: left - 1600 * s, top: top - 1000 * s, willChange: 'transform' }} aria-hidden="true"><Scenery /></svg>
       )}
-      <div className="relative overflow-hidden" style={{ width: rw, height: rh, background: background ? `${P.butter} center / cover no-repeat url("${background}")` : undefined }}>
+      <div className="relative overflow-hidden" style={{ width: rw, height: rh, ...(background ? photoGround(background, P.butter, { fill: photoFill }) : {}) }}>
         {/* The entrance always shows, so invaders have somewhere to come from:
             a big arched door standing in the baseboard, its foot on the floor line. */}
         <div className="absolute" style={{ left: `${fit.door.left}%`, top: `${fit.door.top}%`, width: `${fit.door.width}%`, aspectRatio: '100 / 90' }}>

@@ -12,6 +12,39 @@ import { useEffect, useState, type CSSProperties } from 'react';
 
 const cache = new Map<string, string | null>();
 const waiting = new Map<string, Promise<string | null>>();
+// The picture with its bottom tenth fading into its fill, for portrait
+// screens, so it never ends at a hard line (reviewer, 2026-12-05).
+const faded = new Map<string, string>();
+export const fadedPhoto = (src: string) => faded.get(src);
+
+// A short, stable name for a picture, for its CSS variables.
+export function photoKey(src: string): string {
+  let h = 5381;
+  for (let i = 0; i < src.length; i++) h = ((h << 5) + h + src.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
+function fade(img: HTMLImageElement, fill: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    try {
+      const w = Math.min(1600, img.naturalWidth), h = Math.round((img.naturalHeight / img.naturalWidth) * w);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      if (!g) return resolve(null);
+      g.drawImage(img, 0, 0, w, h);
+      const top = h * 0.88;
+      const grad = g.createLinearGradient(0, top, 0, h);
+      grad.addColorStop(0, `${fill}00`);
+      grad.addColorStop(1, fill);
+      g.fillStyle = grad;
+      g.fillRect(0, top, w, h - top);
+      c.toBlob((b) => resolve(b ? URL.createObjectURL(b) : null), 'image/jpeg', 0.9);
+    } catch {
+      resolve(null);
+    }
+  });
+}
 
 // The most prominent color along the picture's bottom edge, where the fill
 // meets it, so the picture runs on into the fill without a seam.
@@ -42,7 +75,9 @@ export function prominentColor(src: string): Promise<string | null> {
         }
         let best: { n: number; r: number; g: number; b: number } | undefined;
         for (const k of buckets.values()) if (!best || k.n > best.n) best = k;
-        resolve(best ? `#${[best.r, best.g, best.b].map((v) => Math.round(v / best!.n).toString(16).padStart(2, '0')).join('')}` : null);
+        const fill = best ? `#${[best.r, best.g, best.b].map((v) => Math.round(v / best!.n).toString(16).padStart(2, '0')).join('')}` : null;
+        if (!fill) return resolve(null);
+        void fade(img, fill).then((u) => { if (u) faded.set(src, u); resolve(fill); });
       } catch {
         resolve(null);
       }
@@ -67,14 +102,29 @@ export function usePhotoFill(src: string | undefined): string | undefined {
 }
 
 // THE background-picture style: the picture over its fill color, sized by the
-// screen's shape (cover on wide screens, whole at the top on portrait ones).
+// screen's shape (cover on wide screens, whole at the top on portrait ones,
+// fading into the fill). ThemedPage reads the theme's background picture and
+// sets its fill and faded copy as --photo-fill-<key> and --photo-tall-<key>;
+// src/index.css picks the wide or the faded picture by the screen's shape.
 // `fill` is the picture's own fill when known, else the theme color given.
 export function photoGround(src: string, fallback: string, opts: { fill?: string; pos?: string } = {}): CSSProperties {
+  const key = photoKey(src);
+  const tall = faded.get(src);
   return {
-    backgroundColor: opts.fill ?? `var(--photo-fill, ${fallback})`,
-    backgroundImage: `url("${src}")`,
+    backgroundColor: opts.fill ?? `var(--photo-fill-${key}, ${fallback})`,
+    ['--photo-wide' as string]: `url("${src}")`,
+    ['--photo-tall' as string]: tall ? `url("${tall}")` : `var(--photo-tall-${key}, url("${src}"))`,
+    backgroundImage: 'var(--photo-now)',
     backgroundRepeat: 'no-repeat',
     backgroundSize: 'var(--photo-size)',
     backgroundPosition: opts.pos ? `var(--photo-pos-portrait, ${opts.pos})` : 'var(--photo-pos)',
   };
+}
+
+// The CSS variables ThemedPage sets for its background picture.
+export function photoVars(src: string | undefined, fill: string | undefined): Record<string, string> {
+  if (!src || !fill) return {};
+  const key = photoKey(src);
+  const tall = faded.get(src);
+  return { [`--photo-fill-${key}`]: fill, ...(tall ? { [`--photo-tall-${key}`]: `url("${tall}")` } : {}) };
 }

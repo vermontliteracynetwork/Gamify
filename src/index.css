@@ -1167,7 +1167,9 @@ body:has(.live-lobby) .game-corner-logo, body:has(.live-stage) .game-corner-logo
    recommended view. */
 :root { --photo-size: cover; --photo-pos: center; }
 .photo-fit { object-fit: cover; object-position: center; }
+[style*="--photo-wide"] { --photo-now: var(--photo-wide); }
 @media (orientation: portrait) {
   :root { --photo-size: contain; --photo-pos: center top; --photo-pos-portrait: center top; }
   .photo-fit { object-fit: contain; object-position: center top; }
+  [style*="--photo-wide"] { --photo-now: var(--photo-tall); }
 }

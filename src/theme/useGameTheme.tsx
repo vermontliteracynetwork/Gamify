@@ -12,7 +12,7 @@ import { TeamArt } from '../engine/TeamBadge';
 import { setSoundPack } from '../engine/feedback';
 import { THEME_FONTS, type GameTheme } from './types';
 import { calmVersion } from './validate';
-import { usePhotoFill } from './photoFill';
+import { photoVars, usePhotoFill } from './photoFill';
 import { useArcade, useSession } from '../student/session';
 import { useSignedIn } from '../auth/session';
 
@@ -71,6 +71,7 @@ export function ThemedPage({ theme, children, menu = false }: { theme: GameTheme
       ['--score-back-ink' as string]: inkFor(pieceColor(theme, 'scoreboard-back', CLASSIC_BOARD_BACK)),
       ['--color-accent-ink' as string]: theme.colors.accentText,
       ...(photoFill ? { ['--photo-fill' as string]: photoFill } : {}),
+      ...photoVars(photo, photoFill),
     }}>
       <TeamArt.Provider value={Array.from({ length: 10 }, (_, k) => theme.pieces[`team-${k + 1}`]?.image)}><QuestionGround.Provider value={questionGroundStyle(theme, settings.backgrounds === 'plain')}>{children}</QuestionGround.Provider></TeamArt.Provider>
     </div>

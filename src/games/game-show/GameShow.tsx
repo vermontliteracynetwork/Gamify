@@ -546,7 +546,8 @@ export default function GameShow() {
               </Frame>
             )}
 
-            {phase === 'end' && (
+            {/* One pop-up at a time (reviewer, 2026-12-05): a last line message is tapped away before the results open. */}
+            {phase === 'end' && !msgs.busy && (
               <ResultsModal winners={leaders(turns)} title={leaders(turns).length > 1 ? t('share.tie') : t('share.winner', { name: leaders(turns)[0].name })}
                 missed={missed} againLabel={t('share.again')} onAgain={() => setPhase('welcome')}>
               </ResultsModal>

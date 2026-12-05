@@ -1,4 +1,4 @@
-import { usePhotoFill } from '../theme/photoFill';
+import { fadedPhoto, usePhotoFill } from '../theme/photoFill';
 import { createContext, useContext, type CSSProperties } from 'react';
 
 // The question screen's background (owner, 2026-12-04): the theme's question
@@ -18,7 +18,10 @@ export function QuestionFrame({ src }: { src?: string }) {
   if (!src) return null;
   return (
     <span className="absolute inset-0 pointer-events-none" style={fill ? { background: fill } : undefined} aria-hidden="true">
-      <img src={src} alt="" className="photo-fit absolute inset-0 w-full h-full select-none" />
+      <picture>
+        {fill && fadedPhoto(src) && <source media="(orientation: portrait)" srcSet={fadedPhoto(src)} />}
+        <img src={src} alt="" className="photo-fit absolute inset-0 w-full h-full select-none" />
+      </picture>
     </span>
   );
 }

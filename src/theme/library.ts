@@ -26,6 +26,8 @@ export function pieceImage(theme: GameTheme | undefined, piece: string): string 
 export function pieceFill(theme: GameTheme | undefined, piece: string, fallback: string): React.CSSProperties {
   const color = pieceColor(theme, piece, fallback);
   const image = pieceImage(theme, piece);
+  // A background is never cut off on a portrait screen (owner, 2026-12-05).
+  if (image && piece === 'background') return photoGround(image, color);
   return { background: image ? `${color} center / cover no-repeat url("${image}")` : color };
 }
 
