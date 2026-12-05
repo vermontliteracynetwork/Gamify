@@ -30,6 +30,17 @@ import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import { QuestionGround } from '../../engine/questionGround';
 
 const SKY_GROUND = { style: {} };
+
+function useTopStrip() {
+  const read = () => [{ l: 0, t: 0, r: 100, b: Math.min(20, (4.25 * parseFloat(getComputedStyle(document.documentElement).fontSize) / Math.max(1, window.innerHeight)) * 100) }];
+  const [strip, setStrip] = useState(read);
+  useEffect(() => {
+    const on = () => setStrip((was) => { const now = read(); return Math.abs(now[0].b - was[0].b) > 0.5 ? now : was; });
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return strip;
+}
 import ThemeScreen from '../ThemeScreen';
 import Title from '../../ui/Title';
 import Sky, { comboFx, type StarFx } from './Sky';
@@ -113,6 +124,8 @@ export default function StarQuiz() {
     setPhase('end');
   }
 
+  // Items never sit under the logo or the top buttons (the strip is about 4rem).
+  const topStrip = useTopStrip();
   return (
     <ThemedPage theme={theme} menu={phase !== 'play' && phase !== 'end'}>
     <main className={phase === 'play' || phase === 'end' ? '!p-0' : 'w-full px-4 sm:px-6 pt-6 pb-6'}>
@@ -151,7 +164,7 @@ export default function StarQuiz() {
         // sit on top (teacher, 2026-10-31).
         <section className="relative play-fill">
           <h1 className="sr-only"><Title text={t('practice.title')} /></h1>
-          <Sky theme={theme} filled={stars} total={total} still={settings.motion === 'still'} label={t('practice.stars', { count: stars })} colors={myColor ? Array.from({ length: total }, () => myColor) : undefined} height="100%" bleed seed={seed} fx={myColor ? undefined : golden} />
+          <Sky theme={theme} filled={stars} total={total} still={settings.motion === 'still'} label={t('practice.stars', { count: stars })} colors={myColor ? Array.from({ length: total }, () => myColor) : undefined} height="100%" bleed seed={seed} fx={myColor ? undefined : golden} keepOut={topStrip} />
           {/* The feedback pill under the question card, on the top layer
               (approved mockup, 2026-11-24): flat, Grow Year, no star. In a
               live game it sits above the student's goal bar. */}
