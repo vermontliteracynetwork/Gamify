@@ -14,6 +14,7 @@ test('wheel debug', async ({ page }, info) => {
   await page.evaluate(() => { (window as any).__log = []; const t0 = performance.now(); const tick = () => { const d = document.querySelector('[role=dialog][aria-label="Wheel"]'); const sp = d?.querySelector('.rounded-full.border-\\[3px\\]') as HTMLElement | null; if (sp) (window as any).__log.push(Math.round(performance.now() - t0) + ':' + sp.style.transform); if (performance.now() - t0 < 6000) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   await page.waitForTimeout(6500);
   console.log((await page.evaluate(() => (window as any).__log)).filter((_: any, i: number) => i % 15 === 0).join('  '));
+  console.log(await page.evaluate(() => [matchMedia('(prefers-reduced-motion: reduce)').matches, document.documentElement.dataset.motion, localStorage.getItem('gamify:settings')].join(' | ')));
   for (let i = 0; i < 2; i++) {
     const t = await page.evaluate(() => { const d = document.querySelector('[role=dialog][aria-label="Wheel"]'); const sp = d?.querySelector('.rounded-full.border-\\[3px\\]') as HTMLElement | null; return d ? `${sp?.style.transform} | ${d.textContent?.slice(0, 60)}` : 'none'; });
     console.log(i, t);
