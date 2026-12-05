@@ -399,7 +399,8 @@ export default function CastleQuest() {
     const it = held.use(i);
     if (!it) return;
     if (it.ability === 'double') setBoost((b) => ({ ...b, double: true }));
-    if (it.ability === 'dice') setBoost((b) => ({ ...b, dice: true }));
+    // Her Two Dice jingle when it is used (the computer's card already plays it).
+    if (it.ability === 'dice') { setBoost((b) => ({ ...b, dice: true })); if (human) playClip(POWER_SOUNDS.dice, settings); }
   }
   // Tornado (teacher, 2026-11-08; owner's chart 2026-12-05): every piece is
   // lifted, swirled round and dropped on a new square, spread evenly along the
@@ -420,6 +421,7 @@ export default function CastleQuest() {
     }
     // The Shield shows when it blocks something (pw.shield).
     const kept = turnsRef.current!.players.filter((_, i) => shieldRef.current[i]);
+    if (kept.length) playClip(POWER_SOUNDS.shield, settings); // her Shield fanfare when it blocks
     if (kept.length === 1 && shieldRef.current[who]) await say(t('pw.shield'), 'shield');
     else if (kept.length) await say(t('cq.shieldKept', { name: kept.map((x) => x.name).join(', ') }), 'shield');
   }
