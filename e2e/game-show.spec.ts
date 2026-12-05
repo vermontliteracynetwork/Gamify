@@ -253,7 +253,7 @@ test('Game Show power-up: the Wheel spins to a power-up, then it plays', async (
   await page.getByRole('button', { name: `Card ${cardOf('spinner')}`, exact: true }).click();
   const wheel = page.getByRole('dialog', { name: 'Wheel' });
   await expect(wheel).toBeVisible({ timeout: 8000 });
-  if (info.project.name === 'ipad-landscape') for (let f = 0; f < 6; f++) { console.log('PROBE', await page.evaluate(() => { const e = [...document.querySelectorAll('[role=dialog] span')].find((x) => (x as HTMLElement).style.background.includes('conic')) as HTMLElement | undefined; return e ? e.style.transform : 'none'; })); await page.screenshot({ path: `test-results/gameshow-wheel-${f}.png` }); await page.waitForTimeout(350); }
+  if (info.project.name === 'ipad-landscape') for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/gameshow-wheel-${f}.png` }); await page.waitForTimeout(350); }
   await expect(wheel.getByText(/^You get .+!$/)).toBeVisible({ timeout: 10000 });
   await page.screenshot({ path: `test-results/gameshow-wheel-${info.project.name}.png` });
   await tapAway(page, wheel);

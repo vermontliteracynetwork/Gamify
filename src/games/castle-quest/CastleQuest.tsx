@@ -343,6 +343,7 @@ export default function CastleQuest() {
     if (!s || !live.current) return false;
     const p = s.players[who];
     const role = roleOf(castleQuestManifest, it);
+    const hint = castleQuestManifest.items?.abilities.find((x) => x.id === it.ability)?.hint ?? role;
     switch (it.ability as Power) {
       case 'double': case 'dice':
         held.earn(p.id, it);
@@ -350,7 +351,7 @@ export default function CastleQuest() {
         return false;
       case 'shield':
         shieldRef.current = shieldRef.current.map((v, k) => (k === who ? true : v)); setShield(shieldRef.current);
-        await popCard(it, role);
+        await popCard(it, hint);
         return false;
       case 'freeze':
         setSkip((v) => v.map((x, k) => (k === who ? true : x)));
@@ -374,7 +375,7 @@ export default function CastleQuest() {
         return false;
       }
       case 'tornado':
-        await popCard(it, role);
+        await popCard(it, hint);
         await blowAway(who);
         return true;
       case 'spinner': {

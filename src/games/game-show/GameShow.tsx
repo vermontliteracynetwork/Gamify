@@ -43,6 +43,8 @@ import { CARD_GRIDS, CARD_POINTS, dealCards, gridFor, GRID_POINTS, linesFilled, 
 import { ChestPick, PotionShow, WheelSpin } from '../../engine/PowerShows';
 import { gemsBag, gemsShare, lightningAmount } from '../../engine/powerSpec';
 import { POWER_SOUNDS } from '../../engine/music';
+import TornadoSweep from '../../engine/TornadoSweep';
+import PlayOnMount from '../../ui/motion/PlayOnMount';
 import ItemArt from '../../theme/ItemArt';
 import type { ThemeItem } from '../../theme/types';
 import Title from '../../ui/Title';
@@ -117,9 +119,8 @@ export default function GameShow() {
   const frozen = useRef(new Set<string>());
   // Tornado: the cards are whirling to new spots right now.
   const [whirling, setWhirling] = useState<ThemeItem | null>(null);
-  // Cards and squares track their spots only around a Tornado: Motion's layout
-  // tracking on every render made other power-up shows (the Wheel) skip to the end.
-  const layoutOn = settings.motion !== 'still' && ((show?.kind === 'pop' && !!show.whirl) || !!whirling);
+  // Cards and squares track their spots (Motion layout) so a Tornado moves them.
+  const layoutOn = settings.motion !== 'still';
   const whirlTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(whirlTimer.current), []);
   const [question, setQuestion] = useState<{ q: MultipleChoiceQuestion; setId?: string; cell?: number; chance: number } | null>(null);
@@ -620,7 +621,7 @@ export default function GameShow() {
                   </motion.button>
                   );
                 })}
-                {whirling && <Twister item={whirling} still={settings.motion === 'still'} />}
+                {whirling && settings.motion !== 'still' && <TornadoSweep item={whirling} ms={WHIRL_MS * pace(settings)} />}
               </div>
               </Frame>
             )}
@@ -653,7 +654,7 @@ export default function GameShow() {
                     );
                   }))}
                 </div>
-                {whirling && <Twister item={whirling} still={settings.motion === 'still'} />}
+                {whirling && settings.motion !== 'still' && <TornadoSweep item={whirling} ms={WHIRL_MS * pace(settings)} />}
               </div>
               </Frame>
             )}
@@ -676,6 +677,9 @@ export default function GameShow() {
       {question && player && phase === 'play' && <ShareQuestion key={`${question.q.id}-${question.chance}`} question={question.q} player={player} cpuLevel={cpuLevel} onResult={onResult} chance={{ n: question.chance, total: tries }} turnCard={false} />}
       {phase === 'play' && step === 'turn' && player && !reveal && !show && !whirling && !msgs.busy && <TurnCard key={player.id} player={player} onStart={turnStarted} />}
 
+      {/* Shows mounted mid-game play from their start (PlayOnMount: the page's
+          AnimatePresence would make them jump to their end). */}
+      <PlayOnMount>
       {reveal && turns && (
         // THE pop card (engine/PowerUpPop, owner 2026-12-04: "dont show x or
         // continue buttons. just tap screen anwhere to close"): bigger prizes, a
@@ -700,7 +704,7 @@ export default function GameShow() {
       {/* Power-up shows (owner chart, 2026-12-05): the shared Wheel, Prize Chest,
           Potion, and THE pop card for the rest. */}
       {show && turns && (
-        show.kind === 'wheel' ? <Later key={show.key}><WheelSpin items={show.pool} onDone={(it) => once(show.key, () => (it ? play(it, show.rest) : next(show.rest)))} /></Later>
+        show.kind === 'wheel' ? <WheelSpin key={show.key} items={show.pool} onDone={(it) => once(show.key, () => (it ? play(it, show.rest) : next(show.rest)))} />
         : show.kind === 'chest' ? <ChestPick key={show.key} items={show.pool} cpu={current(turns).kind === 'cpu'} onPick={(it) => once(show.key, () => (it ? play(it, show.rest) : next(show.rest)))} />
         : show.kind === 'potion' ? <PotionShow key={show.key} potion={show.item} items={show.pool} onDone={(pair) => once(show.key, () => (pair.length ? play(pair[0], [...pair.slice(1), ...show.rest]) : next(show.rest)))} />
         : show.kind === 'pop' && (
@@ -720,6 +724,7 @@ export default function GameShow() {
           </PopCard>
         )
       )}
+      </PlayOnMount>
     </main>
     </ThemedPage>
   );
@@ -755,24 +760,6 @@ const powerAmount = (it: ThemeItem) => it.amount ?? 100;
 // How long a Tornado's whirl takes.
 const WHIRL_S = 1.1;
 const WHIRL_MS = 1500;
-
-// The Tornado itself, spinning across the board while the cards whirl.
-function Twister({ item, still }: { item: ThemeItem; still: boolean }) {
-  if (still) return null;
-  // A CSS keyframe sweep: Motion skipped straight to the end while the cards' layout moved.
-  return (
-    <span aria-hidden="true" className="gs-twister absolute left-1/2 top-1/2 -ml-20 -mt-20 w-40 h-40 grid place-items-center pointer-events-none z-20">
-      <ItemArt item={item} size={160} />
-    </span>
-  );
-}
-// Mounts its show a moment later, so the show starts after the card's flip
-// has settled (Motion otherwise jumped the Wheel straight to its end).
-function Later({ children }: { children: ReactNode }) {
-  const [on, setOn] = useState(false);
-  useEffect(() => { const id = window.setTimeout(() => setOn(true), 120); return () => window.clearTimeout(id); }, []);
-  return on ? <>{children}</> : null;
-}
 
 // A surprise number of points, in tens, from 10 up to the amount.
 const rollMystery = (max: number) => 10 * (1 + Math.floor(Math.random() * Math.max(1, Math.floor(max / 10))));
