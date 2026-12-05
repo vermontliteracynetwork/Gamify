@@ -795,3 +795,4 @@ line that fits, and add each new preference the same turn she says it.
 - Bag O' Gems sound (owner, 2026-12-05): qvantor "Magic Wand Sparkle" (Freesound 880766, CC0): "this for bag o gems". Every power-up on the chart now has her sound.
 - Tornado sound (owner, 2026-12-05, final): DZeDeNZ "result-8" (Freesound 522245, CC0): "replace this for tornado" (replaces the blowing sound).
 - Chart Play buttons (owner, 2026-12-05): "stop music on press again after play in power ups": Play turns into Stop while a sound plays; pressing it again stops it, and only one sound plays at a time.
+- Turn card tap sound (owner, 2026-12-05): cabled_mess "Whoop" (Freesound 361122, CC0) plays when the player turn icon is tapped, in every game (shared TurnCard).

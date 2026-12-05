@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ANSWER_SOUNDS, playClip } from './music';
+import { ANSWER_SOUNDS, playClip, TURN_TAP_SOUND } from './music';
 import { CPU_THINK_MS, pace, POP_IN } from './pace';
 import { motion } from 'motion/react';
 import type { MultipleChoiceQuestion } from '../data/types';
@@ -157,7 +157,8 @@ export function TurnCard({ player, avatar, piece, answerer, onStart }: { player:
   const { settings } = useSettings();
   const still = settings.motion === 'still';
   // Every turn card, the computer's too, waits for a tap (teacher, 2026-11-24).
-  const start = () => onStart();
+  // Her whoop plays on the tap (owner, 2026-12-05), in every game.
+  const start = () => { playClip(TURN_TAP_SOUND, settings); onStart(); };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45" role="dialog" aria-modal="true" aria-label={t('share.turnCard', { name: player.name })}>
       <DialogFocus />

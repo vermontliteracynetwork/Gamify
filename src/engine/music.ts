@@ -13,6 +13,9 @@ const clips = new Map<string, HTMLAudioElement>();
 // every game that asks questions.
 // Up chime for right, boing for wrong or try again (teacher, 2026-11-05).
 // Level up for right answers (teacher, 2026-11-23; replaces the up chime).
+// The turn card's whoop when it is tapped (owner, 2026-12-05: "play this sound on click of the player turn icon thing"; cabled_mess "Whoop", CC0).
+export const TURN_TAP_SOUND = '/sounds/ui/turn-whoop.mp3';
+
 export const ANSWER_SOUNDS = { right: '/sounds/answers/level-up.mp3', wrong: '/sounds/answers/boing.mp3' };
 
 // Power-up sounds (teacher's uploads, 2026-11-01): a zap for magnets, wind
