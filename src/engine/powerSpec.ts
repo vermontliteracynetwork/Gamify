@@ -77,3 +77,46 @@ export function potionPair(items: ThemeItem[], rand: () => number = Math.random)
 // and right ... slam together in the middle, and then the number flashes to
 // the total sum, and then that number gets ticked up within their XP."
 // See DoubleSlam in PowerShows.tsx.
+
+// The one Classic power-up for each action (owner, 2026-12-05: "classic
+// power-ups cannot have different names"). Every game's manifest takes its
+// Classic power-ups from here, so the name, picture and motion match.
+export const CLASSIC: Record<PowerAction, ThemeItem> = {
+  double: { id: 'classic-double', name: 'Double Star', ability: 'double', motion: 'sparkle', art: 'double-star' },
+  mystery: { id: 'classic-mystery', name: 'Mystery Box', ability: 'mystery', motion: 'wiggle', amount: 100 },
+  spinner: { id: 'classic-spinner', name: 'Wheel', ability: 'spinner', motion: 'spin', art: 'spin-wheel' },
+  gems: { id: 'classic-gems', name: "Bag O' Gems", ability: 'gems', motion: 'sparkle', art: 'gem-pouch' },
+  dice: { id: 'classic-dice', name: 'Two Dice', ability: 'dice', motion: 'wiggle', art: 'two-dice' },
+  freeze: { id: 'classic-freeze', name: 'Freeze', ability: 'freeze', motion: 'wiggle' },
+  tornado: { id: 'classic-tornado', name: 'Tornado', ability: 'tornado', motion: 'wiggle', art: 'twister' },
+  shield: { id: 'classic-shield', name: 'Shield', ability: 'shield', motion: 'sparkle', art: 'round-shield' },
+  lightning: { id: 'classic-lightning', name: 'Lightning', ability: 'lightning', motion: 'wiggle' },
+  potion: { id: 'classic-potion', name: 'Potion', ability: 'potion', motion: 'bob', art: 'magic-potion' },
+  chest: { id: 'classic-chest', name: 'Prize Chest', ability: 'chest', motion: 'bob', art: 'prize-bag' },
+};
+// The hint for each action, shown in menus and How to Play ("you", "XP").
+export const HINT: Record<PowerAction, string> = {
+  double: 'Your XP doubles.',
+  mystery: 'A surprise amount of XP.',
+  spinner: 'Spin a wheel of 3 to 5 power-ups and get the one it lands on.',
+  gems: 'A surprise bag of XP, split evenly between everyone playing.',
+  dice: 'Roll two dice and add them.',
+  freeze: 'You skip your next turn.',
+  tornado: 'Mixes everything up.',
+  shield: 'Keeps you safe.',
+  lightning: 'Takes away some XP right away.',
+  potion: 'Super rare: two good power-ups at once.',
+  chest: 'Opens to show 3 power-ups. You choose one.',
+};
+export const LABEL: Record<PowerAction, string> = {
+  double: 'Double Star', mystery: 'Mystery Box', spinner: 'Wheel', gems: "Bag O' Gems", dice: 'Two Dice', freeze: 'Freeze',
+  tornado: 'Tornado', shield: 'Shield', lightning: 'Lightning', potion: 'Potion', chest: 'Prize Chest',
+};
+// A manifest's items block from a list of actions, with per-game hints.
+export function chartItems(actions: PowerAction[], hints: Partial<Record<PowerAction, string>> = {}, extra?: { abilities: { id: string; label: string; hint: string }[]; classic: ThemeItem[] }) {
+  return {
+    width: 256, height: 256,
+    abilities: [...actions.map((a) => ({ id: a, label: LABEL[a], hint: hints[a] ?? HINT[a] })), ...(extra?.abilities ?? [])],
+    classic: [...actions.map((a) => CLASSIC[a]), ...(extra?.classic ?? [])],
+  };
+}

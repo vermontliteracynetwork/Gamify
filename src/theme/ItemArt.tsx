@@ -14,11 +14,12 @@ const KIT: Record<string, PowerId> = {
   'Pin Twister': 'tornado', 'Spin Wheel': 'spin-wheel', 'Roll Again': 'double-dice', 'Mystery Box': 'mystery-box', 'Mystery Bottle': 'mystery-box', 'Bubble Bundle': 'one-more', 'Double Drop': 'double-points',
   'Extra Plate': 'one-more', 'Tip Jar': 'treasure-chest', 'Watering Can': 'one-more', 'Rain Cloud': 'freeze', 'Golden Hook': 'double-points',
   'Lucky Key': 'key', Magnet: 'magnet', Freeze: 'freeze', 'Super Shooter': 'lightning', 'Bouncy Ball': 'one-more', 'Message in a Bottle': 'mystery-box', 'Pop Out': 'pop-out',
-  'Gems for All': 'gem-pouch', 'Rainbow Fish': 'rainbow-fish', 'Old Boot': 'boot',
+  'Gems for All': 'gem-pouch', "Bag O' Gems": 'gem-pouch', 'Two Dice': 'double-dice', 'Rainbow Fish': 'rainbow-fish', 'Old Boot': 'boot',
 };
 // Every Classic power-up wears the kit (owner, 2026-11-30: "for all power ups ... a classic theme
 // redrawn in the crayon style ... universal for all classic themes"): by name, else by what it does.
 const BY_JOB: Record<string, PowerId> = {
+  spinner: 'spin-wheel', gems: 'gem-pouch', dice: 'double-dice', lightning: 'lightning', chest: 'treasure-chest',
   choices: 'key', blast: 'lightning', mega: 'lightning', super: 'lightning', magnet: 'magnet', freeze: 'freeze', rain: 'freeze',
   double: 'double-points', x2: 'double-points', shuffle: 'tornado', twister: 'tornado', tornado: 'tornado',
   mystery: 'mystery-box', bonus: 'treasure-chest', shield: 'shield', bumpers: 'shield', time: 'extra-time', potion: 'potion',
