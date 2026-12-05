@@ -24,7 +24,7 @@ export const castCatchManifest: GameManifest = {
   rounds: { label: 'Minutes', min: 1, max: 10, default: 3 },
   // Silly catches with power-ups (teacher, 2026-10-26): a boot, a rainbow fish...
   items: {
-    label: 'Catches and power-ups', hint: 'Things you can reel in besides the fish. Give each one art and a power.', max: 8, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'points', label: 'Gives points', hint: 'A great catch: adds points to the score.', amount: { label: 'Points', min: 10, max: 1000, step: 10, default: 100 } },
       { id: 'lose', label: 'Takes away points', hint: 'A silly catch, like an old boot: takes points off the score.', amount: { label: 'Points', min: 10, max: 500, step: 10, default: 100 } },

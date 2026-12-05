@@ -16,8 +16,7 @@ export const bubblePopManifest: GameManifest = {
   modes: ['solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): covered is the UNION of where the board's own shape sits in the real game, measured with a test background in every way to play at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180, 1180x820 and, where the game runs on phones, 390x844 (never scoreboards, trackers, dice or meters). Everything else on the page is plain space to design on.
-    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board', covered: [{ x: 0.264, y: 0.133, w: 0.472, h: 0.823 }] },
+    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board' },
     { id: 'board', label: 'Board', width: 1000, height: 1300, hint: 'Behind the bubbles', color: BOARD_COLOR },
     ...BUBBLE_COLORS.map((color, i) => ({ id: `bubble-${i}`, label: `Bubble ${i + 1}`, width: 128, height: 128, hint: 'One of the six bubbles you match', color })),
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
@@ -26,7 +25,7 @@ export const bubblePopManifest: GameManifest = {
   rounds: { label: 'Question breaks', min: 1, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'shots', label: 'More bubbles', hint: 'Gives you extra bubbles to shoot this round.', amount: { label: 'Bubbles', min: 1, max: 5, step: 1, default: 2 } },
       { id: 'bonus', label: 'Bonus points', hint: 'Adds points to your score right away.', amount: { label: 'Points', min: 10, max: 300, step: 10, default: 100 } },

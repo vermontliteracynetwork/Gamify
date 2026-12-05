@@ -27,7 +27,8 @@ describe('How to Play guides', () => {
       const powers = guidePowerUps(game);
       // Only what comes up in play (owner, 2026-12-04): the shared no-steal filter.
       const classic = game.items?.classic.filter(allowedItem) ?? [];
-      expect(powers.length, h.gameId).toBe(classic.length + (game.items?.abilities.filter((a) => !classic.some((c) => c.ability === a.id) && allowedItem({ ability: a.id }) && a.id !== 'lose').length ?? 0));
+      // Only the default power-ups (owner, 2026-12-05: no custom power-ups).
+      expect(powers.map((p) => p.name), h.gameId).toEqual(classic.map((c) => c.name));
       for (const p of powers) expect(NO_STEAL_ABILITIES.has(game.items!.abilities.find((a) => a.label === p.name || game.items!.classic.some((c) => c.name === p.name && c.ability === a.id))?.id ?? ''), `${h.gameId} ${p.name}`).toBe(false);
       for (const p of powers) expect(p.what, `${h.gameId} ${p.name}`).not.toBe('');
       if (powers.length) expect(h.powerNote, h.gameId).toBeTruthy();

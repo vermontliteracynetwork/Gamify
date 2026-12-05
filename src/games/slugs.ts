@@ -8,3 +8,7 @@ const IDS: Record<string, string> = Object.fromEntries(Object.entries(SLUGS).map
 export const gameSlug = (id: string) => SLUGS[id] ?? id;
 export const gameIdFromSlug = (slug: string | undefined) => (slug ? IDS[slug] ?? slug : slug);
 
+
+// One main guide for each game (owner, 2026-12-05): how to play and how to
+// design its theme on one page; `design` jumps to the theme part.
+export const guidePath = (id: string, design = false) => `/blog/how-to-play/${gameSlug(id)}${design ? '#design' : ''}`;

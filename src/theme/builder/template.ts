@@ -1,5 +1,6 @@
 import { t } from '../../i18n';
 import type { ItemSlotsSpec, PieceZone, ThemePieceSpec } from '../types';
+import { allowedItem } from '../../engine/powerUps';
 
 // The printable theme template (one page per designable piece) and where
 // everything sits on it, in px on a 1700 x 2200 page (US Letter at 200 dpi).
@@ -12,9 +13,10 @@ export const PAGE = { width: 1700, height: 2200 };
 // Wide scenes (a background, the question background) print on a sideways
 // page (owner, 2026-12-04: "fix this sizing and formatting"): on an upright
 // page a 16:9 drawing used a third of the sheet with empty space above and
-// below; sideways it fills the page and is nearly twice the size.
+// below; sideways it fills the page and is nearly twice the size. 4:3
+// backgrounds print sideways too (owner, 2026-12-05: "yes").
 type Sized = { id?: string; width: number; height: number };
-export const sideways = (p: Sized) => p.id !== 'dice' && p.width >= 1000 && p.width / p.height >= 1.5;
+export const sideways = (p: Sized) => p.id !== 'dice' && p.width >= 1000 && p.width / p.height >= 1.3;
 export const pageSize = (land = false) => (land ? { width: PAGE.height, height: PAGE.width } : PAGE);
 
 // Four solid corner squares; the top left one has a white center, so a photo
@@ -37,7 +39,7 @@ export const codeBits = (page: number) => Array.from({ length: CODE.bits }, (_, 
 // On a sideways page the drawing sits right under the heading and runs edge
 // to edge between the corner squares.
 const AREA = { x: 150, y: 420, width: 1400, height: 1580 };
-const AREA_LAND = { x: 160, y: 318, width: 1880, height: 1058 };
+const AREA_LAND = { x: 160, y: 300, width: 1880, height: 1190 }; // taller, so a sideways 4:3 drawing is really bigger (Quality Reviewer, 2026-12-05)
 export const OUTLINE_STROKE = 10;
 
 export function outlineBox(piece: Sized, land = sideways(piece)) {
@@ -66,7 +68,7 @@ export function cutBox(piece: Sized, land = sideways(piece)) {
 // with a black area. otherwise, no checkers or anything so the space is
 // actually usable"): no cut-off checks or outline.
 export function boardZones(piece: Pick<ThemePieceSpec, 'covered'>, box: { x: number; y: number; width: number; height: number }) {
-  const at = (z: PieceZone) => ({ x: box.x + z.x * box.width, y: box.y + z.y * box.height, width: z.w * box.width, height: z.h * box.height, round: !!z.round });
+  const at = (z: PieceZone) => ({ x: box.x + z.x * box.width, y: box.y + z.y * box.height, width: z.w * box.width, height: z.h * box.height, round: !!z.round, card: !!z.card });
   return { covered: (piece.covered ?? []).map(at) };
 }
 
@@ -85,20 +87,15 @@ export const isRound = (piece: ThemePieceSpec) => /^piece-|^team-|^pic-|^player$
 
 // The template pages for power-ups (teacher, 2026-11-01: "power ups need to
 // be included in all download files for all games, printable and sized"):
-// one page for every power-up a theme can have, at the power-up's own size,
+// one page for every default power-up, at the power-up's own size,
 // after the game's pieces.
-// Each Classic power-up gets its own page with its name and what it does
-// (teacher, 2026-11-13: power-ups can be redesigned, so the page says what
-// each one does and the upload makes sense), then blank pages for new ones.
+// Each default power-up gets its own page with its name and what it does
+// (teacher, 2026-11-13), and only those (owner, 2026-12-05: "REMOVE CUSTOM
+// POWER UP FROM ALL GAMES"; every default power-up is a piece).
 export function itemPages(spec: ItemSlotsSpec | undefined): ThemePieceSpec[] {
   if (!spec) return [];
   const does = (ability: string) => spec.abilities.find((a) => a.id === ability)?.hint ?? '';
-  return Array.from({ length: spec.max }, (_, k) => {
-    const it = spec.classic[k];
-    return it
-      ? { id: `power-${k + 1}`, label: t('builder.items.namedLabel', { n: k + 1, name: it.name }), width: spec.width, height: spec.height, hint: t('builder.items.namedHint', { does: does(it.ability) }) }
-      : { id: `power-${k + 1}`, label: t('builder.items.pageLabel', { n: k + 1 }), width: spec.width, height: spec.height, hint: t('builder.items.pageHint') };
-  });
+  return spec.classic.filter(allowedItem).map((it, k) => ({ id: `power-${k + 1}`, label: t('builder.items.namedLabel', { n: k + 1, name: it.name }), width: spec.width, height: spec.height, hint: t('builder.items.namedHint', { does: does(it.ability) }) }));
 }
 
 // Every page a game's template has: its pieces, then its power-ups.

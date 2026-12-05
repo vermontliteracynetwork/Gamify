@@ -9,8 +9,7 @@ export const farmGrowManifest: GameManifest = {
   modes: ['solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): only the board's own shape is black, the rest is plain space. This game is not listed yet: its area is the earlier laptop and iPad measurement; re-measure it as the union over every size (as the listed games are) before it is listed again.
-    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'The grass and sky around the field', color: '#bfe6a0', covered: [{ x: 0.04, y: 0.201, w: 0.74, h: 0.757 }] },
+    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'The grass and sky around the field', color: '#bfe6a0' },
     { id: 'soil', label: 'Soil', width: 256, height: 256, hint: 'The color of a plot of dirt', color: '#b98a5e' },
     { id: 'sprout', label: 'Sprout', width: 256, height: 256, hint: 'A young plant, before it is ready' },
     { id: 'crop-corn', label: 'Corn', width: 256, height: 256, hint: 'Ripe corn, ready to pick' },
@@ -22,7 +21,7 @@ export const farmGrowManifest: GameManifest = {
     questionBackgroundPiece,
   ],
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'jobs', label: 'Extra jobs', hint: 'Gives you more farm jobs to do today.', amount: { label: 'Jobs', min: 1, max: 6, step: 1, default: 2 } },
       { id: 'rain', label: 'Rain', hint: 'A rain cloud waters every planted plot at once.' },

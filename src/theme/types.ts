@@ -66,18 +66,31 @@ export interface ThemePieceSpec {
   // draws it. Kept only so a scan of a sheet printed before then can still
   // have its old gray checks cleaned out (scan.ts clearCutChecks).
   safe?: PieceZone;
+  // A setting the teacher marks on the piece's picture after it is uploaded
+  // (owner, 2026-12-05: Territory's entrance, drawn as a line across the gap
+  // in the paintbrush editor's Setting tool). Required ones block saving.
+  setting?: PieceSettingSpec;
 }
-export interface PieceZone { x: number; y: number; w: number; h: number; round?: boolean }
+// What a piece asks the teacher to mark on its picture. Only 'line' so far.
+export interface PieceSettingSpec { id: string; kind: 'line'; label: string; hint: string; required?: boolean }
+// A marked setting, in fractions (0 to 1) of the piece's picture.
+export interface PieceSetting { id: string; kind: 'line'; points: [number, number][] }
+// `card`: the question card's place on the question background (owner, 2026-12-05).
+export interface PieceZone { x: number; y: number; w: number; h: number; round?: boolean; card?: boolean }
 
-// Power-up items (teacher, 2026-10-26): things a game can make happen, like a
-// boot that takes away 100 points or a rainbow fish worth 1000. Each game
-// declares the abilities its code can do; a theme adds items with its own
-// art and picks each item's ability, amount and motion.
+// Power-ups (teacher, 2026-10-26; owner, 2026-12-05): each game declares the
+// abilities its code can do and one Classic power-up for each. A theme only
+// renames and retextures those default power-ups (owner, 2026-12-05: "REMOVE
+// CUSTOM POWER UP FROM ALL GAMES. the only custom will be the
+// retexture/retheme of the designs for the power ups we have set as default
+// for the game ... the user should NOT be able to change the action of the
+// power up. they should only be able to rename and retexture"). What each one
+// does, how much and how it moves always come from Classic (themeItems).
 export interface AbilitySpec {
   id: string;
   label: string;
   hint: string;
-  // Abilities with a number (points, seconds) show a slider.
+  // The ability's number (points, seconds), always the game's default.
   amount?: { label: string; min: number; max: number; step: number; default: number };
 }
 export const ITEM_MOTIONS = ['wiggle', 'bob', 'sparkle', 'spin', 'none'] as const;
@@ -86,14 +99,11 @@ export type ItemMotion = (typeof ITEM_MOTIONS)[number];
 // 2026-11-27: every power-up comes up evenly).
 export type ItemOften = 1 | 2 | 3;
 export interface ItemSlotsSpec {
-  label: string;
-  hint: string;
-  max: number;
   width: number;
   height: number;
   abilities: AbilitySpec[];
-  // One Classic item per ability (Classic mode, the example pack, and the
-  // example shown beside each ability in the Theme Builder).
+  // The game's default power-ups, one per ability: Classic mode, the example
+  // pack, the Theme Builder's power-up pieces and the template pages.
   classic: ThemeItem[];
 }
 export interface ThemeItem {
@@ -104,6 +114,8 @@ export interface ThemeItem {
   motion: ItemMotion;
   often?: ItemOften;
   image?: string;
+  // See-through background on upload, like the pieces (PieceArt.clear).
+  clear?: boolean;
   color?: string;
   // Classic art drawn in code (src/theme/classicItems.tsx), used until a
   // picture is added.
@@ -119,6 +131,9 @@ export interface PieceArt {
   // background are cut away; off keeps the picture solid. Unset follows the
   // piece's own default (backgrounds and covers solid, the rest see-through).
   clear?: boolean;
+  // The piece's setting, marked on the picture, never burned into it
+  // (src/theme/pieceSetting.ts).
+  setting?: PieceSetting;
 }
 
 export interface GameTheme {
@@ -131,7 +146,8 @@ export interface GameTheme {
   backdrop: Backdrop;
   celebration: Celebration;
   pieces: Record<string, PieceArt>;
-  // Power-up items this theme adds (games that declare item abilities).
+  // The game's default power-ups as this theme renamed and retextured them,
+  // in Classic's order (read them with themeItems, never directly).
   items?: ThemeItem[];
   // Pieces players choose from before play (Four in a Row, teacher 2026-10-31).
   discs?: { id: string; name: string; image: string }[];

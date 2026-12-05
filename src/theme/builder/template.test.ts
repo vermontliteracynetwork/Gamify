@@ -27,7 +27,7 @@ describe('board zones on backgrounds (teacher, 2026-12-04)', () => {
   it('maps zones onto the page box', () => {
     const box = { x: 100, y: 200, width: 1000, height: 500 };
     const z = boardZones({ covered: [{ x: 0.1, y: 0.2, w: 0.5, h: 0.4 }] }, box);
-    expect(z.covered[0]).toEqual({ x: 200, y: 300, width: 500, height: 200, round: false });
+    expect(z.covered[0]).toEqual({ x: 200, y: 300, width: 500, height: 200, round: false, card: false });
     expect(boardZones({}, box).covered).toEqual([]);
   });
 
@@ -39,6 +39,8 @@ describe('board zones on backgrounds (teacher, 2026-12-04)', () => {
     // No gray checks and no cut-off note (owner, 2026-12-04).
     expect(pdf).not.toContain('(May be cut off) Tj');
     expect(pdf).not.toContain('W* n');
+    // No dotted border around the outside (owner, 2026-12-05).
+    expect(pdf).not.toContain(' re S');
   });
 });
 
@@ -57,6 +59,11 @@ describe('theme template', () => {
     expect(sideways({ id: 'background', width: 1920, height: 1080 })).toBe(true);
     expect(sideways({ id: 'dice', width: 1200, height: 200 })).toBe(false);
     expect(sideways({ id: 'card-back', width: 300, height: 220 })).toBe(false);
+    expect(sideways({ id: 'background', width: 1280, height: 960 })).toBe(true);
+    expect(sideways({ id: 'background', width: 1000, height: 1300 })).toBe(false);
+    // Sideways only when the drawing really grows (Quality Reviewer, 2026-12-05).
+    const area = (b: { width: number; height: number }) => b.width * b.height;
+    expect(area(outlineBox({ id: 'background', width: 1280, height: 960 }, true))).toBeGreaterThan(1.15 * area(outlineBox({ id: 'background', width: 1280, height: 960 }, false)));
     const b = outlineBox({ id: 'background', width: 1280, height: 720 });
     expect(b.width).toBeGreaterThan(1800); // was 1400 on an upright page
   });
@@ -75,5 +82,15 @@ describe('theme template', () => {
       expect(u).toBeCloseTo(photo[i][0], 6);
       expect(v).toBeCloseTo(photo[i][1], 6);
     });
+  });
+});
+
+describe('sideways template pages (Quality Reviewer, 2026-12-05)', () => {
+  it('every sideways piece hint fits on one line above its outline', async () => {
+    const { ALL_GAMES } = await import('../../games/registry');
+    const { templatePieces } = await import('./template');
+    for (const g of ALL_GAMES) for (const p of templatePieces(g)) {
+      if (sideways(p)) expect(`${g.id} ${p.id}: ${p.hint ?? ''}`.length - g.id.length - p.id.length - 3).toBeLessThanOrEqual(66);
+    }
   });
 });

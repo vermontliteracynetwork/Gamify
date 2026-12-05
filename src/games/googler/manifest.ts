@@ -14,8 +14,7 @@ export const googlerManifest: GameManifest = {
   modes: ['solo', 'live'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): covered is the UNION of where the board's own shape sits in the real game, measured with a test background in every way to play at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180, 1180x820 and, where the game runs on phones, 390x844 (never scoreboards, trackers, dice or meters). Everything else on the page is plain space to design on.
-    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the game board', covered: [{ x: 0.196, y: 0.111, w: 0.607, h: 0.824 }] },
+    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the game board' },
     { id: 'board', label: 'Game board space', width: 1200, height: 1200, hint: 'The space the blocks fall into. Square, 1 to 1 (the 12 by 12 grid)', color: '#fffaf0' },
     // Every shape designed on its own (teacher: "users can design the blocks
     // (all shapes individually)"): one square unit, used for every unit of that shape.
@@ -26,7 +25,7 @@ export const googlerManifest: GameManifest = {
   rounds: { label: 'Drops before questions', min: 2, max: 10, default: 4 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 5, default: 1 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     // Classic uses the default Classic power-up art (teacher, 2026-11-26).
     abilities: [
       { id: 'choices', label: 'More choices', hint: 'Five spots to pick from instead of three.', amount: { label: 'Drops', min: 1, max: 5, step: 1, default: 3 } },

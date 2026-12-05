@@ -328,6 +328,11 @@ const Scenery = memo(function Scenery() {
 // room takes the whole box and the floor line rises (59% down to 45%), so the
 // floor rows spread over the space and nothing is a bare band. `y` maps a
 // logic spot row (logic.ts rows 64 to 87, the hole on 59) onto this floor.
+// The game itself (`play`, owner 2026-12-05: "the top third of the view should
+// be like the background. And then the bottom 2/3 is where the defenders and
+// the invaders will be"): the floor line sits one third down on every screen,
+// and the back row stands just under it, so every piece is in the bottom two thirds.
+export const PLAY_FLOOR = 100 / 3;
 export interface RoomFit {
   floor: number; aspect: number; ratio: number; // ratio = room height / width
   x: (logicX: number) => number; y: (logicY: number) => number;
@@ -337,7 +342,9 @@ export interface RoomFit {
 // The room is the whole box (a theme's picture keeps a 16 x 10 room). The
 // scenery is drawn on a 1600-wide core: scaled by height and centered on a
 // wide box, by width on a tall one, with the wall and floor running on past it.
-function fitFor(w: number, h: number, themed?: boolean): RoomFit & { rw: number; rh: number; s: number; coreLeft: number } {
+// `entrance`: where invaders come in, in fractions of the room (a theme's
+// drawn entrance line); without one, the foot of Classic's mouse door.
+function fitFor(w: number, h: number, themed?: boolean, play?: boolean, entrance?: [number, number]): RoomFit & { rw: number; rh: number; s: number; coreLeft: number } {
   const rw = themed ? Math.min(w, h * 1.6) : w;
   const rh = themed ? rw / 1.6 : h;
   const aspect = rw / rh; const ratio = rh / rw;
@@ -345,15 +352,17 @@ function fitFor(w: number, h: number, themed?: boolean): RoomFit & { rw: number;
   const s = coreW / 1600; const coreLeft = (rw - coreW) / 2;
   const toX = (u: number) => ((coreLeft + u * s) / rw) * 100;
   const toY = (u: number) => ((u * s) / rh) * 100;
-  const floor = aspect >= 1.6 ? WALL_BOTTOM : Math.max(45, WALL_BOTTOM - ((1.6 - aspect) / 0.8) * 14);
-  // The back row's feet sit just in front of the baseboard: about half a back cat's height below the floor line.
-  const first = floor + 0.55 * Math.min(18, 15 / ratio);
-  const y = (ly: number) => (ly <= WALL_BOTTOM ? floor : first + ((ly - 64) / 23) * (90 - first));
+  const floor = play ? PLAY_FLOOR : aspect >= 1.6 ? WALL_BOTTOM : Math.max(45, WALL_BOTTOM - ((1.6 - aspect) / 0.8) * 14);
+  // The back row's feet sit just in front of the baseboard: about half a back cat's height below the floor line
+  // (in play nearly a whole one, so even the back row's heads stay in the bottom two thirds).
+  const first = floor + (play ? 0.9 : 0.55) * Math.min(18, 15 / ratio);
+  const last = play ? 93 : 90;
+  const y = (ly: number) => (ly <= WALL_BOTTOM ? floor : first + ((ly - 64) / 23) * (last - first));
   // Wide: the columns spread to the box's edges (Stage keeps each piece inside).
   const x = (lx: number) => aspect > 1.6 ? Math.max(4, Math.min(96, 50 + (lx - 50) * (aspect / 1.6))) : lx;
   return {
     rw, rh, s, coreLeft, floor, aspect, ratio, x, y,
-    entrance: [toX(1290), floor], exit: [-14, floor + 6],
+    entrance: entrance ? [entrance[0] * 100, entrance[1] * 100] : [toX(1290), floor], exit: [-14, floor + 6],
     door: { left: toX(1215), top: floor - toY(135), width: toX(1365) - toX(1215) },
   };
 }
@@ -361,8 +370,12 @@ const FitContext = createContext<RoomFit>(fitFor(1600, 1000));
 export const useRoomFit = () => useContext(FitContext);
 
 // The whole room. A theme's background picture replaces the drawn room (and
-// keeps the 16 x 10 fit it was made for).
-export function RoomArt({ background, entrance, className = '', children }: { background?: string; entrance?: string; className?: string; children?: ReactNode }) {
+// keeps the 16 x 10 fit it was made for). The entrance is created on the
+// background itself (owner, 2026-12-05), so a themed room draws no door:
+// `entrance` is the point on the picture where invaders come in (the middle
+// of the teacher's drawn line, in fractions). `door`: an old theme's Entrance
+// picture, shown at the old spot only while its background has no drawn entrance.
+export function RoomArt({ background, entrance, door, play, className = '', children }: { background?: string; entrance?: [number, number]; door?: string; play?: boolean; className?: string; children?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [dims, setDims] = useState({ w: 1600, h: 1000 });
   useEffect(() => {
@@ -371,7 +384,9 @@ export function RoomArt({ background, entrance, className = '', children }: { ba
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const fit = fitFor(dims.w, dims.h, !!background);
+  const fit = fitFor(dims.w, dims.h, !!background, play, background ? entrance : undefined);
+  // Classic's door always shows on the drawn room, so invaders have somewhere to come from.
+  const showDoor = !background || (!entrance && !!door);
   const { rw, rh, s, coreLeft } = fit;
   const left = (dims.w - rw) / 2 + coreLeft; const top = (dims.h - rh) / 2 + (fit.floor / 100) * rh - FLOOR_Y * s;
   const filters = 'f' + cleanId(useId());
@@ -384,11 +399,12 @@ export function RoomArt({ background, entrance, className = '', children }: { ba
         <svg viewBox="-1600 -1000 4800 4000" className="absolute" style={{ width: 4800 * s, height: 4000 * s, left: left - 1600 * s, top: top - 1000 * s, willChange: 'transform' }} aria-hidden="true"><Scenery /></svg>
       )}
       <div className="relative overflow-hidden" style={{ width: rw, height: rh, ...(background ? photoGround(background, P.butter, { fill: photoFill }) : {}) }}>
-        {/* The entrance always shows, so invaders have somewhere to come from:
-            a big arched door standing in the baseboard, its foot on the floor line. */}
-        <div className="absolute" style={{ left: `${fit.door.left}%`, top: `${fit.door.top}%`, width: `${fit.door.width}%`, aspectRatio: '100 / 90' }}>
-          {entrance ? <img src={entrance} alt="" className="w-full h-full object-contain" draggable="false" /> : <HoleArt className="w-full h-full" />}
-        </div>
+        {/* A big arched door standing in the baseboard, its foot on the floor line. */}
+        {showDoor && (
+          <div className="absolute" style={{ left: `${fit.door.left}%`, top: `${fit.door.top}%`, width: `${fit.door.width}%`, aspectRatio: '100 / 90' }}>
+            {background && door ? <img src={door} alt="" className="w-full h-full object-contain" draggable="false" /> : <HoleArt className="w-full h-full" />}
+          </div>
+        )}
         {/* one wobble filter per look, shared by every piece on the stage */}
         <svg width="0" height="0" className="absolute" aria-hidden="true"><defs>{PIECE_SEEDS.map((sd, k) => <Wobble key={k} id={`${filters}${k}`} seed={sd} />)}</defs></svg>
         <SharedFilters.Provider value={filters}><FitContext.Provider value={fit}>{children}</FitContext.Provider></SharedFilters.Provider>

@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { GAMES } from '../src/games/registry';
-import { HOW_TO_PLAY } from '../src/public/howToPlay';
 import { gameSlug } from '../src/games/slugs';
 
 // How to Play help in the Blog (teacher, 2026-10-31): every game gets an
@@ -11,13 +10,13 @@ test('Blog How to Play: every game has an article with screenshots, pieces and r
   page.on('pageerror', (e) => problems.push(e.message));
   await page.goto('/blog?tag=howto');
   // Only listed games have a guide in the blog (hidden ones keep theirs for later).
-  for (const h of HOW_TO_PLAY.filter((x) => GAMES.some((g) => g.id === x.gameId))) await expect(page.locator(`a[href="/blog/how-to-play/${gameSlug(h.gameId)}"]`).first()).toBeVisible();
+  for (const h of GAMES.map((g) => ({ gameId: g.id }))) await expect(page.locator(`a[href="/blog/how-to-play/${gameSlug(h.gameId)}"]`).first()).toBeVisible();
 
   await page.goto('/blog/how-to-play/game-show');
-  await expect(page.getByRole('heading', { level: 1, name: /How to Play Game Show/i })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /How-to Guide: Game Show/i })).toBeVisible();
   // One help-guide shape for every game (owner, 2026-12-04): ways to play, the turn, the screen, power-ups, rules, settings, tips.
   for (const name of ['Ways to Play', 'How a Turn Works', 'What Is on the Screen', 'Power-ups', 'Rules', 'Teacher Settings', 'Teacher Tips']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
-  await expect(page.getByText('Gems for All', { exact: true })).toBeVisible();
+  await expect(page.getByText('Gems for All', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/One question per turn to earn a card/)).toBeVisible();
   const shots = page.locator('figure img');
   await expect(shots.first()).toBeVisible();

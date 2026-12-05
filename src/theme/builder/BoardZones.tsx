@@ -11,13 +11,13 @@ import { boardZones } from './template';
 // picture is plain space to design on.
 // Drawn inside any SVG, in that SVG's units, around `box`.
 
-type Box = { x: number; y: number; width: number; height: number };
+type Box = { x: number; y: number; width: number; height: number; card?: boolean };
 
 // Black areas that touch make one shape (a lane drawn as a few boxes), so
 // each group gets one label, on its biggest box: the group with the biggest
 // box is the game board, any other is a panel the game covers. `joined`:
 // the box touches another one (square corners, so no notch shows).
-export function zoneWords(covered: Box[]): { key: 'builder.zone.board' | 'builder.zone.panel' | null; joined: boolean }[] {
+export function zoneWords(covered: Box[]): { key: 'builder.zone.board' | 'builder.zone.panel' | 'builder.zone.card' | null; joined: boolean }[] {
   const gap = Math.max(...covered.map((z) => Math.max(z.width, z.height)), 1) * 0.02;
   const touch = (a: Box, b: Box) => a.x <= b.x + b.width + gap && b.x <= a.x + a.width + gap && a.y <= b.y + b.height + gap && b.y <= a.y + a.height + gap;
   const group = covered.map((_, i) => i);
@@ -28,6 +28,7 @@ export function zoneWords(covered: Box[]): { key: 'builder.zone.board' | 'builde
   return covered.map((_, i) => {
     const mates = covered.map((_, j) => j).filter((j) => root(j) === root(i));
     const top = mates.reduce((best, j) => (area(covered[j]) > area(covered[best]) ? j : best), mates[0]);
+    if (covered[i].card) return { key: 'builder.zone.card' as const, joined: false };
     return { key: top === i ? (root(i) === root(biggest) ? 'builder.zone.board' as const : 'builder.zone.panel' as const) : null, joined: mates.length > 1 };
   });
 }

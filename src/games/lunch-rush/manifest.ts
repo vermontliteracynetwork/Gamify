@@ -10,8 +10,7 @@ export const lunchRushManifest: GameManifest = {
   modes: ['share', 'solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): only the board's own shape is black, the rest is plain space. This game is not listed yet: its area is the earlier laptop and iPad measurement; re-measure it as the union over every size (as the listed games are) before it is listed again.
-    { id: 'background', label: 'Wall', width: 1260, height: 840, hint: 'The wall behind the counter', color: '#fde2c4', covered: [{ x: 0, y: 0.74, w: 1, h: 0.26 }] },
+    { id: 'background', label: 'Wall', width: 1260, height: 840, hint: 'The wall behind the counter', color: '#fde2c4' },
     { id: 'counter', label: 'Counter', width: 1500, height: 300, hint: 'The color of the counter', color: '#ed9d75' },
     { id: 'food-pizza', label: 'Food 1 (pizza)', width: 256, height: 256, hint: 'The first food guests order', color: '#f6c544' },
     { id: 'food-burger', label: 'Food 2 (burger)', width: 256, height: 256, hint: 'The second food guests order', color: '#f39a6b' },
@@ -26,7 +25,7 @@ export const lunchRushManifest: GameManifest = {
   ],
   rounds: { label: 'Questions', min: 2, max: 15, default: 6 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     abilities: [
       { id: 'serves', label: 'More serves', hint: 'Gives you extra serves this turn.', amount: { label: 'Serves', min: 1, max: 3, step: 1, default: 1 } },
       { id: 'bonus', label: 'Bonus tips', hint: 'Adds tip points to your score right away.', amount: { label: 'Points', min: 1, max: 20, step: 1, default: 5 } },

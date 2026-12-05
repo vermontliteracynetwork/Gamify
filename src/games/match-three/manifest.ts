@@ -10,8 +10,7 @@ export const matchThreeManifest: GameManifest = {
   modes: ['solo'],
   questionKinds: ['mc'],
   themePieces: [
-    // Board zone (owner, 2026-12-04: "cover only where the game is with a black area. otherwise, no checkers or anything so the space is actually usable"): covered is the UNION of where the board's own shape sits in the real game, measured with a test background in every way to play at 1440x900, 1366x768, 1190x540, 1920x1080, 820x1180, 1180x820 and, where the game runs on phones, 390x844 (never scoreboards, trackers, dice or meters). Everything else on the page is plain space to design on.
-    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board', covered: [{ x: 0.21, y: 0.143, w: 0.581, h: 0.774 }] },
+    { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board' },
     ...[0, 1, 2, 3, 4, 5].map((i) => ({ id: `tile-${i}`, label: `Piece ${i + 1}`, width: 128, height: 128, hint: 'One of the six pieces you match', color: ['#f2c27b', '#f6a5c0', '#9fd8f0', '#f7b267', '#fbe38a', '#c9a27e'][i] })),
     { id: 'board', label: 'Board', width: 900, height: 900, hint: 'The board the pieces sit on', color: '#ffffff' },
     // Pieces a combo makes (teacher, 2026-11-18: like a wrapped candy), each
@@ -27,7 +26,7 @@ export const matchThreeManifest: GameManifest = {
   rounds: { label: 'Rounds', min: 1, max: 10, default: 3 },
   questionsPerBreak: { label: 'Questions each time', min: 1, max: 10, default: 2 },
   items: {
-    label: 'Power-ups', hint: 'Sometimes a right answer brings one. Give each one art and a power.', max: 6, width: 256, height: 256,
+    width: 256, height: 256,
     // Classic roles (teacher, 2026-10-31): held for the next round, listed
     // under the score, gone after it. Themes can redraw and rename them.
     abilities: [

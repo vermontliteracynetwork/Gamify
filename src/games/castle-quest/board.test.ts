@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layout, placePowers, spaceKinds, tornadoSpots, TRAIL_SPACES } from './board';
+import { layout, PATTERNS, placePowers, spaceKinds, tornadoSpots, TRAIL_SPACES, type PatternId } from './board';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
@@ -13,6 +13,31 @@ describe('Board Game board', () => {
       expect(L.rows * L.size).toBeLessThanOrEqual(h + 0.01);
     }
   });
+  it('every curvy pattern is one unbroken path that never crosses itself and fits the box', () => {
+    for (const pat of Object.keys(PATTERNS) as PatternId[]) for (const n of Object.values(TRAIL_SPACES)) for (const [w, h] of [[1000, 600], [600, 900], [1400, 700], [1200, 500]]) {
+      const L = layout(n, w, h, pat);
+      expect(L.cells).toHaveLength(n);
+      const seen = new Set(L.cells.map((c) => `${c.x},${c.y}`));
+      expect(seen.size, `${pat} ${n} ${w}x${h}`).toBe(n);
+      for (let i = 1; i < n; i++) expect(Math.abs(L.cells[i].x - L.cells[i - 1].x) + Math.abs(L.cells[i].y - L.cells[i - 1].y)).toBe(1);
+      for (const c of L.cells) { expect(c.x).toBeGreaterThanOrEqual(0); expect(c.x).toBeLessThan(L.cols); expect(c.y).toBeGreaterThanOrEqual(0); expect(c.y).toBeLessThan(L.rows); }
+      expect(L.cols * L.size).toBeLessThanOrEqual(w + 0.01);
+      expect(L.rows * L.size).toBeLessThanOrEqual(h + 0.01);
+      // The finish is the bottom right square (owner, 2026-12-05).
+      if (pat !== 'snake') expect(L.cells[n - 1], `${pat} ${n} ${w}x${h}`).toMatchObject({ x: L.cols - 1, y: L.rows - 1 });
+    }
+  });
+  it('Short and Medium follow her drawn shapes: start on the left, finish bottom right, never touching', () => {
+    for (const [shape, n] of [['short-loop', TRAIL_SPACES.short], ['medium-zig', TRAIL_SPACES.medium]] as const) for (const [w, h] of [[1000, 600], [600, 900], [1400, 700], [1200, 500], [900, 640]]) {
+      const L = layout(n, w, h, shape);
+      expect(L.cells, `${shape} ${w}x${h}`).toHaveLength(n);
+      expect(L.cells[0].x, `${shape} ${w}x${h} start`).toBeLessThan(L.cols / 3);
+      if (shape === 'short-loop') expect(L.rows).toBeLessThanOrEqual(5);
+      expect(L.cells[n - 1], `${shape} ${w}x${h} finish`).toMatchObject({ x: L.cols - 1, y: L.rows - 1 });
+      for (let i = 1; i < n; i++) expect(Math.abs(L.cells[i].x - L.cells[i - 1].x) + Math.abs(L.cells[i].y - L.cells[i - 1].y)).toBe(1);
+    }
+  });
+
   it('has no lose-a-turn or roll-again squares (owner, 2026-12-05)', () => {
     expect(spaceKinds(40, seeded(3)).every((v) => v === 'regular')).toBe(true);
   });

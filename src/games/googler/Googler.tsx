@@ -34,7 +34,6 @@ import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
 import { useStageColor } from '../../theme/stageColor';
 import ItemArt from '../../theme/ItemArt';
 import type { GameTheme, ThemeItem } from '../../theme/types';
-import { allowedItem } from '../../engine/powerUps';
 import { useGamePool } from '../../student/session';
 import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
@@ -46,6 +45,7 @@ import { getLive, liveScore, useLiveRoom } from '../../live/session';
 import { googlerManifest } from './manifest';
 import { CrayonBlock, GooglyEye, INK } from './art';
 import { chooseOptions, clearRows, COLS, createBoard, fullRows, newBlock, place, pushRow, risingRow, ROWS, SHAPES, squish, xpFor, type Block, type Board, type Spot } from './googler';
+import { themeItems } from '../../theme/items';
 
 // Googler (teacher, 2026-11-26): "like tetris, however, it should start out
 // with a halfway filled board and rows should appear after each turn from
@@ -142,7 +142,7 @@ export default function Googler() {
   // game); stack ones sit in the blocks and go off when their row clears.
   const powers = usePowerUps(googlerManifest, theme, puOn, puOff);
   const held = useHeldPowerUps();
-  const stackItems = useMemo(() => (puOn ? (theme.items?.length ? theme.items : googlerManifest.items!.classic).filter((it) => !puOff.includes(it.id) && allowedItem(it)) : []), [theme, puOn, puOff.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stackItems = useMemo(() => (puOn ? themeItems(googlerManifest.items, theme.items).filter((it) => !puOff.includes(it.id)) : []), [theme, puOn, puOff.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const itemFor = (roll: number) => (stackItems.length ? stackItems[roll % stackItems.length] : undefined);
   const amount = (it: ThemeItem) => powers.amount(it);
 
@@ -536,8 +536,8 @@ export default function Googler() {
           {/* Live keeps room under the board for the class pill at the bottom. */}
           <div className={`gg-stage absolute inset-0 flex flex-col items-center gap-3 px-3 ${live ? 'pb-[4.5rem]' : 'pb-[max(1.25rem,3vh)]'}`}>
             <EyeBar slots={slots} filled={filledSlots} sheets={sheets} eyes={eyes} xp={xp} end={end} plan={plan.current} timeLeft={timeLeft} still={still} slotRefs={slotRefs} />
-            <div className="flex-1 min-h-0 w-full flex justify-center items-start gap-3">
-              <div className="w-[7rem] shrink-0" aria-hidden="true" />
+            <div className="flex-1 min-h-0 w-full flex justify-center items-start gap-3 portrait:flex-col portrait:items-center portrait:justify-start">
+              <div className="w-[7rem] shrink-0 portrait:hidden" aria-hidden="true" />
             <motion.div className="relative shrink-0 gg-board" animate={shake && !still ? { x: [0, -9, 8, -5, 3, 0] } : { x: 0 }} key={`shake-${shake}`} transition={{ duration: 0.45 }}>
               {/* The game board space: paper with a faint unit grid (Classic), or the theme's art. */}
               <div className="relative h-full rounded-[1.25rem] border-[4px] border-border p-[0.5rem]" style={{ ...(pieceImage(theme, 'board') ? pieceFill(theme, 'board', '#fffaf0') : { background: 'var(--paper, #fffaf0)' }), boxShadow: '0 6px 0 var(--color-border)' }}>
@@ -646,7 +646,7 @@ export default function Googler() {
                 </div>
               </div>
             </motion.div>
-              <div className="w-[7rem] shrink-0 grid gap-3 content-start justify-items-center pt-1">
+              <div className="w-[7rem] shrink-0 grid gap-3 content-start justify-items-center pt-1 portrait:w-auto portrait:flex portrait:items-center portrait:pt-0">
                 <Boosts view={boostView} items={stackItems} still={still} />
                 <PowerUpTray manifest={googlerManifest} items={held.held} onUse={(i) => void spendHeld(i)} disabled={busy || phase !== 'play'} />
               </div>

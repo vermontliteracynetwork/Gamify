@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { SLUGS } from './slugs';
 
-export { gameSlug, gameIdFromSlug } from './slugs';
+export { gameSlug, gameIdFromSlug, guidePath } from './slugs';
 
 // Sends an old address to its new one, search and hash kept.
 export function SlugRedirect() {

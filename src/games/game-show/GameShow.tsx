@@ -47,6 +47,7 @@ import { useGameMessages } from '../../ui/GameMessage';
 import { PopCard, PowerUpFace } from '../../engine/PowerUpPop';
 import { useStageColor } from '../../theme/stageColor';
 import { BulbRing, ClosedFace, Doodle, isGolden, OpenFace, STUDIO, Marquee, StudioBack, studioLook, useBoxSize, type StudioLook } from './studio';
+import { themeItems } from '../../theme/items';
 
 
 type Board = 'cards' | 'grid';
@@ -71,7 +72,7 @@ export default function GameShow() {
   const grid = gridFor(cardCount);
   const gap = grid.rows > 4 ? 8 : 12;
   // The theme's power-ups (Classic ones until a theme makes its own).
-  const powers = theme.items?.length ? theme.items : gameShowManifest.items!.classic;
+  const powers = themeItems(gameShowManifest.items, theme.items);
   // Category squares are worth 100 to 500, so power-up points count ten times.
   const scale = board === 'grid' ? 10 : 1;
   // Steal and Swap stay off unless the teacher turns them on (market research,

@@ -43,20 +43,15 @@ export const SHARED_RULES = [
   'The gear opens sound, motion, calm mode, text size and more. Full screen fills a smart board.',
 ];
 
-// The power-ups a guide lists: each Classic power-up by name with what it
-// does, then any power a theme can add that Classic does not use. Only the
+// The power-ups a guide lists: each default power-up by name with what it
+// does (no custom power-ups, owner 2026-12-05). Only the
 // ones that really come up in play (owner, 2026-12-04): the same shared
 // allowedItem filter as the setup cards, play and the Theme Builder.
 export function guidePowerUps(game: GameManifest): { name: string; what: string }[] {
   const items = game.items;
   if (!items) return [];
   const hint = (ability: string) => items.abilities.find((a) => a.id === ability)?.hint ?? '';
-  const classic = items.classic.filter(allowedItem);
-  const used = new Set(classic.map((c) => c.ability));
-  return [
-    ...classic.map((c) => ({ name: c.name, what: hint(c.ability) })),
-    ...items.abilities.filter((a) => !used.has(a.id) && allowedItem({ ability: a.id }) && a.id !== 'lose').map((a) => ({ name: a.label, what: `${a.hint} (a theme can add this one)` })),
-  ];
+  return items.classic.filter(allowedItem).map((c) => ({ name: c.name, what: hint(c.ability) }));
 }
 
 const HOMEWORK = 'Send a link with a due date. Each student plays on their own device, and the report shows every answer.';
@@ -318,9 +313,9 @@ export const HOW_TO_PLAY: HowToPlay[] = [
   },
   {
     gameId: 'territory',
-    goal: 'Runners sneak out of the entrance into the room. Right answers send chasers to catch them, or, in Competitive, win the room for your team.',
+    goal: 'Runners grow in at the entrance and sneak onto the floor. Right answers send chasers to catch them, or, in Competitive, win the room for your team.',
     ways: [
-      { way: 'live', what: 'The class screen shows the room on this device while every student answers on their own device.' },
+      { way: 'live', what: 'The class screen shows the game on this device while every student answers on their own device.' },
     ],
     steps: [
       'The teacher opens the lobby; students join with the code on their own devices.',
@@ -329,9 +324,9 @@ export const HOW_TO_PLAY: HowToPlay[] = [
       'Competitive: chasers against runners. A right answer adds one of your team and sends one of theirs away.',
     ],
     pieces: [
-      { name: 'The room', what: 'The class screen, with an entrance on the floor line where the runners come in.' },
+      { name: 'Background', what: 'The whole scene, with the entrance created right on it, physically or digitally. The top third is the scene; the pieces play on the bottom two thirds. In the Theme Builder, tap the red paintbrush and draw a line across the entrance with the Setting pen: the runners come in there.' },
       { name: 'Chasers', what: 'Up to three looks (cats in Classic).' },
-      { name: 'Runners', what: 'Up to three looks (mice in Classic). They peek out of the entrance, then scurry in.' },
+      { name: 'Runners', what: 'Up to three looks (mice in Classic). They start small at the entrance and grow to full size, then scurry in.' },
       { name: 'Poof', what: 'A soft puff when a runner is caught. Nobody is ever hurt; a scared chaser runs out of the room.' },
     ],
     rules: ['A miss brings a new question and never costs anything.', 'Cooperative ends at the class goal or when the teacher stops it. Competitive ends when the teacher stops it, at a number right, or at a time; the team with more in the room wins it.'],

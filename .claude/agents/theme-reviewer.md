@@ -20,6 +20,12 @@ remixing inside Gamify.
    from a file list alone.
 3. Read the teacher's publish confirmation (rights, and permission for every
    student contributor) and their strike history.
+4. Check it is complete (owner, 2026-12-05: "community public themes MUST have
+   all items rethemed (renaming is not required) to qualify for public"): every
+   piece the game's Theme Builder lists, every default power-up included, has
+   its own picture (`missingArt` in `src/theme/complete.ts` lists any left).
+   Names may stay the defaults. An incomplete theme is CHANGES NEEDED, never a
+   strike.
 
 ## Your answer
 - Verdict first: **APPROVE**, **CHANGES NEEDED** (fixable, no strike) or

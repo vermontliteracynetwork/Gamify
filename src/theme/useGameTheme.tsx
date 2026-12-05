@@ -36,9 +36,12 @@ export function useGameTheme(gameId: string) {
   // Every game opens in Classic (teacher, 2026-11-08), or in the theme the
   // teacher picked for the activity (?theme=, owner 2026-11-30); a pick lasts for this visit.
   const asked = () => { try { const q = new URLSearchParams(window.location.search).get('theme'); return themes.find((th) => th.id === q)?.id; } catch { return undefined; } };
-  const [id, setId] = useState(() => asked() ?? themes[0].id);
-  useEffect(() => { setId(asked() ?? themes[0].id); }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const chosen = themes.find((th) => th.id === id && playable(th)) ?? themes[0];
+  // The teacher's own designs load a moment after the page opens, so a ?theme=
+  // that names one is looked up again until it is found (it was lost before).
+  const [id, setId] = useState<string | undefined>(() => asked());
+  useEffect(() => { setId(asked()); }, [gameId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const want = id ?? asked() ?? themes[0].id;
+  const chosen = themes.find((th) => th.id === want && playable(th)) ?? themes[0];
   const { settings } = useSettings();
   const theme = settings.calm ? calmVersion(chosen) : chosen;
   function choose(next: string) { setId(next); void data.setSetting(`theme:${gameId}`, next); }

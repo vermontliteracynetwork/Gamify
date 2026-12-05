@@ -1,7 +1,7 @@
 import { TemplateLock, useTemplateAccess } from './templateAccess';
 import { Link, useParams } from 'react-router-dom';
 import { useState } from 'react';
-import { ArrowLeft, DownloadSimple, Printer } from '@phosphor-icons/react';
+import { ArrowLeft, BookOpen, DownloadSimple, Printer } from '@phosphor-icons/react';
 import { GAMES } from '../../games/registry';
 import { t } from '../../i18n';
 import type { ThemePieceSpec } from '../types';
@@ -9,7 +9,7 @@ import { buttonClasses } from '../../ui/kit';
 import { hasShape, shapePath } from './shapes';
 import { ZonesSvg } from './BoardZones';
 import { CODE, codeBits, codeX, cutBox, isRound, MARKER, markerCenters, OUTLINE_STROKE, outlineBox, pageSize, sideways, templatePieces } from './template';
-import { gameIdFromSlug, gameSlug } from '../../games/slug';
+import { gameIdFromSlug, gameSlug, guidePath } from '../../games/slug';
 
 function wrap(text: string, max: number): string[] {
   const out: string[] = []; let cur = '';
@@ -34,8 +34,8 @@ export function TemplateSheet({ gameName, piece, page, total }: { gameName: stri
   const bottom = box.y + box.height;
   const roomy = piece.id === 'dice' || bottom + 70 <= 1995;
   // A tall piece keeps a clear gap between its outline and the caption (Quality Reviewer, 2026-12-04).
-  const sizeY = land ? bottom + 58 : piece.id === 'dice' ? bottom + 130 : roomy ? bottom + 60 : Math.max(2028, bottom + 52);
-  const noteY = land ? sizeY + 54 : roomy ? 2030 : sizeY + 40, footY = land ? P.height - 100 : roomy ? 2085 : sizeY + 82;
+  const sizeY = land ? bottom + 44 : piece.id === 'dice' ? bottom + 130 : roomy ? bottom + 60 : Math.max(2028, bottom + 52);
+  const noteY = land ? sizeY + 44 : roomy ? 2030 : sizeY + 40, footY = land ? noteY + 44 : roomy ? 2085 : sizeY + 82;
   const titleY = land ? 212 : 240, hintY = land ? 262 : 300;
   const outline = { fill: 'none', stroke: ink, strokeWidth: OUTLINE_STROKE, strokeDasharray: dash };
   return (
@@ -57,7 +57,7 @@ export function TemplateSheet({ gameName, piece, page, total }: { gameName: stri
         <text key={i} x={P.width / 2} y={hintY + i * 42 - (all.length - 1) * 8} textAnchor="middle" fontSize={34} fill="#333">{ln}</text>
       ))}
       <text x={P.width / 2} y={sizeY} textAnchor="middle" fontSize={32} fontWeight={700} fill="#555">{t('builder.sheetSize', { piece: piece.label, w: piece.width, h: piece.height })}</text>
-      <text x={P.width / 2} y={noteY} textAnchor="middle" fontSize={30} fill="#555">{t(piece.covered?.length ? 'builder.sheetNoteBoard' : 'builder.sheetNote')}</text>
+      <text x={P.width / 2} y={noteY} textAnchor="middle" fontSize={30} fill="#555">{t(piece.covered?.some((z) => z.card) ? 'builder.sheetNoteCard' : piece.covered?.length ? 'builder.sheetNoteBoard' : 'builder.sheetNote')}</text>
       {piece.id === 'dice'
         // The die: all six sides on one strip, one square each, numbered (teacher, 2026-11-08).
         ? Array.from({ length: 6 }, (_, k) => { const w = box.width / 6; return (
@@ -91,7 +91,7 @@ export default function TemplatePage({ guide = false }: { guide?: boolean }) {
   if (!game) return (
     <main className="max-w-xl mx-auto p-6 grid gap-4 justify-items-start">
       <p className="text-lg font-semibold m-0">{t('builder.templateSoon')}</p>
-      <Link to={guide ? '/blog/themes' : '/teacher/themes'} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.all' : 'builder.backToBuilder')}</Link>
+      <Link to={guide ? '/blog?tag=howto' : '/teacher/themes'} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.all' : 'builder.backToBuilder')}</Link>
     </main>
   );
   const pages = templatePieces(game);
@@ -104,7 +104,7 @@ export default function TemplatePage({ guide = false }: { guide?: boolean }) {
       setMaking('');
     } catch { setMaking('failed'); }
   };
-  const back = guide ? `/blog/themes/${gameSlug(game.id)}` : `/teacher/themes/${gameSlug(game.id)}`;
+  const back = guide ? guidePath(game.id, true) : `/teacher/themes/${gameSlug(game.id)}`;
   if (access !== 'ok') {
     return (
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 grid gap-4">
@@ -117,9 +117,11 @@ export default function TemplatePage({ guide = false }: { guide?: boolean }) {
     <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16">
      <div className="template-wrap max-w-[52rem] mx-auto">
       <div className="no-print flex flex-wrap items-center gap-3 mb-6">
-        <Link to={guide ? `/blog/themes/${gameSlug(game.id)}` : `/teacher/themes/${gameSlug(game.id)}`} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.back' : 'builder.backToBuilder')}</Link>
+        <Link to={back} className={buttonClasses('secondary')}><ArrowLeft weight="bold" size={18} />{t(guide ? 'guide.back' : 'builder.backToBuilder')}</Link>
         <button type="button" disabled={making === 'busy'} onClick={() => void download()} className={buttonClasses('main')}><DownloadSimple weight="bold" size={18} />{t('builder.dl.blank')}</button>
         <button type="button" onClick={() => window.print()} className={buttonClasses('secondary')}><Printer weight="bold" size={18} />{t('builder.print')}</button>
+        {/* The game's how-to guide shows the Classic example (owner, 2026-12-05: "offer download and also view how to guide for the game which will have the classic theme"). */}
+        {!guide && <Link to={guidePath(game.id, true)} className={buttonClasses('secondary')}><BookOpen weight="bold" size={18} />{t('builder.dl.guide')}</Link>}
         <p className="font-bold" role="status">{making === 'busy' ? t('builder.dl.making') : making === 'failed' ? t('builder.dl.failed') : t('builder.printNote', { count: pages.length })}</p>
       </div>
       <div className="template-list grid gap-6 bg-border-soft border-std border-border rounded-panel p-4 sm:p-8 print:bg-transparent print:border-0 print:p-0 print:rounded-none">

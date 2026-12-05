@@ -44,6 +44,7 @@ import { castleQuestManifest } from './manifest';
 import { BoardArt, boardGround, C, CHICLE, Die2D, matPad, PARTY_COLORS, SQUARE_COLORS, WOBBLE } from './boardArt';
 import { ParkScene, PK } from './park';
 import { layout, placePowers, POWERS, roll, spaceKinds, tornadoSpots, TRAIL_SPACES, trailOf, TRAILS, type Layout, type Power, type SpaceKind } from './board';
+import { themeItems } from '../../theme/items';
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
 type Step = 'question' | 'roll' | 'busy';
@@ -105,7 +106,7 @@ export default function CastleQuest() {
   const held = useHeldPowerUps();
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
-  const items = theme.items?.length ? theme.items : castleQuestManifest.items?.classic ?? [];
+  const items = themeItems(castleQuestManifest.items, theme.items);
   const itemFor = (p: Power) => items.find((it) => it.ability === p) ?? castleQuestManifest.items!.classic!.find((it) => it.ability === p)!;
   const player = turns ? current(turns) : null;
   const me = turns ? turns.turn : 0;

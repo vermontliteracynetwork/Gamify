@@ -8,7 +8,6 @@ import type { StringKey } from '../i18n/en';
 import { buttonClasses } from '../ui/kit';
 import PillSelect from '../ui/PillSelect';
 import { POSTS, type Post } from './posts';
-import { guideGames, ThemeGuideCard } from './ThemeGuide';
 import { HowToPlayCard, howToGames } from './HowToPlayPage';
 import PublicFooter from './PublicFooter';
 import { useScrapbookGround } from './scrapbook/Shell';
@@ -20,10 +19,10 @@ export function gradeRange(grades: string): [number, number] {
   return [a, b];
 }
 
-// Topics (the /brand Blog index mockup): All, Classroom ideas, Themes, How to
-// play, Homeschool. Classroom ideas are the posts with no homeschool or
-// themes tag; Themes adds every game's theme guide, How to play every game's
-// article.
+// Topics (the /brand Blog index mockup): All, Classroom ideas, Themes, How-to
+// guides, Homeschool. Classroom ideas are the posts with no homeschool or
+// themes tag; How-to guides holds each game's one main guide (owner,
+// 2026-12-05: "Make only one main guide for each game").
 const TOPICS: readonly Topic[] = ['all', 'classroom', 'themes', 'howto', 'homeschool'];
 const topicOf = (p: Post): Exclude<Topic, 'all' | 'howto'> => (p.tags?.includes('homeschool') ? 'homeschool' : p.tags?.includes('themes') ? 'themes' : 'classroom');
 
@@ -55,13 +54,11 @@ export function WaysList() {
             {BANDS.map((b) => <option key={b.id} value={b.id}>{t(`ways.band.${b.id}` as StringKey)}</option>)}
           </PillSelect>
         </div>
-        {topic === 'themes' && <p className="font-semibold max-w-3xl -mt-2">{t('guide.listSub')}</p>}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-[1.375rem]">
           {posts.map(({ p, i }) => <BlogCard key={p.slug} to={`/blog/${p.slug}`} header={<PostHeader i={i} />} title={p.title} sub={p.summary} meta={<Meta grades={p.grades} minutes={p.minutes} />} />)}
-          {topic === 'themes' && guideGames().map((g) => <ThemeGuideCard key={g.id} game={g} />)}
           {topic === 'howto' && howToGames().map((g) => <HowToPlayCard key={g.id} game={g} />)}
         </div>
-        {posts.length === 0 && topic !== 'themes' && topic !== 'howto' && <p className="font-bold">{t('ways.none')}</p>}
+        {posts.length === 0 && topic !== 'howto' && <p className="font-bold">{t('ways.none')}</p>}
       </SbMain>
       <PublicFooter />
     </>

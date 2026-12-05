@@ -868,7 +868,37 @@ Public pages (owner 2026-12-04):
 
 - [x] 201 "remove circles around icons. just have a little glow boarder on select. no circle placeholder otherwise." Universal (shared TeamBadge and TeamSetup): no ring around themed team pictures anywhere; the picture pickers show bare pictures with a small glow on the picked one.
 
-## O. Owner requests 2026-12-05 (Classic redesign for launch)
+## O. Owner answers 2026-12-05
+
+- [x] 202 4:3 backgrounds print sideways ("yes"): Board Game, Four in a Row, Match Three, Bubble Pop, Googler.
+- [x] 203 "offer download and also view how to guide for the game which will have the classic theme": Download PDF plus a How-to guide link on the Download tab and the template pages.
+- [x] 204 Classic team badges: "show me a mock up" (mockups/team-badge-mockup.png sent; waiting on A or B).
+- [x] 205 Board Game pathway: "keep the board game tiles square but i want the pattern of the board (pathway i guess) to be curvier, more squiggle variety to the lines. make sure each pattern for each game board length is different. show me mockups (2 options for each size) before pushing so i can decide"
+- [x] 206 "REMOVE CUSTOM POWER UP FROM ALL GAMES. the only custom will be the retexture/retheme of the designs for the power ups we have set as default for the game." (no custom power-up slot in any game, template, guide or builder)
+- [x] 207 "in the theme builder itself, the user should NOT be able to change the action of the power up. they should only be able to rename and retexture and i want the input on the theme builder to look more like image 3" (the standard piece card: dashed upload box, paintbrush, color dot, label) plus a name field.
+- [x] 208 "note that all default power ups are required to be on the theme builder"
+- [x] 209 "community public themes MUST have all items rethemed (renaming is not required) to qualify for public"
+- [x] 210 Reviewer FAIL on 202: sideways 4:3 drawings must actually be bigger (taller drawing area on sideways pages); downloadHint says How-to guide; space under the preview chips on phones.
+- [x] 211 Board Game: "with the new board game squares not having a defined space, remove the black game board space holder from the theme builder templates. now the whole background should be designed"
+- [x] 212 "YOU MAY NEVER HAVE MORE THAN ONE OF THE SAME KIND OF POWER UP (SEE TREASURE CHESTS) AND NEVER HAVE CLASSIC POWER UPS THAT ARENT ALIGNED WITH MY THEME BRAND KIT FOR THE TEXTURE AND COLOR" (Game Show's Treasure Jar removed; one power-up per kind in every game; Classic power-up art in the brand kit palette and crayon texture)
+- [x] 213 "Make only one main guide for each game": How to Play and the theme guide are one How-to Guide per game (/blog/how-to-play/:game, design part at #design); old theme guide addresses open it.
+- [x] 214 Pricing chart "Live class lobby" row: "this is confusing" (Free cell said "Students join on their own devices" beside Plus/Pro checks). Free now reads "Codes: each student plays at their own pace"; the tip says the whole class plays at the same time.
+- [x] 215 "theme guides should only be availabel to paid plans except for the game show one which is availble for free" (the design part of each How-to Guide is locked on Free and signed out, except Game Show)
+- [x] 216 "I need all of the digital themes remove the dotted borders around the outside and keep the text box where it is." (digital design PDF: no dashed outline around square/wide pages; name text box stays)
+- [x] 217 Territory: "don't say room, say background."
+- [x] 218 Territory: "for the entrance, have the person in the digital one and on the physical one create the entrance on the background itself" (no separate Entrance piece; templates say draw the entrance on the background).
+- [x] 219 Theme Builder requirement: after the background is uploaded, a red asterisk shows and "the paintbrush icon should turn red"; clicking it opens the paintbrush editor already on a toolbar "Setting" tool with a red drawing pen; she draws across the entrance ("closing the gap") and the game reads that line as where invaders enter. The theme cannot be finished until it is drawn.
+- [x] 220 Territory invaders always enter by "shrink growing in": they spawn at the entrance small and grow to full size.
+- [x] 221 Territory layout: "the top third of the view should be like the background. And then the bottom 2/3 is where the defenders and the invaders will be."
+  - 217-221 built 2026-12-05 (branch work-territory), browser-checked at 820x1180, 1180x820, 1440x900 and 1190x540; waiting on the Quality Reviewer before ticking. Shared parts: the required setting lives in src/theme/pieceSetting.ts (any game's piece can declare one); the paintbrush editor has a "Setting" red pen; a theme picked in Territory's setup now reaches the class screen (it opened in Classic before).
+- [x] 222 Board Game paths: Long A and Extra long A picked; "I always want the finish to be on the bottom right side, not the left"; Short: start left, "one loop towards the right, loop back to the left, and then it should end on the right"; Medium: "a curvy squiggle line from left to right on the top, and then maybe go back to the left bottom corner on a diagonal, and then back up to the right on a diagonal, and then straight down, ending on the bottom right corner." (mockup first)
+- [x] 223 "on every theme template, show a block out rectangle for where the question card would be on the question background"
+- [x] 224 "the background block out placement for four in a row is NOT accurate. ensure that all are accurate. review and then make corrections as needed before updating"
+- [x] 225 "remove game board black bozes entirely as you are just continuously getting them wrong" — every game's background template, sheet, PDF, guide, upload card and studio has no black board block; the whole background is designed. The question background keeps its "Question card goes here" block (her 223 ask, not a game board).
+- [x] 226 "push the rest to main" (2026-12-05)
+- [ ] 227 "I want each one of the images to have one kind of general action within all of the games" (one symbol = one action everywhere; dictionary to approve first)
+- [ ] 228 Match Three: "the match 3 base theme will be gems ... a specific gem that will correspond with the action" (waiting on her answer to the advice: special gems carry the universal symbol mark)
+## P. Owner requests 2026-12-05 (Classic redesign for launch; numbered on its own branch, so 202-207 here are P202-P207)
 
 - [ ] 202 "develop all of the assets for the classic themes for the currently published games that are in alignment with the texture, colors, and general design feel of the power-ups and everything else listed in the brand page." Start with Game Show: every Theme Builder piece as its own asset (Background, Card back, Team 1-10 icons, Question background, six power-ups). Mockups: docs/mockups/2026-12-05-classic-game-show/ (waiting on her approval).
 - [ ] 203 "the board game cover needs to be redesigned to match the new standard."

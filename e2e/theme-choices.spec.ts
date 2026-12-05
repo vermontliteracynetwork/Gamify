@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { fillEveryPiece } from './setup';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -33,6 +34,7 @@ test('Themes page: sort, filter and favorite; favorites come first when assignin
 });
 
 test('share a class theme in the gallery: owner approves, and it shows on the Themes page', async ({ page }, info) => {
+  test.slow(); // every piece gets a picture before it can go public
   await page.goto('/teacher/themes/game-show');
   await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByLabel('Theme name').fill('Rainbow Room');
@@ -40,8 +42,20 @@ test('share a class theme in the gallery: owner approves, and it shows on the Th
   await page.getByRole('tab', { name: 'Save and share' }).click();
   await page.getByRole('button', { name: 'Save theme' }).click();
   await expect(page.getByText('Saved Rainbow Room.', { exact: false })).toBeVisible();
+  // Only a complete theme goes public (owner, 2026-12-05): the share box lists
+  // the pieces still to design, and Send waits; Just my classes needs none.
+  await page.getByRole('radio', { name: 'Share in the public gallery' }).click();
+  await expect(page.getByText(/every piece needs your own picture/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Pieces that still need a picture' })).toContainText('Double Star');
+  await expect(page.getByRole('button', { name: 'Send it to the public gallery' })).toBeDisabled();
+  await page.screenshot({ path: `test-results/builder-share-blocked-${info.project.name}.png` });
+  await page.getByRole('tab', { name: 'Edit' }).click();
+  await fillEveryPiece(page);
+  await page.getByRole('tab', { name: 'Save and share' }).click();
+  await page.getByRole('button', { name: 'Save theme' }).click();
   // Public: permission first, then tags (Enter adds one) and special days (owner, 2026-11-30).
   await page.getByRole('radio', { name: 'Share in the public gallery' }).click();
+  await expect(page.getByText(/every piece needs your own picture/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Send it to the public gallery' })).toBeDisabled();
   await page.getByLabel(/I have permission to share this/).check();
   await page.getByPlaceholder('Search tags').fill('pizza');
