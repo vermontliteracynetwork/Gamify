@@ -209,7 +209,7 @@ export default function RoadHop() {
       )}
       {(phase === 'play' || phase === 'end') && turns && player && (
         <div className="grid lg:grid-cols-[1fr_260px] gap-3 lg:gap-4 items-start">
-          <section className="grid gap-2 min-w-0 [--rh-extra:4.375rem] lg:[--rh-extra:0rem]">
+          <section className={`grid gap-2 min-w-0 ${(turns?.players.length ?? 0) > 6 ? '[--rh-extra:6.5rem]' : '[--rh-extra:4.375rem]'} lg:[--rh-extra:0rem]`}>
             {phase === 'play' && (
               <div className="flex items-center gap-3 bg-surface border-bold border-border rounded-panel px-4 py-2" aria-live="polite">
                 {/* No turn directive (teacher, 2026-11-24): the player's yellow row in the
