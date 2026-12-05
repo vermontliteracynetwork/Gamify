@@ -6,7 +6,7 @@ import { ScoreRows } from '../../engine/ScoreBoard';
 import TickNumber from '../../engine/TickNumber';
 import { impact } from '../../engine/impact';
 import { playClip, POWER_SOUNDS } from '../../engine/music';
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CPU_THINK_MS, pace } from '../../engine/pace';
 import GameMessage from '../../ui/GameMessage';
 import { AnimatePresence, motion } from 'motion/react';
@@ -113,8 +113,6 @@ export default function CastleQuest() {
   // The shared power-up shows (Wheel, Prize Chest, Potion), one at a time.
   const [show, setShow] = useState<{ id: number; kind: 'wheel' | 'chest' | 'potion'; item: ThemeItem; items: ThemeItem[]; cpu: boolean } | null>(null);
   const showDone = useRef<((got: ThemeItem[]) => void) | null>(null);
-  // One stable callback, so the board's re-renders never restart the spin.
-  const wheelDone = useRef((it: ThemeItem | null) => showDone.current?.(it ? [it] : [])).current;
   const dealer = useRef(makeDealer(Math.random, 1));
   const devTurn = useRef(0);
   const [banner, setBanner] = useState<{ id: number; text: string; icon?: 'lose' | 'again' | 'shield'; bad?: boolean } | null>(null);
@@ -590,9 +588,13 @@ export default function CastleQuest() {
             <FullScreenButton small />
             <CloseGameButton />
           </div>
-          {show?.kind === 'wheel' && <WheelShow key={show.id} items={show.items} onDone={wheelDone} />}
-          {show?.kind === 'chest' && <ChestPick key={show.id} items={show.items} cpu={show.cpu} onPick={(it) => showDone.current?.(it ? [it] : [])} />}
-          {show?.kind === 'potion' && <PotionShow key={show.id} potion={show.item} items={show.items} onDone={(pair) => showDone.current?.(pair)} />}
+          {/* Its own presence, so each show plays its entrance (the route's
+              presence starts with initial off, which would skip the spin). */}
+          <AnimatePresence>
+            {show?.kind === 'wheel' && <WheelSpin key={show.id} items={show.items} onDone={(it) => showDone.current?.(it ? [it] : [])} />}
+            {show?.kind === 'chest' && <ChestPick key={show.id} items={show.items} cpu={show.cpu} onPick={(it) => showDone.current?.(it ? [it] : [])} />}
+            {show?.kind === 'potion' && <PotionShow key={show.id} potion={show.item} items={show.items} onDone={(pair) => showDone.current?.(pair)} />}
+          </AnimatePresence>
           <AnimatePresence>
             {toss && <DieToss key={toss.id} rolls={toss.rolls} wait={toss.wait} still={still} theme={theme} onGo={() => goRef.current?.()} />}
           </AnimatePresence>
@@ -621,12 +623,6 @@ export default function CastleQuest() {
     </ThemedPage>
   );
 }
-
-// The Wheel, kept apart from the board's re-renders: WheelSpin picks its
-// landing turn as it renders, so a re-render mid-spin would start it again.
-const WheelShow = memo(function WheelShow({ items, onDone }: { items: ThemeItem[]; onDone: (it: ThemeItem | null) => void }) {
-  return <WheelSpin items={items} onDone={onDone} />;
-});
 
 // A player's piece: a round team piece (owner, 2026-12-04: circles, never pawns)
 // on a little shadow, hopping; the player's own picture wins (one picture, the
