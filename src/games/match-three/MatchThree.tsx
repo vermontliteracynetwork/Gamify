@@ -27,7 +27,8 @@ import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import { PowerUpTray, useHeldPowerUps } from '../../engine/HeldPowerUps';
 import SoloLayout, { SoloMeter, SoloScore } from '../../engine/SoloStrip';
 import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
-import { PATTERNS } from '../../brand/PatternProposal';
+import { PATTERNS, windowpaneIn } from '../../brand/PatternProposal';
+import { PP } from '../../brand/PaletteProposal';
 import { useStageColor } from '../../theme/stageColor';
 import type { GameTheme } from '../../theme/types';
 import { ClassicPiece, PIECE_COLORS } from './pieces';
@@ -440,8 +441,8 @@ function matchRuns(g: Grid, cleared: Set<string>) {
   return out;
 }
 
-// The stage ground. Classic: the pastel cut-paper desk (calm: the softer
-// version; plain backgrounds: flat cream). A theme's background picture or
+// The stage ground. Classic: Windowpane in the board's own lavender and blue
+// (owner, 2026-12-05; plain backgrounds: flat lavender). A theme's background picture or
 // the teacher's own stage color wins.
 function Ground({ theme }: { theme: GameTheme }) {
   const { settings } = useSettings();
@@ -449,5 +450,5 @@ function Ground({ theme }: { theme: GameTheme }) {
   if (pieceImage(theme, 'background')) return <div className="absolute inset-0" style={pieceFill(theme, 'background', theme.colors.background)} aria-hidden="true" />;
   if (stage || theme.source !== 'house' || theme.name !== 'Classic') return null;
   const plain = settings.backgrounds === 'plain';
-  return <div className="absolute inset-0" style={plain ? { background: '#f6f0e4' } : { backgroundColor: '#f6f0e4', ...pattern('cutpaper-pastel', settings.calm) }} aria-hidden="true" />;
+  return <div className="absolute inset-0" style={plain ? { background: PP.lavender } : { backgroundColor: PP.lavender, ...windowpaneIn(PP.lavender, PP.blueCrystal, settings.calm) }} aria-hidden="true" />;
 }

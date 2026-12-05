@@ -289,9 +289,9 @@ function paintedBlocks(calm: boolean) {
 }
 
 // Windowpane: thin hand-drawn dashed lines in a big open check.
-function windowpane(calm: boolean) {
-  const r = rand(211), T = calm ? 144 : 120, c = calm ? mix(PP.lavender, PP.grape, 0.35) : PP.grape, n = calm ? 6 : 8, seg = T / n;
-  const dash = (x1: number, y1: number, x2: number, y2: number) => `<path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)}" stroke="${c}" stroke-width="${calm ? 2.6 : 3.2}" stroke-linecap="round" fill="none"/>`;
+function windowpane(calm: boolean, line?: string, width?: number) {
+  const r = rand(211), T = calm ? 144 : 120, c = line ?? (calm ? mix(PP.lavender, PP.grape, 0.35) : PP.grape), n = calm ? 6 : 8, seg = T / n;
+  const dash = (x1: number, y1: number, x2: number, y2: number) => `<path d="M${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)}" stroke="${c}" stroke-width="${width ?? (calm ? 2.6 : 3.2)}" stroke-linecap="round" fill="none"/>`;
   let out = '';
   for (let k = 0; k < n; k++) { // dashes repeat every T so the line meets itself at the edge
     const a = k * seg + seg * 0.18, b = (k + 1) * seg - seg * 0.18, jx = (r() - 0.5) * 1.6, jy = (r() - 0.5) * 1.6;
@@ -333,6 +333,12 @@ const GINGHAMS: [string, string, string][] = [
 const BUSY = 'Busy: never behind words; words sit on a solid paper panel, 24px clear.';
 
 type Pattern = { id: string; name: string; use: string; rules: string; calmNote: string; make: (calm: boolean) => CSSProperties; group?: 'main' | 'paper' | 'gingham' };
+// Windowpane in other colors (owner, 2026-12-05: Match Three's ground "in the
+// purple and blue colors of the game board").
+export function windowpaneIn(ground: string, line: string, calm: boolean, width = 5) {
+  return tile(`wp-${ground}-${line}-${calm}-${width}`, calm ? 144 : 120, calm ? 144 : 120, ground, () => windowpane(calm, line, width));
+}
+
 export const PATTERNS: Pattern[] = [
   { id: 'cutpaper', name: 'Cut-paper toss', use: 'Game covers, banners, Blog headers, social post frames, lobby edges',
     rules: 'Busy: never behind words. Words sit on a solid paper panel with a 24px clear margin. Tile 240px, no outline, evenly spaced (gap about 0.6x a shape).',
