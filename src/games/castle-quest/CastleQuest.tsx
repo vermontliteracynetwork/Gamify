@@ -59,7 +59,9 @@ const DICE = '/sounds/board/dice.mp3';
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 // Dev builds and local test builds only (never a real site): localStorage
 // 'dev:board-power' = 'tornado' (or 'spinner,lightning', in turn) hides that
-// power-up under every regular square, so each one can be checked on screen.
+// power-up under every square (no Lose a turn or Roll again squares), so
+// each one can be checked on screen. One that can't be dealt right now
+// (Bag O' Gems in Solo, Lightning with no XP to take) is not dealt at all.
 function devPowers(): string[] {
   if (!import.meta.env.DEV && location.hostname !== 'localhost') return [];
   try { return (localStorage.getItem('dev:board-power') ?? '').split(',').map((x) => x.trim()).filter(Boolean); } catch { return []; }
@@ -225,10 +227,10 @@ export default function CastleQuest() {
 
   function begin(ps: TurnPlayer[]) {
     const size = TRAIL_SPACES[trailOf(setup.trail)];
-    const k = spaceKinds(size);
+    const dev = devPowers();
+    const k = dev.length ? Array.from({ length: size }, (): SpaceKind => 'regular') : spaceKinds(size);
     soloRef.current = versus || ps.length < 2;
     setN(size); setKinds(k);
-    const dev = devPowers();
     setPowers(!pool.length ? new Set() : dev.length ? new Set(k.map((v, i) => (v === 'regular' && i > 0 && i < size - 1 ? i : -1)).filter((i) => i > 0)) : placePowers(k));
     devTurn.current = 0;
     dealer.current = makeDealer(Math.random, 1);
@@ -324,7 +326,7 @@ export default function CastleQuest() {
       setPowers((m) => { const x = new Set(m); x.delete(here); return x; });
       const dev = devPowers(), can = dealable(who);
       const forced = dev.length ? can.find((x) => x.ability === dev[devTurn.current++ % dev.length]) : undefined;
-      const it = forced ?? dealer.current.deal(can, 'board', ['board'], 1);
+      const it = dev.length ? forced : dealer.current.deal(can, 'board', ['board'], 1);
       // A Tornado moves everyone: the turn ends where it dropped you.
       if (it && (await play(who, it))) return endTurn();
     }

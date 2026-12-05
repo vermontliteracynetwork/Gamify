@@ -60,3 +60,61 @@ test('Board Game short board: fewer squares', async ({ page }, info) => {
   await expect(page.getByRole('img', { name: 'A game board of 28 squares from Start to Finish' })).toBeVisible();
   await page.screenshot({ path: `test-results/castle-quest-short-${info.project.name}.png` });
 });
+
+// XP and the chart's power-ups (owner, 2026-12-05). A test-only key hides one
+// power-up under every square (src/games/castle-quest/CastleQuest.tsx devPowers).
+async function rollAndTap(page: import('@playwright/test').Page) {
+  const rollBtn = page.getByRole('button', { name: /^Roll/ }).first();
+  await expect(rollBtn).toBeEnabled({ timeout: 8000 });
+  await rollBtn.click({ force: true });
+  const landed = page.getByRole('button', { name: /^The die shows [1-6]$/ }).first();
+  await expect(landed).toBeEnabled({ timeout: 8000 });
+  await landed.click({ force: true });
+}
+
+test('Board Game XP: a right answer earns XP on the score row, and the Shield is kept with a small shield on the row', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const problems: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(m.text()); });
+  page.on('pageerror', (e) => problems.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('dev:board-power', 'shield'));
+  await openSetup(page, '/games/board-game');
+  await finishSetup(page);
+  const rows = page.getByRole('complementary', { name: 'Scores' });
+  await expect(rows.getByLabel('0 points').first()).toBeAttached();
+  await answerShare(page, true);
+  await expect(rows.getByLabel('100 points')).toHaveCount(1);
+  await rollAndTap(page);
+  const card = page.getByRole('dialog', { name: 'Shield' });
+  await expect(card).toBeVisible({ timeout: 10_000 });
+  await page.screenshot({ path: `test-results/castle-quest-shield-${info.project.name}.png` });
+  await page.waitForTimeout(600);
+  await card.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+  await expect(rows.getByRole('img', { name: 'Shielded' })).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1);
+  expect(problems).toEqual([]);
+});
+
+test('Board Game Bag O\' Gems: shared evenly in Share, never in Solo', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => localStorage.setItem('dev:board-power', 'gems'));
+  await openSetup(page, '/games/board-game');
+  await finishSetup(page);
+  await answerShare(page, true);
+  await rollAndTap(page);
+  const card = page.getByRole('dialog', { name: "Bag O' Gems" });
+  await expect(card).toBeVisible({ timeout: 10_000 });
+  const each = Number((await card.getByText(/^Everyone gets \d+ XP!$/).innerText()).match(/\d+/)![0]);
+  const rows = page.getByRole('complementary', { name: 'Scores' });
+  // Each player gets the same share; the one who answered keeps the 100 too.
+  await expect(rows.getByLabel(`${each} points`)).toHaveCount(1);
+  await expect(rows.getByLabel(`${each + 100} points`)).toHaveCount(1);
+
+  // Solo against the computer: the Bag O' Gems is never dealt.
+  await openSetup(page, '/games/board-game', /^Solo/);
+  await finishSetup(page);
+  await answerShare(page, true);
+  await rollAndTap(page);
+  await page.waitForTimeout(2500);
+  await expect(page.getByRole('dialog', { name: "Bag O' Gems" })).toHaveCount(0);
+});

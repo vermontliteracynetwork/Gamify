@@ -189,6 +189,7 @@ const pointsCard = () => deckFor().findIndex((c) => c.kind === 'points') + 1;
 
 async function powerGame(page: Page) {
   await page.addInitScript((roll) => {
+    (window as unknown as { realRandom: () => number }).realRandom = Math.random;
     Math.random = () => roll;
     const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
     localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'setup:game-show': { board: 'cards', cardCount: 36, who: 'teams', powerOff: [] } }));
@@ -204,7 +205,7 @@ async function powerGame(page: Page) {
 }
 const score = (page: Page, n: number) => page.getByLabel(`${n} points`, { exact: true });
 
-test('Game Show power-ups: Wheel, Prize Chest and Bag O\' Gems', async ({ page }, info) => {
+test('Game Show power-up: the Prize Chest opens 3 power-ups to choose from', async ({ page }, info) => {
   test.setTimeout(120_000);
   const problems = watch(page);
   await powerGame(page);
@@ -215,8 +216,9 @@ test('Game Show power-ups: Wheel, Prize Chest and Bag O\' Gems', async ({ page }
   await page.screenshot({ path: `test-results/gameshow-chest-${info.project.name}.png` });
   await chest.getByRole('button').first().click();
   await expect(chest).toBeHidden();
-  const next = page.getByRole('dialog').first();
-  await tapAway(page, next);
+  // Then the power-up it chose plays (with fixed luck, the Mystery Box).
+  await tapAway(page, page.getByRole('dialog', { name: /^Mystery Box/ }));
+  await expect(score(page, 20)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1);
   expect(problems).toEqual([]);
 });
@@ -245,6 +247,8 @@ test('Game Show power-up: the Wheel spins to a power-up, then it plays', async (
   test.setTimeout(120_000);
   const problems = watch(page);
   await powerGame(page);
+  // Real luck again for the spin itself (the cards are dealt already).
+  await page.evaluate(() => { Math.random = (window as unknown as { realRandom: () => number }).realRandom; });
   await page.getByRole('button', { name: `Card ${cardOf('spinner')}`, exact: true }).click();
   const wheel = page.getByRole('dialog', { name: 'Wheel' });
   await expect(wheel).toBeVisible({ timeout: 8000 });
@@ -253,7 +257,7 @@ test('Game Show power-up: the Wheel spins to a power-up, then it plays', async (
   await page.screenshot({ path: `test-results/gameshow-wheel-${info.project.name}.png` });
   await tapAway(page, wheel);
   // The power-up it landed on plays next.
-  await expect(page.getByRole('dialog').first()).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /^(Double Star|Mystery Box|Bag O' Gems|Freeze|Tornado|Lightning)/ })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
