@@ -20,7 +20,7 @@ export const territoryManifest: GameManifest = {
     // The top third is the scene; the bottom two thirds is where the pieces play.
     {
       id: 'background', label: 'Background', width: 1280, height: 800,
-      hint: 'The whole scene (a living room, space). Create the entrance (a mouse hole, a door) on the background itself, physically or digitally. The pieces play on the bottom two thirds',
+      hint: 'The scene and its entrance, created physically or digitally',
       setting: { id: 'entrance', kind: 'line', label: 'Entrance', hint: 'Draw a line across the entrance, closing the gap, where the invaders come in', required: true },
     },
     ...[1, 2, 3].map((n) => ({ id: `defender-${n}`, label: `Defender ${n}`, width: 256, height: 256, hint: 'One defender, feet at the bottom edge (a cat, a spaceship)' })),

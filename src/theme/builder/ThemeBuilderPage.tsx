@@ -276,7 +276,11 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
     ro.observe(el);
     return () => ro.disconnect();
   }, [blocked]);
-  const tight = phone && tab === 'edit' && splitH ? spare : 0;
+  // Stacked (phones and iPad portrait): when the pieces leave room, the panel
+  // shrinks to its cards and the preview grows (Quality Reviewer, 2026-12-05).
+  const [stacked, setStacked] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches);
+  useEffect(() => { const m = window.matchMedia('(max-width: 1023px)'); const on = () => setStacked(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
+  const tight = (phone || stacked) && tab === 'edit' && splitH ? spare : 0;
   // The panel's row as the usual 0.38 : 1 split makes it (1rem gap), less the spare room.
   const panelRow = (splitH - 16) / 1.38;
   useEffect(() => {

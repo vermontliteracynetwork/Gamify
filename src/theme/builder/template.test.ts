@@ -84,3 +84,13 @@ describe('theme template', () => {
     });
   });
 });
+
+describe('sideways template pages (Quality Reviewer, 2026-12-05)', () => {
+  it('every sideways piece hint fits on one line above its outline', async () => {
+    const { ALL_GAMES } = await import('../../games/registry');
+    const { templatePieces } = await import('./template');
+    for (const g of ALL_GAMES) for (const p of templatePieces(g)) {
+      if (sideways(p)) expect(`${g.id} ${p.id}: ${p.hint ?? ''}`.length - g.id.length - p.id.length - 3).toBeLessThanOrEqual(66);
+    }
+  });
+});

@@ -536,7 +536,7 @@ export default function Googler() {
           {/* Live keeps room under the board for the class pill at the bottom. */}
           <div className={`gg-stage absolute inset-0 flex flex-col items-center gap-3 px-3 ${live ? 'pb-[4.5rem]' : 'pb-[max(1.25rem,3vh)]'}`}>
             <EyeBar slots={slots} filled={filledSlots} sheets={sheets} eyes={eyes} xp={xp} end={end} plan={plan.current} timeLeft={timeLeft} still={still} slotRefs={slotRefs} />
-            <div className="flex-1 min-h-0 w-full flex justify-center items-start gap-3">
+            <div className="flex-1 min-h-0 w-full flex justify-center items-start gap-3 portrait:flex-col portrait:items-center portrait:justify-start">
               <div className="w-[7rem] shrink-0 portrait:hidden" aria-hidden="true" />
             <motion.div className="relative shrink-0 gg-board" animate={shake && !still ? { x: [0, -9, 8, -5, 3, 0] } : { x: 0 }} key={`shake-${shake}`} transition={{ duration: 0.45 }}>
               {/* The game board space: paper with a faint unit grid (Classic), or the theme's art. */}
@@ -646,7 +646,7 @@ export default function Googler() {
                 </div>
               </div>
             </motion.div>
-              <div className="w-[7rem] shrink-0 grid gap-3 content-start justify-items-center pt-1">
+              <div className="w-[7rem] shrink-0 grid gap-3 content-start justify-items-center pt-1 portrait:w-auto portrait:flex portrait:items-center portrait:pt-0">
                 <Boosts view={boostView} items={stackItems} still={still} />
                 <PowerUpTray manifest={googlerManifest} items={held.held} onUse={(i) => void spendHeld(i)} disabled={busy || phase !== 'play'} />
               </div>

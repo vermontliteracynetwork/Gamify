@@ -107,9 +107,10 @@ export default function HowToPlayPage() {
           </>}
         </article>
         <div className="mt-10 grid gap-6"><ThemeGuideSection game={game} /></div>
-        <div className="max-w-[47.5rem] mx-auto mt-8 flex flex-wrap gap-3">
+        {/* Signed-in teachers already have an account (Quality Reviewer, 2026-12-05). */}
+        {!teacher && <div className="max-w-[47.5rem] mx-auto mt-8 flex flex-wrap gap-3">
           <Link to="/login?mode=signup" className={buttonClasses('primary', 'hover-pop', 'lg')}>{t('ways.start')}<ArrowRight weight="bold" size={20} /></Link>
-        </div>
+        </div>}
       </main>
       <PublicFooter />
     </>

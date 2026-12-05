@@ -85,7 +85,8 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
   }
   return (
       <section id="design" className="scroll-mt-24 grid gap-6" aria-labelledby="design-title">
-        <div className="grid gap-2">
+        {/* Lines up with the article above it (Quality Reviewer, 2026-12-05). */}
+        <div className="grid gap-2 w-full max-w-[47.5rem] mx-auto">
           <h2 id="design-title" className="font-heading font-bold text-2xl sm:text-3xl">{t('guide.designTitle')}</h2>
           <p className="text-lg font-semibold max-w-3xl">{t('guide.intro', { game: game.name })}</p>
         </div>
@@ -93,7 +94,7 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
             2026-12-05: "theme guides should only be availabel to paid plans
             except for the game show one which is availble for free"). */}
         {access !== 'ok' ? (
-          <div className="bg-butter border-bold border-border rounded-panel p-5 grid gap-3 max-w-3xl" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+          <div className="bg-butter border-bold border-border rounded-panel p-5 grid gap-3 w-full max-w-[47.5rem] mx-auto" style={{ boxShadow: 'var(--shadow-sticker)' }}>
             <p className="font-semibold">{t('guide.lockedSub', { n: game.themePieces.length + (items?.classic.filter(allowedItem).length ?? 0) })}</p>
             {access === 'loading' ? null : <TemplateLock access={access} />}
           </div>
