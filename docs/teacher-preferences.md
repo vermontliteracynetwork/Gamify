@@ -826,3 +826,4 @@ line that fits, and add each new preference the same turn she says it.
   Match Three's line piece is her green gem as is, for rows and columns.
 - Match Three special pieces (owner, 2026-12-05): they look exactly as she uploaded them, are used like power-ups (tap to set off) and go off when a piece next to them is matched.
 - Game Show music (owner, 2026-12-05): "the background music thats on suprise should be on category mode too". Both boards play the Surprise cards track.
+- Prize Chest pop-up (owner, 2026-12-05): "make the white backround larger. have a prize chest icon in top center of space. then the text "Prize Chest" enter to new line "Select a power up" improve the spacing of the pictures by pixel and sight." Pop-ups get room around every picture and every whole word; never cramped.

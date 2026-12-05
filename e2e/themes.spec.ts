@@ -150,7 +150,7 @@ test('Bowling: ten round ball pieces; a photo of a drawing is cut out; players p
   const balls = page.getByRole('group', { name: /^Pick a team picture for / }).locator('img');
   await expect(balls).toHaveCount(10);
   // Classic balls are her player icons (owner, 2026-12-05: "yes build it into every game").
-  expect(await balls.first().getAttribute('src')).toContain('/classic/players/');
+  expect(await balls.first().getAttribute('src')).toContain('/classic/team/');
   await page.screenshot({ path: `test-results/bowling-ball-icons-${info.project.name}.png` });
   expect(problems).toEqual([]);
 });

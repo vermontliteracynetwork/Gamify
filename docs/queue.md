@@ -943,6 +943,7 @@ Public pages (owner 2026-12-04):
 - [x] 271 Game Show: no team icon in the corner of won cards (both boards)
 - [x] 272 Game Show: no "3 right in a row" message
 - [ ] 273 "everything that's currently ready to be pushed to main", plus a list of what is being worked on and not done (both chats)
+- [ ] 274 "for prize chest pop up on all games, make the white backround larger. have a prize chest icon in top center of space. then the text "Prize Chest" enter to new line "Select a power up" improve the spacing of the pictures by pixel and sight." (built in the shared ChestPick; browser-checked in Game Show and Googler at 820x1180, 1180x820, 1440x900, 1190x540; reviewer pending)
 ## P. Owner requests 2026-12-05 (Classic redesign for launch; numbered on its own branch, so 202-207 here are P202-P207)
 
 - [ ] 202 "develop all of the assets for the classic themes for the currently published games that are in alignment with the texture, colors, and general design feel of the power-ups and everything else listed in the brand page." Start with Game Show: every Theme Builder piece as its own asset (Background, Card back, Team 1-10 icons, Question background, six power-ups). Mockups: docs/mockups/2026-12-05-classic-game-show/ (waiting on her approval).
