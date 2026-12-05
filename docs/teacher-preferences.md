@@ -832,3 +832,4 @@ line that fits, and add each new preference the same turn she says it.
 - Board Game die (owner, 2026-12-05): low in the side panel, almost bottom aligned, and a little larger.
 - No sets assigned per student (owner, 2026-12-05): never build or mention per-student assigned sets; homework (a link to play later) is the only one. The class page tab is Homework, not Assignments.
 - Prize Chest pictures (owner, 2026-12-05, answering the reviewer): "keep wiggle with a little more room": the pictures keep their motion, with room around them so they never touch a name.
+- Homework and choice boards (owner, 2026-12-05): "choice boards for game type and themes should still stay. homework must have class; that cant be anyone with link."

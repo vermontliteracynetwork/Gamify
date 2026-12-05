@@ -626,13 +626,13 @@ want in the carosel and promotional otherwise."
     this device. Built; to check.
 140. [ ] **No click or going-back sound** on the public site, teacher portal
     and developer portal. Built; to check.
-141. [ ] **Class page**: Students and Assignments only (no Groups, Report,
+141. [ ] **(Owner 2026-12-05: the tab is Homework, see 296; per-student sets removed, see 297; choice boards for game type and themes stay)** **Class page**: Students and Assignments only (no Groups, Report,
     Progress report, Assigned sets, assigned themes, Ways to play); support
     chips one per tool with a +N chip, nothing cut off; Reports lose Small
     groups. Assignments lists everything made for the class in Create an
     Activity (homework, assigned games, a game for each student, choice boards)
     with game, questions, theme, dates, code and Copy link. Built; to check.
-142. [ ] **Quality Reviewer** agent on staff (.claude/agents/quality-reviewer.md):
+142. [x] **Quality Reviewer** agent on staff (.claude/agents/quality-reviewer.md):
     PASS at every size before main.
 143. [ ] **Question set preview** (owner 2026-11-30): smaller left panel, no
     cover, no grade anywhere, round buttons, clickable tags only, question cards
@@ -778,7 +778,7 @@ Public pages (owner 2026-12-04):
     back to paper); blank checked bands stay paper, since filling them from
     the art left streaks on a colored test page. Game Show's board zone was
     measured with the top progress bar still in; re-measure once it is gone.
-172. [ ] **Board rebuilds follow the new brand package** (owner: "do what is
+172. [x] **(Replaced by 210 and the Classic redesign 202-218, owner 2026-12-05)** **Board rebuilds follow the new brand package** (owner: "do what is
     synonymous to the new brand package. game show is fine with pink"): the six
     mockup-vs-old-rule spots resolve to the Brand Kit; Game Show keeps pink.
 173. [ ] **Welcome tour, beta: every feature** (owner: "the beta test is all
@@ -969,6 +969,7 @@ Public pages (owner 2026-12-04):
 - [ ] 295 "For a board game, dice should be shown further down on the screen, like bottom aligned almost. And it should be a little bit larger." (built; reviewer pending)
 - [ ] 296 Class page: "Homework should take over assignments in the tab" (the Assignments tab becomes Homework; her screenshot of George School, 3 "Assigned set" cards)
 - [ ] 297 "remove the sets assigned per student's logic entirely ... There's never going to be sets assigned per student that aren't in a homework assignment ... scrape the whole website for it, make sure that it's removed and that we never use it in the future" (every page, code path, string, test, doc, blog post and help line; homework links are the only "later" way to play)
+- [ ] 298 Owner answers 2026-12-05: "choice boards for game type and themes should still stay. homework must have class; that cant be anyone with link." Homework is made only for a class (Who's Playing lists that class); choice boards (a choice of games and of themes) stay. "A game for each student" goes with the per-student logic (to confirm). Older items 137-181 approved ("confirm remaining"); 172 closed as replaced by 210.
 
 ## P. Owner requests 2026-12-05 (Classic redesign for launch; numbered on its own branch, so 202-207 here are P202-P207)
 
