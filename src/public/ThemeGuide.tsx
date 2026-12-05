@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { DownloadSimple, PaintBrush, Printer } from '@phosphor-icons/react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { DownloadSimple, Printer } from '@phosphor-icons/react';
 import { GameCover } from '../games/covers';
 import { GAMES } from '../games/registry';
 import type { GameManifest } from '../games/types';
@@ -12,11 +12,8 @@ import { ClassicItemSvg } from '../theme/classicItems';
 import type { ThemePieceSpec } from '../theme/types';
 import { QUESTION_BACKGROUND_ID } from '../theme/questionBackground';
 import { Button, buttonClasses } from '../ui/kit';
-import Title from '../ui/Title';
-import PublicFooter from './PublicFooter';
-import { BlogCard, GameHeader } from './BlogCard';
 import { TemplateLock, useTemplateAccess } from '../theme/builder/templateAccess';
-import { gameIdFromSlug, gameSlug } from '../games/slug';
+import { gameIdFromSlug, gameSlug, guidePath } from '../games/slug';
 
 // Theme guides in the blog (teacher, 2026-10-28): one article per game that
 // shows every piece of the Classic look on screen, with what it is, its exact
@@ -47,10 +44,6 @@ export function pieceTips(p: ThemePieceSpec): string[] {
 
 export const guideGames = (): GameManifest[] => GAMES;
 
-export function ThemeGuideCard({ game }: { game: GameManifest }) {
-  return <BlogCard to={`/blog/themes/${gameSlug(game.id)}`} header={<GameHeader gameId={game.id} />} title={t('guide.cardTitle', { game: game.name })} sub={t('guide.cardSub', { n: game.themePieces.length + (game.items?.classic.length ?? 0) })}
-    meta={<span className="inline-flex items-center gap-1 text-xs font-bold text-muted"><PaintBrush weight="bold" size={16} aria-hidden="true" />{t('guide.tag')}</span>} />;
-}
 
 // A look at the Classic piece: drawn on screen, small, marked Example.
 function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string }) {
@@ -69,28 +62,40 @@ function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string 
   );
 }
 
+// The old theme guide address opens the one guide, at its design part.
 export function ThemeGuidePage() {
   const gameId = gameIdFromSlug(useParams().gameId);
-  const game = guideGames().find((g) => g.id === gameId);
+  return <Navigate to={gameId ? guidePath(gameId, true) : '/blog?tag=howto'} replace />;
+}
+
+// How to design this game's theme: the second half of the game's one guide
+// (owner, 2026-12-05: "Make only one main guide for each game").
+export function ThemeGuideSection({ game }: { game: GameManifest }) {
   const [dl, setDl] = useState('');
-  const access = useTemplateAccess(gameId ?? '');
-  if (!game) return <main className="max-w-6xl mx-auto px-4 sm:px-6 p-6"><Link to="/blog?tag=themes" className={buttonClasses('secondary')}>{t('guide.all')}</Link></main>;
+  const access = useTemplateAccess(game.id);
   const items = game.items;
   async function zip() {
     if (access !== 'ok') return;
     setDl(t('builder.dl.making'));
     const [{ fileSlug, saveFile }, { templatePdf }] = await Promise.all([import('../theme/builder/download'), import('../theme/builder/templatePdf')]);
-    saveFile(new Blob([templatePdf(templatePieces(game!))], { type: 'application/pdf' }), `${fileSlug(game!.name)}-theme-digital-design.pdf`);
+    saveFile(new Blob([templatePdf(templatePieces(game))], { type: 'application/pdf' }), `${fileSlug(game.name)}-theme-digital-design.pdf`);
     setDl(t('builder.dl.ready'));
   }
   return (
-    <>
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 grid gap-6">
+      <section id="design" className="scroll-mt-24 grid gap-6" aria-labelledby="design-title">
         <div className="grid gap-2">
-          <h1 className="title-bubble"><Title text={t('guide.cardTitle', { game: game.name })} /></h1>
+          <h2 id="design-title" className="font-heading font-bold text-2xl sm:text-3xl">{t('guide.designTitle')}</h2>
           <p className="text-lg font-semibold max-w-3xl">{t('guide.intro', { game: game.name })}</p>
         </div>
-
+        {/* The theme guide is for paid plans; Game Show's is free (owner,
+            2026-12-05: "theme guides should only be availabel to paid plans
+            except for the game show one which is availble for free"). */}
+        {access !== 'ok' ? (
+          <div className="bg-butter border-bold border-border rounded-panel p-5 grid gap-3 max-w-3xl" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+            <p className="font-semibold">{t('guide.lockedSub', { n: game.themePieces.length + (items?.classic.length ?? 0) })}</p>
+            {access === 'loading' ? null : <TemplateLock access={access} />}
+          </div>
+        ) : <>
         {/* The Classic example beside every piece and its size (the /brand
             Theme guide mockup). Classic is shown on screen only, marked
             Example, never handed out. */}
@@ -104,7 +109,7 @@ export function ThemeGuidePage() {
           </figure>
           <div className="grid gap-4 content-start">
             <nav aria-label={t('guide.atGlance')} className="grid gap-2">
-              <h2 className="font-heading font-bold text-xl">{t('guide.atGlance')}</h2>
+              <h3 className="font-heading font-bold text-xl">{t('guide.atGlance')}</h3>
               <ul className={`grid gap-2 list-none p-0 m-0 ${game.themePieces.length > 8 ? 'sm:grid-cols-2' : ''}`}>
                 {game.themePieces.map((p) => (
                   <li key={p.id}><a href={`#piece-${p.id}`} className="hover-lift bg-surface border-std border-border rounded-input px-3 py-2 grid grid-cols-[1fr_auto] gap-x-3 items-center no-underline text-text" style={{ boxShadow: 'var(--shadow-sticker)' }}>
@@ -115,7 +120,7 @@ export function ThemeGuidePage() {
               </ul>
             </nav>
             <section className="bg-butter border-bold border-border rounded-panel p-5 grid gap-3" style={{ boxShadow: 'var(--shadow-sticker)' }} aria-labelledby="guide-dl">
-              <h2 id="guide-dl" className="font-heading font-bold text-2xl">{t('guide.dlTitle')}</h2>
+              <h3 id="guide-dl" className="font-heading font-bold text-2xl">{t('guide.dlTitle')}</h3>
               <p className="font-semibold">{t('guide.dlSub')}</p>
               <TemplateLock access={access} />
               {access === 'ok' && <div className="flex flex-wrap gap-2">
@@ -129,13 +134,13 @@ export function ThemeGuidePage() {
           </div>
         </div>
 
-        <h2 className="font-heading font-bold text-3xl mt-2">{t('guide.piecesTitle')}</h2>
+        <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.piecesTitle')}</h3>
         <ol className="grid lg:grid-cols-2 gap-3 list-none p-0 m-0">
           {game.themePieces.map((p, i) => (
             <li key={p.id} id={`piece-${p.id}`} className="scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid sm:grid-cols-[170px_1fr] gap-4 items-start" style={{ boxShadow: 'var(--shadow-sticker)' }}>
               <span className="flex items-center justify-center min-h-[150px] bg-surface-2 rounded-input border-std border-border-soft p-2"><ClassicLook piece={p} gameId={game.id} /></span>
               <div className="grid gap-1.5">
-                <h3 className="font-display text-2xl">{i + 1}. {p.label}</h3>
+                <h4 className="font-display text-2xl">{i + 1}. {p.label}</h4>
                 <p className="font-bold">{t(`guide.what.${pieceKind(p)}`, { hint: (p.hint ?? '').replace(/\.$/, '') })}</p>
                 <p className="text-sm font-bold"><span className="inline-block px-2 rounded-pill bg-butter border-std border-border mr-2">{t('guide.size', { w: p.width, h: p.height })}</span>{isRound(p) || ROUND_LOOK.test(p.id) ? t('guide.shapeRound') : t('guide.shapeBox')}</p>
                 <ul className="grid gap-1 pl-5 m-0 list-disc text-sm font-semibold">{pieceTips(p).map((tip) => <li key={tip}>{tip}</li>)}</ul>
@@ -146,7 +151,7 @@ export function ThemeGuidePage() {
 
         {items && items.classic.length > 0 && (
           <>
-            <h2 className="font-heading font-bold text-3xl mt-2">{t('guide.powersTitle')}</h2>
+            <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.powersTitle')}</h3>
             <p className="text-lg">{t('guide.powersSub', { w: items.width, h: items.height, max: items.max })}</p>
             <ul className="grid sm:grid-cols-2 gap-3 list-none p-0 m-0">
               {items.classic.map((it) => {
@@ -174,14 +179,13 @@ export function ThemeGuidePage() {
         )}
 
         <section className="bg-surface border-bold border-border rounded-panel p-5 grid gap-2" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-          <h2 className="font-heading font-bold text-2xl">{t('guide.allTipsTitle')}</h2>
+          <h3 className="font-heading font-bold text-2xl">{t('guide.allTipsTitle')}</h3>
           <ul className="grid gap-1.5 pl-5 m-0 list-disc text-lg font-semibold">
             {(['png', 'exact', 'words', 'kids', 'own'] as const).map((k) => <li key={k}>{t(`guide.rule.${k}`)}</li>)}
           </ul>
           <Link to="/blog/designing-a-theme-file" className={buttonClasses('secondary', 'justify-self-start hover-pop')}>{t('guide.howTo')}</Link>
         </section>
-      </main>
-      <PublicFooter />
-    </>
+        </>}
+      </section>
   );
 }

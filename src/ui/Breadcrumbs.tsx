@@ -35,7 +35,7 @@ export function trailFor(path: string, teacher: boolean, label?: string): Crumb[
   const blog: Crumb = { label: t('public.nav.ideas'), to: '/blog' };
   let m: RegExpMatchArray | null;
   if ((m = path.match(/^\/blog\/how-to-play\/([^/]+)/))) return [home, blog, { label: t('crumbs.howto'), to: '/blog?tag=howto' }, { label: getGame(m[1])?.name ?? humanize(m[1]) }];
-  if ((m = path.match(/^\/blog\/themes\/([^/]+)/))) return [home, blog, { label: t('crumbs.themes'), to: '/blog?tag=themes' }, { label: getGame(m[1])?.name ?? humanize(m[1]) }];
+  if ((m = path.match(/^\/blog\/themes\/([^/]+)/))) return [home, blog, { label: t('crumbs.howto'), to: '/blog?tag=howto' }, { label: getGame(m[1])?.name ?? humanize(m[1]) }];
   if ((m = path.match(/^\/(blog|ways)\/([^/]+)/))) return [home, blog, { label: label ?? humanize(m[2]) }];
   if (path === '/accessibility/report') return [home, { label: pageName('/accessibility')!, to: '/accessibility' }, { label: pageName(path)! }];
   if (path === '/challenge/permission') return [home, { label: pageName('/challenge')!, to: '/challenge' }, { label: pageName(path)! }];

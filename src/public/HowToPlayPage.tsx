@@ -1,6 +1,8 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarCheck, PaintBrush, Play } from '@phosphor-icons/react';
+import { useEffect } from 'react';
 import { useTeacher } from '../auth/session';
+import { ThemeGuideSection } from './ThemeGuide';
 import { GameCover } from '../games/covers';
 import { MODE_BRIGHT, MODE_COLORS, MODE_ICONS, ModeBadge, shownModes } from '../games/ModeBadge';
 import { GAMES } from '../games/registry';
@@ -15,7 +17,9 @@ import { gameIdFromSlug, gameSlug } from '../games/slug';
 
 // How to Play articles in the Blog (teacher, 2026-10-31): every listed game,
 // with screenshots of the real game and every feature, piece and rule.
-export const howToGames = (): GameManifest[] => GAMES.filter((g) => HOW_TO_PLAY.some((h) => h.gameId === g.id));
+// One main guide for each game (owner, 2026-12-05): every listed game has one;
+// a game without play notes yet still shows how to design its theme.
+export const howToGames = (): GameManifest[] => GAMES;
 
 export function HowToPlayCard({ game }: { game: GameManifest }) {
   return <BlogCard to={`/blog/how-to-play/${gameSlug(game.id)}`} header={<GameHeader gameId={game.id} />} title={t('howto.cardTitle', { game: game.name })} sub={game.description}
@@ -49,9 +53,12 @@ export default function HowToPlayPage() {
   const gameId = gameIdFromSlug(useParams().gameId);
   const game = howToGames().find((g) => g.id === gameId);
   const h = HOW_TO_PLAY.find((x) => x.gameId === gameId);
-  if (!game || !h) return <main className="max-w-6xl mx-auto px-4 sm:px-6 p-6"><Link to="/blog?tag=howto" className={buttonClasses('secondary')}>{t('howto.all')}</Link></main>;
+  const { hash } = useLocation();
+  // Opened at a part (#design from the Theme Builder): go straight to it.
+  useEffect(() => { if (!hash) return; const id = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView(), 80); return () => clearTimeout(id); }, [hash, gameId]);
+  if (!game) return <main className="max-w-6xl mx-auto px-4 sm:px-6 p-6"><Link to="/blog?tag=howto" className={buttonClasses('secondary')}>{t('howto.all')}</Link></main>;
   const list = 'grid gap-2 pl-6 m-0 font-semibold text-lg leading-relaxed';
-  const powers = guidePowerUps(game);
+  const powers = h ? guidePowerUps(game) : [];
   return (
     <>
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
@@ -59,12 +66,16 @@ export default function HowToPlayPage() {
           <div className="grid gap-4">
             <BlogCrumb topic="howto" />
             <h1 className="title-bubble"><Title text={t('howto.cardTitle', { game: game.name })} /></h1>
-            <p className="text-xl font-semibold leading-snug">{h.goal}</p>
+            {h && <p className="text-xl font-semibold leading-snug">{h.goal}</p>}
             <div className="flex flex-wrap gap-2">{shownModes(game.modes).map((m) => <ModeBadge key={m} mode={m} withHint />)}</div>
           </div>
           <GameCover gameId={game.id} className="aspect-[16/9] w-full rounded-panel border-bold border-border" />
-          {teacher && <Link to={`/games/${gameSlug(game.id)}`} className={buttonClasses('go', 'justify-self-start min-h-12 px-6')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
+          <div className="flex flex-wrap gap-3">
+            {teacher && <Link to={`/games/${gameSlug(game.id)}`} className={buttonClasses('go', 'min-h-12 px-6')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
+            <a href="#design" className={buttonClasses('secondary', 'hover-pop min-h-12')}><PaintBrush weight="bold" size={18} />{t('howto.themeGuide')}</a>
+          </div>
 
+          {h && <>
           <div className="grid sm:grid-cols-2 gap-4">
             {SHOTS.map((s) => (
               <figure key={s} className="m-0 grid gap-1.5 content-start">
@@ -93,11 +104,12 @@ export default function HowToPlayPage() {
             <h2 className="font-heading font-bold text-2xl">{t('howto.tips')}</h2>
             <ul className={`${list} list-disc`}>{h.tips.map((x) => <li key={x}>{x}</li>)}</ul>
           </section>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/login?mode=signup" className={buttonClasses('primary', 'hover-pop', 'lg')}>{t('ways.start')}<ArrowRight weight="bold" size={20} /></Link>
-            <Link to={`/blog/themes/${gameSlug(game.id)}`} className={buttonClasses('secondary', 'hover-pop', 'lg')}><PaintBrush weight="bold" size={18} />{t('howto.themeGuide')}</Link>
-          </div>
+          </>}
         </article>
+        <div className="mt-10 grid gap-6"><ThemeGuideSection game={game} /></div>
+        <div className="max-w-[47.5rem] mx-auto mt-8 flex flex-wrap gap-3">
+          <Link to="/login?mode=signup" className={buttonClasses('primary', 'hover-pop', 'lg')}>{t('ways.start')}<ArrowRight weight="bold" size={20} /></Link>
+        </div>
       </main>
       <PublicFooter />
     </>

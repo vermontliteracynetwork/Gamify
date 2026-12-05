@@ -347,5 +347,5 @@ test('Download tab: blank printable pages and digital files; the Classic look is
   // The Classic look lives in the blog's theme guide, look-only.
   await expect(page.getByRole('link', { name: 'Classic example' })).toHaveCount(0);
   await page.getByRole('link', { name: 'How-to guide' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /Theme Guide: Game Show/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /How-to Guide: Game Show/ })).toBeVisible();
 });

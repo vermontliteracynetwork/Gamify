@@ -880,3 +880,7 @@ Public pages (owner 2026-12-04):
 - [ ] 209 "community public themes MUST have all items rethemed (renaming is not required) to qualify for public"
 - [ ] 210 Reviewer FAIL on 202: sideways 4:3 drawings must actually be bigger (taller drawing area on sideways pages); downloadHint says How-to guide; space under the preview chips on phones.
 - [ ] 211 Board Game: "with the new board game squares not having a defined space, remove the black game board space holder from the theme builder templates. now the whole background should be designed"
+- [ ] 212 "YOU MAY NEVER HAVE MORE THAN ONE OF THE SAME KIND OF POWER UP (SEE TREASURE CHESTS) AND NEVER HAVE CLASSIC POWER UPS THAT ARENT ALIGNED WITH MY THEME BRAND KIT FOR THE TEXTURE AND COLOR" (Game Show's Treasure Jar removed; one power-up per kind in every game; Classic power-up art in the brand kit palette and crayon texture)
+- [ ] 213 "Make only one main guide for each game": How to Play and the theme guide are one How-to Guide per game (/blog/how-to-play/:game, design part at #design); old theme guide addresses open it.
+- [ ] 214 Pricing chart "Live class lobby" row: "this is confusing" (Free cell said "Students join on their own devices" beside Plus/Pro checks). Free now reads "Codes: each student plays at their own pace"; the tip says the whole class plays at the same time.
+- [ ] 215 "theme guides should only be availabel to paid plans except for the game show one which is availble for free" (the design part of each How-to Guide is locked on Free and signed out, except Game Show)

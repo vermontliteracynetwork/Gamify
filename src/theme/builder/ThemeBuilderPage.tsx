@@ -35,7 +35,7 @@ import { data as store } from '../../data';
 import { useAsync } from '../../data/hooks';
 import { LimitNote, UpgradeButton } from '../../billing/Upgrade';
 import { autoReview } from '../autoReview';
-import { gameIdFromSlug, gameSlug } from '../../games/slug';
+import { gameIdFromSlug, gameSlug, guidePath } from '../../games/slug';
 
 const DrawStudio = lazyPage(() => import('./DrawStudio'));
 
@@ -438,7 +438,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
                               setDl(t('builder.dl.ready'));
                             } catch { setDl(t('builder.dl.failed')); }
                           }}><DownloadSimple weight="bold" size={20} />{t('builder.dl.blank')}</Button>
-                        {GAMES.some((g) => g.id === gameId) && <Link to={`/blog/themes/${gameSlug(gameId)}`} className={buttonClasses('secondary', 'hover-pop')}><BookOpen weight="bold" size={18} />{t('builder.dl.guide')}</Link>}
+                        {GAMES.some((g) => g.id === gameId) && <Link to={guidePath(gameId, true)} className={buttonClasses('secondary', 'hover-pop')}><BookOpen weight="bold" size={18} />{t('builder.dl.guide')}</Link>}
                       </div>
                     </div>
                     <div className="rounded-input border-std border-border p-4 sm:p-5 grid gap-3 content-center">

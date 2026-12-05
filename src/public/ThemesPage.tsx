@@ -39,7 +39,7 @@ export default function ThemesPage() {
         <SbHead title={t('themes.title')}>
           <p className="m-0 flex flex-wrap gap-x-5 gap-y-2">
             <Link to="/teacher/themes" className="text-text pointer-coarse:min-h-11 inline-flex items-center"><SbMore>{t('themes.linkBuilder')}</SbMore></Link>
-            <Link to="/blog/themes/game-show" className="text-text pointer-coarse:min-h-11 inline-flex items-center"><SbMore>{t('themes.linkGuides')}</SbMore></Link>
+            <Link to="/blog?tag=howto" className="text-text pointer-coarse:min-h-11 inline-flex items-center"><SbMore>{t('themes.linkGuides')}</SbMore></Link>
           </p>
         </SbHead>
 
