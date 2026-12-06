@@ -59,7 +59,7 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 - [x] 321 Access codes and beta plans move to Beta test or Coupons
 - [x] 322 New "Review" tab: public question sets and themes, auto-strike sections, Tell Gamify reports
 - [x] 323 One "Finances and Subscriptions" section (subscriptions, income forecast, books as sub-tabs)
-- [ ] 329 New "Design" tab: every mockup for every game and shared part, plus the whole Brand Kit
+- [x] 329 New "Design" tab: every mockup for every game and shared part, plus the whole Brand Kit
 
 ## 5. Marketing tab
 - [ ] 324 Calendar shows each post's real shape; double-click opens it to edit fully, save and send back

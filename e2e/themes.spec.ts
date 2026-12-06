@@ -315,7 +315,7 @@ test('developer view opens with the owner PIN, the Daily Brief on top', async ({
   const nav = page.getByRole('navigation', { name: 'Dashboard sections' });
   await expect(page.getByRole('link', { name: 'Theme Builder' })).toHaveCount(0);
   for (const gone of ['CEO Agent', 'Plan preview', 'Astrology', 'Morning Brief', 'Drafts']) await expect(nav.getByRole('button', { name: gone })).toHaveCount(0);
-  for (const here of ['Agents', 'Review', 'Finances and Subscriptions', 'Forms and paperwork']) await expect(nav.getByRole('button', { name: here })).toBeVisible();
+  for (const here of ['Agents', 'Review', 'Finances and Subscriptions', 'Design', 'Forms and paperwork']) await expect(nav.getByRole('button', { name: here })).toBeVisible();
 });
 
 test('Theme Builder fits the screen: tabs and pages, no scrolling', async ({ page }, info) => {

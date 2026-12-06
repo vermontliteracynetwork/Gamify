@@ -42,6 +42,7 @@ import DailyBrief from './DailyBrief';
 import FormsCard from './FormsCard';
 import ReviewCard from './ReviewCard';
 import FinanceCard from './FinanceCard';
+import DesignCard from './DesignCard';
 import { AccessCard, SubsCard, useOwnerStats } from './DevCards';
 
 export const OWNER_PIN_KEY = 'owner-pin-hash';
@@ -67,7 +68,7 @@ export default function OwnerPage(_props: { view?: 'line' } = {}) {
   return inner;
 }
 
-type SectionId = 'todo' | 'path' | 'focus' | 'checklists' | 'forms' | 'overview' | 'team' | 'release' | 'waiting' | 'growth' | 'usage' | 'income' | 'finance' | 'review' | 'beta' | 'marketing' | 'affiliates';
+type SectionId = 'todo' | 'path' | 'focus' | 'checklists' | 'forms' | 'overview' | 'team' | 'release' | 'waiting' | 'growth' | 'usage' | 'income' | 'finance' | 'review' | 'beta' | 'marketing' | 'affiliates' | 'design';
 // The portal menu (owner, 2026-12-05, queue 313-323): the Daily Brief is the
 // top of the dashboard (no tab); no CEO Agent, Plan preview, Astrology or
 // Theme Builder tabs (her stars live in the Daily Brief; the CEO answers in
@@ -87,6 +88,7 @@ const SECTIONS: { id: SectionId; label: StringKey; icon: typeof Star; group: Nav
   { id: 'team', label: 'owner.directory', icon: Robot, group: 'team' },
   { id: 'marketing', label: 'owner.marketing', icon: Megaphone, group: 'team' },
   { id: 'beta', label: 'owner.beta', icon: UsersThree, group: 'team' },
+  { id: 'design', label: 'owner.design', icon: PaintBrush, group: 'tools' },
   { id: 'forms', label: 'owner.drafts', icon: FolderOpen, group: 'tools' },
 ];
 // Old links (bookmarks, the To do and Waiting lists) open their new home.
@@ -147,6 +149,8 @@ function Desktop() {
     beta: <div className="grid gap-6"><BetaSpec /><BetaCard /><section aria-labelledby="access-h" className="grid gap-3"><h2 id="access-h" className="font-bold text-lg">{t('owner.access')}</h2><AccessCard /></section></div>,
     marketing: <MarketingCard />,
     affiliates: <AffiliatesCard />,
+    // Every mockup and the whole Brand Kit in one place (owner, 2026-12-05).
+    design: <DesignCard />,
   };
   return (
     <main className="dev-dash">

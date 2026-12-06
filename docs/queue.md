@@ -1059,7 +1059,7 @@ Her message: "This is a long post so make sure to evaluate everything clearly an
 - [ ] 328 "Marketing team also needs to be responsible for email marketing campaigns. We will do the same as with social media and do what is recommended for the one week campaign and change after" (joins 302, the email designer)
 
 ### Design tab
-- [ ] 329 "Add a design tab to the developer portal that will show all the mockups for every Frame, view, etc. for every game and universal component. I want the new /brand brand kit patterns, colors, sounds, default power ups, default players pictures, team icons, etc. everything to be show in the design tab for my review in one quick easy place"
+- [x] 329 "Add a design tab to the developer portal that will show all the mockups for every Frame, view, etc. for every game and universal component. I want the new /brand brand kit patterns, colors, sounds, default power ups, default players pictures, team icons, etc. everything to be show in the design tab for my review in one quick easy place"
 
 ### AI-approved themes
 - [ ] 330 "Within criteria for ai pass/fail themes automatically we will need to have standards like quality of design, inappropriate imagery or language, contrast and color selections (making sure filling in full space and not leaving white space)." (src/theme/autoReview.ts and docs/community-theme-guidelines.md)
