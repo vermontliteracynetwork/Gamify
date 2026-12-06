@@ -56,7 +56,7 @@ function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string 
   // right), big enough to read, the badge clear of them (Art Director, 2026-12-06).
   if (gameId === 'castle-quest' && piece.id === 'dice') return (
     <span className="relative inline-grid grid-cols-6 gap-1 pt-4 select-none" aria-hidden="true">
-      {[1, 2, 3, 4, 5, 6].map((v) => <span key={v} className="w-10 h-10"><CrayonDieFace value={v} size="100%" /></span>)}
+      {[1, 2, 3, 4, 5, 6].map((v) => <span key={v} className="w-12 h-12"><CrayonDieFace value={v} size="100%" /></span>)}
       <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
     </span>
   );
