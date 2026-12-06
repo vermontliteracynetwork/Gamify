@@ -12,7 +12,7 @@ import type { Hole } from './Sky';
 
 // The paper cards, the feedback pill and the results box around Question
 // Tracker's sky, as approved in the /brand game mockups (src/brand/
-// GameMockups.tsx, 'star-quiz', 2026-11-24). The sky and stars stay her
+// GameMockups.tsx, 'question-tracker', 2026-11-24). The sky and stars stay her
 // own reverted art (Sky.tsx); these only sit on top of it.
 
 // One paper card: off-white, ink edge, the sticker shadow.

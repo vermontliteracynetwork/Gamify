@@ -39,7 +39,7 @@ test('editor: question picture above the question, answer pictures beside the le
 });
 
 test('play: the question picture sits above the question and answer pictures beside each letter, no scrolling', async ({ page }, info) => {
-  await openSetup(page, '/games/star-quiz');
+  await openSetup(page, '/games/question-tracker');
   await page.getByRole('radio', { name: /^Picture pets/ }).click();
   await finishSetup(page);
   const dialog = page.getByRole('dialog');

@@ -71,8 +71,8 @@ function Room({ game }: { game: GameCode }) {
   // The setup menus pass when it ends and the class goal too (2026-10-31).
   const startPlay = readClassPlay(search);
   // Question Tracker shows the class sky (teacher, 2026-10-26).
-  const skyGame = game.gameId === 'star-quiz';
-  const { theme: skyTheme } = useGameTheme('star-quiz');
+  const skyGame = game.gameId === 'question-tracker';
+  const { theme: skyTheme } = useGameTheme('question-tracker');
   // Territory's living room (teacher, 2026-11-24): its own class screen, the
   // teacher's pace and Compete rule, and two teams in Compete.
   const territory = game.gameId === 'territory';
@@ -324,7 +324,7 @@ function Room({ game }: { game: GameCode }) {
               in the mockup's order on Question Tracker (Hint, monitor, pause,
               full screen, end). */}
           {state.phase !== 'ended' && !monOpen && <div className={`absolute top-3 z-10 flex items-center gap-2 ${skyGame ? 'right-3' : 'left-3'}`}>
-            {skyGame && <HintButton gameId="star-quiz" />}
+            {skyGame && <HintButton gameId="question-tracker" />}
             <button type="button" onClick={() => setMonOpen((o) => !o)} aria-expanded={monOpen} aria-label={t('live.view.monitor')} data-tip={t('live.view.monitor')} className={TOOL}><SlidersHorizontal weight="bold" size={20} /></button>
             <button type="button" onClick={() => update((s) => ({ ...s, phase: s.phase === 'paused' ? 'play' : 'paused' }))} aria-label={state.phase === 'paused' ? t('live.resume') : t('live.pauseAll')} data-tip={state.phase === 'paused' ? t('live.resume') : t('live.pauseAll')} className={TOOL}>{state.phase === 'paused' ? <Play weight="fill" size={18} /> : <Pause weight="fill" size={18} />}</button>
             {skyGame && <FullScreenButton small />}

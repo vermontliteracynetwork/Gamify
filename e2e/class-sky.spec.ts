@@ -27,7 +27,7 @@ test('Question Tracker class sky: star colors, first to a number right ends it',
   await expect(kid.getByText('Your star color')).toBeVisible();
   await kid.screenshot({ path: `test-results/sky-kid-lobby-${info.project.name}.png` });
   await page.getByRole('button', { name: /Start the game/ }).click();
-  await expect(kid).toHaveURL(/\/games\/star-quiz\?set=/);
+  await expect(kid).toHaveURL(/\/games\/question-tracker\?set=/);
   // Live students go straight into play: no welcome or setup (2026-10-31).
   await expect(kid.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0);
   await answerSolo(kid);

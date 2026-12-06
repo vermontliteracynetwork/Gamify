@@ -290,7 +290,7 @@ const JOBS: Job[] = [
     proof: { kind: 'research', text: FINDINGS[1]?.found ?? '', cite: 'Gamified learning in general, not a study of Gamify itself.' } },
   { id: 'live', tag: 'Know who needs help', icon: Broadcast, bg: PP.blueCrystal, h: 'Run It Live and See Who Needs Help', t: 'Live on every device, Share on one device, or Solo with a code. You see every answer as it happens.',
     points: ['Question-by-question results after every game, free', 'Missed questions come back in later games and in Review', 'Live monitor and Lock on Plus and Pro'],
-    screen: (bw) => <Screen id="star-quiz" w={bw} />,
+    screen: (bw) => <Screen id="question-tracker" w={bw} />,
     proof: { kind: 'research', text: FINDINGS[0]?.found ?? '', cite: FINDINGS[0]?.sources[0]?.cite ?? '' } },
 ];
 const MORE_GROUPS: [string, string[]][] = [

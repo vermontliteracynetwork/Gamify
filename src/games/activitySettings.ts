@@ -34,7 +34,7 @@ export const ACTIVITY_SETTINGS: Record<string, ActivitySetting[]> = {
   pinball: [num('rounds', 'pb.rounds', 1, 20, 10), num('questions', 'pb.questions', 1, 5, 1)],
   'lunch-rush': [num('turns', 'rh.turnsSolo', 2, 15, 6)],
   'road-hop': [num('turns', 'rh.turnsSolo', 2, 15, 6)],
-  'star-quiz': [num('rounds', 'practice.rounds', 5, 30, 10)],
+  'question-tracker': [num('rounds', 'practice.rounds', 5, 30, 10)],
   flashcards: [num('cards', 'fc.cards', 5, 30, 10)],
   'farm-grow': [num('days', 'fg.days', 4, 10, 6), num('perBreak', 'fg.perBreak', 1, 4, 1)],
   'memory-match': [{ key: 'pairs', label: 'mm.pairs', kind: 'choice', number: true, def: '8', options: [{ value: '6', label: 'mm.pairs' }, { value: '8', label: 'mm.pairs' }, { value: '10', label: 'mm.pairs' }] }],

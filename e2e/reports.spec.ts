@@ -10,7 +10,7 @@ test('reports group the question log, show the most common wrong answer, and dow
     const now = new Date().toISOString();
     localStorage.setItem('gamify:classrooms', JSON.stringify([{ id: 'c1', name: 'Room 9', ownerId: 'local-teacher', createdAt: now, joinCode: 'BCDFG' }]));
     localStorage.setItem('gamify:students', JSON.stringify([{ id: 'ava', classroomId: 'c1', name: 'Ava', picturePassword: ['cat', 'dog'] }, { id: 'ben', classroomId: 'c1', name: 'Ben', picturePassword: ['sun', 'moon'] }]));
-    const row = (studentId: string, prompt: string, tries: string[], right: boolean) => ({ id: Math.random().toString(), at: now, classroomId: 'c1', studentId, gameId: 'star-quiz', mode: 'solo', prompt, answer: 'cat', tries, ms: 3000, outcome: right ? 'right' : 'skipped' });
+    const row = (studentId: string, prompt: string, tries: string[], right: boolean) => ({ id: Math.random().toString(), at: now, classroomId: 'c1', studentId, gameId: 'question-tracker', mode: 'solo', prompt, answer: 'cat', tries, ms: 3000, outcome: right ? 'right' : 'skipped' });
     localStorage.setItem('gamify:log', JSON.stringify([
       row('ava', 'Which is an animal?', ['cat'], true), row('ava', 'Which word rhymes with hat?', ['dog', 'cat'], true),
       row('ben', 'Which word rhymes with hat?', ['dog'], false), row('ben', 'Which word rhymes with hat?', ['dog'], false),

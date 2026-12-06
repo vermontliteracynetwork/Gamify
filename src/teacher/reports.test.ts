@@ -3,7 +3,7 @@ import type { QuestionLogEntry } from '../data/types';
 import { filterLog, groupLog, percent, questionPlayStats, setPlayStats, studentScores, toCsv } from './reports';
 
 const row = (p: Partial<QuestionLogEntry>): QuestionLogEntry => ({
-  id: Math.random().toString(), at: '2026-10-24T10:00:00Z', gameId: 'star-quiz', mode: 'solo', prompt: 'Q1', answer: 'a', tries: ['a'], ms: 2000, outcome: 'right', ...p,
+  id: Math.random().toString(), at: '2026-10-24T10:00:00Z', gameId: 'question-tracker', mode: 'solo', prompt: 'Q1', answer: 'a', tries: ['a'], ms: 2000, outcome: 'right', ...p,
 });
 const names = { student: (id?: string) => id ?? 'Unknown', set: (id?: string) => id ?? 'None', game: (id: string) => id };
 

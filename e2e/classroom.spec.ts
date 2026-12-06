@@ -50,12 +50,12 @@ test('Homeschool: the teacher adds students (no class), assigns a set, sets supp
   await page.screenshot({ path: `test-results/arcade-signin-${info.project.name}.png` });
   await page.getByRole('button', { name: 'Ava' }).click();
   // The code opens its game for Ava, and no other.
-  await expect(page).toHaveURL(/\/games\/star-quiz/);
+  await expect(page).toHaveURL(/\/games\/question-tracker/);
   await page.goto('/games/game-show');
   await expect(page.getByRole('heading', { name: 'Ask for a Code' })).toBeVisible();
 
-  // Star Quiz for Ava: no read-first countdown in any game, owner 2026-12-04 (no assigned set: sets are picked in Create an Activity, 2026-11-30).
-  await openSetup(page, '/games/star-quiz');
+  // Question Tracker for Ava: no read-first countdown in any game, owner 2026-12-04 (no assigned set: sets are picked in Create an Activity, 2026-11-30).
+  await openSetup(page, '/games/question-tracker');
   await finishSetup(page);
   const q = page.getByRole('dialog');
   await expect(q.getByText('Read the question')).toHaveCount(0);

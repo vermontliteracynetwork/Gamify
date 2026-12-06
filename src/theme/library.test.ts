@@ -23,7 +23,7 @@ describe('game themes', () => {
     expect(themesFor('game-show', [made]).map((t) => t.name)).not.toContain('Ours');
   });
   it('fills a piece with its picture over its color', () => {
-    const th = { ...classicTheme('star-quiz'), pieces: { star: { color: '#ff0000', image: 'data:x' } } };
+    const th = { ...classicTheme('question-tracker'), pieces: { star: { color: '#ff0000', image: 'data:x' } } };
     expect(pieceFill(th, 'star', '#000').background).toBe('#ff0000 center / cover no-repeat url("data:x")');
     expect(pieceFill(th, 'other', '#000').background).toBe('#000');
   });

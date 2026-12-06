@@ -7,7 +7,7 @@ import type { GameManifest } from '../games/types';
 import { t } from '../i18n';
 import { ClassicPiece, ROUND_LOOK } from '../theme/builder/classicArt';
 import { ZonesOverlay } from '../theme/builder/BoardZones';
-import { isRound, isSolid, templatePieces } from '../theme/builder/template';
+import { iconCircle, isRound, isSolid, templatePieces } from '../theme/builder/template';
 import ItemArt from '../theme/ItemArt';
 import { allowedItem } from '../engine/powerUps';
 import type { ThemePieceSpec } from '../theme/types';
@@ -78,6 +78,8 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
   const [dl, setDl] = useState('');
   const access = useTemplateAccess(game.id);
   const items = game.items;
+  // Power-ups are circles the size of the player icons (queue 305).
+  const powerD = items ? iconCircle(game.themePieces) ?? Math.min(items.width, items.height) : 0;
   async function zip() {
     if (access !== 'ok') return;
     setDl(t('builder.dl.making'));
@@ -159,7 +161,7 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         {items && items.classic.some(allowedItem) && (
           <>
             <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.powersTitle')}</h3>
-            <p className="text-lg">{t('guide.powersSub', { w: items.width, h: items.height })}</p>
+            <p className="text-lg">{t('guide.powersSub', { w: powerD, h: powerD })} {t('builder.powerSeeThrough')}</p>
             <ul className="grid sm:grid-cols-2 gap-3 list-none p-0 m-0">
               {items.classic.filter(allowedItem).map((it) => {
                 const ability = items.abilities.find((a) => a.id === it.ability);

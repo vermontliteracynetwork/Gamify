@@ -33,7 +33,7 @@ test('lobby: play together toward a goal, every student on the class question se
   await page.screenshot({ path: `test-results/lobby-${info.project.name}.png`, fullPage: true });
   await page.getByRole('button', { name: /Start the game/ }).click();
   // The student lands in the game with the class's set.
-  await expect(kid).toHaveURL(/\/games\/star-quiz\?set=/);
+  await expect(kid).toHaveURL(/\/games\/question-tracker\?set=/);
   await expect(page.getByText('Class goal: 0 of 25 right answers')).toBeVisible();
   expect(problems).toEqual([]);
 });

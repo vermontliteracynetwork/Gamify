@@ -288,7 +288,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
     tips: ['Count the fallen pins together with younger classes.', 'Talk about aim and curve: where should you aim if the ball curves left?'],
   },
   {
-    gameId: 'star-quiz',
+    gameId: 'question-tracker',
     goal: 'Every right answer adds an item to the screen. Fill the screen to finish.',
     ways: [
       { way: 'live', what: 'Every student plays on their own device. Fill one screen together, or race in each student\'s own color.' },

@@ -1,6 +1,6 @@
 import type { ThemePieceSpec } from '../types';
 import { t } from '../../i18n';
-import { boardZones, isRound } from './template';
+import { boardZones, isPower, isRound } from './template';
 import { zoneLabel, zoneWords } from './BoardZones';
 import { hasShape, shapePdf } from './shapes';
 
@@ -43,7 +43,7 @@ function pageStream(p: ThemePieceSpec, n: number): string {
   const size = Math.max(5, Math.min(12, m * 0.045));
   const max = Math.max(12, Math.floor((w - inset * 6) / (size * 0.52)));
   const wrapText = (text: string) => { const out: string[] = []; let cur = ''; for (const wd of clean(text).split(' ')) { if ((cur + ' ' + wd).trim().length > max && cur) { out.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); } if (cur) out.push(cur); return out; };
-  const lines = [...wrapText(`${n}. ${p.label}, ${p.width} x ${p.height} px`), ...(p.hint ? wrapText(p.hint) : [])].slice(0, Math.max(2, Math.floor((h * 0.45) / (size * 1.3))));
+  const lines = [...wrapText(`${n}. ${p.label}, ${p.width} x ${p.height} px`), ...(p.hint ? wrapText(p.hint) : []), ...(isPower(p) ? wrapText(t('builder.powerSeeThrough')) : [])].slice(0, Math.max(2, Math.floor((h * 0.45) / (size * 1.3))));
   lines.forEach((ln, i) => ops.push('BT', '0.6 0.6 0.6 rg', `/F1 ${size.toFixed(1)} Tf`, `1 0 0 1 ${(inset * 3).toFixed(2)} ${(h - inset * 3 - size - i * size * 1.3).toFixed(2)} Tm`, `(${ln}) Tj`, 'ET'));
   return ops.join('\n');
 }

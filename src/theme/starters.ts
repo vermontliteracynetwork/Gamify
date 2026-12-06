@@ -23,7 +23,7 @@ export const STARTER_THEMES: StarterTheme[] = [
   sample('slate', 'Clean Slate', 'game-show', 'adult', 'Calm', 8, () => ({ colors: { background: '#e9e6df', accent: '#ffffff' } as GameTheme['colors'], fonts: { display: 'Inclusive Sans' } as GameTheme['fonts'], pieces: { 'card-back': { color: '#ffffff' } } })),
   sample('candy', 'Candy Shop', 'match-three', 'k2', 'Sweets', 4, () => ({ colors: { background: '#f9c6e0', accent: '#fff3a6' } as GameTheme['colors'], backdrop: { kind: 'pattern', pattern: 'stripes' }, fonts: { display: 'Rounded' } as GameTheme['fonts'], pieces: { board: { color: '#fff7fb' } } })),
   sample('sports', 'Game Day', 'four-in-a-row', '68', 'Sports', 5, () => ({ colors: { background: '#24663a', backgroundText: '#ffffff', accent: '#ffffff' } as GameTheme['colors'], backdrop: { kind: 'pattern', pattern: 'stripes' }, pieces: { board: { color: '#1e3a8a' }, 'piece-1': { color: '#f97316' }, 'piece-2': { color: '#ffffff' } } })),
-  sample('space', 'Deep Space', 'star-quiz', '35', 'Space', 7, () => ({ colors: { background: '#120f3a', backgroundText: '#ffffff' } as GameTheme['colors'], backdrop: { kind: 'pattern', pattern: 'dots' }, pieces: { star: { color: '#7af0ff' } } })),
+  sample('space', 'Deep Space', 'question-tracker', '35', 'Space', 7, () => ({ colors: { background: '#120f3a', backgroundText: '#ffffff' } as GameTheme['colors'], backdrop: { kind: 'pattern', pattern: 'dots' }, pieces: { star: { color: '#7af0ff' } } })),
 ];
 
 export const BANDS: Band[] = ['all', 'k2', '35', '68', 'adult'];

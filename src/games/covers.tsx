@@ -7,10 +7,12 @@ import type { GameTheme } from '../theme/types';
 import { CatArt, MouseArt, PoofArt, RoomArt } from './territory/art';
 import { ClassicPiece } from './match-three/pieces';
 import { CrayonBlock, StillEye } from './googler/art';
-import { CrayonDieFace, INK, PARK_BG, PK } from './castle-quest/park';
-import { TEAM_COLORS } from '../engine/turns';
+import { CrayonDieFace, PK } from './castle-quest/park';
 import { BUBBLE_COLORS } from './bubble-pop/manifest';
-import { PATTERNS } from '../brand/PatternProposal';
+import { PATTERNS, windowpaneIn } from '../brand/PatternProposal';
+import { PP } from '../brand/PaletteProposal';
+import { CLASSIC_BOARD_BACK } from '../theme/colorPieces';
+import { CLASSIC_TEAM_ART } from '../engine/TeamBadge';
 import { Hamburger, Cat, Dog, Fish, Rocket, Sun, Crown, Heart, IceCream, Pizza, Sparkle, Star, Trophy, type Icon } from '@phosphor-icons/react';
 
 // Cover art for each game, drawn in code (no bought art), so every game card
@@ -70,41 +72,31 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
   const discs = theme?.discs ?? [];
   switch (gameId) {
     case 'game-show':
-      // The approved studio (batch 7, 2026-11-24): pink curtains, lavender
-      // spotlights on Grape, the bulb marquee, butter cards with a sparkle and
-      // won cards in team pastels.
+      // Her Classic art (owner, 2026-12-05/06: "redo the classic art for the
+      // games that have the new art for the cover photos"): her pink curtain
+      // stage, the dark purple board back with the scoreboard-style bulbs,
+      // and her pale yellow striped card backs with lifted Grow Year numbers.
       return (
-        <div className={base} style={{ background: '#6a45f0' }} aria-hidden="true">
-          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">
-            <path d="M40 0 L22 100 H58 Z M120 0 L102 100 H138 Z" fill="#ddd6ff" opacity="0.8" />
-            <rect x="0" y="84" width="160" height="16" fill="#fabe37" stroke="#1d1a33" strokeWidth="1.4" />
-            <path d="M0 0 H22 C18 30 22 60 16 92 H0 Z M160 0 H138 C142 30 138 60 144 92 H160 Z" fill="#f055a5" stroke="#1d1a33" strokeWidth="1.4" />
-            <path d={`M0 0 H160 V7 ${Array.from({ length: 16 }, (_, i) => `Q${155 - i * 10} 13 ${150 - i * 10} 7`).join(' ')} Z`} fill="#f055a5" stroke="#1d1a33" strokeWidth="1.4" />
-          </svg>
-          <div className={BOARD_BOX}><svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 80">
-            <rect x="1" y="1" width="98" height="78" rx="7" fill="#6a45f0" stroke="#1d1a33" strokeWidth="1.8" />
-            {Array.from({ length: 15 }, (_, i) => <circle key={i} cx={8 + i * 6} cy="5.5" r="1.3" fill={i % 2 ? '#fffaf0' : '#fabe37'} />)}
-            {Array.from({ length: 15 }, (_, i) => <circle key={`b${i}`} cx={8 + i * 6} cy="74.5" r="1.3" fill={i % 2 ? '#fabe37' : '#fffaf0'} />)}
-            {Array.from({ length: 6 }, (_, i) => {
-              const x = 8 + (i % 3) * 29, y = 11 + Math.floor(i / 3) * 30;
-              const won = ['', '#ddd6ff', '', '', '#ffd3e6', ''][i];
-              return (
-                <g key={i}>
-                  <rect x={x} y={y} width="26" height="27" rx="3" fill={won || '#fff1b8'} stroke="#1d1a33" strokeWidth="1.2" />
-                  {won ? null
-                    : <path d={`M${x + 13} ${y + 6} Q${x + 14.2} ${y + 12.3} ${x + 19.5} ${y + 13.5} Q${x + 14.2} ${y + 14.7} ${x + 13} ${y + 21} Q${x + 11.8} ${y + 14.7} ${x + 6.5} ${y + 13.5} Q${x + 11.8} ${y + 12.3} ${x + 13} ${y + 6} Z`} fill="#fabe37" stroke="#1d1a33" strokeWidth="0.9" />}
-                </g>
-              );
-            })}
-          </svg></div>
+        <div className={base} style={{ background: `${CLASSIC_BOARD_BACK} url(/classic/game-show/stage.webp) center / cover` }} aria-hidden="true">
+          <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] p-[5%] grid grid-cols-3 grid-rows-2 gap-[4%] shadow-[0_0.25rem_0_#1d1a33]`} style={{ background: CLASSIC_BOARD_BACK }}>
+            <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 80" preserveAspectRatio="none">
+              {Array.from({ length: 13 }, (_, i) => <circle key={i} cx={8 + i * 7} cy="2.6" r="1.1" fill={i % 2 ? '#fffaf0' : '#fabe37'} />)}
+              {Array.from({ length: 13 }, (_, i) => <circle key={`b${i}`} cx={8 + i * 7} cy="77.4" r="1.1" fill={i % 2 ? '#fabe37' : '#fffaf0'} />)}
+            </svg>
+            {[100, 100, 100, 200, 200, 200].map((n, i) => (
+              <span key={i} className="relative grid place-items-center rounded-[14%] border-[0.18rem] border-[#1d1a33] shadow-[0_0.18rem_0_#1d1a33] text-[clamp(0.7rem,2.6cqw,1.6rem)] tabular-nums leading-none"
+                style={{ background: '#fff1b8 url(/classic/game-show/card-back.webp) center / cover', fontFamily: "'Grow Year', var(--font-display)", color: '#1d1a33', textShadow: '0 2px 0 rgba(255,250,240,0.95), 0 3px 4px rgba(29,26,51,0.28)' }}>{n}</span>
+            ))}
+          </div>
         </div>
       );
     case 'match-three':
-      // The approved in-play look (batch 7, 2026-11-24): the bold shapes on the
-      // Lavender and Blue crystal checker, on the pastel cut-paper desk, three
-      // hearts lit in a match (the board only: her cover rule, 2026-11-24).
+      // Her six gems on the Lavender and Blue crystal checker, three lit in a
+      // match (the board only: her cover rule, 2026-11-24).
       return (
-        <div className={base} style={{ backgroundColor: '#f6f0e4', ...kitPattern('cutpaper-pastel') }} aria-hidden="true">
+        // Her Windowpane in the board's own colors, blue ground and lavender
+        // lines, as in play (owner, 2026-12-05).
+        <div className={base} style={{ backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) }} aria-hidden="true">
           <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] bg-[#fffaf0] p-[2.5%] grid grid-cols-5 grid-rows-4 shadow-[0_0.25rem_0_#1d1a33]`}>
             {[[4, 3, 0, 1, 2], [5, 1, 1, 1, 3], [2, 0, 4, 5, 1], [3, 2, 5, 0, 4]].map((row, r) => row.map((k, c) => {
               const lit = r === 1 && c >= 1 && c <= 3;
@@ -311,38 +303,25 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
         </div>
       );
     case 'castle-quest': {
-      // The approved park (batch 7, 2026-11-24): the squares straight on the
-      // paper-craft park (owner, 2026-12-04: no board panel behind the
-      // squares), pastel squares with no dots or numbers (no lose-a-turn or roll-again
-      // squares, owner 2026-12-05), two round team pieces and the die.
-      const P4 = [PK.lavender, PK.crystal, PK.blush, PK.butter];
+      // Her Classic art (owner, 2026-12-05/06; P203 "the board game cover needs
+      // to be redesigned to match the new standard"): her crayon meadow, her
+      // four crayon squares, her arrow Start and flag Finish, two of her round
+      // player icons waiting beside the arrow, and the die on the grass.
+      const SQ = [1, 2, 3, 4].map((n) => `/classic/castle-quest/squares/square-${n}.webp`);
       const path: [number, number][] = [...Array.from({ length: 7 }, (_, i) => [i, 0] as [number, number]), [6, 1], ...Array.from({ length: 7 }, (_, i) => [6 - i, 2] as [number, number]), [0, 3], ...Array.from({ length: 7 }, (_, i) => [i, 4] as [number, number])];
+      const src = (i: number) => (i === 0 ? '/classic/castle-quest/squares/start.webp' : i === path.length - 1 ? '/classic/castle-quest/squares/finish.webp' : SQ[i % 4]);
       return (
-        <div className={base} style={{ background: `${PARK_BG} center / cover` }} aria-hidden="true">
+        <div className={base} style={{ background: `${PK.mint} url(/classic/castle-quest/meadow.webp) center / cover` }} aria-hidden="true">
           <div className={BOARD_BOX}>
-            <svg className="absolute inset-0 w-full h-full" viewBox="0 -7 80 64">
-              {path.map(([c, r], i) => {
-                const x = 4 + c * 10.4, y = 3.5 + r * 9;
-                const kind = i === 0 ? 'start' : i === path.length - 1 ? 'finish' : '';
-                const fill = kind === 'start' ? PK.mint : kind === 'finish' ? PK.lemon : P4[i % 4];
-                return (
-                  <g key={i}>
-                    <rect x={x} y={y} width="8.6" height="7.4" rx="1.6" fill={fill} stroke={INK} strokeWidth="0.7" />
-                  </g>
-                );
-              })}
-              <path d="M7.4 5.6 l3 1.8 -3 1.8 Z" fill={INK} />
-            </svg>
-            {/* Round team pieces centered on their own squares (owner, 2026-11-26: square 2 and square 12;
-                2026-12-04: every Classic player piece is a circle, never a pawn), the game's Team 1 and Team 2. */}
-            {[[Star, '23.4%', '27.3%', 0], [Heart, '49.4%', '55.5%', 1]].map(([I, left, top, k]) => {
-              const Badge = I as Icon;
-              return (
-                <span key={k as number} className="absolute w-[8.5%] aspect-square rounded-full grid place-items-center border-[0.16rem] border-[#1d1a33]" style={{ left: left as string, top: top as string, transform: 'translate(-50%, -50%)', background: TEAM_COLORS[k as number], boxShadow: '0 0.12rem 0 #1d1a33' }}>
-                  <Badge weight="fill" className="w-[58%] h-[58%]" color="#241c3d" />
-                </span>
-              );
-            })}
+            {path.map(([c, r], i) => (
+              <img key={i} src={src(i)} alt="" draggable="false" className="absolute object-contain"
+                style={{ left: `${(4 + c * 10.4) / 0.8}%`, top: `${(10.5 + r * 9) / 0.64}%`, width: `${8.6 / 0.8}%`, height: `${7.4 / 0.64}%` }} />
+            ))}
+            {/* Two round player icons wait just above the Start arrow, never on it (P237). */}
+            {[0, 1].map((k) => (
+              <img key={`p${k}`} src={CLASSIC_TEAM_ART[k]} alt="" draggable="false" className="absolute w-[7.5%] aspect-square rounded-full border-[0.14rem] border-[#1d1a33] bg-[#fffaf0]"
+                style={{ left: `${2 + k * 8.5}%`, top: '5%', boxShadow: '0 0.12rem 0 #1d1a33' }} />
+            ))}
           </div>
           {/* The die rests on the grass beside the board, clear of the finish square (owner, 2026-11-26). */}
           <span className="absolute right-[1.5%] bottom-[5%] w-[9.5%] rotate-6"><CrayonDieFace value={3} size="100%" /></span>
@@ -376,13 +355,13 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       return <div className={base} style={{ background: 'linear-gradient(160deg, #fdfd94, #ff9a8b)' }} aria-hidden="true"><Scatter icons={[Trophy, Star, Crown, Sparkle, Star, Trophy]} colors={['#fdfd94', '#ffd166', '#fbfcf8', '#ddd6ff', '#ffffff', '#fdfd94']} /></div>;
     case 'sign-in':
       return <div className={base} style={{ background: 'linear-gradient(160deg, #ddfcc6, #ddd6ff)' }} aria-hidden="true"><Scatter icons={[Cat, Dog, Fish, Sun, Rocket, Heart]} colors={['#fdfd94', '#ed9d75', '#ddd6ff', '#ffd166', '#cdd7fb', '#e5635f']} /></div>;
-    case 'star-quiz':
+    case 'question-tracker':
     default:
       // The teacher's Classic sky for the Question Tracker (2026-10-31).
       return (
-        <div className={base} style={{ background: '#2b3a7a url(/classic/star-quiz/background.webp) center / cover' }} aria-hidden="true">
+        <div className={base} style={{ background: '#2b3a7a url(/classic/question-tracker/background.webp) center / cover' }} aria-hidden="true">
           {[[8, 14, 22, -12, 1], [62, 8, 26, 10, 2], [80, 52, 16, 18, 3], [30, 50, 30, -6, 4], [52, 34, 14, 24, 5], [6, 66, 18, 8, 6]].map(([x, y, w, r, k], i) => (
-            <img key={i} src={`/classic/star-quiz/item-${k}.webp`} alt="" className="absolute h-auto" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, transform: `rotate(${r}deg)` }} draggable="false" />
+            <img key={i} src={`/classic/question-tracker/item-${k}.webp`} alt="" className="absolute h-auto" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, transform: `rotate(${r}deg)` }} draggable="false" />
           ))}
         </div>
       );

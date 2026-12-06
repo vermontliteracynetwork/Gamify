@@ -43,7 +43,7 @@ const ActivityPage = lazyPage(() => import('./teacher/ActivityPage'));
 const TeacherGamesPage = lazyPage(() => import('./teacher/GamesPage'));
 const SetEditorPage = lazyPage(() => import('./teacher/SetEditorPage'));
 const ImportPage = lazyPage(() => import('./teacher/ImportPage'));
-const StarQuiz = lazyPage(() => import('./games/practice/StarQuiz'));
+const QuestionTracker = lazyPage(() => import('./games/practice/QuestionTracker'));
 const Territory = lazyPage(() => import('./games/territory/Territory'));
 const GameShow = lazyPage(() => import('./games/game-show/GameShow'));
 const MatchThree = lazyPage(() => import('./games/match-three/MatchThree'));
@@ -196,13 +196,18 @@ function AnimatedRoutes() {
           <Route path="/join/:code" element={<JoinPage />} />
           <Route path="/show/:code" element={<RequireTeacher><CodeScreen /></RequireTeacher>} />
           <Route path="/play" element={<RequireSignIn><Home /></RequireSignIn>} />
-          <Route path="/games/star-quiz" element={<RequireSignIn><RequireGame id="star-quiz"><StarQuiz /></RequireGame></RequireSignIn>} />
+          <Route path="/games/question-tracker" element={<RequireSignIn><RequireGame id="question-tracker"><QuestionTracker /></RequireGame></RequireSignIn>} />
           <Route path="/games/territory" element={<RequireSignIn><RequireGame id="territory"><Territory /></RequireGame></RequireSignIn>} />
           <Route path="/games/board-game" element={<RequireSignIn><RequireGame id="castle-quest"><CastleQuest /></RequireGame></RequireSignIn>} />
           <Route path="/games/castle-quest" element={<SlugRedirect />} />
           <Route path="/teacher/themes/castle-quest/*" element={<SlugRedirect />} />
           <Route path="/blog/themes/castle-quest/*" element={<SlugRedirect />} />
           <Route path="/blog/how-to-play/castle-quest" element={<SlugRedirect />} />
+          {/* Question Tracker's old id in old links (2026-12-06). */}
+          <Route path={`/games/${'star'}-quiz`} element={<SlugRedirect />} />
+          <Route path={`/teacher/themes/${'star'}-quiz/*`} element={<SlugRedirect />} />
+          <Route path={`/blog/themes/${'star'}-quiz/*`} element={<SlugRedirect />} />
+          <Route path={`/blog/how-to-play/${'star'}-quiz`} element={<SlugRedirect />} />
           <Route path="/games/pinball" element={<RequireSignIn><RequireGame id="pinball"><Pinball /></RequireGame></RequireSignIn>} />
           {/* Peg Drop became Pinball (teacher, 2026-10-31). */}
           <Route path="/games/peg-drop" element={<Navigate to="/games/pinball" replace />} />

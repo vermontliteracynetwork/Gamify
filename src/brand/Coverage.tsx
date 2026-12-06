@@ -81,7 +81,7 @@ const ROWS: Row[] = [
   { area: 'Games', screen: 'Four in a Row', route: '/games/four-in-a-row', where: [gm('four-in-a-row', 'Four in a Row')] },
   { area: 'Games', screen: 'Bubble Pop', route: '/games/bubble-pop', where: [gm('bubble-pop', 'Bubble Pop')] },
   { area: 'Games', screen: 'Bowling', route: '/games/bowling', where: [gm('bowling', 'Bowling')] },
-  { area: 'Games', screen: 'Question Tracker (class screen and student)', route: '/games/star-quiz, /teacher/live/:code', where: [gm('star-quiz', 'Question Tracker')] },
+  { area: 'Games', screen: 'Question Tracker (class screen and student)', route: '/games/question-tracker, /teacher/live/:code', where: [gm('question-tracker', 'Question Tracker')] },
   { area: 'Games', screen: 'Territory', route: '/games/territory', where: [gm('territory', 'Territory')], note: 'Classic art is with the Art Director.' },
   // ---------- Game Lab ----------
   { area: 'Game Lab', screen: 'Game Lab index', route: '/lab', where: [ms('lab', 'Game Lab index')], added: true },

@@ -4,6 +4,7 @@ import { normalizeSubject, type Grade } from './setDetails';
 import type { DataStore } from './store';
 import type { Classroom, FeedbackReport, QuestionLogEntry, QuestionSet, SetAssignment, Student } from './types';
 import { normId, toUuid } from './supabase';
+import { normGameId, renameLegacyIdsIn } from './legacyIds';
 
 // Cloud backend (Stage 5): the same DataStore shape as localStore, saved in
 // Gamify's Supabase project. Row level security (supabase/migrations) keeps
@@ -63,7 +64,7 @@ const logRow = (e: QuestionLogEntry): Row => ({
 });
 const fromLog = (r: Row): QuestionLogEntry => ({
   id: r.id, at: r.at, classroomId: r.classroom_id ?? undefined, studentId: r.student_id ?? undefined, teamName: r.team_name ?? undefined,
-  gameId: r.game_id, mode: r.mode, setId: r.set_id ?? undefined, prompt: r.prompt, answer: r.answer, tries: r.tries ?? [], ms: r.ms, outcome: r.outcome,
+  gameId: normGameId(r.game_id), mode: r.mode, setId: r.set_id ?? undefined, prompt: r.prompt, answer: r.answer, tries: r.tries ?? [], ms: r.ms, outcome: r.outcome,
 });
 
 // Class codes are unique across every teacher in the cloud.
@@ -85,7 +86,8 @@ export function createCloudStore(db: SupabaseClient): CloudStore {
   const rows = (res: { data: Row[] | null; error: { message: string } | null }): Row[] => ok(res) ?? [];
   async function settings(): Promise<Record<string, unknown>> {
     const row = ok(await db.from('teacher_settings').select('data').eq('owner_id', await uid()).maybeSingle());
-    return (row?.data as Record<string, unknown>) ?? {};
+    // Old game ids in saved settings read as today's (2026-12-06).
+    return renameLegacyIdsIn((row?.data as Record<string, unknown>) ?? {});
   }
 
   return {

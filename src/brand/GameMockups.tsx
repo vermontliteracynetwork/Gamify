@@ -803,10 +803,10 @@ const NIGHT = '#1c3a66';
 // Reverted to her own Question Tracker (teacher, 2026-11-24: "star question
 // tracker still needs to be reverted back to my old one"): her uploaded
 // Classic art exactly as the live game shows it, the night-sky background
-// (public/classic/star-quiz/background.webp) and her six star pictures
+// (public/classic/question-tracker/background.webp) and her six star pictures
 // (item-1 to item-6), never redrawn.
-const SKY_BG = '/classic/star-quiz/background.webp';
-const SKY_ITEMS = [1, 2, 3, 4, 5, 6].map((n) => `/classic/star-quiz/item-${n}.webp`);
+const SKY_BG = '/classic/question-tracker/background.webp';
+const SKY_ITEMS = [1, 2, 3, 4, 5, 6].map((n) => `/classic/question-tracker/item-${n}.webp`);
 const SkyStar = ({ size }: { size: number }) => <img src={SKY_ITEMS[2]} alt="" aria-hidden="true" className="object-contain" style={{ width: size, height: size }} draggable={false} />;
 function SkyScene({ w, h, got = SKY_GOT, holes = [], children }: { w: number; h: number; got?: number; holes?: Box[]; children?: ReactNode }) {
   const items = skyItems(w, h, got, holes);
@@ -1155,7 +1155,7 @@ const ALL_VIEWS: Record<string, { uses: string; views: View[] }> = {
       { name: 'Results', land: <TerritoryEnd />, port: <TerritoryEnd w={820} h={1180} />, note: 'The room fills with the winner\'s color, then the one winner box.' },
     ],
   },
-  'star-quiz': {
+  'question-tracker': {
     uses: 'Welcome, How will you play (Live, Solo), Question set, Teacher: how the class plays (Cooperative or Competitive), Join code, Student join and name, Lobby, Question screen, Results, Settings, Pause. No power-ups in this game.',
     views: [
       { name: 'Live student: waiting', land: <SkyWaiting w={1000} h={625} />, port: <SkyWaiting />, note: 'The game\'s own sky, the student\'s star (the glow is for winners only).' },
@@ -1220,7 +1220,7 @@ export const GAME_COVERS: { id: string; name: string; desc: string; modes: strin
   { id: 'bubble-pop', name: 'Bubble Pop', desc: 'Answer to load bubbles, then aim and pop.', modes: ['Solo'], steps: ['Answer to load bubbles', 'Aim and shoot', 'Match 3 to pop'], cover: <BubbleCover /> },
   { id: 'bowling', name: 'Bowling', desc: 'Answer right to roll. Knock down the most pins.', modes: ['Share', 'Solo'], steps: ['Answer right to roll', 'Aim and add spin', 'Most pins wins'], cover: <BowlingCover /> },
   { id: 'territory', name: 'Territory', desc: 'Mice sneak into the living room. Every right answer sends a cat to catch one.', modes: ['Live'], steps: ['Answer on your device', 'Right sends a cat', 'Catch them all, or win the room'], cover: <TerritoryCover /> },
-  { id: 'star-quiz', name: 'Question Tracker', desc: 'Every right answer adds a star until the sky is full.', modes: ['Live', 'Solo'], steps: ['Answer a question', 'Right adds a star', 'Fill the whole sky'], cover: <SkyCover /> },
+  { id: 'question-tracker', name: 'Question Tracker', desc: 'Every right answer adds a star until the sky is full.', modes: ['Live', 'Solo'], steps: ['Answer a question', 'Right adds a star', 'Fill the whole sky'], cover: <SkyCover /> },
 ];
 
 // ================= the tab =================
@@ -1282,7 +1282,7 @@ const GAMES: { id: string; name: string; laptop: ReactNode; tablet: ReactNode; l
     ],
   },
   {
-    id: 'star-quiz', name: 'Question Tracker (Live: class screen and a student device)', laptop: <ClassScreen />, tablet: <StudentDevice />,
+    id: 'question-tracker', name: 'Question Tracker (Live: class screen and a student device)', laptop: <ClassScreen />, tablet: <StudentDevice />,
     lines: [
       'Reverted (teacher, 2026-11-24: "star question tracker still needs to be reverted back to my old one"): her own live Question Tracker, using her uploaded night-sky background and her six star pictures exactly as the live game does, never redrawn; the join code, the class goal card with its progress bar and who is playing sit on paper cards; the student device shows the same sky around the question card.',
       'Why: one shared goal builds relatedness and lowers social comparison (self-determination theory); the goal bar shows how close the class is without empty placeholder shapes (goal-gradient effect); answers are about 112px tall for small fingers (WCAG 2.5.5).',
@@ -1295,7 +1295,7 @@ const GAMES: { id: string; name: string; laptop: ReactNode; tablet: ReactNode; l
 // shape shows more of the same world, not a band.
 const GROUND: Record<string, CSSProperties> = {
   'game-show': { background: PP.grape }, 'castle-quest': { background: PP.kelly }, 'match-three': { background: PP.butter },
-  'four-in-a-row': { background: PP.blueCrystal }, 'bubble-pop': { background: PP.aqua }, bowling: { background: PP.lavender }, territory: { background: PP.peach }, 'star-quiz': { background: NIGHT },
+  'four-in-a-row': { background: PP.blueCrystal }, 'bubble-pop': { background: PP.aqua }, bowling: { background: PP.lavender }, territory: { background: PP.peach }, 'question-tracker': { background: NIGHT },
 };
 function ViewStrip({ id }: { id: string }) {
   const v = ALL_VIEWS[id];

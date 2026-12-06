@@ -42,7 +42,7 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
     return (
       <g>
         <rect width={w} height={h} fill={bg} />
-        {gameId === 'star-quiz' && Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 397) % w} cy={(i * 211) % h} r={2 + (i % 3)} fill="#ffffff" opacity={0.8} />)}
+        {gameId === 'question-tracker' && Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 397) % w} cy={(i * 211) % h} r={2 + (i % 3)} fill="#ffffff" opacity={0.8} />)}
       </g>
     );
   }

@@ -56,7 +56,7 @@ export function previewViews(gameId: string, hasItems: boolean): { id: PreviewVi
 // label on the images); the Features page game pictures use it.
 export default function ThemePreview({ theme: own, view = 'game', corner, bare }: { theme: GameTheme; gameName: string; view?: PreviewView; corner?: ReactNode; bare?: boolean }) {
   const theme = withClassicArt(own);
-  const sky = theme.gameId === 'star-quiz' ? pieceImage(theme, 'background') : undefined;
+  const sky = theme.gameId === 'question-tracker' ? pieceImage(theme, 'background') : undefined;
   // Start menus wear the standard Gamify look, never a theme's (teacher, 2026-10-31).
   if (view === 'pick') return <PickView theme={theme} />;
   if (view === 'question') return <QuestionView theme={theme} />;

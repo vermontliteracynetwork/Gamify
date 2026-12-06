@@ -4,6 +4,8 @@
 // it); every address shows the slug, and old addresses move to the new one,
 // keeping their ?set= and other settings.
 export const SLUGS: Record<string, string> = { 'castle-quest': 'board-game' };
+// Old game ids in old addresses go to the game's id now (2026-12-06).
+export const OLD_ADDRESS: Record<string, string> = { ['star' + '-quiz']: 'question-tracker' };
 const IDS: Record<string, string> = Object.fromEntries(Object.entries(SLUGS).map(([id, slug]) => [slug, id]));
 export const gameSlug = (id: string) => SLUGS[id] ?? id;
 export const gameIdFromSlug = (slug: string | undefined) => (slug ? IDS[slug] ?? slug : slug);

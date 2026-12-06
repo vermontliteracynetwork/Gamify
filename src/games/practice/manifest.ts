@@ -1,8 +1,8 @@
 import type { GameManifest } from '../types';
 
 // Kept apart from the game so the game list loads without loading every game.
-export const starQuizManifest: GameManifest = {
-  id: 'star-quiz',
+export const questionTrackerManifest: GameManifest = {
+  id: 'question-tracker',
   name: 'Question Tracker',
   description: 'Every right answer adds an item to the screen until it is full.',
   tagline: 'Every right answer adds an item until the screen is full.',
