@@ -5,7 +5,7 @@ test('portal edits: recommended themes slider, reports, sticker spotlight, accou
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   await page.goto('/teacher');
-  await expect(page.getByRole('link', { name: 'Write/import a question set' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Write/import questions' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Recommended themes' })).toBeVisible();
   const row = page.getByRole('list', { name: 'Recommended themes' });
   const per = info.project.name === 'laptop' ? 5 : 3;

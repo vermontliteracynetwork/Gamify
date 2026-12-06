@@ -95,7 +95,7 @@ export default function MatchThree() {
   const [fx, setFx] = useState<{ id: number; special: Special; row: number; col: number }[]>([]);
   const [sparks, setSparks] = useState<{ id: number; seed: number; row: number; col: number; color: string }[]>([]);
   const [outlines, setOutlines] = useState<{ id: string; r0: number; c0: number; r1: number; c1: number }[]>([]);
-  // Classic draws its own board (her orange sparkle under the checker); a theme's board wins.
+  // Classic draws its own board (her orange sparkle, whole board); a theme's board wins.
   const classicBoard = !theme.pieces.board;
   const goals = starGoals(plan.current.rounds * plan.current.moves, plan.current.size);
   const stars = goals.filter((g) => score >= g).length;
@@ -363,8 +363,10 @@ export default function MatchThree() {
           <div className="relative w-full h-full p-[2.2%] rounded-[1.5rem] border-[4px] border-border" style={{ ...(classicBoard ? m3Board() : pieceFill(theme, 'board', '#ffffff')), boxShadow: '0 6px 0 var(--color-border)' }}>
             {note && <p className="absolute left-1/2 -top-4 -translate-x-1/2 z-10 max-w-[90%] text-center rounded-pill border-std border-border bg-surface px-3 py-0.5 text-sm font-bold" role="status">{note}</p>}
             <div className="relative w-full h-full">
-            {/* The checker under the pieces: one square per cell (pattern rule). */}
-            <div role="grid" aria-label={t('bm.title')} aria-busy={busy || undefined} className="grid w-full h-full select-none touch-none rounded-[1rem]" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))`, ...(classicBoard ? { ...pattern('checker', settings.calm), backgroundSize: `${200 / COLS}% ${200 / ROWS}%` } : {}) }}>
+            {/* Classic: her orange sparkle fills the whole board, one black border, no
+                checker (owner, 2026-12-06: "the orange ... should have replaced the
+                purple and blue grid squares, and that should fill the whole space"). */}
+            <div role="grid" aria-label={t('bm.title')} aria-busy={busy || undefined} className="grid w-full h-full select-none touch-none rounded-[1rem]" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))` }}>
               {grid.map((row, r) => <div key={r} role="row" className="contents">{row.map((tileItem, c) => {
                 const key = `${r},${c}`;
                 const isSel = selected?.row === r && selected?.col === c;

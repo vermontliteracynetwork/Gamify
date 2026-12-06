@@ -139,7 +139,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
               const sp = ({ '0-3': 'row', '2-0': 'burst', '3-4': 'rainbow' } as Record<string, string>)[`${r}-${c}`];
               const art = sp ? (theme && pieceImage(theme, `special-${sp}`)) || `/classic/match-three/special-${sp}.webp` : tiles[k];
               return (
-                <span key={`${r}-${c}`} className="relative grid place-items-center" style={{ background: (r + c) % 2 ? '#bfdff3' : '#ddd6ff' }}>
+                <span key={`${r}-${c}`} className="relative grid place-items-center">
                   {sp && <span className="absolute inset-[6%] rounded-full" style={{ background: '#FFFAF0', border: '0.12rem solid #1d1a33', boxShadow: 'inset 0 0 0 0.2rem #FABE37' }} />}
                   {art ? <img src={art} alt="" className="relative w-[78%] h-[78%] object-contain" draggable="false" /> : <ClassicPiece kind={k} className="w-[78%] h-[78%]" />}
                 </span>
