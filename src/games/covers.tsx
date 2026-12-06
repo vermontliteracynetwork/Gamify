@@ -99,9 +99,8 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
         <div className={base} style={{ backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) }} aria-hidden="true">
           <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] bg-[#fffaf0] p-[2.5%] grid grid-cols-5 grid-rows-4 shadow-[0_0.25rem_0_#1d1a33]`}>
             {[[4, 3, 0, 1, 2], [5, 1, 1, 1, 3], [2, 0, 4, 5, 1], [3, 2, 5, 0, 4]].map((row, r) => row.map((k, c) => {
-              const lit = r === 1 && c >= 1 && c <= 3;
               return (
-                <span key={`${r}-${c}`} className="grid place-items-center" style={{ background: lit ? '#fff1b8' : (r + c) % 2 ? '#bfdff3' : '#ddd6ff' }}>
+                <span key={`${r}-${c}`} className="grid place-items-center" style={{ background: (r + c) % 2 ? '#bfdff3' : '#ddd6ff' }}>
                   {tiles[k] ? <img src={tiles[k]} alt="" className="w-[78%] h-[78%] object-contain" draggable="false" /> : <ClassicPiece kind={k} className="w-[78%] h-[78%]" />}
                 </span>
               );
@@ -314,18 +313,33 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       const SQ = [1, 2, 3, 4].map((n) => `/classic/castle-quest/squares/square-${n}.webp`);
       const trail: [number, number][] = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2], [3, 2]];
       const src = (i: number) => (i === 0 ? '/classic/castle-quest/squares/start.webp' : i === trail.length - 1 ? '/classic/castle-quest/squares/finish.webp' : SQ[(i - 1) % 4]);
+      // Even gaps (Art Director, 2026-12-06): the board box is exactly four
+      // squares by three with one gap size, in units of 100 x 74. Small ink
+      // chevrons between squares and a bend at each row end show the way.
+      const X = (c: number) => c * 26, Y = (r: number) => r * 26;
       return (
         <div className={base} style={{ background: `${PK.mint} url(/classic/castle-quest/meadow.webp) center / cover` }} aria-hidden="true">
-          <div className={`${BOARD_BOX} grid gap-[4%] p-[2%]`} style={{ gridTemplateColumns: '0.45fr repeat(4, 1fr)', gridTemplateRows: 'repeat(3, minmax(0, 1fr))' }}>
-            <span className="flex flex-col items-center justify-center gap-[8%]" style={{ gridColumn: 1, gridRow: 1 }}>
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[72%] max-w-[78%] aspect-[100/74]">
+            <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox="0 0 100 74">
+              <g fill="none" stroke="#1d1a33" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+                {[0, 1, 2].map((r) => [0, 1, 2].map((c) => {
+                  const x = X(c) + 24, y = Y(r) + 11, d = r === 1 ? -1 : 1;
+                  return <path key={`${r}-${c}`} d={`M${x - 0.9 * d} ${y - 1.6} L${x + 0.9 * d} ${y} L${x - 0.9 * d} ${y + 1.6}`} />;
+                }))}
+                <path d="M100.8 11 C106.5 11 106.5 37 100.8 37" /><path d="M103 34.6 L100.8 37 L103.4 38.8" />
+                <path d="M-0.8 37 C-6.5 37 -6.5 63 -0.8 63" /><path d="M-3 60.6 L-0.8 63 L-3.4 64.8" />
+              </g>
+            </svg>
+            {trail.map(([c, r], i) => (
+              <span key={i} className="absolute rounded-[22%] border-[0.18rem] border-[#1d1a33] overflow-hidden" data-cover-square
+                style={{ left: `${X(c)}%`, top: `${(Y(r) / 74) * 100}%`, width: '22%', height: `${(22 / 74) * 100}%`, background: `#fffaf0 center / contain no-repeat url("${src(i)}")`, boxShadow: '0 0.18rem 0 #1d1a33', transform: `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }} />
+            ))}
+            {/* Two of her player icons wait beside Start, three quarters of a square each. */}
+            <span className="absolute flex flex-col items-center gap-[0.15rem]" style={{ right: 'calc(100% + 0.35rem)', top: `${((11 - 16.5) / 74) * 100}%`, width: '16.5%' }}>
               {[0, 1].map((k) => (
                 <img key={k} src={CLASSIC_TEAM_ART[k]} alt="" draggable="false" className="w-full aspect-square rounded-full border-[0.14rem] border-[#1d1a33] bg-[#fffaf0]" style={{ boxShadow: '0 0.12rem 0 #1d1a33' }} />
               ))}
             </span>
-            {trail.map(([c, r], i) => (
-              <span key={i} className="h-[86%] aspect-square self-center justify-self-center rounded-[22%] border-[0.18rem] border-[#1d1a33] overflow-hidden" data-cover-square
-                style={{ gridColumn: c + 2, gridRow: r + 1, background: `#fffaf0 center / contain no-repeat url("${src(i)}")`, boxShadow: '0 0.18rem 0 #1d1a33', transform: `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }} />
-            ))}
           </div>
           {/* The die rests on the grass beside the board, clear of the finish square (owner, 2026-11-26). */}
           <span className="absolute right-[1.5%] bottom-[5%] w-[9.5%] rotate-6"><CrayonDieFace value={3} size="100%" /></span>
@@ -364,7 +378,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       // The teacher's Classic sky for the Question Tracker (2026-10-31).
       return (
         <div className={base} style={{ background: '#2b3a7a url(/classic/question-tracker/background.webp) center / cover' }} aria-hidden="true">
-          {[[8, 14, 22, -12, 1], [62, 8, 26, 10, 2], [80, 52, 16, 18, 3], [30, 50, 30, -6, 4], [52, 34, 14, 24, 5], [6, 66, 18, 8, 6]].map(([x, y, w, r, k], i) => (
+          {[[8, 10, 22, -12, 1], [62, 6, 26, 10, 2], [80, 46, 16, 18, 3], [30, 40, 28, -6, 4], [52, 26, 14, 24, 5], [6, 58, 18, 8, 6]].map(([x, y, w, r, k], i) => (
             <img key={i} src={`/classic/question-tracker/item-${k}.webp`} alt="" className="absolute h-auto" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, transform: `rotate(${r}deg)` }} draggable="false" />
           ))}
         </div>
