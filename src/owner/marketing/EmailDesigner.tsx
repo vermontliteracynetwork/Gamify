@@ -83,7 +83,7 @@ export default function EmailDesigner() {
                 <span className="pt-2 cursor-grab text-muted" aria-hidden="true"><DotsSixVertical size={18} weight="bold" /></span>
                 <div className="grid gap-1.5 min-w-0">
                   <span className="text-xs font-bold uppercase tracking-wide text-muted">{t(`email.block.${bl.kind}` as StringKey)}</span>
-                  {bl.kind === 'text' && <textarea aria-label={t('email.block.text')} value={bl.text ?? ''} rows={3} onChange={(e) => setBlocks(email.blocks.map((x) => (x.id === bl.id ? { ...x, text: e.target.value } : x)))} className={fieldClasses('sm')} />}
+                  {bl.kind === 'text' && <textarea aria-label={t('email.block.text')} value={bl.text ?? ''} rows={Math.min(12, Math.max(3, Math.ceil((bl.text ?? '').length / 48) + (bl.text ?? '').split('\n').length - 1))} onChange={(e) => setBlocks(email.blocks.map((x) => (x.id === bl.id ? { ...x, text: e.target.value } : x)))} className={fieldClasses('sm')} />}
                   {(bl.kind === 'heading' || bl.kind === 'button') && <input aria-label={t(`email.block.${bl.kind}` as StringKey)} value={bl.text ?? ''} onChange={(e) => setBlocks(email.blocks.map((x) => (x.id === bl.id ? { ...x, text: e.target.value } : x)))} className={fieldClasses('sm')} />}
                   {bl.kind === 'button' && <input aria-label={t('email.link')} value={bl.href ?? ''} onChange={(e) => setBlocks(email.blocks.map((x) => (x.id === bl.id ? { ...x, href: e.target.value } : x)))} className={fieldClasses('sm')} />}
                   {bl.kind === 'image' && (
@@ -150,10 +150,13 @@ function Preview({ html, width }: { html: string; width: number }) {
     return () => ro.disconnect();
   }, []);
   const scale = Math.min(1, room / width);
-  const height = 560;
+  // As tall as the email itself, so the footer and its mailing address always
+  // show (reviewer, 2026-12-06). Same-origin with no scripts, only to measure.
+  const [height, setHeight] = useState(560);
+  const measure = (f: HTMLIFrameElement) => { const h = f.contentDocument?.documentElement.scrollHeight; if (h) setHeight(Math.max(320, h + 4)); };
   return (
     <div ref={box} className="relative w-full min-w-0 overflow-hidden" style={{ height: height * scale }}>
-      <iframe title={t('email.previewLabel')} srcDoc={html} sandbox="" className="absolute top-0 border border-[var(--dash-line)] rounded-[12px] bg-white origin-top-left"
+      <iframe title={t('email.previewLabel')} srcDoc={html} sandbox="allow-same-origin" onLoad={(e) => measure(e.currentTarget)} className="absolute top-0 border border-[var(--dash-line)] rounded-[12px] bg-white origin-top-left"
         style={{ width, height, transform: `scale(${scale})`, left: scale < 1 ? 0 : (room - width) / 2 }} />
     </div>
   );

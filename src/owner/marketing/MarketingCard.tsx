@@ -314,8 +314,10 @@ function RhythmView({ edits, onSave }: { edits: RhythmEdits; onSave: (next: Rhyt
       </ul>
       <section className="grid gap-3" aria-labelledby="mkt-week">
         <h4 id="mkt-week" className="m-0 font-bold text-lg">{t('mkt.rhythm.week')}</h4>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[48rem] text-sm border-separate border-spacing-0">
+        {/* A table when it fits; narrower, one card a day (reviewer, 2026-12-06:
+            no sideways scroll, no cut Email column). */}
+        <div className="@container">
+          <table className="hidden @[48rem]:table w-full text-sm border-separate border-spacing-0">
             <thead><tr className="text-left text-xs uppercase tracking-wide text-muted"><th className="py-2 pr-3">{t('mkt.rhythm.day')}</th>{DEFAULT_RHYTHM.map((r) => <th key={r.platform} className="py-2 pr-3">{platform(r.platform).label}</th>)}</tr></thead>
             <tbody>
               {LAUNCH_WEEK.map((d) => (
@@ -326,6 +328,18 @@ function RhythmView({ edits, onSave }: { edits: RhythmEdits; onSave: (next: Rhyt
               ))}
             </tbody>
           </table>
+          <ol className="@[48rem]:hidden grid @[30rem]:grid-cols-2 gap-2 list-none p-0 m-0">
+            {LAUNCH_WEEK.map((d) => (
+              <li key={d.day} className="rounded-input border border-border-soft bg-surface p-3 grid gap-1.5 content-start">
+                <p className="m-0"><span className="block font-bold">{t('mkt.rhythm.dayN', { n: d.day })}</span><span className="text-xs font-semibold text-muted">{d.theme}</span></p>
+                <dl className="m-0 grid gap-1 text-sm">
+                  {DEFAULT_RHYTHM.filter((r) => d.plan[r.platform]).map((r) => (
+                    <div key={r.platform}><dt className="inline font-bold">{platform(r.platform).label}: </dt><dd className="inline m-0 font-medium">{d.plan[r.platform]}</dd></div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
     </div>

@@ -1,3 +1,4 @@
+import { APP_DOMAIN } from '../../config';
 import { useState } from 'react';
 import { BookmarkSimple, ChatCircle, DotsThree, Globe, Heart, MusicNotes, PaperPlaneTilt, ShareFat, ThumbsUp } from '@phosphor-icons/react';
 import { t } from '../../i18n';
@@ -24,11 +25,19 @@ const HANDLE = 'gamify';
 const pf = (p: Post) => PLATFORMS.find((x) => x.id === p.platform);
 
 // The picture: the Canva design once it exists, a plain brand stand-in until then.
-export function Picture({ post, big = false }: { post: Post; big?: boolean }) {
+// `safe` keeps the stand-in's words inside a tall video's safe area (reviewer,
+// 2026-12-06: the hook ran under the side buttons), as percents of the frame.
+export function Picture({ post, big = false, safe }: { post: Post; big?: boolean; safe?: { top: number; bottom: number; right: number } }) {
   if (post.design?.thumb) return <img src={post.design.thumb} alt={post.alt ?? ''} className="w-full h-full object-cover" draggable="false" />;
+  const words = <span className={`font-bold leading-tight ${big ? (safe ? 'text-lg' : 'text-xl') : 'text-[0.7rem]'} line-clamp-6`}>{post.hook}</span>;
+  if (safe) return (
+    <span className="relative block w-full h-full" style={{ background: pf(post)?.color ?? 'var(--pastel-lavender)' }}>
+      <span className="absolute grid place-items-center text-center overflow-hidden p-2" style={{ top: `${safe.top}%`, bottom: `${safe.bottom}%`, left: '6%', right: `${Math.max(safe.right, 6)}%` }}>{words}</span>
+    </span>
+  );
   return (
     <span className="w-full h-full grid place-items-center text-center p-[8%]" style={{ background: pf(post)?.color ?? 'var(--pastel-lavender)' }}>
-      <span className={`font-bold leading-tight ${big ? 'text-xl' : 'text-[0.7rem]'} line-clamp-6`}>{post.hook}</span>
+      {words}
     </span>
   );
 }
@@ -52,7 +61,7 @@ function TallFrame({ post, zones }: { post: Post; zones: boolean }) {
   const story = post.format === 'story';
   return (
     <div className="relative w-full aspect-[9/16] rounded-[1.5rem] overflow-hidden border-[6px] border-[#111] bg-black text-white">
-      <Picture post={post} big />
+      <Picture post={post} big safe={z} />
       {zones && (
         <>
           <span className="absolute inset-x-0 top-0 bg-black/45 grid place-items-center text-[0.65rem] font-bold uppercase tracking-wide" style={{ height: `${z.top}%` }}>{t('mkt.frame.covered')}</span>
@@ -80,7 +89,7 @@ function TallFrame({ post, zones }: { post: Post; zones: boolean }) {
           <span className="absolute left-2.5 right-[18%] bottom-2.5 grid gap-1 text-xs" style={{ textShadow: '0 1px 2px rgba(0,0,0,.6)' }}>
             <span className="font-bold">@{HANDLE}</span>
             <span className="leading-snug line-clamp-2">{post.caption}</span>
-            {post.sound && <span className="flex items-center gap-1 opacity-90 truncate"><MusicNotes size={12} aria-hidden="true" />{post.sound}</span>}
+            {post.sound && <span className="flex items-center gap-1 opacity-90 min-w-0"><MusicNotes size={12} className="shrink-0" aria-hidden="true" /><span className="truncate min-w-0">{post.sound}</span></span>}
           </span>
         </>
       )}
@@ -111,7 +120,8 @@ function FacebookFrame({ post, ad }: { post: Post; ad: boolean }) {
   return (
     <div className="w-full rounded-[12px] border border-[var(--dash-line)] bg-white text-[#111] overflow-hidden">
       <div className="flex items-center gap-2 px-3 pt-3 pb-2"><Avatar size="w-9 h-9" /><span className="grid leading-tight"><span className="text-sm font-bold">Gamify</span><span className="text-xs text-[#666] flex items-center gap-1">{ad ? t('mkt.frame.sponsored') : t('mkt.frame.justNow')} · <Globe size={11} aria-hidden="true" /></span></span><DotsThree size={20} className="ml-auto" aria-hidden="true" /></div>
-      <p className="px-3 pb-2 m-0 text-sm leading-snug whitespace-pre-wrap" style={{ display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{post.caption}</p>
+      {/* The clamp sits on the words, not the padded box, so no half line shows (reviewer, 2026-12-06). */}
+      <div className="px-3 pb-2"><p className="m-0 text-sm leading-snug whitespace-pre-wrap" style={{ display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{post.caption}</p></div>
       <div className="w-full" style={{ aspectRatio: post.format === 'image' || ad ? '1 / 1' : aspectFor(post) }}><Picture post={post} big /></div>
       {ad && <div className="flex items-center gap-2 px-3 py-2 bg-[#f2f2f2]"><span className="grid leading-tight flex-1 min-w-0"><span className="text-xs text-[#666] uppercase">gamify</span><span className="text-sm font-bold truncate">{post.hook}</span></span><span className="rounded-md bg-[#e4e4e7] px-3 py-1.5 text-sm font-bold">{t('mkt.frame.learnMore')}</span></div>}
       <div className="flex justify-around border-t border-[var(--dash-line)] mx-3 py-2 text-sm font-semibold text-[#555]" aria-hidden="true">
@@ -138,7 +148,7 @@ function SearchFrame({ post }: { post: Post }) {
   return (
     <div className="w-full rounded-[12px] border border-[var(--dash-line)] bg-white text-[#111] p-4 grid gap-1">
       <span className="text-xs font-bold">{t('mkt.frame.sponsored')}</span>
-      <span className="flex items-center gap-2 text-sm"><Avatar size="w-6 h-6" /><span className="grid leading-tight"><span className="font-semibold">Gamify</span><span className="text-xs text-[#555]">{post.link.replace(/^https?:\/\//, '').split('?')[0]}</span></span></span>
+      <span className="flex items-center gap-2 text-sm"><Avatar size="w-6 h-6" /><span className="grid leading-tight"><span className="font-semibold">Gamify</span><span className="text-xs text-[#555]">{post.link.replace(/^https?:\/\//, '').replace('{site}', APP_DOMAIN).split('?')[0]}</span></span></span>
       <span className="text-lg text-[#1a0dab] leading-snug">{post.hook}</span>
       <span className="text-sm text-[#444] leading-snug">{post.caption}</span>
     </div>

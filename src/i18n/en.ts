@@ -3836,7 +3836,7 @@ export const en = {
   'email.block.divider': 'Line',
   'email.link': 'Button link',
   'email.imageAlt': 'Picture description',
-  'email.imageSrc': 'Picture link (from Canva once exported)',
+  'email.imageSrc': 'Picture link (from Canva)',
   'email.up': 'Move up',
   'email.down': 'Move down',
   'email.remove': 'Remove block',

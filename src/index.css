@@ -941,10 +941,11 @@ html[data-motion="still"] .belt-move { animation: none; }
   .dash-wide { grid-column: auto; }
 }
 @media (max-width: 1023px) {
-  .dash-nav-group { display: flex; align-items: center; gap: 0.25rem; }
+  .dash-nav-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
   .dash-nav-group + .dash-nav-group { margin-top: 0; border-left: 1px solid var(--dash-line); padding-left: 0.25rem; }
   .dash-nav-title { display: none; }
-  .dash-side { display: flex; gap: 0.25rem; }
+  /* Every tab in view: the menu wraps, never a hidden sideways strip (reviewer, 2026-12-06). */
+  .dash-side { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 }
 
 @media (max-width: 1320px) and (min-width: 1024px) {
@@ -957,10 +958,10 @@ html[data-motion="still"] .belt-move { animation: none; }
 }
 @media (max-width: 1023px) {
   .dev-dash { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .dash-side { border-right: 0; border-bottom: 1px solid var(--dash-line); padding: 0.5rem 1rem; overflow-x: auto; overflow-y: hidden; }
+  .dash-side { border-right: 0; border-bottom: 1px solid var(--dash-line); padding: 0.5rem 1rem; overflow: visible; }
   .dash-brand { display: none; }
-  .dash-nav { display: flex; gap: 0.25rem; width: max-content; }
-  .dash-nav-item { white-space: nowrap; gap: 0.5rem; }
+  .dash-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; width: auto; }
+  .dash-nav-item { white-space: nowrap; gap: 0.5rem; width: auto; min-height: 2.25rem; }
   .dash-nav-sep { width: 1px; height: auto; margin: 0.5rem 0.25rem; }
   .dash-main { padding: 1.5rem; overflow-y: auto; }
   .dash-overview { height: auto; }

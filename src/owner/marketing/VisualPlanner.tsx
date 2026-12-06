@@ -57,26 +57,28 @@ export default function VisualPlanner({ posts, decisions, onMove, onOpen, onEdit
         <Button size="sm" onClick={() => shift(4)} aria-label={t('mkt.plan.next')}><CaretRight size={16} aria-hidden="true" /></Button>
         <p className="text-sm font-semibold text-muted ml-auto">{t('mkt.plan.dragEdit')}</p>
       </div>
-      <div className="overflow-x-auto">
-        <div className="min-w-[52rem] grid gap-1.5">
-          <div className="grid grid-cols-7 gap-1.5 text-xs font-bold text-muted" aria-hidden="true">{weekdays.map((w) => <span key={w} className="px-1">{w}</span>)}</div>
-          <ol className="grid grid-cols-7 gap-1.5 list-none p-0 m-0" aria-label={t('mkt.plan.label')}>
+      {/* A week of 7 columns only when it fits; narrower (an upright iPad) the
+          days stack 2 across, never a hidden sideways scroll (reviewer, 2026-12-06). */}
+      <div className="@container">
+        <div className="grid gap-1.5">
+          <div className="hidden @[900px]:grid grid-cols-7 gap-1.5 text-xs font-bold text-muted" aria-hidden="true">{weekdays.map((w) => <span key={w} className="px-1">{w}</span>)}</div>
+          <ol className="grid grid-cols-1 @[440px]:grid-cols-2 @[900px]:grid-cols-7 gap-1.5 list-none p-0 m-0" aria-label={t('mkt.plan.label')}>
             {days.map((d) => {
               const key = ymd(d);
               const dayPosts = posts.filter((p) => p.date === key).sort((a, b) => a.time.localeCompare(b.time));
               return (
                 <li key={key} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={() => setOver((o) => (o === key ? null : o))} onDrop={(e) => drop(e, key)}
                   className={`min-h-36 rounded-input border p-1.5 grid content-start gap-1.5 ${over === key ? 'border-[var(--dash-purple)] bg-[var(--dash-purple-soft)]' : key === today ? 'border-[var(--dash-purple)] bg-surface' : 'border-border-soft bg-surface'}`}>
-                  <span className={`text-xs font-bold ${key === today ? 'text-[var(--dash-purple)]' : 'text-muted'}`}>{d.getDate() === 1 || d === days[0] ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : d.getDate()}</span>
+                  <span className={`text-xs font-bold ${key === today ? 'text-[var(--dash-purple)]' : 'text-muted'}`}><span className="@[900px]:hidden">{d.toLocaleDateString(undefined, { weekday: 'short' })} </span>{d.getDate() === 1 || d === days[0] ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : d.getDate()}</span>
                   {dayPosts.map((p) => {
                     const state = publishState(p, decisions, connected);
                     return (
                       <button key={p.id} type="button" draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; }} onClick={() => press(p)}
                         aria-label={`${platform(p.platform).label}, ${p.time}, ${p.hook}. ${t(`mkt.pub.${state}` as StringKey)}`}
                         className="text-left rounded-input border border-border bg-surface overflow-hidden grid cursor-grab active:cursor-grabbing hover:border-[var(--dash-purple)]">
-                        <span className="block w-full overflow-hidden border-b border-border-soft" style={{ aspectRatio: aspectFor(p) }}><Picture post={p} /></span>
+                        <span className="block w-full overflow-hidden border-b border-border-soft max-h-40 @[900px]:max-h-none" style={{ aspectRatio: aspectFor(p) }}><Picture post={p} /></span>
                         <span className="p-1.5 grid gap-1">
-                          <span className="flex items-center gap-1 text-[0.68rem] font-bold"><span className="w-2.5 h-2.5 rounded-full border border-border shrink-0" style={{ background: platform(p.platform).color }} aria-hidden="true" />{platform(p.platform).label}<span className="ml-auto text-muted">{p.time}</span></span>
+                          <span className="flex flex-wrap items-center gap-x-1 text-[0.68rem] font-bold leading-tight"><span className="w-2.5 h-2.5 rounded-full border border-border shrink-0" style={{ background: platform(p.platform).color }} aria-hidden="true" />{platform(p.platform).label}<span className="ml-auto text-muted">{p.time}</span></span>
                           <StateTag state={state} />
                         </span>
                       </button>

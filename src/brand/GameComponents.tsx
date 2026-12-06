@@ -52,7 +52,7 @@ function Round({ children, label, onClick }: { children: ReactNode; label: strin
 // what it is for, sizes, states, motion and sound, with replay and sound buttons.
 function Part({ n, name, use, sizes, states, motion: mo, sound, onReplay, onSound, children, wide }: { n: number; name: string; use: string; sizes: string; states: string; motion: string; sound: string; onReplay?: () => void; onSound?: () => void; children: ReactNode; wide?: boolean }) {
   return (
-    <article className={`rounded-[1.5rem] border-[3px] border-black bg-[#fffaf0] overflow-hidden grid ${wide ? 'lg:col-span-2' : ''}`} style={{ boxShadow: `0 5px 0 ${I}` }}>
+    <article className={`min-w-0 rounded-[1.5rem] border-[3px] border-black bg-[#fffaf0] overflow-hidden grid ${wide ? '@[64rem]:col-span-2' : ''}`} style={{ boxShadow: `0 5px 0 ${I}` }}>
       <div className="min-h-[15rem] p-6 grid place-items-center relative" style={PURPLE_GROUND}>{children}</div>
       <div className="p-4 grid gap-2 border-t-[3px] border-black">
         <div className="flex flex-wrap items-center gap-2 justify-between">
@@ -304,7 +304,9 @@ export default function GameComponents() {
         <p className="text-sm font-semibold">A: the top strip (score or the shaded team name, the meter, tools with the hint button). B: the right rail (score rows, power-up cards, the die); no tip lines; on iPad portrait and phones it docks under the board in one row. C: one feedback line at the bottom of the board. D: one centered card at a time over a 40% ink dim. Nothing in A or B covers the board.</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* Two columns only when the room is there (the Developer Portal's Design
+          tab is narrower than the page; reviewer, 2026-12-06: cards cut their text). */}
+      <div className="@container"><div className="grid gap-6 @[64rem]:grid-cols-2">
         <Part n={1} name="Top strip" wide use="Zone A on every game: who or what (just the team or player name, no Butter chip: Butter is only the scoreboard row; never 'Team Sky's turn'; the score; or the class goal), the meter at the exact center (a 1fr | meter | 1fr grid) with no Round X of Y words, and the tools in one order. Try the lightbulb." sizes="4rem tall laptop and iPad, 4.5rem big screen, 3.5rem short laptop; team icon 2.25rem; buttons 44px (the touch minimum) with 8px between, in one order: Hint, Settings, Full screen, Close (the hint only on in-play strips; accessibility lives inside Settings)." states="Solo score, Share team name and badge, Live class goal; last round: the meter marker pulses once." motion="Fades up on game start (0.7 s ease-out); the chip shading moves to the next player over 0.4 s; no idle motion." sound="None." onReplay={() => replay('top')}>
           <div className="w-full grid gap-4 justify-items-center">
             <motion.div key={k('top')} {...enter(calm)} className="w-full grid place-items-center"><TopStrip onHint={() => setHint(true)} /></motion.div>
@@ -360,11 +362,22 @@ export default function GameComponents() {
         <Part n={14} name="Winner box" wide use="Zone D at the end: the winner's icon (no circle or backing) in THE glow, then only the score or XP centered under it in Grow Year, slightly smaller than the title; no stat chips. Play again (yellow), New game and Review missed. One celebration only." sizes="30rem wide (92% on a phone); title Grow Year 2.5rem; score Grow Year 2rem; icon 7rem; buttons 3rem to 3.5rem." states="Win, tie, solo (your stars or XP instead of a rank)." motion="0.7 s ease-out; confetti only at the edges (Celebrations setting); stays until a button is tapped." sound="win (the only place win plays)." onReplay={() => replay('win')} onSound={fx('win')}>
           <Tapped k={k('win')} again="Show the winner again">{(close) => <Winner calm={calm} onClose={close} />}</Tapped>
         </Part>
-      </div>
+      </div></div>
 
-      <div className="rounded-[1.25rem] border-[3px] border-black bg-[#fffaf0] p-4 grid gap-3 overflow-x-auto">
+      <div className="@container rounded-[1.25rem] border-[3px] border-black bg-[#fffaf0] p-4 grid gap-3">
         <h3 className="font-heading text-lg">Which games use which parts</h3>
-        <table className="text-sm border-collapse min-w-[56rem]">
+        {/* Narrower than the table: one card per part, never a sideways scroll. */}
+        <ul className="@[60rem]:hidden grid @[36rem]:grid-cols-2 gap-3 list-none p-0 m-0">
+          {MAP.map(([part, cells]) => (
+            <li key={part} className="rounded-[1rem] border-2 border-black/30 bg-white p-3 grid gap-1.5 content-start text-sm">
+              <b>{part}</b>
+              <dl className="m-0 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1">
+                {GAMES.map((g, i) => <div key={g} className="contents"><dt className="font-semibold">{g}</dt><dd className="m-0">{cells[i]}</dd></div>)}
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <table className="hidden @[60rem]:table text-sm border-collapse w-full">
           <thead><tr><th className="text-left p-2 border-b-2 border-black">Part</th>{GAMES.map((g) => <th key={g} className="text-left p-2 border-b-2 border-black">{g}</th>)}</tr></thead>
           <tbody>{MAP.map(([part, cells]) => <tr key={part}><td className="p-2 font-bold border-b border-black/20 align-top">{part}</td>{cells.map((c, i) => <td key={i} className="p-2 border-b border-black/20 align-top">{c}</td>)}</tr>)}</tbody>
         </table>
