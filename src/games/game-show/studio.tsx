@@ -242,7 +242,7 @@ export function StudioBack({ w, h, rem, back, look = CLASSIC_STUDIO }: { w: numb
 const BULB_A = STUDIO.lemon, BULB_B = STUDIO.paper;
 
 // The lights round the scoreboard (owner, 2026-12-05): the same bulbs studded
-// on the scoreboard's own ink edge, all four sides, as many as fit its size.
+// in the scoreboard's purple band, all four sides, as many as fit its size.
 // They take no room (reviewer, 2026-12-05): the scoreboard keeps the size every
 // layout gave it, on phones, iPads and laptops alike.
 export function BulbRing({ children, chase, className = '' }: { children: ReactNode; chase: boolean; className?: string }) {
@@ -253,8 +253,10 @@ export function BulbRing({ children, chase, className = '' }: { children: ReactN
   const bulb = (i: number, key: string) => (
     <span key={key} className={`w-[0.55rem] h-[0.55rem] rounded-full shrink-0 ${chase ? (i % 2 ? 'gs-bulb gs-bulb-b' : 'gs-bulb') : ''}`} style={{ background: i % 2 ? BULB_B : BULB_A, border: `1.5px solid ${I}` }} />
   );
-  // Centered on the scoreboard's 2.5px ink border.
-  const edge = 'calc(-0.275rem + 1.25px)';
+  // Centered in the purple band between the ink border (2.5px) and the rows
+  // (the list's 0.625rem padding), like the board's own bulbs sit in its rim
+  // (Art Director, 2026-12-06: not on the outline, half over the curtain).
+  const edge = 'calc(2.5px + 0.3125rem - 0.275rem)';
   return (
     <div ref={ref} className={`relative min-w-0 max-lg:w-fit max-lg:max-w-full max-lg:mx-auto ${className}`}>
       {children}

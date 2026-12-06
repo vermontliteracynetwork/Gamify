@@ -225,14 +225,17 @@ function BoardGamePreview({ theme, squares: PREVIEW_SQUARES }: { theme: GameThem
               <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2" style={sq === 0 ? { left: at(0).x + startSpot(L, 1, 0).x * L.size, top: at(0).y + startSpot(L, 1, 0).y * L.size } : { left: at(sq).x, top: at(sq).y - L.size * 0.04 }}><TeamBadge colorIndex={k} size={L.size * (sq === 0 ? startSpot(L, 1, 0).size : 0.72)} /></span>
             ))}
           </div>
-          <ol className="absolute list-none m-0 p-0 grid gap-[6px]" style={{ left: 963, top: 50, width: 225 }}>
-            {[0, 1].map((k) => (
-              <li key={k} className="flex items-center gap-2 px-2 py-[3px]" style={{ height: 42, borderRadius: 12, border: '2px solid #000', background: k === 0 ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 #000' }}>
-                <TeamBadge colorIndex={k} size={34} />
-                <span className="font-bold text-[16px] leading-none">Team {k + 1}</span>
-              </li>
-            ))}
-          </ol>
+          {/* The scoreboard on its dark purple back, as in every preview (queue 214). */}
+          <ScoreBack theme={theme} className="absolute" style={{ left: 957, top: 44, width: 237 }}>
+            <ol className="list-none m-0 p-0 grid gap-[6px]">
+              {[0, 1].map((k) => (
+                <li key={k} className="flex items-center gap-2 px-2 py-[3px]" style={{ height: 42, borderRadius: 12, border: '2px solid #000', background: k === 0 ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 #000' }}>
+                  <TeamBadge colorIndex={k} size={34} />
+                  <span className="font-bold text-[16px] leading-none">Team {k + 1}</span>
+                </li>
+              ))}
+            </ol>
+          </ScoreBack>
         </TeamArt.Provider>
         <span className="absolute" style={{ left: 1019, top: 152 }}><Die2D value={5} size={113} rolling={false} theme={theme} /></span>
       </div>
