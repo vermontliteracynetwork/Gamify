@@ -63,10 +63,14 @@ test('Homework: one link, joins by itself, the student plays, then the done scre
   // Names centered: the row of names sits in the middle of the page.
   const names = page.getByRole('button', { name: /^(Ava|Ben|Cy)$/ });
   await expect(names).toHaveCount(3);
-  const first = (await names.first().boundingBox())!;
-  const last = (await names.last().boundingBox())!;
+  // Each row of names is centered (on a phone they wrap into two rows).
   const vw = page.viewportSize()!.width;
-  expect(Math.abs((first.x + last.x + last.width) / 2 - vw / 2)).toBeLessThan(24);
+  const boxes = await Promise.all((await names.all()).map(async (b) => (await b.boundingBox())!));
+  for (const y of new Set(boxes.map((b) => Math.round(b.y)))) {
+    const row = boxes.filter((b) => Math.round(b.y) === y);
+    const left = Math.min(...row.map((b) => b.x)); const right = Math.max(...row.map((b) => b.x + b.width));
+    expect(Math.abs((left + right) / 2 - vw / 2)).toBeLessThan(24);
+  }
   await page.screenshot({ path: `test-results/homework-who-${info.project.name}.png` });
   await names.first().click();
 
