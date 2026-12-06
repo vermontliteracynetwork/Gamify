@@ -69,7 +69,10 @@ export default function ActivityPage() {
   const { value: mine = [] } = useMySets();
   const { themes: made } = useMadeThemes();
   const sets = [...mine, ...LIBRARY];
-  const [at, setAt] = useState(0);
+  // Choices already made where she came from (Play or share, a class page)
+  // show as done, and she starts at the first step not made yet (2026-12-06).
+  const given = new Set<Step>([...(query.get('when') === 'homework' ? ['when' as const] : []), ...(query.get('set') ? ['set' as const] : []), ...(query.get('class') ? ['who' as const] : [])]);
+  const [at, setAt] = useState(() => { const i = steps.findIndex((s) => s !== 'game' && !given.has(s)); return given.has('when') && i > 0 ? i : 0; });
   const step = steps[at];
   // Homework from Play or share opens here with ?when=homework (owner, 2026-12-05).
   const [when, setWhen] = useState<When | ''>(() => (query.get('when') === 'homework' ? 'homework' : ''));
@@ -255,7 +258,7 @@ export default function ActivityPage() {
           <h2 className="font-heading font-bold text-base m-0">{t('activity.choices')}</h2>
           <ol className="list-none m-0 p-0 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
             {steps.slice(0, -1).map((s, i) => {
-              const done = i < at && !!summary[s];
+              const done = (i < at || (given.has(s) && i !== at)) && !!summary[s];
               return (
                 <li key={s} className={`rounded-input p-3 grid gap-0.5 ${done ? 'bg-surface-2' : 'bg-surface-2/50'}`}>
                   <span className="flex items-center gap-2 text-sm font-bold text-muted">
@@ -274,7 +277,7 @@ export default function ActivityPage() {
         <div className="grid gap-3 min-w-0">
           <ol className="flex flex-wrap gap-2 list-none p-0 m-0" aria-label={t('activity.steps')}>
             {steps.map((s, i) => {
-              const done = i < at;
+              const done = i < at || (given.has(s) && i !== at && !!summary[s]);
               const inner = <>{done ? <span className="w-6 h-6 rounded-full grid place-items-center bg-kelly text-text border-thin border-border shrink-0"><Check weight="bold" size={14} aria-label={t('start.done')} /></span>
                 : <span className={`w-6 h-6 rounded-full grid place-items-center text-xs tabular-nums shrink-0 border-std ${i === at ? 'border-border bg-surface' : 'border-border-soft'}`}>{i + 1}</span>}
                 <span className="min-w-0">{t(`activity.step.${s}` as StringKey)}</span></>;

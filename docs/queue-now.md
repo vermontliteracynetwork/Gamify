@@ -10,25 +10,25 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 - [x] 309 Four in a Row: the computer moves within 3 seconds
 
 ## 1. Homework and Create an Activity (working now, in this order)
-- [ ] 275 Start date and end date, never "Due"
-- [ ] 276 No "look at your teacher" screen on homework
-- [ ] 277-279 Homework done screen: purple background, "YOU'VE COMPLETED YOUR HOMEWORK" (Grow Year, black capitals, animated), "Have another assignment?" and Join
-- [ ] 280 Teacher picks how homework ends: question set or number of questions, accuracy %, a time, or game XP
-- [ ] 281 The homework link is made once (no second code)
-- [ ] 282 Loading animation while the link is made
-- [ ] 283 A homework link joins by itself: loading, then Who's Playing
-- [ ] 284 Names centered on Who's Playing
-- [ ] 285 Games in even rows (2 and 2)
-- [ ] 286 Tap a game, then Play; Pick a Theme only when the teacher gave choices
-- [ ] 287 No Share or Solo on homework
-- [ ] 288 Every game setting lives in Create an Activity
-- [ ] 289 Student is Player 1 and picks a picture; the computer gets a leftover picture and a silly name
-- [ ] 290 Teacher sets the computer level
-- [ ] 291 Students never pick power-ups
-- [ ] 292 "Additional settings" button, defaults first
-- [ ] 296 Class page: Assignments tab becomes Homework
-- [ ] 297 Remove sets assigned per student everywhere, for good
-- [ ] 298 Homework must have a class; choice boards stay; a game for each student only inside choice boards
+- [x] 275 Start date and end date, never "Due"
+- [x] 276 No "look at your teacher" screen on homework
+- [x] 277-279 Homework done screen: purple background, "YOU'VE COMPLETED YOUR HOMEWORK" (Grow Year, black capitals, animated), "Have another assignment?" and Join
+- [x] 280 Teacher picks how homework ends: question set or number of questions, accuracy %, a time, or game XP
+- [x] 281 The homework link is made once (no second code)
+- [x] 282 Loading animation while the link is made
+- [x] 283 A homework link joins by itself: loading, then Who's Playing
+- [x] 284 Names centered on Who's Playing
+- [x] 285 Games in even rows (2 and 2)
+- [x] 286 Tap a game, then Play; Pick a Theme only when the teacher gave choices
+- [x] 287 No Share or Solo on homework
+- [x] 288 Every game setting lives in Create an Activity
+- [x] 289 Student is Player 1 and picks a picture; the computer gets a leftover picture and a silly name
+- [x] 290 Teacher sets the computer level
+- [x] 291 Students never pick power-ups
+- [x] 292 "Additional settings" button, defaults first
+- [x] 296 Class page: Assignments tab becomes Homework
+- [x] 297 Remove sets assigned per student everywhere, for good
+- [x] 298 Homework must have a class; choice boards stay; a game for each student only inside choice boards
 
 ## 2. Then
 - [ ] 302 + 328 Email marketing designer and email campaigns in the Developer Portal

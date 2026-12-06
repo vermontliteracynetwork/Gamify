@@ -117,7 +117,7 @@ export default function HostDialog({ set, onClose }: { set: QuestionSet; onClose
                   // class, a start and an end date, how the game ends and every setting.
                   <div className="rounded-input border-std border-border-soft p-3 grid gap-3">
                     <p className="font-semibold m-0">{t('host.homeworkThere')}</p>
-                    <Button variant="main" className="justify-self-start" onClick={() => navigate(`/teacher/activity?game=${game.id}&set=${set.id}&when=homework`)}><CalendarCheck weight="bold" size={18} />{t('host.makeHomework')}</Button>
+                    <Button variant="main" className="justify-self-start" onClick={() => navigate(`/teacher/activity?game=${game.id}&set=${set.id}&when=homework`)}><CalendarCheck weight="bold" size={18} />{t('host.toActivity')}</Button>
                   </div>
                 )}
               </>

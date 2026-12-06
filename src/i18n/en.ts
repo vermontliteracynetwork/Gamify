@@ -3248,7 +3248,6 @@ export const en = {
   'host.liveHint': 'Host a live game for a lobby, monitor and lock. A code alone lets students play without a lobby.',
   'host.due': 'Ends',
   'host.dueLimit': 'Your plan sets end dates up to {days} days ahead.',
-  'host.makeHomework': 'Make the homework link',
   'host.dueOn': 'Works through {date}.',
   'host.now': 'Play it now on this screen',
   'host.play': 'Play now',
@@ -5128,6 +5127,7 @@ export const en = {
   'activity.making': 'Making the link',
   'activity.levelHint': 'Students never see or change it.',
   'activity.powerUps': 'Power-ups',
+  'host.toActivity': 'Set it up in Create an Activity',
   'host.homeworkThere': 'Homework goes to a class, with a start and an end date and how the game ends. Set it up in Create an Activity.',
 } as const;
 

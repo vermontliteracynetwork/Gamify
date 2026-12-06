@@ -45,7 +45,7 @@ export function usePlayClock({ playing, score, onTimeUp }: { playing: boolean; s
   const homework = !!session?.homework;
   useEffect(() => {
     if (!ended) return;
-    const id = window.setTimeout(() => navigate(homework ? '/homework-done' : '/look-up'), homework ? 3000 : 20000);
+    const id = window.setTimeout(() => (homework ? navigate('/homework-done', { state: { fromGame: true } }) : navigate('/look-up')), homework ? 3000 : 20000);
     return () => window.clearTimeout(id);
   }, [ended, navigate, homework]);
 

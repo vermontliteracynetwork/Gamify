@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight } from '@phosphor-icons/react';
 import { useEffect } from 'react';
@@ -17,10 +17,19 @@ import { resetHomeworkTally } from '../engine/homework';
 export default function HomeworkDonePage() {
   const reduce = useReducedMotion();
   const { settings } = useSettings();
-  useEffect(() => { playEffect('win', settings); resetHomeworkTally(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // The cheer plays when the game sends her here, not on a reload (a browser
+  // blocks sound that no tap started).
+  // The mark is cleared at once, since a reload keeps it.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const fromGame = !!(location.state as { fromGame?: boolean } | null)?.fromGame;
+  useEffect(() => {
+    if (fromGame) { playEffect('win', settings); navigate(location.pathname, { replace: true, state: null }); }
+    resetHomeworkTally();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <main className="min-h-[calc(100dvh-4rem)] grid content-center justify-items-center gap-[clamp(1.25rem,4vh,2.5rem)] px-4 text-center">
-      <h1 className="m-0 font-display uppercase text-ink leading-[1.05] text-[clamp(2.5rem,8vw,6rem)] max-w-[16ch]">
+      <h1 className="m-0 font-display uppercase text-ink leading-[1.05] text-[clamp(2.5rem,8vw,6rem)] max-w-[22ch]">
         <PopText text={t('hw.done')} />
       </h1>
       <motion.div className="grid justify-items-center gap-3" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.9 }}>

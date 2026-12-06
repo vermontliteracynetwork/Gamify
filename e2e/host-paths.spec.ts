@@ -22,7 +22,7 @@ test('Play or share: big screen teams, own devices, homework set up in Create an
 
   // Homework is set up in Create an Activity (owner, 2026-12-05): a class, start and end dates.
   await dialog.getByRole('radio', { name: /As homework/ }).click();
-  await expect(dialog.getByRole('button', { name: 'Make the homework link' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Set it up in Create an Activity' })).toBeVisible();
   await page.screenshot({ path: `test-results/host-homework-${info.project.name}.png` });
 
   // Big screen, whole class: one team plus the computer.

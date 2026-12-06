@@ -50,7 +50,7 @@ export function HomeworkWatch() {
   const playing = pathname.startsWith('/games/') || pathname === '/choose';
   useEffect(() => {
     if (!hw) return;
-    const go = () => { if (window.location.pathname !== HOMEWORK_DONE_PATH) navigate(HOMEWORK_DONE_PATH); };
+    const go = () => { if (window.location.pathname !== HOMEWORK_DONE_PATH) navigate(HOMEWORK_DONE_PATH, { state: { fromGame: true } }); };
     const on = () => window.setTimeout(go, 1200);
     window.addEventListener(DONE, on);
     let timer = 0;

@@ -96,4 +96,19 @@ test('Homework: one link, joins by itself, the student plays, then the done scre
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `test-results/homework-done-${info.project.name}.png` });
   expect(problems).toEqual([]);
+  // A reload of the done screen plays no sound (a browser blocks sound no tap started) and warns of nothing.
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/You've completed your homework!/i);
+  await page.waitForTimeout(800);
+  expect(problems).toEqual([]);
+});
+
+// From Play or share, Homework hands off to Create an Activity with the game,
+// the set and Homework already ticked, starting at the first step not made.
+test('Play or share: Homework opens Create an Activity with its choices ticked', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro' })); });
+  await page.goto('/teacher/activity?game=four-in-a-row&set=lib-example-addition&when=homework');
+  await expect(page.getByRole('heading', { name: /Pick a Theme/i })).toBeVisible();
+  await expect(page.getByText('Homework', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Addition facts 0 to 10, 20 questions/).first()).toBeVisible();
 });

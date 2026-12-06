@@ -357,7 +357,7 @@ function AssignmentsTab({ classroomId, assignments, reload }: { classroomId: str
                     <dt className="font-bold text-muted">{t('asg.who')}</dt><dd className="m-0 font-semibold">{t('class.wholeClass')}</dd>
                     {a.endsOn && <><dt className="font-bold text-muted">{t('asg.due')}</dt><dd className="m-0 font-semibold">{day(a.endsOn)}</dd></>}
                     {a.createdAt && <><dt className="font-bold text-muted">{t('asg.made')}</dt><dd className="m-0 font-semibold">{day(a.createdAt)}</dd></>}
-                    {a.code && <><dt className="font-bold text-muted">{t('asg.code')}</dt><dd className="m-0 font-display tracking-[0.15em] text-lg">{a.code}</dd></>}
+                    {a.code && <><dt className="font-bold text-muted self-center">{t('asg.code')}</dt><dd className="m-0 font-display tracking-[0.15em] text-lg">{a.code}</dd></>}
                   </dl>
                 </div>
                 <div className="px-4 pb-4 flex flex-wrap items-center gap-2">
