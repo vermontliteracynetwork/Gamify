@@ -4343,6 +4343,7 @@ export const en = {
   'guide.size': '{w} x {h} px',
   'guide.shapeRound': 'Shown in a circle',
   'guide.shapeBox': 'Shown as this shape (a rectangle)',
+  'guide.shapeSquare': 'Shown as this shape (a square)',
   'guide.what.background': 'What it is: {hint}. It fills the whole screen behind the game.',
   'guide.what.question': 'What it is: {hint}. It fills the whole screen behind every question card.',
   'guide.what.round': 'What it is: {hint}.',

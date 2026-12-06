@@ -153,14 +153,16 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         </div>
 
         <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.piecesTitle')}</h3>
-        <ol className="grid lg:grid-cols-2 gap-3 list-none p-0 m-0">
+        {/* Cards keep their own height (a wide piece's card, with its example on
+            top, never stretches its neighbor) and their number order. */}
+        <ol className="grid lg:grid-cols-2 gap-3 items-start list-none p-0 m-0">
           {game.themePieces.filter((p) => !p.colorOnly).map((p, i) => (
-            <li key={p.id} id={`piece-${p.id}`} className={`scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid ${p.width / p.height > 3 ? 'lg:col-span-2' : 'sm:grid-cols-[170px_1fr]'} gap-4 items-start`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
+            <li key={p.id} id={`piece-${p.id}`} className={`scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid ${p.width / p.height > 3 ? '' : 'sm:grid-cols-[170px_1fr]'} gap-4 items-start`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
               <span className="flex items-center justify-center min-h-[150px] bg-surface-2 rounded-input border-std border-border-soft p-2"><ClassicLook piece={p} gameId={game.id} /></span>
               <div className="grid gap-1.5">
                 <h4 className="font-display text-2xl">{i + 1}. {p.label}</h4>
                 <p className="font-bold">{t(`guide.what.${pieceKind(p)}`, { hint: (p.hint ?? '').replace(/\.$/, '') })}</p>
-                <p className="text-sm font-bold"><span className="inline-block px-2 rounded-pill bg-butter border-std border-border mr-2">{t('guide.size', { w: p.width, h: p.height })}</span>{isRound(p) || ROUND_LOOK.test(p.id) ? t('guide.shapeRound') : t('guide.shapeBox')}</p>
+                <p className="text-sm font-bold"><span className="inline-block px-2 rounded-pill bg-butter border-std border-border mr-2">{t('guide.size', { w: p.width, h: p.height })}</span>{isRound(p) || ROUND_LOOK.test(p.id) ? t('guide.shapeRound') : p.width === p.height ? t('guide.shapeSquare') : t('guide.shapeBox')}</p>
                 <ul className="grid gap-1 pl-5 m-0 list-disc text-sm font-semibold">{pieceTips(p).map((tip) => <li key={tip}>{tip}</li>)}</ul>
               </div>
             </li>

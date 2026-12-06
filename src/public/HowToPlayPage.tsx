@@ -77,8 +77,9 @@ export default function HowToPlayPage() {
 
           {h && <>
           <div className="grid sm:grid-cols-2 gap-4">
-            {SHOTS.map((s) => (
-              <figure key={s} className="m-0 grid gap-1.5 content-start">
+            {(h.shots ?? SHOTS).map((s) => (
+              // An odd last shot spans the row, so the gallery never leaves a hole.
+              <figure key={s} className="m-0 grid gap-1.5 content-start sm:[&:last-child:nth-child(odd)]:col-span-2">
                 <img src={`/help/${game.id}-${s}.png`} onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = 'none'; }} alt={t(`howto.shot.${s}`, { game: game.name })} loading="lazy"
                   className="w-full aspect-[16/10] object-cover object-top rounded-input border-bold border-border bg-surface" />
                 <figcaption className="text-sm font-bold">{t(`howto.shot.${s}`, { game: game.name })}</figcaption>
