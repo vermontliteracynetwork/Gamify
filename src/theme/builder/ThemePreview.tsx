@@ -4,7 +4,6 @@ import { ClassicPiece } from '../../games/match-three/pieces';
 import { Flag, GearSix, Star } from '@phosphor-icons/react';
 import { classicTheme } from '../classic';
 import { backdropStyle, pieceColor, pieceFill, pieceImage, questionGroundStyle } from '../library';
-import { PATTERNS } from '../../brand/PatternProposal';
 import { PICTURES } from '../../student/pictures';
 import PictureBadge from '../../student/PictureBadge';
 import { PLAYER_ICONS, TeamBadge, TeamArt } from '../../engine/TeamBadge';
@@ -253,7 +252,9 @@ const BOWL_BOARDS = [-0.84, -0.68, -0.52, -0.36, -0.2, -0.04, 0.12, 0.28, 0.44, 
 const BOWL_ZONE_D = [0.09, 0.19] as const;
 function BowlingLane({ theme }: { theme: GameTheme }) {
   const W = BOWL_W, H = BOWL_H;
-  const classic = theme.id.endsWith(':classic');
+  // A draft that leaves the background, its color and the lane as Classic shows
+  // Classic's alley (Art Director, 2026-12-06: the preview showed a flat lane).
+  const classic = theme.id.endsWith(':classic') || (!pieceImage(theme, 'background') && !theme.pieces.lane?.color && !pieceImage(theme, 'lane') && theme.backdrop.kind === 'color' && theme.colors.background === classicTheme('bowling').colors.background);
   const bgArt = pieceImage(theme, 'background');
   const laneColor = pieceColor(theme, 'lane', C.peach), pinColor = pieceColor(theme, 'pin', C.paper), pinArt = pieceImage(theme, 'pin');
   const drawn = pieceImage(theme, 'ball-1') ?? pieceImage(theme, 'team-1') ?? pieceImage(theme, 'ball');

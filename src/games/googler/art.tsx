@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { motion, motionValue, useSpring, useTransform } from 'motion/react';
-import { SHAPES } from './googler';
+import { DESIGNS } from './googler';
 
 // Googler's Classic art (teacher, 2026-11-26: "use the crayon design and
 // gamify new direction colors"): each unit is a chunky square in its shape's
-// bright, flat and solid, with a slightly wobbly ink outline and one white
+// design's bright color, flat and solid, with a slightly wobbly ink outline and one white
 // shine at the top left (classic-art skill). Drawn in code, no files.
 
 export const INK = '#1d1a33';
@@ -17,8 +17,9 @@ const WOBBLE = [
   'M8 11 Q51 7 92 10 Q92 49 89 92 Q49 94 12 88 Q7 51 8 11 Z',
 ];
 
-export function CrayonBlock({ shape, seed = 0, className, style }: { shape: number; seed?: number; className?: string; style?: React.CSSProperties }) {
-  const color = SHAPES[shape]?.color ?? '#7a88fe';
+// One 1:1 square in one of the five Classic designs (owner, 2026-12-06).
+export function CrayonBlock({ design, seed = 0, className, style }: { design: number; seed?: number; className?: string; style?: React.CSSProperties }) {
+  const color = DESIGNS[design % DESIGNS.length]?.color ?? '#7a88fe';
   return (
     <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true" overflow="visible">
       {/* The kit's ink weight (Wax default 4.8); one solid thin ink line low inside, no see-through layers. */}
@@ -100,3 +101,31 @@ export function StillEye({ look = [0.4, 0.3], className = '' }: { look?: [number
     </span>
   );
 }
+
+// The Classic Googler ground (owner, 2026-11-30: option 1, "space the eyeballs
+// out more evenly"): googly-eye outlines in the brand brights, of every size,
+// looking every way, on cream. A jittered grid keeps them evenly spread; the
+// tile repeats seamlessly. Drawn once, as a data URI.
+const EYE_GROUND = (() => {
+  const W = 720, H = 450, COLS = 8, ROWS = 5, BRIGHT = ['#6a45f0', '#4ba3e8', '#22b04a', '#f055a5', '#ff9b28', '#1fb5a8', '#fabe37'];
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  let out = '';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const cw = W / COLS, ch = H / ROWS;
+    const rad = 9 + rnd() * 21;
+    const x = c * cw + cw / 2 + (rnd() - 0.5) * (cw - 2 * rad) * 0.7 + (r % 2 ? cw / 2 : 0);
+    const y = r * ch + ch / 2 + (rnd() - 0.5) * (ch - 2 * rad) * 0.7;
+    const col = BRIGHT[(r * 3 + c * 5 + Math.floor(rnd() * 3)) % BRIGHT.length];
+    const ang = rnd() * Math.PI * 2;
+    const w = Math.max(2.5, rad * 0.14);
+    for (const dx of [0, -W, W]) {
+      const X = x + dx, px = X + Math.cos(ang) * rad * 0.38, py = y + Math.sin(ang) * rad * 0.38;
+      out += `<circle cx='${X.toFixed(1)}' cy='${y.toFixed(1)}' r='${rad.toFixed(1)}' fill='none' stroke='${col}' stroke-width='${w.toFixed(1)}'/><circle cx='${px.toFixed(1)}' cy='${py.toFixed(1)}' r='${(rad * 0.42).toFixed(1)}' fill='${col}'/>`;
+    }
+  }
+  return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${out}</svg>`)}`;
+})();
+// The Classic ground as a style, shared by play and its Theme Builder preview
+// (Art Director, 2026-12-06: the preview showed flat lavender, not Classic).
+export const googlerGround = (size = '720px 450px') => ({ backgroundColor: '#f6f0e4', backgroundImage: `url("${EYE_GROUND}")`, backgroundSize: size, backgroundPosition: 'center' });

@@ -45,8 +45,8 @@ import type { PlayMode } from '../../data/types';
 import ClassPlayOptions, { classPlayQuery, DEFAULT_CLASS_PLAY, type ClassPlay } from '../../live/ClassPlay';
 import { getLive, liveScore, useLiveRoom } from '../../live/session';
 import { googlerManifest } from './manifest';
-import { CrayonBlock, GooglyEye, INK } from './art';
-import { chooseOptions, clearRows, COLS, createBoard, fullRows, newBlock, place, pushRow, risingRow, ROWS, SHAPES, squish, tornadoMix, xpFor, type Block, type Board, type Spot } from './googler';
+import { CrayonBlock, GooglyEye, googlerGround, INK } from './art';
+import { chooseOptions, clearRows, COLS, createBoard, fullRows, newBlock, place, pushRow, risingRow, ROWS, DESIGNS, squish, tornadoMix, xpFor, type Block, type Board, type Spot } from './googler';
 import { themeItems } from '../../theme/items';
 
 // Googler (teacher, 2026-11-26): "like tetris, however, it should start out
@@ -294,7 +294,7 @@ export default function Googler() {
         await wait(still ? 60 : 420);
       }
       setPopping(ids);
-      if (!still) setSparks(rows.flatMap((r) => b[r].map((x, c) => ({ id: Date.now() + r * 100 + c + Math.random(), row: r, col: c, color: x ? SHAPES[x.shape].color : '#fabe37' }))));
+      if (!still) setSparks(rows.flatMap((r) => b[r].map((x, c) => ({ id: Date.now() + r * 100 + c + Math.random(), row: r, col: c, color: x ? DESIGNS[x.design].color : '#fabe37' }))));
       const mult = boosts.current.double ? 2 : 1;
       if (boosts.current.double) { boosts.current.double = false; syncBoosts(); }
       const gained = xpFor(rows.length, res.eyes.length) * mult;
@@ -488,7 +488,8 @@ export default function Googler() {
 
   const spot = spots[sel];
   const shield = showItems.find((it) => it.ability === 'shield') ?? CLASSIC.shield;
-  const blockArt = (shape: number) => pieceImage(theme, `block-${SHAPES[shape].id}`);
+  // One of her five 1:1 squares (owner, 2026-12-06).
+  const blockArt = (design: number) => pieceImage(theme, DESIGNS[design].id);
   const loop = settings.motion === 'full';
 
   return (
@@ -591,7 +592,7 @@ export default function Googler() {
                               const y0 = r - (has(r - 1, c) ? 0.5 : 0), y1 = r + 1 + (has(r + 1, c) ? 0.5 : 0);
                               const w = on ? 0.2 : 0.15;
                               return <rect key={`${stroke ? 's' : 'f'}${r}-${c}`} x={x0 + 0.05} y={y0 + 0.05} width={x1 - x0 - 0.1} height={y1 - y0 - 0.1} rx={0.24}
-                                fill={SHAPE_PASTEL[o.block.shape]} stroke={stroke ? deeper(SHAPES[o.block.shape].color) : 'none'} strokeWidth={stroke ? w : 0} />;
+                                fill={DESIGNS[o.block.design].pastel} stroke={stroke ? deeper(DESIGNS[o.block.design].color) : 'none'} strokeWidth={stroke ? w : 0} />;
                             }))}
                             <text x={has(Math.floor(cy), Math.floor(cx)) ? cx : mid[1] + 0.5} y={(has(Math.floor(cy), Math.floor(cx)) ? cy : mid[0] + 0.5) + 0.06} textAnchor="middle" dominantBaseline="middle" fontSize={0.72} fill={INK} style={{ fontFamily: 'var(--font-display)' }}>{i + 1}</text>
                           </g>
@@ -603,7 +604,7 @@ export default function Googler() {
                   {board.map((row, r) => row.map((x, c) => {
                     if (!x) return null;
                     const pop = popping.has(x.id);
-                    const art = blockArt(x.shape);
+                    const art = blockArt(x.design);
                     const item = x.power !== undefined ? itemFor(x.power) : undefined;
                     // Tornado: each piece swirls into a funnel in the middle of the board.
                     const k = r * COLS + c, ang = k * 2.4, rad = 6 + (k % 9) * 3.2;
@@ -618,7 +619,7 @@ export default function Googler() {
                             (teacher, 2026-11-26); a power-up wiggles gently inside its square. */}
                         {x.eye !== undefined ? <span className="absolute inset-0 grid place-items-center"><GooglyEye eye={x.eye} still={still} className="w-[84%]" /></span>
                           : item ? <PowerCell item={item} size={cellPx * 0.8} still={still || !loop} seed={x.id} />
-                          : art ? <img src={art} alt="" draggable={false} className="w-full h-full object-cover rounded-[12%]" /> : <CrayonBlock shape={x.shape} seed={x.id} className="w-full h-full" />}
+                          : art ? <img src={art} alt="" draggable={false} className="w-full h-full object-cover rounded-[12%]" /> : <CrayonBlock design={x.design} seed={x.id} className="w-full h-full" />}
                       </motion.div>
                     );
                   }))}
@@ -633,7 +634,7 @@ export default function Googler() {
                             <motion.span key={`${sel}-${i}`} className="absolute" style={{ left: `${(c / COLS) * 100}%`, top: `${(r / h) * 100}%`, width: `${100 / COLS}%`, height: `${100 / h}%` }}
                               initial={still ? false : { scale: 0.6, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 16 }}>
                               {block.eyeAt === i && block.eye !== undefined ? <span className="absolute inset-0 grid place-items-center"><GooglyEye eye={block.eye} still={still} className="w-[84%]" /></span>
-                                : blockArt(block.shape) ? <img src={blockArt(block.shape)} alt="" className="w-full h-full object-cover rounded-[12%]" draggable={false} /> : <CrayonBlock shape={block.shape} seed={i} className="w-full h-full" />}
+                                : blockArt(block.design) ? <img src={blockArt(block.design)} alt="" className="w-full h-full object-cover rounded-[12%]" draggable={false} /> : <CrayonBlock design={block.design} seed={i} className="w-full h-full" />}
                             </motion.span>
                           ))}
                         </motion.div>
@@ -650,7 +651,7 @@ export default function Googler() {
                         {sp.cells.map(([r, c], i) => (
                           <span key={i} className="absolute" style={{ left: `${(c / COLS) * 100}%`, top: `${(r / h) * 100}%`, width: `${100 / COLS}%`, height: `${100 / h}%` }}>
                             {falling.block.eyeAt === i && falling.block.eye !== undefined ? <span className="absolute inset-0 grid place-items-center"><GooglyEye eye={falling.block.eye} still={still} className="w-[84%]" /></span>
-                              : blockArt(falling.block.shape) ? <img src={blockArt(falling.block.shape)} alt="" className="w-full h-full object-cover rounded-[12%]" draggable={false} /> : <CrayonBlock shape={falling.block.shape} seed={i} className="w-full h-full" />}
+                              : blockArt(falling.block.design) ? <img src={blockArt(falling.block.design)} alt="" className="w-full h-full object-cover rounded-[12%]" draggable={false} /> : <CrayonBlock design={falling.block.design} seed={i} className="w-full h-full" />}
                           </span>
                         ))}
                       </motion.div>
@@ -742,7 +743,6 @@ export default function Googler() {
 // 2026-11-30: "always have the outline of the shapes be just the darker shade
 // of the color and not black").
 const deeper = (hex: string) => { const n = parseInt(hex.slice(1), 16); const k = 0.62; const ch = (v: number) => Math.round(v * k).toString(16).padStart(2, '0'); return `#${ch(n >> 16)}${ch((n >> 8) & 255)}${ch(n & 255)}`; };
-const SHAPE_PASTEL = ['#bfdff3', '#fff1b8', '#ddd6ff', '#c8f0dc', '#ffd3e6', '#ffe0c7', '#bfeee8'];
 // Spot colors: one pastel and its bright per choice (New direction pairs).
 const SPOT_COLORS = [
   { fill: '#fff1b8', edge: '#fabe37' }, { fill: '#c8f0dc', edge: '#22b04a' }, { fill: '#ffd3e6', edge: '#f055a5' },
@@ -830,30 +830,6 @@ function Ground({ theme }: { theme: GameTheme }) {
   if (pieceImage(theme, 'background')) return <div className="absolute inset-0" style={pieceFill(theme, 'background', theme.colors.background)} aria-hidden="true" />;
   if (stage || theme.source !== 'house' || theme.name !== 'Classic') return null;
   const plain = settings.backgrounds === 'plain';
-  return <div data-game-ground="" className="absolute inset-0" style={plain ? { background: '#f6f0e4' } : { backgroundColor: '#f6f0e4', backgroundImage: `url("${EYE_GROUND}")`, backgroundSize: '720px 450px', backgroundPosition: 'center' }} aria-hidden="true" />;
+  return <div data-game-ground="" className="absolute inset-0" style={plain ? { background: '#f6f0e4' } : googlerGround()} aria-hidden="true" />;
 }
 
-// The Classic Googler ground (owner, 2026-11-30: option 1, "space the eyeballs
-// out more evenly"): googly-eye outlines in the brand brights, of every size,
-// looking every way, on cream. A jittered grid keeps them evenly spread; the
-// tile repeats seamlessly. Drawn once, as a data URI.
-const EYE_GROUND = (() => {
-  const W = 720, H = 450, COLS = 8, ROWS = 5, BRIGHT = ['#6a45f0', '#4ba3e8', '#22b04a', '#f055a5', '#ff9b28', '#1fb5a8', '#fabe37'];
-  let seed = 7;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  let out = '';
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const cw = W / COLS, ch = H / ROWS;
-    const rad = 9 + rnd() * 21;
-    const x = c * cw + cw / 2 + (rnd() - 0.5) * (cw - 2 * rad) * 0.7 + (r % 2 ? cw / 2 : 0);
-    const y = r * ch + ch / 2 + (rnd() - 0.5) * (ch - 2 * rad) * 0.7;
-    const col = BRIGHT[(r * 3 + c * 5 + Math.floor(rnd() * 3)) % BRIGHT.length];
-    const ang = rnd() * Math.PI * 2;
-    const w = Math.max(2.5, rad * 0.14);
-    for (const dx of [0, -W, W]) {
-      const X = x + dx, px = X + Math.cos(ang) * rad * 0.38, py = y + Math.sin(ang) * rad * 0.38;
-      out += `<circle cx='${X.toFixed(1)}' cy='${y.toFixed(1)}' r='${rad.toFixed(1)}' fill='none' stroke='${col}' stroke-width='${w.toFixed(1)}'/><circle cx='${px.toFixed(1)}' cy='${py.toFixed(1)}' r='${(rad * 0.42).toFixed(1)}' fill='${col}'/>`;
-    }
-  }
-  return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${out}</svg>`)}`;
-})();

@@ -43,7 +43,7 @@ export function BlogCycler() {
             <GameCover gameId={p.cover} className="border-b-[2.5px] border-border" />
             <span className="grid gap-1 p-4">
               <span id="th-blog" className="font-heading font-bold text-lg leading-snug">{p.title}</span>
-              <span className="text-sm font-semibold text-muted leading-snug line-clamp-3">{p.summary}</span>
+              <span className="text-sm font-semibold text-muted leading-snug">{p.summary}</span>
             </span>
           </Link>
         </motion.div>

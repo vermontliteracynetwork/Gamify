@@ -8,34 +8,48 @@
 export const COLS = 12;
 export const ROWS = 12;
 
-// Every block is a classic four-unit falling-block shape (teacher,
-// 2026-11-26: "i want the blocks to be tetris shapped"). Each shape is
-// themed on its own.
-export interface ShapeSpec { id: string; name: string; cells: [number, number][]; color: string }
+// The shapes (owner, 2026-12-06: "new shapes for googler should be 1 single,
+// row/column of 2, row/column of 4, square with 4, rectangle 3x2 and L shape
+// and tee shape"). The game alone makes a shape's format; themes never draw shapes.
+export interface ShapeSpec { id: string; name: string; cells: [number, number][] }
 export const SHAPES: ShapeSpec[] = [
-  { id: 'line', name: 'Long line', cells: [[0, 0], [0, 1], [0, 2], [0, 3]], color: '#4ba3e8' },
-  { id: 'square', name: 'Square', cells: [[0, 0], [0, 1], [1, 0], [1, 1]], color: '#fabe37' },
-  { id: 'tee', name: 'Tee', cells: [[0, 0], [0, 1], [0, 2], [1, 1]], color: '#6a45f0' },
-  { id: 'zig', name: 'Zig', cells: [[0, 1], [0, 2], [1, 0], [1, 1]], color: '#22b04a' },
-  { id: 'zag', name: 'Zag', cells: [[0, 0], [0, 1], [1, 1], [1, 2]], color: '#f055a5' },
-  { id: 'ell', name: 'L', cells: [[0, 0], [1, 0], [2, 0], [2, 1]], color: '#ff9b28' },
-  { id: 'jay', name: 'J', cells: [[0, 1], [1, 1], [2, 1], [2, 0]], color: '#1fb5a8' },
+  { id: 'single', name: 'Single', cells: [[0, 0]] },
+  { id: 'pair', name: 'Line of 2', cells: [[0, 0], [0, 1]] },
+  { id: 'line', name: 'Line of 4', cells: [[0, 0], [0, 1], [0, 2], [0, 3]] },
+  { id: 'square', name: 'Square of 4', cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+  { id: 'rect', name: 'Rectangle 3 x 2', cells: [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]] },
+  { id: 'ell', name: 'L', cells: [[0, 0], [1, 0], [2, 0], [2, 1]] },
+  { id: 'tee', name: 'Tee', cells: [[0, 0], [0, 1], [0, 2], [1, 1]] },
 ];
 // How often each shape comes (the friendlier shapes a little more).
-const WEIGHTS = [1.3, 1.3, 1.2, 1, 1, 1.1, 1.1];
+const WEIGHTS = [0.8, 1.1, 1.1, 1.2, 0.8, 1.1, 1.1];
 
-// A unit on the board: its shape (for its color and theme art), and maybe a
+// The five square designs (owner, 2026-12-06: "the user should create 5
+// different design/color/pattern 1:1 squares ... googler blocks must be perfect
+// squares"). Every unit on the board is one of these 1:1 squares; a dropped
+// shape is built from one design. Classic's are the five brand colors.
+export interface DesignSpec { id: string; name: string; color: string; pastel: string }
+export const DESIGNS: DesignSpec[] = [
+  { id: 'square-1', name: 'Square 1', color: '#4ba3e8', pastel: '#bfdff3' },
+  { id: 'square-2', name: 'Square 2', color: '#fabe37', pastel: '#fff1b8' },
+  { id: 'square-3', name: 'Square 3', color: '#6a45f0', pastel: '#ddd6ff' },
+  { id: 'square-4', name: 'Square 4', color: '#22b04a', pastel: '#c8f0dc' },
+  { id: 'square-5', name: 'Square 5', color: '#f055a5', pastel: '#ffd3e6' },
+];
+export const pickDesign = (rng: () => number) => Math.floor(rng() * DESIGNS.length) % DESIGNS.length;
+
+// A unit on the board: its square design (one of five), and maybe a
 // googly eye (one of five looks) or a power-up (teacher, 2026-11-26: "some
 // power ups should be 1:1 placed ... in the block stacks like the googly eyes
 // and can be played when the row is cleared"). `power` is a roll the game
 // turns into one of its switched-on power-ups.
-export interface Cell { id: number; shape: number; eye?: number; power?: number }
+export interface Cell { id: number; design: number; eye?: number; power?: number }
 export type Board = (Cell | null)[][];
 export interface Spot { rotation: number; row: number; col: number; cells: [number, number][] }
-export interface Block { shape: number; eyeAt?: number; eye?: number }
+export interface Block { shape: number; design: number; eyeAt?: number; eye?: number }
 
 let nextId = 1;
-const cell = (shape: number, eye?: number, power?: number): Cell => ({ id: nextId++, shape, ...(eye !== undefined ? { eye } : {}), ...(power !== undefined ? { power } : {}) });
+const cell = (design: number, eye?: number, power?: number): Cell => ({ id: nextId++, design, ...(eye !== undefined ? { eye } : {}), ...(power !== undefined ? { power } : {}) });
 
 export function pickShape(rng: () => number): number {
   const total = WEIGHTS.reduce((a, b) => a + b, 0);
@@ -70,7 +84,7 @@ export function risingRow(cols: number, rng: () => number, eyeChance = 0.45, pow
   const eyeCol = rng() < eyeChance ? open[Math.floor(rng() * open.length)] : -1;
   const rest = open.filter((c) => c !== eyeCol);
   const powerCol = rng() < powerChance ? rest[Math.floor(rng() * rest.length)] : -1;
-  return Array.from({ length: cols }, (_, c) => (gaps.has(c) ? null : cell(pickShape(rng), c === eyeCol ? Math.floor(rng() * 5) : undefined, c === powerCol ? Math.floor(rng() * 1000) : undefined)));
+  return Array.from({ length: cols }, (_, c) => (gaps.has(c) ? null : cell(pickDesign(rng), c === eyeCol ? Math.floor(rng() * 5) : undefined, c === powerCol ? Math.floor(rng() * 1000) : undefined)));
 }
 
 // The starting board: the bottom half filled (teacher: "start out with a
@@ -110,7 +124,7 @@ export function allSpots(board: Board, shape: number): Spot[] {
 
 export function place(board: Board, block: Block, spot: Spot): Board {
   const next = board.map((r) => r.slice());
-  spot.cells.forEach(([r, c], i) => { next[spot.row + r][spot.col + c] = cell(block.shape, block.eyeAt === i ? block.eye : undefined); });
+  spot.cells.forEach(([r, c], i) => { next[spot.row + r][spot.col + c] = cell(block.design, block.eyeAt === i ? block.eye : undefined); });
   return next;
 }
 
@@ -196,13 +210,15 @@ export function chooseOptions(board: Board, n: number, rng: () => number, eyeCha
   const order = SHAPES.map((_, i) => i).map((i) => ({ i, k: rng() * WEIGHTS[i] })).sort((a, b) => b.k - a.k).map((x) => x.i);
   const taken = new Set<string>();
   const out: Option[] = [];
+  // Each option wears a different one of the five square designs.
+  const designs = DESIGNS.map((_, i) => i).map((i) => ({ i, k: rng() })).sort((a, b) => a.k - b.k).map((x) => x.i);
   for (const shape of order) {
     if (out.length >= n) break;
     const free = allSpots(board, shape).filter((sp) => sp.cells.every(([r, c]) => !taken.has(`${sp.row + r},${sp.col + c}`)));
     if (!free.length) continue;
     // Googly eyes only come up in rows, never inside a dropped shape (owner, 2026-11-30).
     void eyeChance;
-    const block: Block = { shape };
+    const block: Block = { shape, design: designs[out.length % designs.length] };
     // Every suggested spot works toward clearing rows (owner, 2026-11-30:
     // "placement suggestions should always be within the goal of winning"):
     // each shape gets one of its best two spots.
@@ -226,7 +242,7 @@ export const xpFor = (rows: number, eyes: number) => ROW_XP[Math.min(rows, ROW_X
 
 export function newBlock(rng: () => number, eyeChance = 0): Block {
   void eyeChance;
-  return { shape: pickShape(rng) };
+  return { shape: pickShape(rng), design: pickDesign(rng) };
 }
 
 // Tornado (owner's power-up chart, 2026-12-05: "mixes up ALL the pieces on

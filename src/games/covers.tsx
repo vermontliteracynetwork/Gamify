@@ -10,8 +10,7 @@ import { ClassicPiece } from './match-three/pieces';
 import { CrayonBlock, StillEye } from './googler/art';
 import { CrayonDieFace, PK } from './castle-quest/park';
 import { BUBBLE_COLORS } from './bubble-pop/manifest';
-import { PATTERNS, windowpaneIn } from '../brand/PatternProposal';
-import { PP } from '../brand/PaletteProposal';
+import { PATTERNS } from '../brand/PatternProposal';
 import { CLASSIC_BOARD_BACK } from '../theme/colorPieces';
 import { CLASSIC_TEAM_ART } from '../engine/TeamBadge';
 import { Hamburger, Cat, Dog, Fish, Rocket, Sun, Crown, Heart, IceCream, Pizza, Sparkle, Star, Trophy, type Icon } from '@phosphor-icons/react';
@@ -169,11 +168,11 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
                 if (ch === '.' || ch === ' ') return null;
                 return (
                   <span key={`${r}-${c}`} className="absolute grid place-items-center" style={{ left: `${c * cw}%`, top: `${r * chh}%`, width: `${cw}%`, height: `${chh}%` }}>
-                    {ch === 'e' ? <StillEye look={[r % 2 ? 0.7 : -0.5, -0.6]} className="h-[84%] aspect-square" /> : <CrayonBlock shape={Number(ch)} seed={r + c} className="w-full h-full" />}
+                    {ch === 'e' ? <StillEye look={[r % 2 ? 0.7 : -0.5, -0.6]} className="h-[84%] aspect-square" /> : <CrayonBlock design={Number(ch) % 5} seed={r + c} className="w-full h-full" />}
                   </span>
                 );
               }))}
-              {[[0, 4], [0, 5], [0, 6], [1, 5]].map(([r, c]) => <span key={`h${r}${c}`} className="absolute" style={{ left: `${c * cw}%`, top: `${r * chh}%`, width: `${cw}%`, height: `${chh}%` }}><CrayonBlock shape={2} seed={c} className="w-full h-full" /></span>)}
+              {[[0, 4], [0, 5], [0, 6], [1, 5]].map(([r, c]) => <span key={`h${r}${c}`} className="absolute" style={{ left: `${c * cw}%`, top: `${r * chh}%`, width: `${cw}%`, height: `${chh}%` }}><CrayonBlock design={2} seed={c} className="w-full h-full" /></span>)}
             </div>
           </div>
         </div>
@@ -387,9 +386,9 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
             ))}
             {/* Three of her player icons on the board (owner, 2026-12-06: "one piece on
                 start, one piece on the 3 tile and one piece on the 10th"), counted the way
-                play counts moves: Start is 0. The one on Start sits low and right so its
-                arrow still shows. */}
-            {([[0, 4, 4.5], [3, 0, 0], [10, 0, 0]] as const).map(([at, dx, dy], k) => {
+                play counts moves: Start is 0. The one on Start rests on its lower right
+                corner so the whole arrow shows (Art Director, 2026-12-06). */}
+            {([[0, 8, 8], [3, 0, 0], [10, 0, 0]] as const).map(([at, dx, dy], k) => {
               const [c, r] = trail[at];
               return (
                 <g key={k} data-cover-piece transform={`translate(${X(c) + S / 2 - 6.5 + dx} ${Y(r) + S / 2 - 6.5 + dy})`}>

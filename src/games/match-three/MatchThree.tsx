@@ -29,8 +29,6 @@ import { powerUpSwitches } from '../../engine/PowerUpSwitches';
 import ItemArt from '../../theme/ItemArt';
 import SoloLayout, { SoloMeter, SoloScore } from '../../engine/SoloStrip';
 import { Doodle, type DoodleKind } from '../../brand/CrayonKit';
-import { PATTERNS, windowpaneIn } from '../../brand/PatternProposal';
-import { PP } from '../../brand/PaletteProposal';
 import { useStageColor } from '../../theme/stageColor';
 import type { GameTheme, ThemeItem } from '../../theme/types';
 import TornadoSweep from '../../engine/TornadoSweep';
@@ -49,7 +47,6 @@ import { clearAndRefill, createGrid, testBoard, findMatches, armedBlast, armSeco
 // brights (pieces.tsx), each its own shape AND color, never color alone, on a
 // Lavender and Blue crystal checker, on a pastel cut-paper desk. Library and
 // class-made themes swap in artwork per piece, board and background.
-const pattern = (id: string, calm: boolean) => PATTERNS.find((p) => p.id === id)!.make(calm);
 // Lemon for a star won; Lavender for the ones still to win, so they read on
 // the Paper meter pill and results box (Classic Art Director, 2026-11-26).
 const STAR_WON = '#fabe37', STAR_EMPTY = '#ddd6ff';

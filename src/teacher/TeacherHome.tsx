@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { GAMES } from '../games/registry';
 import { useTeacher } from '../auth/session';
-import { greeting, nextVisit } from './greeting';
+import { greeting, leaveHome, nextVisit } from './greeting';
+import { GameCover } from '../games/covers';
 import { ArrowRight, CalendarCheck, ChartBar, Check, GameController, PaintBrush, Play, Plus, Sticker, Stack, Target, UserCircle, UsersThree, Warning } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
@@ -39,6 +41,7 @@ export default function TeacherHome() {
   const animate = useChartAnimate();
   const teacher = useTeacher();
   const [visit] = useState(nextVisit);
+  useEffect(() => () => leaveHome(), []);
   const { value: mineSets = [] } = useMySets();
   const { value: facts } = useAsync(async () => {
     const [classes, log] = await Promise.all([data.listClassrooms(), data.listQuestionLog()]);
@@ -192,13 +195,25 @@ export default function TeacherHome() {
             ))}
           </ul>
         </section>
-        <section aria-labelledby="th-newtheme" className={`${card} flex flex-wrap items-center gap-4`} style={{ background: 'var(--mint)' }}>
-          <span className="w-16 h-16 shrink-0 rounded-[1rem] grid place-items-center border-std border-border bg-surface rotate-[-4deg]"><PaintBrush weight="bold" size={34} aria-hidden="true" /></span>
-          <div className="grid gap-1 flex-1 min-w-[12rem]">
-            <h2 id="th-newtheme" className="font-heading font-bold text-lg m-0">{t('teacherHome.newTheme')}</h2>
-            <p className="m-0 font-semibold">{t('teacherHome.newThemeWhy')}</p>
+        {/* Fills its height with three games to start from (Quality Reviewer, 2026-12-06: the card was mostly empty). */}
+        <section aria-labelledby="th-newtheme" className={`${card} grid content-between gap-3`} style={{ background: 'var(--mint)' }}>
+          <div className="flex items-center gap-4">
+            <span className="w-14 h-14 shrink-0 rounded-[1rem] grid place-items-center border-std border-border bg-surface rotate-[-4deg]"><PaintBrush weight="bold" size={30} aria-hidden="true" /></span>
+            <div className="grid gap-1 min-w-0">
+              <h2 id="th-newtheme" className="font-heading font-bold text-lg m-0">{t('teacherHome.newTheme')}</h2>
+              <p className="m-0 font-semibold">{t('teacherHome.newThemeWhy')}</p>
+            </div>
           </div>
-          <Link to="/teacher/themes" className={buttonClasses('primary', '', 'sm')}>{t('teacherHome.newThemeGo')}<ArrowRight weight="bold" size={14} /></Link>
+          <ul className="grid grid-cols-3 gap-3 list-none p-0 m-0">
+            {(['game-show', 'castle-quest', 'match-three'] as const).map((id) => (
+              <li key={id} className="min-w-0">
+                <Link to={`/teacher/themes/${id}`} aria-label={t('teacherHome.newThemeFor', { game: GAMES.find((g) => g.id === id)?.name ?? id })} className="hover-pop block rounded-[0.8rem] border-std border-border overflow-hidden bg-surface" style={{ boxShadow: '0 3px 0 var(--color-border)' }}>
+                  <GameCover gameId={id} className="w-full" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link to="/teacher/themes" className={buttonClasses('primary', 'justify-self-start', 'sm')}>{t('teacherHome.newThemeGo')}<ArrowRight weight="bold" size={14} /></Link>
         </section>
         </div>
         </div>

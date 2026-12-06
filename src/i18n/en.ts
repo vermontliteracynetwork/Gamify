@@ -267,6 +267,7 @@ export const en = {
   'teacherHome.newTheme': 'Make a new theme',
   'teacherHome.newThemeWhy': 'Turn your class into the designers: create physically or design digitally, then play any game in your own world.',
   'teacherHome.newThemeGo': 'Start a theme',
+  'teacherHome.newThemeFor': 'Start a {game} theme',
   'teacherHome.sub': 'Your first steps, then your class at a glance.',
   'teacherHome.subBack': 'Pick up where you left off.',
   'teacherHome.progress': 'Get started, {done} of {total} done',

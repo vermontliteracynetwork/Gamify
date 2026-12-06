@@ -26,12 +26,18 @@ export function greeting(name: string | undefined, themes: boolean, visit: numbe
   return first ? line : line.replace(/,\s*([!?])/, '$1');
 }
 
-// Each Home visit moves to the next line.
+// Each Home visit moves to the next line. Read once per page load and saved
+// once, so React's double setup in development never skips a line (Quality
+// Reviewer, 2026-12-06).
 const KEY = 'gamify-home-greeting';
+let thisVisit: { at: string; n: number } | null = null;
 export function nextVisit(): number {
-  try {
-    const n = Number(localStorage.getItem(KEY) ?? -1) + 1;
-    localStorage.setItem(KEY, String(n));
-    return n;
-  } catch { return 0; }
+  const at = typeof location === 'undefined' ? '' : `${location.pathname}#${performance.timeOrigin}`;
+  if (thisVisit && thisVisit.at === at) return thisVisit.n;
+  let n = 0;
+  try { n = Number(localStorage.getItem(KEY) ?? -1) + 1; localStorage.setItem(KEY, String(n)); } catch { /* private mode: stay on the first line */ }
+  thisVisit = { at, n };
+  return n;
 }
+// A new visit within the same page load (the teacher left Home and came back).
+export function leaveHome() { thisVisit = null; }
