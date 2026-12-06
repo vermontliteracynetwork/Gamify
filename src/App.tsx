@@ -11,6 +11,7 @@ import NavBar from './ui/NavBar';
 import Home from './student/Home';
 import { SettingsProvider } from './settings/SettingsContext';
 import MotionRoot from './ui/motion/MotionRoot';
+import PlayOnMount from './ui/motion/PlayOnMount';
 import PublicHome from './public/PublicHome';
 import LoginPage from './public/LoginPage';
 import JoinPage from './public/JoinPage';
@@ -141,6 +142,10 @@ function AnimatedRoutes() {
         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
         className="route-shell flex-1"
       >
+        {/* The page itself skips its entrance on first load, but everything inside
+            plays from its start (Art Director, 2026-12-06: Match Three's blasts
+            were born finished on a fresh load, like the Tornado sweep before). */}
+        <PlayOnMount>
         <Breadcrumbs />
         <ErrorBoundary>
         <Suspense fallback={<Loading />}>
@@ -252,6 +257,7 @@ function AnimatedRoutes() {
         </Routes>
         </Suspense>
         </ErrorBoundary>
+        </PlayOnMount>
       </motion.div>
     </AnimatePresence>
     {/* Full-screen tools (live games, a game's Theme Builder) have no footer, so nothing scrolls (teacher, 2026-10-31). */}
