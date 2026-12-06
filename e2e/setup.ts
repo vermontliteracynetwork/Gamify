@@ -205,13 +205,14 @@ export async function fillEveryPiece(page: Page) {
     let added = 0;
     for (let k = 0; k < 16; k++) {
       const empty = page.locator('input[type=file]').locator('xpath=..').filter({ hasNot: page.getByLabel('Added', { exact: true }) });
-      while (await empty.count()) {
-        const before = await page.getByLabel('Added', { exact: true }).count();
+      for (let tries = 0; tries < 40 && await empty.count(); tries++) {
+        const before = await empty.count();
         // A card can move to another page as the panel measures itself; try again then.
         const ok = await empty.first().locator('input[type=file]').setInputFiles(file, { timeout: 3000 }).then(() => true, () => false);
         if (!ok) continue;
-        await expect.poll(() => page.getByLabel('Added', { exact: true }).count()).toBeGreaterThan(before);
-        added++;
+        // The filled card may jump to another page, so count the empty cards
+        // left here, not the Added marks (the next pass picks up any misses).
+        if (await expect.poll(() => empty.count(), { timeout: 5000 }).toBeLessThan(before).then(() => true, () => false)) added++;
       }
       if (!(await next.isVisible()) || !(await next.isEnabled())) break;
       if (!(await next.click({ timeout: 3000 }).then(() => true, () => false))) break;
