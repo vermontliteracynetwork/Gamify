@@ -6,7 +6,7 @@ import type { GameTheme } from './types';
 // out. Each game gets its own copy because themes are per game.
 export function classicTheme(gameId: string): GameTheme {
   // Question Tracker's Classic look is a night sky (teacher, 2026-10-24).
-  const night = gameId === 'star-quiz';
+  const night = gameId === 'question-tracker';
   // Bowling's Classic alley (teacher, 2026-11-24 redesign): a Lavender floor
   // under the cream confetti wall the game draws (was the 80s carpet).
   const alley = gameId === 'bowling';
@@ -51,8 +51,8 @@ export function classicTheme(gameId: string): GameTheme {
     // painted night sky and six hand-drawn stars. Seen in the game and the
     // theme guide only, never handed out.
     pieces: night ? {
-      background: { image: '/classic/star-quiz/background.webp' },
-      ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`item-${n}`, { image: `/classic/star-quiz/item-${n}.webp` }])),
+      background: { image: '/classic/question-tracker/background.webp' },
+      ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`item-${n}`, { image: `/classic/question-tracker/item-${n}.webp` }])),
     } : gameId === 'castle-quest' ? {
       // The owner's crayon squares (2026-12-05): four regular squares in turn
       // (pink, yellow, teal, orange), the arrow Start, the flag Finish and the

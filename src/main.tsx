@@ -4,6 +4,10 @@ import './index.css';
 import App from './App';
 import { startCloudAuth } from './auth/cloudAuth';
 import { reloadForUpdate } from './lib/lazyPage';
+import { migrateLocalIds } from './data/legacyIds';
+
+// Question Tracker is never stored under its old id (owner, 2026-12-06).
+migrateLocalIds();
 
 startCloudAuth();
 

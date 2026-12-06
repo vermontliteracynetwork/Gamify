@@ -15,7 +15,7 @@ const DONE = 'gamify-homework-done';
 export const HOMEWORK_DONE_PATH = '/homework-done';
 // Games that report their XP to the shared play clock, so "reach a game XP"
 // can end them.
-export const XP_GAMES = ['bowling', 'match-three', 'googler', 'bubble-pop', 'star-quiz', 'cast-catch', 'pinball'];
+export const XP_GAMES = ['bowling', 'match-three', 'googler', 'bubble-pop', 'question-tracker', 'cast-catch', 'pinball'];
 
 export function homeworkTally(): { asked: number; right: number } {
   try { return JSON.parse(sessionStorage.getItem(TALLY) ?? '') as { asked: number; right: number }; } catch { return { asked: 0, right: 0 }; }

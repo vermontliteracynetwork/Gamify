@@ -1,5 +1,6 @@
 import { ANSWER_SOUNDS, playClip } from '../../engine/music';
 import { useMemo, useState } from 'react';
+import Gif from '../../ui/Gif';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { ArrowCounterClockwise, CheckCircle, HandTap, SpeakerHigh, Stack } from '@phosphor-icons/react';
@@ -118,7 +119,7 @@ export default function Flashcards() {
               className="w-full rounded-panel border-heavy border-border p-6 grid gap-3 content-center justify-items-center text-center"
               style={{ minHeight: 'min(48dvh, 420px)', boxShadow: 'var(--shadow-sticker-lg)', ...pieceFill(theme, flipped ? 'card-back' : 'card-front', flipped ? '#fdfd94' : '#fbfcf8') }}>
               <span className="text-xs font-bold uppercase tracking-wider text-muted">{flipped ? t('mm.answer') : t('mm.question')}</span>
-              {!flipped && card.q.imageUrl && <img src={card.q.imageUrl} alt={card.q.imageAlt ?? ''} className="max-h-40 object-contain" />}
+              {!flipped && card.q.imageUrl && <Gif src={card.q.imageUrl} alt={card.q.imageAlt ?? ''} className="max-h-40 object-contain" />}
               {flipped && <span className="font-semibold text-balance max-w-xl">{card.q.prompt}</span>}
               <span className={`font-bold text-balance ${flipped ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'}`}>{flipped ? answer : card.q.prompt}</span>
               {!flipped && <span className="text-sm font-bold text-muted">{t('fc.tapToFlip')}</span>}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { POP_IN } from './pace';
+import Gif from '../ui/Gif';
 import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
@@ -138,7 +139,7 @@ function ReviewScreen({ missed, onClose }: { missed: MultipleChoiceQuestion[]; o
             <button type="button" aria-label={`${t('q.listen')}: ${q.prompt}`} onClick={() => speak(`${q.prompt}. ${q.choices.join('. ')}`, settings)}
               className="w-14 h-14 shrink-0 rounded-full border-bold border-border bg-surface flex items-center justify-center"><SpeakerHigh weight="bold" size={26} /></button>
           </div>
-          {q.imageUrl && <img src={q.imageUrl} alt={q.imageAlt ?? ''} className="max-h-[30dvh] w-auto mx-auto rounded-input border-std border-border-soft" />}
+          {q.imageUrl && <Gif src={q.imageUrl} alt={q.imageAlt ?? ''} className="max-h-[30dvh] w-auto mx-auto rounded-input border-std border-border-soft" />}
           <ol className="grid sm:grid-cols-2 gap-3 list-none p-0 m-0">
             {q.choices.map((c, k) => {
               const right = shown && k === q.correctIndex;

@@ -14,7 +14,10 @@ for (const h of HOW_TO_PLAY) {
     await page.addInitScript((id) => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro', [`setup:${id}`]: { powerUps: false } })); }, h.gameId);
     const shot = (name: string) => page.screenshot({ path: `public/help/${h.gameId}-${name}.png` });
     await page.goto(`/games/${h.gameId}`);
-    await page.waitForTimeout(700);
+    // Wait until the welcome screen has finished appearing (a faded title was
+    // caught once, Quality Reviewer 2026-12-06).
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForTimeout(2000);
     await shot('welcome');
     await openSetup(page, `/games/${h.gameId}`);
     await page.waitForTimeout(400);

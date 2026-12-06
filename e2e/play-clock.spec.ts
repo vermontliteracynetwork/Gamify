@@ -10,7 +10,7 @@ test('play clock: warnings, a normal ending, then the look-at-your-teacher scree
   await page.goto('/join');
   await page.evaluate(({ setId }) => {
     const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
-    s['game-codes'] = [{ code: 'BKDFH', gameId: 'star-quiz', setId, createdAt: new Date().toISOString(), minutes: 4 }];
+    s['game-codes'] = [{ code: 'BKDFH', gameId: 'question-tracker', setId, createdAt: new Date().toISOString(), minutes: 4 }];
     localStorage.setItem('gamify:settings', JSON.stringify(s));
     localStorage.removeItem('gamify:teacher-session');
   }, { setId: LIBRARY[0].id });
@@ -18,7 +18,7 @@ test('play clock: warnings, a normal ending, then the look-at-your-teacher scree
   await page.getByLabel('Game code').fill('BKDFH');
   await page.getByRole('button', { name: 'Go' }).click();
   await page.getByRole('button', { name: /Play/ }).click();
-  await expect(page).toHaveURL(/\/games\/star-quiz/);
+  await expect(page).toHaveURL(/\/games\/question-tracker/);
   // Start the game.
   for (let i = 0; i < 30; i++) {
     const play = page.getByRole('button', { name: /^(Play|Next|Play)$/ });

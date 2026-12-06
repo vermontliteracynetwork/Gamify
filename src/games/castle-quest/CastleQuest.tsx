@@ -70,7 +70,7 @@ function devPowers(): string[] {
 // Board Game (teacher redesign, 2026-11-08): "solve the question, roll the
 // dice, move the corresponding places, first to the end wins". A flat classic
 // board of squares winds from Start to Finish, with power-ups hidden under
-// about one square in four (no lose-a-turn or roll-again squares, owner 2026-12-05).
+// about one square in three (no lose-a-turn or roll-again squares, owner 2026-12-05).
 export default function CastleQuest() {
   const { settings } = useSettings();
   const still = settings.motion === 'still';

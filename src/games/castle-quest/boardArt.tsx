@@ -52,8 +52,10 @@ export function BoardArt({ L, ox, oy, n, kinds, theme, wobble, here, color }: { 
         const lit = here === i;
         return (
           <div key={i} className="absolute tile-wiggle" style={{ left: ox + c.x * s + s * 0.05 + w.dx, top: oy + c.y * s + s * 0.05 + w.dy, width: s * 0.9, height: s * 0.9, transform: `rotate(${w.r}deg)` }}>
+            {/* Every square is 1:1 with the automatic black border, and its art is
+                never stretched, squashed or cropped (owner, 2026-12-06). */}
             <div className="w-full h-full grid place-items-center overflow-hidden" data-kind={kind}
-              style={{ borderRadius: '22%', border: `${edge}px solid ${INK}`, background: img ? `center / cover url("${img}")` : fill, boxShadow: lit ? `0 0 0 3px ${color}, 0 3px 0 ${INK}` : `0 3px 0 ${INK}` }}>
+              style={{ borderRadius: '22%', border: `${edge}px solid ${INK}`, background: img ? `${fill} center / contain no-repeat url("${img}")` : fill, boxShadow: lit ? `0 0 0 3px ${color}, 0 3px 0 ${INK}` : `0 3px 0 ${INK}` }}>
               {!img && kind === 'start' && <Play weight="fill" size={icon * 0.85} color={PK.kelly} style={{ marginLeft: icon * 0.08 }} />}
               {!img && kind === 'finish' && <FlagCheckered weight="fill" size={icon} color={INK} />}
             </div>

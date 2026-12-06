@@ -31,7 +31,7 @@ test('live game: lobby with name approval, start, monitor and lock, pause, podiu
   await page.waitForTimeout(800);
   await page.screenshot({ path: `test-results/live-lobby-${info.project.name}.png` });
   await page.getByRole('button', { name: /Start the game/ }).click();
-  await expect(kid).toHaveURL(/\/games\/star-quiz\?set=/);
+  await expect(kid).toHaveURL(/\/games\/question-tracker\?set=/);
 
   await page.getByRole('button', { name: 'My monitor' }).click();
   await page.getByRole('button', { name: 'Eyes on me, please.' }).click();

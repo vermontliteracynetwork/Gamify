@@ -173,7 +173,7 @@ export default function Sky({ theme, filled, total, still, label, colors, height
   }, [filled, flying]);
   return (
     <div ref={ref} className={`relative w-full overflow-hidden ${bleed ? '' : 'rounded-panel border-bold border-border'}`} role="img" aria-label={label}
-      style={{ containerType: 'size', height, ...(theme.pieces.background?.image ? (theme.gameId === 'star-quiz'
+      style={{ containerType: 'size', height, ...(theme.pieces.background?.image ? (theme.gameId === 'question-tracker'
         // The Question Tracker's sky covers the screen and shifts with the
         // device's turn, items round the question (owner, 2026-12-05).
         ? { background: `#0d1638 url("${theme.pieces.background.image}") center / cover no-repeat` }

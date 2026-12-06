@@ -4,7 +4,7 @@ import { answerSolo, finishSetup, openSetup } from './setup';
 
 const answers = new Map(LIBRARY.flatMap((s) => s.questions.map((q) => [q.prompt, q.choices[q.correctIndex]] as const)));
 
-test('Star Quiz plays start to finish through the shared engine', async ({ page }, info) => {
+test('Question Tracker plays start to finish through the shared engine', async ({ page }, info) => {
   test.setTimeout(120_000);
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(m.text()); });
@@ -13,7 +13,7 @@ test('Star Quiz plays start to finish through the shared engine', async ({ page 
   const sounds = new Set<string>();
   page.on('response', (r) => { const m = r.url().match(/sounds\/answers\/([\w-]+)\.mp3/); if (m && r.ok()) sounds.add(m[1]); });
 
-  await openSetup(page, '/games/star-quiz');
+  await openSetup(page, '/games/question-tracker');
   await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
   await page.getByRole('radio', { name: /^Animals and habitats/ }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -95,7 +95,7 @@ test('Star Quiz plays start to finish through the shared engine', async ({ page 
 });
 
 test('settings panel opens from the gear and changes text size', async ({ page }, info) => {
-  await page.goto('/games/star-quiz');
+  await page.goto('/games/question-tracker');
   await page.getByRole('button', { name: 'Settings' }).click();
   const panel = page.getByRole('dialog', { name: 'Settings' });
   await expect(panel).toBeVisible();
@@ -129,7 +129,7 @@ test('settings panel opens from the gear and changes text size', async ({ page }
 // going under it, and the hint lightbulb is never over the question.
 test('Question Tracker: the question sits on the sky, framed by the stars, never the hint', async ({ page }, info) => {
   test.setTimeout(120_000);
-  await openSetup(page, '/games/star-quiz');
+  await openSetup(page, '/games/question-tracker');
   await page.getByRole('searchbox', { name: 'Search titles and tags' }).fill('Animals');
   await page.getByRole('radio', { name: /^Animals and habitats/ }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();

@@ -344,7 +344,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   // default power ups are required to be on the theme builder"), the same
   // card as every other piece plus its name, keyed like its template page.
   const classicItems = useMemo(() => defaultItems(game.items), [game]);
-  const itemPieces = useMemo(() => itemPages(game.items), [game]);
+  const itemPieces = useMemo(() => itemPages(game.items, game.themePieces), [game]);
   const items = draftItems(game.items, draft.items);
   const itemAt = (id: string) => itemPieces.findIndex((p) => p.id === id);
   const artOf = (id: string) => { const i = itemAt(id); return i >= 0 ? ownItemImage(classicItems[i], items[i]) : draft.pieces[id]?.image; };

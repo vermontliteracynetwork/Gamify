@@ -1,6 +1,7 @@
 import type { GameManifest } from '../types';
 import { questionBackgroundPiece } from '../../theme/questionBackground';
 import { chartItems } from '../../engine/powerSpec';
+import { scoreboardBackPiece } from '../../theme/colorPieces';
 
 // Kept apart from the game so the game list loads without loading every game.
 // Board Game (teacher redesign, 2026-11-08): a flat classic board of square
@@ -29,6 +30,8 @@ export const castleQuestManifest: GameManifest = {
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} piece`, width: 256, height: 256, hint: `The round piece for player ${i + 1}. Up to 10 players.` })),
     // No cover piece (owner, 2026-12-04): covers are the standard cover retextured; the question background takes its page.
     questionBackgroundPiece,
+    // The scoreboard back is a color piece in every game with a scoreboard (owner, 2026-12-05).
+    scoreboardBackPiece,
   ],
   // The owner's power-up chart (2026-12-05) is the spec: one Classic picture
   // = one action, the same name in every game.

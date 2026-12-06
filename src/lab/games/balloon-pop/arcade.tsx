@@ -1,3 +1,4 @@
+import Gif from '../../../ui/Gif';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, motion, type TargetAndTransition, type Transition } from 'motion/react';
 import { Play, SpeakerHigh } from '@phosphor-icons/react';
@@ -487,7 +488,7 @@ function Banner({ ar }: { ar: Arcade }) {
           <h2 className="flex-1 min-w-0 font-bold text-center leading-tight text-balance m-0" style={{ fontSize: `max(16px, calc(var(--u) * ${long ? 3.6 : 4.8}))`, color: '#241c3d' }} aria-live="polite">
             {q ? q.prompt : ' '}
           </h2>
-          {q?.imageUrl && <img src={q.imageUrl} alt={q.imageAlt ?? ''} className="h-[85%] w-auto rounded-lg border-std border-border object-contain bg-white" />}
+          {q?.imageUrl && <Gif src={q.imageUrl} alt={q.imageAlt ?? ''} className="h-[85%] w-auto rounded-lg border-std border-border object-contain bg-white" />}
         </motion.div>
       </AnimatePresence>
       <motion.div className="shrink-0 aspect-square h-full rounded-full border-heavy border-border grid place-items-center relative" aria-label={ar.clockless ? `${ar.got} of ${ar.goal} right` : `${Math.ceil(ar.left)} seconds left`}

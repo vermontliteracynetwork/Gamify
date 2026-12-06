@@ -23,7 +23,7 @@ import { makeGameCode } from '../../data/gameCodes';
 import type { PlayMode } from '../../data/types';
 import { useNavigate } from 'react-router-dom';
 import SetupWizard from '../SetupWizard';
-import { starQuizManifest } from './manifest';
+import { questionTrackerManifest } from './manifest';
 import { useSavedSetup } from '../useSavedSetup';
 import { useGamePool } from '../../student/session';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
@@ -83,21 +83,21 @@ type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
 
 // The engine's test game (development plan Stage 2) and the first simple
 // Quiz: every right answer adds a star. Uses only the shared engine.
-export default function StarQuiz() {
+export default function QuestionTracker() {
   const { settings } = useSettings();
-  const { theme, themes, playable, choose } = useGameTheme('star-quiz');
+  const { theme, themes, playable, choose } = useGameTheme('question-tracker');
   const { teacher } = useSignedIn();
   const navigate = useNavigate();
   const [way, setWay] = useState<PlayMode>('solo');
   const [classPlay, setClassPlay] = useState<ClassPlay>(DEFAULT_CLASS_PLAY);
-  async function openLive() { navigate(`/teacher/live/${(await makeGameCode('star-quiz', setId, 'live')).code}?${classPlayQuery(classPlay)}`); }
+  async function openLive() { navigate(`/teacher/live/${(await makeGameCode('question-tracker', setId, 'live')).code}?${classPlayQuery(classPlay)}`); }
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
-  const [setup, change] = useSavedSetup('star-quiz', { setId: LIBRARY[0].id, rounds: 10 });
+  const [setup, change] = useSavedSetup('question-tracker', { setId: LIBRARY[0].id, rounds: 10 });
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const pool = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
   const game = useGamePool(pool);
-  const { ask, cancel, element, missed, stats, lastRight } = useAsk({ gameId: 'star-quiz', mode: 'solo', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
+  const { ask, cancel, element, missed, stats, lastRight } = useAsk({ gameId: 'question-tracker', mode: 'solo', pool: game.pool, classroomId: game.classroomId, studentId: game.studentId });
   const [phase, setPhase] = useState<Phase>('welcome');
   const [stars, setStars] = useState(0);
   const [round, setRound] = useState(0);
@@ -158,12 +158,12 @@ export default function StarQuiz() {
   return (
     <ThemedPage theme={theme} menu={phase !== 'play' && phase !== 'end'}>
     <main className={phase === 'play' || phase === 'end' ? '!p-0' : 'w-full px-4 sm:px-6 pt-6 pb-6'}>
-      {phase !== 'play' && phase !== 'end' && <GameTopRow hint="star-quiz" onSettings={() => setSettingsOpen(true)} />}
+      {phase !== 'play' && phase !== 'end' && <GameTopRow hint="question-tracker" onSettings={() => setSettingsOpen(true)} />}
       {clock.element}
-      <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="star-quiz" />
+      <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} context="question-tracker" />
 
       {phase === 'welcome' && (
-        <GameWelcome game={starQuizManifest} onStart={() => setPhase('theme')} steps={[
+        <GameWelcome game={questionTrackerManifest} onStart={() => setPhase('theme')} steps={[
           { icon: <Question weight="bold" size={22} />, text: t('practice.how1') },
           { icon: <Star weight="fill" size={22} />, text: t('practice.how2') },
           { icon: <Trophy weight="fill" size={22} />, text: t('practice.how3') },
@@ -171,7 +171,7 @@ export default function StarQuiz() {
       )}
 
       {phase === 'theme' && (
-        <ThemeScreen gameName={starQuizManifest.name} current={theme} themes={themes} playable={playable} onChoose={choose} onBack={() => setPhase('welcome')} onNext={() => setPhase('setup')} />
+        <ThemeScreen gameName={questionTrackerManifest.name} current={theme} themes={themes} playable={playable} onChoose={choose} onBack={() => setPhase('welcome')} onNext={() => setPhase('setup')} />
       )}
 
       {phase === 'setup' && (
@@ -183,7 +183,7 @@ export default function StarQuiz() {
           // Live: How the Class Plays already says when the game ends, so no
           // number of questions (teacher, 2026-11-06).
           ...(teacher && way === 'live' ? [] : [{ id: 'options', title: t('setup.options'), content: (
-            <Slider label={t('practice.rounds')} hint={t('practice.roundsHint')} min={starQuizManifest.rounds!.min} max={starQuizManifest.rounds!.max} value={setup.rounds} onChange={(v) => change({ rounds: v })} />
+            <Slider label={t('practice.rounds')} hint={t('practice.roundsHint')} min={questionTrackerManifest.rounds!.min} max={questionTrackerManifest.rounds!.max} value={setup.rounds} onChange={(v) => change({ rounds: v })} />
           ) }]),
         ]} />
       )}
@@ -209,7 +209,7 @@ export default function StarQuiz() {
           </AnimatePresence>
           <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10 [&_button]:!w-11 [&_button]:!h-11">
             {/* One order everywhere (Brand Kit, 2026-11-24): Hint, Settings, Full screen, Close. */}
-            <HintButton gameId="star-quiz" />
+            <HintButton gameId="question-tracker" />
             <GearButton small onClick={() => setSettingsOpen(true)} />
             <FullScreenButton small />
             <CloseGameButton />

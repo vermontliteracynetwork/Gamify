@@ -31,6 +31,9 @@ export interface HowToPlay {
   rules: string[];
   settings: string[];
   tips: string[];
+  // The screenshots this game has (Match Three has no question shot: its
+  // questions only come when the moves run out). All four when left out.
+  shots?: readonly (typeof SHOTS)[number][];
 }
 
 export const SHOTS = ['welcome', 'setup', 'question', 'play'] as const;
@@ -54,7 +57,7 @@ export function guidePowerUps(game: GameManifest): { name: string; what: string 
   return items.classic.filter(allowedItem).map((c) => ({ name: c.name, what: hint(c.ability) }));
 }
 
-const HOMEWORK = 'Send a link with a due date. Each student plays on their own device, and the report shows every answer.';
+const HOMEWORK = 'Send a link with a start and end date. Each student plays on their own device, and the report shows every answer.';
 
 export const HOW_TO_PLAY: HowToPlay[] = [
   {
@@ -160,6 +163,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
   },
   {
     gameId: 'match-three',
+    shots: ['welcome', 'setup', 'play'],
     goal: 'Swap pieces to make rows of three or more. Out of moves? Answer questions to keep playing, and fill the goal bar to earn up to three stars.',
     ways: [
       { way: 'solo', what: 'Each student plays on their own, from a code, a link or right on this device.' },
@@ -288,7 +292,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
     tips: ['Count the fallen pins together with younger classes.', 'Talk about aim and curve: where should you aim if the ball curves left?'],
   },
   {
-    gameId: 'star-quiz',
+    gameId: 'question-tracker',
     goal: 'Every right answer adds an item to the screen. Fill the screen to finish.',
     ways: [
       { way: 'live', what: 'Every student plays on their own device. Fill one screen together, or race in each student\'s own color.' },

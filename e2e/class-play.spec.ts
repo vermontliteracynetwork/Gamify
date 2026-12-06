@@ -3,7 +3,7 @@ import { openSetup } from './setup';
 
 // How the class plays is chosen in the setup menus before the lobby opens
 // (teacher, 2026-10-31), and the lobby starts with those choices.
-for (const game of ['star-quiz', 'cast-catch']) {
+for (const game of ['question-tracker', 'cast-catch']) {
   test(`${game}: Live setup asks how the class plays, the lobby keeps it`, async ({ page }, info) => {
     await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
     const problems: string[] = [];
@@ -32,7 +32,7 @@ for (const game of ['star-quiz', 'cast-catch']) {
 
 test('Together: the class goal carries into the lobby', async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
-  await openSetup(page, '/games/star-quiz', /Live/);
+  await openSetup(page, '/games/question-tracker', /Live/);
   await page.getByRole('radio', { name: /^Cooperative/ }).click();
   await page.getByLabel(/Class goal/).fill('40');
   for (;;) {

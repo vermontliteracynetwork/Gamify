@@ -2,6 +2,7 @@ import { newJoinCode } from '../auth/session';
 import { data } from './index';
 import { LIBRARY } from './library';
 import { supabase } from './supabase';
+import { normGameId, renameLegacyIdsIn } from './legacyIds';
 import { withTimeout } from '../lib/withTimeout';
 import type { QuestionSet } from './types';
 import type { Tier } from '../config';
@@ -143,9 +144,9 @@ export async function findGameCode(code: string): Promise<GameCode | undefined> 
   const r = (rows as { code: string; game_id: string; set_id: string; kind: string; set_snapshot: QuestionSet; roster_class: string | null; created_at: string; due?: string | null; starts?: string | null; settings?: Partial<GameCode> | null }[] | null)?.[0];
   if (!r) return undefined;
   if (r.set_snapshot?.id) rememberSet(r.set_snapshot);
-  const extra = r.settings ?? {};
+  const extra = renameLegacyIdsIn(r.settings ?? {});
   return {
-    code: r.code, gameId: r.game_id, setId: r.set_id, createdAt: r.created_at, cloud: true, rosterClass: r.roster_class ?? undefined,
+    code: r.code, gameId: normGameId(r.game_id), setId: r.set_id, createdAt: r.created_at, cloud: true, rosterClass: r.roster_class ?? undefined,
     ...(r.due && { due: r.due }), ...(r.starts && { starts: r.starts }),
     ...(extra.homework && { homework: extra.homework }), ...(extra.themeId && { themeId: extra.themeId }), ...(extra.themeIds && { themeIds: extra.themeIds }),
     ...(extra.minutes && { minutes: extra.minutes }), ...(extra.goal && { goal: extra.goal }),

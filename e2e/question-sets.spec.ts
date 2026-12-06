@@ -72,7 +72,7 @@ test('game set picker: cover cards, filters, and only sets with details', async 
       { id: 's2', name: 'Doubles facts', questions: q, ownerId: 'local-teacher', visibility: 'private', createdAt: '', updatedAt: '', subject: 'Math', grades: ['1', '2'], tags: ['doubles'], standards: ['1.OA.6'] },
     ]));
   });
-  await openSetup(page, '/games/star-quiz');
+  await openSetup(page, '/games/question-tracker');
   await expect(page.getByText('1 of your sets needs its details', { exact: false })).toBeVisible();
   await expect(page.getByRole('radio', { name: /Mine, no details/ })).toHaveCount(0);
   await page.getByLabel('Search titles and tags').fill('doubles');
@@ -197,7 +197,7 @@ test('sets: folders, filters, first-try results and Use', async ({ page }, info)
       { ...base, id: 'f1', name: 'Commas', subject: 'Literacy', grades: ['1', '2'], tags: ['commas'], standards: ['L.1.2c'], questions: [q('a', 'Comma here?'), q('b', 'Comma there?')] },
       { ...base, id: 'f2', name: 'Doubles', subject: 'Math', grades: ['1', '1'], tags: ['doubles'], standards: ['1.OA.6'], questions: [q('c', '2 + 2 = 4?')] },
     ]));
-    const row = (n: number, prompt: string, tries: string[]) => ({ id: `l${n}`, at: '2026-11-20T10:00:00Z', gameId: 'star-quiz', mode: 'solo', setId: 'f1', prompt, answer: 'yes', tries, ms: 3000, outcome: 'right' });
+    const row = (n: number, prompt: string, tries: string[]) => ({ id: `l${n}`, at: '2026-11-20T10:00:00Z', gameId: 'question-tracker', mode: 'solo', setId: 'f1', prompt, answer: 'yes', tries, ms: 3000, outcome: 'right' });
     localStorage.setItem('gamify:log', JSON.stringify([row(1, 'Comma here?', ['yes']), row(2, 'Comma here?', ['no', 'yes']), row(3, 'Comma there?', ['yes'])]));
   });
   await page.goto('/teacher/sets');

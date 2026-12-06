@@ -83,7 +83,23 @@ export const isSolid = (piece: Pick<ThemePieceSpec, 'id'>) => SOLID.test(piece.i
 
 // Round pieces (discs, team icons, sign-in pictures, the star, Bowling's
 // balls) are drawn in a circle.
-export const isRound = (piece: ThemePieceSpec) => /^piece-|^team-|^pic-|^player$|^ball-|^ball$|^bubble-|^bumper$|^bobber$|^sun$|^star$/.test(piece.id);
+// Power-ups are circles the size of the game's player icons (owner,
+// 2026-12-05, queue 305).
+export const isRound = (piece: Pick<ThemePieceSpec, 'id'>) => /^piece-|^team-|^pic-|^player$|^ball-|^ball$|^bubble-|^bumper$|^bobber$|^sun$|^star$|^power-\d/.test(piece.id);
+
+// A power-up's template page (queue 305: its note says a see-through
+// background works in the game).
+export const isPower = (piece: Pick<ThemePieceSpec, 'id'>) => /^power-\d/.test(piece.id);
+
+// The player-icon circle's size in a game (team icons, sign-in pictures, the
+// player, then discs), for the power-up circles; none: the power-up's own.
+export function iconCircle(pieces: ThemePieceSpec[] | undefined): number | undefined {
+  for (const re of [/^team-/, /^pic-/, /^player$/, /^piece-/]) {
+    const p = pieces?.find((x) => re.test(x.id) && !x.colorOnly);
+    if (p) return Math.min(p.width, p.height);
+  }
+  return undefined;
+}
 
 // The template pages for power-ups (teacher, 2026-11-01: "power ups need to
 // be included in all download files for all games, printable and sized"):
@@ -92,12 +108,13 @@ export const isRound = (piece: ThemePieceSpec) => /^piece-|^team-|^pic-|^player$
 // Each default power-up gets its own page with its name and what it does
 // (teacher, 2026-11-13), and only those (owner, 2026-12-05: "REMOVE CUSTOM
 // POWER UP FROM ALL GAMES"; every default power-up is a piece).
-export function itemPages(spec: ItemSlotsSpec | undefined): ThemePieceSpec[] {
+export function itemPages(spec: ItemSlotsSpec | undefined, pieces?: ThemePieceSpec[]): ThemePieceSpec[] {
   if (!spec) return [];
+  const d = iconCircle(pieces) ?? Math.min(spec.width, spec.height);
   const does = (ability: string) => spec.abilities.find((a) => a.id === ability)?.hint ?? '';
-  return spec.classic.filter(allowedItem).map((it, k) => ({ id: `power-${k + 1}`, label: t('builder.items.namedLabel', { n: k + 1, name: it.name }), width: spec.width, height: spec.height, hint: t('builder.items.namedHint', { does: does(it.ability) }) }));
+  return spec.classic.filter(allowedItem).map((it, k) => ({ id: `power-${k + 1}`, label: t('builder.items.namedLabel', { n: k + 1, name: it.name }), width: d, height: d, hint: t('builder.items.namedHint', { does: does(it.ability) }) }));
 }
 
 // Every page a game's template has: its pieces, then its power-ups.
 // Color pieces have no page: they are a color, never drawn (owner, 2026-12-05).
-export const templatePieces = (game: { themePieces: ThemePieceSpec[]; items?: ItemSlotsSpec }) => [...game.themePieces.filter((p) => !p.colorOnly), ...itemPages(game.items)];
+export const templatePieces = (game: { themePieces: ThemePieceSpec[]; items?: ItemSlotsSpec }) => [...game.themePieces.filter((p) => !p.colorOnly), ...itemPages(game.items, game.themePieces)];

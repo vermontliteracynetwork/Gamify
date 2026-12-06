@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import Gif from '../ui/Gif';
 import { Check, CircleHalf, MagnifyingGlassMinus, MagnifyingGlassPlus, SpeakerHigh, X } from '@phosphor-icons/react';
 import { speakQuestion } from '../engine/feedback';
 import { t } from '../i18n';
@@ -46,7 +47,7 @@ export default function MirrorPage() {
       ) : (
         <section className={`border-heavy rounded-panel p-5 grid gap-4 ${ink}`} aria-live="polite">
           <p className="font-bold text-lg">{t('share.whoseTurn', { name: q.player })}</p>
-          {q.imageUrl && <img src={q.imageUrl} alt={q.imageAlt ?? ''} className="max-h-[30dvh] w-auto mx-auto rounded-input" />}
+          {q.imageUrl && <Gif src={q.imageUrl} alt={q.imageAlt ?? ''} className="max-h-[30dvh] w-auto mx-auto rounded-input" />}
           <h1 className={`font-body font-bold leading-snug ${SIZES[size]}`}>{q.prompt}</h1>
           <ul className="grid md:grid-cols-2 gap-3 list-none p-0 m-0">
             {q.choices.map((c, i) => {

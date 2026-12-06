@@ -10,7 +10,7 @@ Always active (owner, 2026-11-27: "find and carry over any exisiting queue list 
 
 ## Active now
 
-- 40 (audit against the design references) and K (below).
+- 40 (audit against the design references) and K (below). (2026-12-06: 40 is done, see 115.)
 
 Source messages: 2026-11-24 (owner, two messages in the marketing-team session,
 plus the hand-off from the "Game recreations" session).
@@ -242,25 +242,25 @@ want in the carosel and promotional otherwise."
 
 50. [ ] **Player One Sale banner** (renamed from Founding Subscriber, code
     PLAYERONE10): big Lemon card, Grape 10% off sticker, Pink name chip,
-    confetti, days-left chip, renewal line kept. Built; to check in a browser.
+    confetti, days-left chip, renewal line kept. Built; to check in a browser. (2026-12-06: built and on main; browser check and review pending; src/public/LaunchSaleBanner.tsx)
 51. [x] **"Nothing is ever deleted" removed** from pricing chips, the compare
     chart, the upgrade box, the beta page and the /brand mockups.
 52. [ ] **"Made by your class" carousel** on the Features page (owner: "remove
     plus and pro tag and put this on the features page, not pricing"); the
     "Themes are why teachers upgrade" line is gone from Pricing: draw it, snap it in, play it, pick the next one.
-    Drawn stand-ins until released beta photos arrive. Built; to check.
+    Drawn stand-ins until released beta photos arrive. Built; to check. (2026-12-06: built and on main; browser check and review pending; src/public/FeaturesPage.tsx)
 53. [ ] **Question sets as a card wall** (her screenshots): My sets and the
     library as masonry picture cards, a headed search panel at the left of the
     library, and the ready-made set preview as a left panel with big buttons
-    plus every question as a picture card. Built; to check.
+    plus every question as a picture card. Built; to check. (2026-12-06: built and on main; browser check and review pending; src/teacher/QuestionSetsPage.tsx)
 54. [ ] **Bowling lane like her reference**: honey wood lane, thick Orange
     gutter rails, an Orange pin-deck arch, a Grape squiggle carpet, five
     colored aim zones near the foul line (no numbers on them, Golden Rule:
     to confirm). Built; to check on every device and with the Classic Art
-    Director.
+    Director. (2026-12-06: built and on main, src/games/bowling/alley.tsx; browser check, review and the Classic Art Director pending)
 55. [ ] **Beta photos**: shot list and release rules in docs/photo-brief.md;
     the release form is drafted in docs/photo-release.md (owner: "draft me a
-    photo release"); the attorney reviews it, then it becomes a beta step.
+    photo release"); the attorney reviews it, then it becomes a beta step. (waiting on you: the attorney reviews the photo release, docs/photo-release.md)
 56. [ ] **Compare Every Feature edits** (owner, 2026-11-27, marked-up
     screenshots): crossed-out rows removed (new games early, on the big
     screen, in pairs, sign-in pictures, theme guide templates, a code to play
@@ -271,95 +271,95 @@ want in the carosel and promotional otherwise."
     class, Pro 60, Pro 5 sets per student; Lock message default (Plus) or
     your own (Pro); report history 24 hours; new Privacy and data section
     (fresh lobby code every plan, Account data, No ads, ever); no pricing rows.
-    Built; to check.
+    Built; to check. (2026-12-06: built and on main; browser check and review pending)
 57. [ ] **Pricing and Features scan at a glance** (owner: "easy to visually
     scan so dont be too heavy on text and use expand/collapse carrots, lots of
     professional spacing, and easy visuals"): compare chart topics fold with
     carets and an Open all button, row meanings moved into (i) tips, the
     always-free list folds, fair-play reasons fold, More boxes get carets,
-    wider section spacing, shorter intro lines. Built; to check.
+    wider section spacing, shorter intro lines. Built; to check. (2026-12-06: built and on main; browser check and review pending)
 58. [ ] **No subtext under teacher page titles** (owner: remove "All 8 games.
     Pick one to start an activity, or see how it plays" "and all other subtext
     in that format from the teacher section. including the username on the
-    account page"). Built: PageHeader no longer takes a subtitle.
+    account page"). Built: PageHeader no longer takes a subtitle. (2026-12-06: built and on main; browser check and review pending)
 59. [ ] **No upgrade banners on upgraded plans** ("for plans that are already
     upgraded, dont show upgrade banenrs"). Built: Upgrade buttons show on Free
     only; limit notes on paid plans are a plain line; nothing shows while the
-    plan loads.
+    plan loads. (2026-12-06: built and on main; browser check and review pending)
 60. [ ] **Fair play becomes "Every Game Comes Loaded"** ("combine with other
     great features and have something more visual ... in a better format"):
     a bento of the Classic power-ups, a classroom photo slot (drawn stand-in
     until a released beta photo), the shared game pieces, and the six
-    fair-play promises as icon badges. Built; to check.
+    fair-play promises as icon badges. Built; to check. (2026-12-06: built and on main; browser check and review pending; src/public/FeatureBento.tsx)
 61. [x] **Pricing promise chips removed** (No card needed, Cancel any time,
     Accessibility free): "remove."
 62. [ ] **Compare chart tidy** (owner, 2026-11-27): title "Compare Features";
     no Open all button, no "Open a topic" line, no "X features" on the bars;
     a plain caret (no circle or white background); "Students" with Free "No
-    class list"; Free sign-in "Type a name or use a random one". Built; to check.
+    class list"; Free sign-in "Type a name or use a random one". Built; to check. (2026-12-06: built and on main; browser check and review pending)
 63. [ ] **Features page top trimmed** (owner: "remove the highlighted text and
     most default subtext in that manner. remove the tabs like 'the games' and
     shift the next section menu higher"): title and the two buttons only, no
     jump tabs, no intro lines under the section titles, the games start
-    higher. Built; to check.
+    higher. Built; to check. (2026-12-06: built and on main; browser check and review pending)
 64. [ ] **Features page scannable** (owner: "I don't want unnecessary subtext
     underneath the title ... Lists are always great. Shorten the words ...
     more details, small text with an open caret"; "remove plays this way
     entirely"; "swap the sides of the visual for the second section"):
     plain section titles, short list items with the detail under a caret,
     Ways to Play cards as three-item lists with a Best for chip and More,
-    the Class Themes demo moved to the left. Built; to check.
+    the Class Themes demo moved to the left. Built; to check. (2026-12-06: built and on main; browser check and review pending)
 65. [ ] **Home Trending Themes one at a time** ("if you are showing trending
     themes, make the layout show one at a time ... make it something people
     want to look at"): one big preview on a color stage, name large, band and
-    game chips, picture buttons and arrows, turns on its own; no subtext.
+    game chips, picture buttons and arrows, turns on its own; no subtext. (2026-12-06: built and on main; browser check and review pending; src/public/PublicHome.tsx)
 66. [ ] **Beta test off Research, onto Home** ("remove the beta test from the
     research. on the home page, add a section about joining our beta test"):
     Research keeps Why it works and Sources; Home has a Grape beta card with a
-    3 months free sticker, You get / You do lists, the spots chip and Join.
+    3 months free sticker, You get / You do lists, the spots chip and Join. (2026-12-06: built and on main; browser check and review pending)
 67. [ ] **Themes page challenge spotlight** ("remove the subtext. make the
     display for the challenge larger and more visually nice ... intreguing to
     click on"): subtext gone; a big Grape card with sparkles, an empty gold
     frame with a bobbing trophy, the Win lifetime Pro chip and See the
     challenge. Built; to check. (Her "change this setting" is read as this
-    section; to confirm.)
-68. [ ] **Physical or digital, everywhere** (owner to the whole team: "We are
+    section; to confirm.) (2026-12-06: built and on main; browser check and review pending; waiting on you: confirm "change this setting" meant this section)
+68. [x] **Physical or digital, everywhere** (owner to the whole team: "We are
     not saying that it needs to be drawn by hand ... the language everywhere
     says like something like create physically or design digitally"): every
     "drawn by hand" / "draw on paper" line rewritten with the mediums (paint,
     collage, clay, scrapbook paper, junk journal, found objects, nature);
     rule stored in CLAUDE.md, the marketing bible, the Design Chair and
-    teacher preferences. Built.
+    teacher preferences. Built. (checked 2026-12-06: no "drawn by hand" or "draw on paper" line left in src; the rule is in CLAUDE.md; on main)
 69. [ ] **Challenge months** ("should not have the tag shown ... a cover image
     above the cards ... auto cycles ... When you click on each card, it
     should show on another page all of the submissions for that month ...
     easy to vote"): month cards with cycling covers open /challenge/:tag; the
     vote page drops the tags, has big numbered heart Vote buttons and a send
-    bar that sticks to the bottom. Built; to check.
+    bar that sticks to the bottom. Built; to check. (2026-12-06: built and on main; browser check and review pending; src/public/ChallengeVote.tsx)
 70. [ ] **Beta test tab in the teacher portal** ("a list form checklist where
     it'll auto check off each step"): /teacher/beta, in the side menu for beta
     testers only; groups Before you start (art permission slips, photo
     releases, the first lesson on the Report button and feedback form), Make
     (5 question sets, themes for 5 games, one physical theme, enter the
     challenge), Play (one game a week, every game, after-game forms, ratings),
-    Tell us (surveys, IT blocks). Auto steps tick themselves. Built; to check.
+    Tell us (surveys, IT blocks). Auto steps tick themselves. Built; to check. (2026-12-06: built and on main; browser check and review pending; src/teacher/BetaChecklist.tsx)
 71. [ ] **Beta language: physical mediums and the challenge** ("recommend
     different themes and art mediums, especially recommend the Theme Builder
     Challenge ... recognition on our site ... gather as many physical art
-    mediums as possible"): the beta tab's art card and the beta page ask.
+    mediums as possible"): the beta tab's art card and the beta page ask. (2026-12-06: built and on main; browser check and review pending)
 72. [ ] **Developer portal executive functioning** ("someone who is
     specifically responsible for making sure that everything that is pushed to
     me with urgency is completed ... pop-ups and visual indications"): the
     Chief of Staff agent; an urgent pop-up once a day; a Do first view and a
-    pink urgent bar on Home; urgent flags in waiting.ts (3 at most).
+    pink urgent bar on Home; urgent flags in waiting.ts (3 at most). (2026-12-06: built and on main; browser check and review pending; src/owner/FocusCards.tsx)
 73. [ ] **Saved checklists** (final check per game, approve each Classic
     theme, 1 to 3 more themes per game, student training, help pages): the
-    Checklists view; ticks are saved.
-74. [ ] **Photo release in the developer portal** ("save photo release draft in
-    my developer portal"): Drafts view with download and copy.
+    Checklists view; ticks are saved. (2026-12-06: built and on main; browser check and review pending)
+74. [x] **Photo release in the developer portal** ("save photo release draft in
+    my developer portal"): Drafts view with download and copy. (replaced by 320: Forms and paperwork)
 75. [ ] **Features: The Games in arches** (covers tilted in two bowed arches,
     wiggling with a light, freeze on hover, glow when picked, no labels; only
-    the board and info on white). Built; to check.
+    the board and info on white). Built; to check. (2026-12-06: built and on main; browser check and review pending)
 76. [ ] **Crayon power-ups on an orange tile** in Every Game ("show my power up
     icons ... the classic crayon style should be applied everywhere"). Done on
     Features. Game Lab swept (2026-11-30, src/lab/crayon.tsx): a Lab power-up
@@ -367,78 +367,78 @@ want in the carosel and promotional otherwise."
     Freeze, Lightning, Prize Chest, Second Chance, Double Dice, Key, Double
     Points) wears the crayon kit picture on its card, the setup switches and
     the held list; game-only and silly ones keep their own art. Built; to
-    check in a browser.
+    check in a browser. (2026-12-06: built and on main; browser check and review pending)
 77. [ ] **Features Plus and Pro as short icon tiles** (different words from
-    Pricing). Built.
+    Pricing). Built. (2026-12-06: built and on main; browser check and review pending)
 78. [x] **Pro: "All games, and early access"** in the chart: built
     (EARLY_ACCESS_GAMES in src/config.ts opens a listed game to Pro first);
     the first game is a Waiting on you decision.
 79. [ ] **Themes page challenge as an award frame** ("seriously improve"):
     Lemon card with turning rays, real looks cycling in a gold frame, "Your
-    class here?" ribbon and a medal. Built; to check.
+    class here?" ribbon and a medal. Built; to check. (2026-12-06: built and on main; browser check and review pending)
 80. [ ] **Themes cards**: smaller search text; no age or interest line; no
-    "Starter theme"; the maker's name only when it is not Gamify.
+    "Starter theme"; the maker's name only when it is not Gamify. (2026-12-06: built and on main; browser check and review pending)
 81. [ ] **Owner sign-in sized by eye**: wider card, big code box and button,
-    sitting a little above center.
+    sitting a little above center. (2026-12-06: built and on main; browser check and review pending)
 82. [ ] **Theme review screen**: tap a pending theme's picture or name for a
     full preview with every piece, notes, Approve for public, Send for
-    revisions (teacher sees the notes and can send again), or Decline.
+    revisions (teacher sees the notes and can send again), or Decline. (2026-12-06: built and on main; browser check and review pending; src/owner/OwnerPage.tsx)
 83. [ ] **Astrology on the portal Home**: a card with arrows for Today, This
     week, This month, This year (Moon of the day through her chart, timing
-    windows), each with a work and money step.
+    windows), each with a work and money step. (2026-12-06: built and on main; browser check and review pending; src/owner/AstroHomeCard.tsx)
 84. [ ] **Owner Theme Builder is the teacher's** ("needs to be the exact same
     as what users are seeing"): same menu, tabs, requests, Try it and Share;
-    only the save goes to the Gamify library.
+    only the save goes to the Gamify library. (2026-12-06: built and on main; browser check and review pending)
 85. [ ] **Portal colors**: brand brights on chart colors, a colored top edge per
     card and matching KPI numbers on the clean white look. A Figma-referenced
     pass on every portal page is next (owner: "use referncing sites, things
-    like figma, to get visual and simple views for all pages").
+    like figma, to get visual and simple views for all pages"). (2026-12-06: the colors are on main; the Figma-guided pass on every portal page is not started)
 86. [ ] **Every to-do links to where it is done** ("link in the text or with the
     button on click to where i need to go ... when its sql, give me a github
     link"): Waiting on you, Do first, the pop-up and the checklists show Go
     buttons (SQL and files open on GitHub, services open their dashboards,
     portal views open inside). The pop-up shows on every portal visit until
-    each urgent item is done or removed from it.
+    each urgent item is done or removed from it. (2026-12-06: built and on main; browser check and review pending)
 87. [ ] **Astrology as an advisor** ("more narrative/interpretive ... line art
     visuals of constelations"): short advisor sentences for the day, the
     week's Moon path, the month and year as advice, with a line-art
-    constellation of the sign in focus.
+    constellation of the sign in focus. (2026-12-06: built and on main; browser check and review pending)
 88. [ ] **Home cards** ("question sets created by users (not me) (filter ...
     day, week, month, year to date, all time)" and "a visual progression ...
     for the themes"): the answers card is now teacher-made question sets
     with a Day/Week/Month/YTD/All switch (needs supabase/migrations/0019);
     the themes card shows a bar: AI approved, You approved, Held for review,
     Auto struck. The AI reviewer that fills "AI approved" and "Auto struck"
-    is still to build (the Theme Reviewer agent rules).
+    is still to build (the Theme Reviewer agent rules). (2026-12-06: on main; the automatic theme check it waited on is built (330); waiting on you: database update 0019 (Waiting on you))
 89. [ ] **Floating developer menu** (magenta, double-click to open, X to
     collapse; owner only): see every page as Free, Plus, Pro or Homeschool;
     send 1 to 40 pretend students into a live code at a chosen accuracy; quick
-    links. Built; to check with a real live game.
-90. [ ] **Team cards like her reference**: the team picture alone (glow and a
+    links. Built; to check with a real live game. (2026-12-06: built and on main; browser check and review pending)
+90. [x] **Team cards like her reference**: the team picture alone (glow and a
     little bob on hover), the name centered under it on a dark ink plate with
-    slight shading; the picker box shows only the player's name at the left.
+    slight shading; the picker box shows only the player's name at the left. (replaced by 201 and 247: bare team pictures with a glow, white name input)
 91. [x] **No person/computer switch**: Solo plays the computer, Share players
     are people.
 92. [ ] **Question set cards spaced like her card-wall reference**: up to five
     columns, compact cards (picture or a thin color band, centered title,
-    small details, counts and icon buttons in one row).
+    small details, counts and icon buttons in one row). (2026-12-06: built and on main; browser check and review pending)
 93. [ ] **Share teams** ("improve the layout ... dramatically ... show list
     (individual card) for each player added. remove student add button on
     right"): the new team layout on top, each student on a team as their own
     card under it, and the class tools inline (class, Random, Balanced, tap a
-    student then a team); the Students on teams button and its page are gone.
+    student then a team); the Students on teams button and its page are gone. (2026-12-06: built and on main; browser check and review pending)
 94. [ ] **Pricing cards show stacked savings** ("show a minus symbol to deduct
     the Player One Sale ... cross out total ... discounts can be stacked"):
     the monthly price struck, "− 20% for a year" and "− 10% Player One Sale" in
     bright magenta, the total in Grow Year, a "You save 28% stacked" chip.
     The per-day line is gone. Did it differently: one short renewal line stays
     (first term price, then the renewal price) because a price must say what
-    it renews at (ROSCA and state automatic-renewal rules).
-95. [ ] **Homework choices** (owner note: "for homework, teachers can set a
+    it renews at (ROSCA and state automatic-renewal rules). (2026-12-06: built and on main; browser check and review pending; src/public/StackedPrice.tsx)
+95. [x] **Homework choices** (owner note: "for homework, teachers can set a
     choice board for a few different themes per game, OR they can set one
     theme for one game OR they can have unlimited game and theme selection
     for the students to choose from"): build the three homework modes in
-    Create an Activity; marketing point: student autonomy.
+    Create an Activity; marketing point: student autonomy. (replaced by 97 and 298)
 96. [x] **Four in a Row on two devices test fails** (found 2026-11-27; it also
     fails on the commit before today's work, so it is older): Share a join
     code starts a local game instead of the Waiting for Your Friend screen.
@@ -457,12 +457,12 @@ want in the carosel and promotional otherwise."
     approved themes, the house and starter themes, topped up with templates to
     at least 25, in pages of 25; the starter note is gone. The Quirky
     Capybaras theme is still pending in her account: approve it in Gallery
-    review (it then shows here).
+    review (it then shows here). (waiting on you: approve the Quirky Capybaras theme in review)
 101. [x] **Pricing lines and total** ("3 months 5% off", "Player One Sale 10%
     off", the pill shows the sum): the sale now comes off the standard monthly
     price so the sum is true (Waiting on you: confirm the prices).
 102. [ ] **Still open:** the Figma-guided portal pass (85), the design
-    reference audit (40), the Four in a Row two-device bug (96).
+    reference audit (40), the Four in a Row two-device bug (96). (2026-12-06: 40 is done (115) and 96 is ticked; only the Figma-guided portal pass (85) is left, not started)
 103. [ ] **Affiliate program** (owner: "add a page for the affiliate program
     where itll have all the details. research ... a minimum of 10 companies
     ... we need to have a chair in charge"): the Affiliate Program Chair
@@ -473,7 +473,7 @@ want in the carosel and promotional otherwise."
     tool, follower 10%, free Pro), the stricter rules, and Refer a friend.
     Her answers: decide pay after research; teachers with a following, every
     teacher by refer-a-friend, and "something else" (to ask); 10% for
-    followers; a payout tool. Five decisions in Waiting on you.
+    followers; a payout tool. Five decisions in Waiting on you. (built and on main (/affiliates); waiting on you: the affiliate decisions in Waiting on you)
 104. [x] **Affiliate rules** (owner 2026-11-27: "25% for creators", "must have a
     multi month plan", "they both get 2 months free"): commission only on 3, 6
     and 12-month plans; paid on the 15th monthly after the 30-day hold; the
@@ -597,47 +597,47 @@ want in the carosel and promotional otherwise."
     change the counter to just the total count in grow year font '11/100'"):
     src/live/GooglyPit.tsx, her Kenney eyes rolling and bouncing on a canvas
     above the counter; each drop makes the pile hop; Still settles at once.
-    Built; to check in a browser.
+    Built; to check in a browser. (2026-12-06: built and on main; browser check and review pending; src/live/GooglyPit.tsx)
 134. [ ] **Googler Competitive eye columns** ("student names should show on
     the bottom of the screen (top 10) and the googly eyes theyve earned should
     appear almost like bar graph columns above their names. two eyeballs to a
     row"): src/live/GooglyColumns.tsx, eyes drop and spring into place,
-    columns slide when the ranking changes. Built; to check.
+    columns slide when the ranking changes. Built; to check. (2026-12-06: built and on main; browser check and review pending; src/live/GooglyColumns.tsx)
 135. [ ] **Googler live screen ground** ("same color as the background color
     of the googler game (not the eyes, but the main color)"): #f6f0e4, a
-    teacher's stage color still wins. Built; to check.
+    teacher's stage color still wins. Built; to check. (2026-12-06: built and on main; browser check and review pending)
 136. [ ] **Developer menu live progress** ("actually shows the progress of a
     live mode. let me set a setting for time and match the percentage
     accuracy"): pace and play-time sliders, every bot held at the set
     accuracy, Googler bots earn googly eyes (they sent none before, so the
     goal stayed at 0), live totals in the menu, the code fills itself in on a
-    host screen. Built; to check.
-137. [ ] **UI click much quieter** ("decrease the volume of the main ui click
+    host screen. Built; to check. (2026-12-06: built and on main; browser check and review pending)
+137. [x] **UI click much quieter** ("decrease the volume of the main ui click
     dramatically"): the tap sound plays at a fifth of its old volume. Built;
-    to check by ear.
+    to check by ear. (replaced by 167: no UI sounds at all)
 138. [ ] **Create an Activity is the main setup** (owner 2026-11-30): a game's
     button says Play; a game opened from an activity, code or link skips the
     steps already decided (questions, way to play, theme) and just starts when
     nothing is left; Games and Play open a game with its quick start steps
-    (Quick play on each Games card). Built; to check.
+    (Quick play on each Games card). Built; to check. (2026-12-06: built and on main; browser check and review pending)
 139. [ ] **This device**: Share is "This device" everywhere (any computer, iPad
     or board, a group or one student with you); Live's shared view is "the
     class screen"; Create an Activity has Who: This device and How: Solo on
-    this device. Built; to check.
-140. [ ] **No click or going-back sound** on the public site, teacher portal
-    and developer portal. Built; to check.
-141. [ ] **(Owner 2026-12-05: the tab is Homework, see 296; per-student sets removed, see 297; choice boards for game type and themes stay)** **Class page**: Students and Assignments only (no Groups, Report,
+    this device. Built; to check. (2026-12-06: built and on main; browser check and review pending)
+140. [x] **No click or going-back sound** on the public site, teacher portal
+    and developer portal. Built; to check. (replaced by 167: no UI sounds at all)
+141. [x] **(Owner 2026-12-05: the tab is Homework, see 296; per-student sets removed, see 297; choice boards for game type and themes stay)** **Class page**: Students and Assignments only (no Groups, Report,
     Progress report, Assigned sets, assigned themes, Ways to play); support
     chips one per tool with a +N chip, nothing cut off; Reports lose Small
     groups. Assignments lists everything made for the class in Create an
     Activity (homework, assigned games, a game for each student, choice boards)
-    with game, questions, theme, dates, code and Copy link. Built; to check.
+    with game, questions, theme, dates, code and Copy link. Built; to check. (replaced by 296 to 298, on main 2026-12-06, PR #6)
 142. [x] **Quality Reviewer** agent on staff (.claude/agents/quality-reviewer.md):
     PASS at every size before main.
 143. [ ] **Question set preview** (owner 2026-11-30): smaller left panel, no
     cover, no grade anywhere, round buttons, clickable tags only, question cards
     without numbers, image only when there is one, double-click flips to the
-    answer. In progress.
+    answer. In progress. (2026-12-06: the double-click flip is in src/teacher/SetPreview.tsx on main; the rest not checked; browser check and review pending)
 144. [ ] **Reports** (owner 2026-11-30): tabs Overview and Activities only.
     Activities lists every activity played; each opens a detail view: who
     (whole class, one or any students), raw score, percent right, first try,
@@ -645,18 +645,18 @@ want in the carosel and promotional otherwise."
     wrong answer, every question as a list sortable least to most accurate,
     slowest, set order; each student's row; Print or save as PDF. Built; to
     check. Next: assigned but not yet played activities and homework in the
-    list; research notes in docs/report-research.md.
+    list; research notes in docs/report-research.md. (2026-12-06: built and on main; browser check and review pending)
 145. [x] **Home dashboard** (built 2026-11-30, checked at 1440x900 Plus, 1190x540 Pro, 820x1180 Free: Themes to try row of six, an idea from the blog cycling beside the portal places, With Pro locked features with Upgrade to Pro on Free and Plus): four shortcut cards in brand colors (built); a
     blog card that cycles articles; one row of game covers in different themes
     (recently played, you may like); a Pro feature or two shown locked on Free
     and Plus with Upgrade to Pro.
 146. [ ] **Games page buttons**: Play (quick start, Gamify yellow) and Create an
-    activity (built); less dark purple as the only accent, everywhere.
+    activity (built); less dark purple as the only accent, everywhere. (2026-12-06: built and on main; browser check and review pending)
 147. [ ] **Developer menu**: no My plan; the owner always starts on the Pro view
-    (built).
+    (built). (2026-12-06: built and on main; browser check and review pending)
 148. [ ] **After her final design and sound edits on each game**: update every
     game's How to play guide with the new pictures (owner to-do; also in
-    src/owner/waiting.ts).
+    src/owner/waiting.ts). (waiting on you: your final design and sound edits on each game)
 149. [x] **Googler setup glitch** (fixed 2026-11-30: the two-column test read the body, which two columns narrow; it now reads the card. Checked steady at 1920x1000, 1880x830, 1600x760, 1280x720 and 1190x540) (screen recording 2026-11-30): the Options
     page flips between layouts and the step meter jumps; the Power-ups page
     is cut off at the top and bottom. Fix the measuring loop and fit the cards.
@@ -681,7 +681,7 @@ want in the carosel and promotional otherwise."
     caught"; serious design, motion and layout work.
 155. [ ] **Game lengths**: every game's default settings aim at an 8 to 12
     minute game ("normal" options picked; XP and other goals set to reach in
-    8 to 12 minutes); short 5 to 8, long 12 to 16.
+    8 to 12 minutes); short 5 to 8, long 12 to 16. (not started as of 2026-12-06)
 156. [x] **Public pages, signed in** (built: Home game cards, the Features game card and every How to play guide open the game's quick start): picking a game on a public page opens its
     quick start setup and play.
 157. [x] **Teacher portal edits** (owner 2026-12-04, built and pushed the same day on
@@ -751,7 +751,7 @@ Public pages (owner 2026-12-04):
     celebration, then a required step-by-step tour of what their plan has, a
     few locked features from the next plan, ending on "Upgrade to {plan} to
     gain access to {features}" with a gently moving Upgrade button that opens
-    checkout in one tap. Replaces the welcome screen guesses.
+    checkout in one tap. Replaces the welcome screen guesses. (not started as of 2026-12-06: only the Get Started checklist exists)
 170. [x] **School network fixes before the beta** (owner: "Every school network
     block should have a recommended fix based on the games we reference before
     we launch for beta"): for every host, font, sound and API each game loads,
@@ -783,7 +783,7 @@ Public pages (owner 2026-12-04):
     mockup-vs-old-rule spots resolve to the Brand Kit; Game Show keeps pink.
 173. [ ] **Welcome tour, beta: every feature** (owner: "the beta test is all
     features and all features must be interacted with within the first month");
-    the beta checklist tracks first use of every feature in month 1.
+    the beta checklist tracks first use of every feature in month 1. (not started as of 2026-12-06)
 174. [x] **How to Play guides and piece sizes up to date** (owner 2026-12-04, built the
     same day): "review all so their how to play guides, the sizing of the theme
     templates, etc. are all up to date -- take this for inspo" (a help-center
@@ -813,7 +813,7 @@ Public pages (owner 2026-12-04):
     about 8 seconds (as `StatusPage` does), tell the host in plain words
     ("Live connection blocked on this network: play on This device, or send
     the IT page"), and research an HTTPS polling fallback (short polling of a
-    table or a Vercel function) so lobbies still fill on strict networks.
+    table or a Vercel function) so lobbies still fill on strict networks. (not started as of 2026-12-06: src/live/channel.ts has no blocked-socket check)
 177. [x] **Copy link says "copied" even when the clipboard is blocked** (from
     170). `src/teacher/HostDialog.tsx` calls `onCopied()` whether or not
     `navigator.clipboard.writeText` worked (and when clipboard is undefined).
@@ -824,12 +824,12 @@ Public pages (owner 2026-12-04):
     same site. Add checks for the cloud over HTTPS, the live WebSocket held
     open for a minute, one picture host and `/api/tts`, then a plain "send
     this to IT" summary naming each blocked host (the referenced games ship
-    a check page that IT can read).
+    a check page that IT can read). (not started as of 2026-12-06: /check has no network checks)
 179. [x] **"Tap for sound" hint when sound is blocked** (from 170). When the
     AudioContext stays suspended or `play()` fails with NotAllowedError
     (autoplay policy), show a small speaker icon to tap instead of silence.
     Must stay icon-first for K-3 and respect the no-UI-sounds rule (167).
-180. [ ] **Tidy placeholder when a question picture is blocked** (from 170).
+180. [ ] **Tidy placeholder when a question picture is blocked** (from 170). (built 2026-12-06 on the branch, review pending: the shared Gif picture shows a dashed picture box with the description as its name, in the question card, results, flashcards, set picker, mirror, Bingo and Balloon Pop; e2e pictures.spec.ts at all three sizes)
     If a GIF or photo host is blocked the image fails; confirm `Gif` and
     question images show a neat themed placeholder (not a broken-image
     icon) and keep the question words readable. Check, then fix if needed.
@@ -837,7 +837,7 @@ Public pages (owner 2026-12-04):
     Once the domain is live, submit it to the main school filter makers'
     recategorization forms (see `docs/school-networks.md`) so new-domain and
     Games-category blocks do not hit beta schools on day one. Recheck the
-    category a week later.
+    category a week later. (waiting on you: the domain going live)
 
 ## M. Audit 2026-12-04 fix list (docs/audit-2026-12-04.md), top priority
 
@@ -896,28 +896,28 @@ Public pages (owner 2026-12-04):
 - [x] 224 "the background block out placement for four in a row is NOT accurate. ensure that all are accurate. review and then make corrections as needed before updating"
 - [x] 225 "remove game board black bozes entirely as you are just continuously getting them wrong" — every game's background template, sheet, PDF, guide, upload card and studio has no black board block; the whole background is designed. The question background keeps its "Question card goes here" block (her 223 ask, not a game board).
 - [x] 226 "push the rest to main" (2026-12-05)
-- [ ] 227 "I want each one of the images to have one kind of general action within all of the games" (one symbol = one action everywhere; dictionary to approve first)
-- [ ] 228 Match Three: "the match 3 base theme will be gems ... a specific gem that will correspond with the action" (waiting on her answer to the advice: special gems carry the universal symbol mark)
-- [ ] 229 "Let's look at Blookit and Bamboozle. What kind of power up actions do they have? We can also have like power ups that have like negative action on, the player's XP score ... as long as there's no stealing points, I think we're okay with others." (research given 2026-12-05; new actions wait on her picks)
-- [ ] 230 Power-up picture actions: "Remove old boot from general. One more entirely. Two dice ... they're rolling 2 dice ... the sum is added ... Let's make lightning a negative power up. A lucky key to have a different action. What is the true difference between freeze and pocket watch? Potion, I don't like any of the actions ... I need a bulleted list of just actions I can think about." (list given; build waits on her picks)
-- [ ] 231 "remove Pocket Watch entirely. I don't want any time-based power-ups ... none of the power-ups can actually change the question sets, nor can they give hints ... nor can they eliminate answers. So anything that's like that needs to be removed." (chart done; games follow the chart: Cast and Catch's Pocket Watch, Match Three's Pocket Watch)
-- [ ] 232 "move prize chest to the far right ... remove Lunch Rush and Farm Grow and Pinball ... remove Rainbow Fish, remove Old Boot, remove one more ... I don't want to see them in my chart" (chart done 2026-12-05; the chart is the spec for all games)
-- [ ] 233 "Change gems for all to Bag O' Gems ... a surprise amount ... always ... positive ... divided by the number of players ... the number ticks up for each of the players for the divided amount" (chart done; build in the shared power-up code + XP counter)
-- [ ] 234 Double Star: "the total number of XP is shown in text ... duplicate that number, showing side by side, left and right ... slam together in the middle ... the number flashes to the total sum ... that number gets ticked up within their XP" (shared animation, every game; motion mockup first)
-- [ ] 235 "bowling should only be 1 turn ... the default number of frames should be 10 ... 1 to 30" (built on the branch; Bowling, powerups-games and how-to-play e2e 15 passed; waiting on the full run and reviewer)
-- [ ] 236 Bag O' Gems: "round down to divide evenly. No [Bag O' Gems] in solo ... can be added to board game, and bowling" + chart ways-to-play toggles and small icons
-- [ ] 237 Universal language: "It's confusing when you have language like the team when it's also solo. So can we say something like score doubles or XP doubles?" (Game Show power-ups, setup cards, Crayon kit, chart; checked in every game)
-- [ ] 238 "spin wheel needs to be called just wheel ... a power-up spinner, never amount of points ... 3 to 5 power-ups on it, not XP amounts." "Wheel can be for all games." (chart done; build in the shared power-up code)
-- [ ] 239 "Mystery box should only ever be XP ... can be for all games ... classic power-ups cannot have different names ... remove all of the names from every one of the green and blue boxes" (chart done; games: rename every Classic power-up to its one name)
-- [ ] 240 Power-up spec per game (Double Star, Mystery Box, Wheel, Bag O' Gems, Two Dice, Freeze, Tornado, Magnet removed, Shield), her words in teacher-preferences.md 2026-12-05 (chart done; games follow the chart)
-- [ ] 241 Lightning: takes XP right away (5-100 steps, never below 0 or 25% of the player just ahead; hidden if even 5 would), Game Show, Board Game, Bowling only (her words in teacher-preferences.md 2026-12-05)
-- [ ] 242 Remove the Lucky Key and Potion actions as they are now (Googler five spots, Board Game double rolls); new actions once she picks (teacher-preferences.md 2026-12-05)
-- [ ] 243 Prize Chest: choose 1 of 3 power-ups, in Game Show, Board Game and Googler (teacher-preferences.md 2026-12-05)
-- [ ] 244 Potion: super rare, 2 random positive power-ups at once, in Game Show, Board Game and Bowling (teacher-preferences.md 2026-12-05)
-- [ ] 245 Remove the Lucky Key entirely (teacher-preferences.md 2026-12-05)
-- [ ] 246 Match Three: power-ups sit on the board between squares (never in a cell, never a match piece); a match in a square touching one engages it (teacher-preferences.md 2026-12-05)
-- [ ] 247 Player icons = team avatars: her 10 crayon circles (assets/player-icons) in every game, bare with a glow on the picked one; the team setup name is a white input (teacher-preferences.md 2026-12-05; mockup waiting on her OK)
-- [ ] 248 Name input: bare randomizer die, no placeholder text; no turn banner anywhere (teacher-preferences.md 2026-12-05)
+- [ ] 227 "I want each one of the images to have one kind of general action within all of the games" (one symbol = one action everywhere; dictionary to approve first) (partly built: the chart games take one action per Classic picture from src/engine/powerSpec.ts, on main PR #2; Pinball, Lunch Rush and Farm Grow keep their own power-ups, and Pinball's Mystery Bottle and Cast and Catch's Message in a Bottle use the mystery action under other names)
+- [x] 228 Match Three: "the match 3 base theme will be gems ... a specific gem that will correspond with the action" (waiting on her answer to the advice: special gems carry the universal symbol mark) (replaced by 312: her gems and specials as she drew them, on main)
+- [x] 229 "Let's look at Blookit and Bamboozle. What kind of power up actions do they have? We can also have like power ups that have like negative action on, the player's XP score ... as long as there's no stealing points, I think we're okay with others." (research given 2026-12-05; new actions wait on her picks) (replaced by 231 to 245: her picks)
+- [x] 230 Power-up picture actions: "Remove old boot from general. One more entirely. Two dice ... they're rolling 2 dice ... the sum is added ... Let's make lightning a negative power up. A lucky key to have a different action. What is the true difference between freeze and pocket watch? Potion, I don't like any of the actions ... I need a bulleted list of just actions I can think about." (list given; build waits on her picks) (replaced by 231 to 245: her picks)
+- [x] 231 "remove Pocket Watch entirely. I don't want any time-based power-ups ... none of the power-ups can actually change the question sets, nor can they give hints ... nor can they eliminate answers. So anything that's like that needs to be removed." (chart done; games follow the chart: Cast and Catch's Pocket Watch, Match Three's Pocket Watch) (games done, on main PR #2: no game has a Pocket Watch. Still left: the /brand Match Three mockup shows one, src/brand/GameMockups.tsx) (2026-12-06: the last Pocket Watch, in the /brand Match Three mockup, is now a Double Star; no game has it)
+- [ ] 232 "move prize chest to the far right ... remove Lunch Rush and Farm Grow and Pinball ... remove Rainbow Fish, remove Old Boot, remove one more ... I don't want to see them in my chart" (chart done 2026-12-05; the chart is the spec for all games) (the chart is a Claude page, not code; not re-checked in this clean-up)
+- [x] 233 "Change gems for all to Bag O' Gems ... a surprise amount ... always ... positive ... divided by the number of players ... the number ticks up for each of the players for the divided amount" (chart done; build in the shared power-up code + XP counter) (on main, PR #2: gemsBag and gemsShare in src/engine/powerSpec.ts, in Game Show and Board Game)
+- [x] 234 Double Star: "the total number of XP is shown in text ... duplicate that number, showing side by side, left and right ... slam together in the middle ... the number flashes to the total sum ... that number gets ticked up within their XP" (shared animation, every game; motion mockup first) (on main, PR #2: DoubleSlam in src/engine/PowerShows.tsx)
+- [x] 235 "bowling should only be 1 turn ... the default number of frames should be 10 ... 1 to 30" (built on the branch; Bowling, powerups-games and how-to-play e2e 15 passed; waiting on the full run and reviewer) (on main: one roll a frame, 10 frames by default, slider 1 to 30, src/games/bowling/Bowling.tsx)
+- [x] 236 Bag O' Gems: "round down to divide evenly. No [Bag O' Gems] in solo ... can be added to board game, and bowling" + chart ways-to-play toggles and small icons (on main, PR #2: shares round down, never in Solo; Bowling left out by her later spec in 240: "The bag of gems should be for game show, board game only")
+- [x] 237 Universal language: "It's confusing when you have language like the team when it's also solo. So can we say something like score doubles or XP doubles?" (Game Show power-ups, setup cards, Crayon kit, chart; checked in every game) (on main: the shared hint reads "Your XP doubles.", src/engine/powerSpec.ts)
+- [x] 238 "spin wheel needs to be called just wheel ... a power-up spinner, never amount of points ... 3 to 5 power-ups on it, not XP amounts." "Wheel can be for all games." (chart done; build in the shared power-up code) (on main: the Wheel spins 3 to 5 power-ups, wheelChoices in src/engine/powerSpec.ts)
+- [ ] 239 "Mystery box should only ever be XP ... can be for all games ... classic power-ups cannot have different names ... remove all of the names from every one of the green and blue boxes" (chart done; games: rename every Classic power-up to its one name) (chart games done, on main PR #2: one name per Classic power-up from src/engine/powerSpec.ts. Still left: Pinball's Mystery Bottle and Cast and Catch's Message in a Bottle carry the mystery action under other names)
+- [x] 240 Power-up spec per game (Double Star, Mystery Box, Wheel, Bag O' Gems, Two Dice, Freeze, Tornado, Magnet removed, Shield), her words in teacher-preferences.md 2026-12-05 (chart done; games follow the chart) (on main, PR #2: Game Show, Board Game, Bowling, Googler, Match Three, Bubble Pop and Cast and Catch take their power-ups from chartItems in src/engine/powerSpec.ts)
+- [x] 241 Lightning: takes XP right away (5-100 steps, never below 0 or 25% of the player just ahead; hidden if even 5 would), Game Show, Board Game, Bowling only (her words in teacher-preferences.md 2026-12-05) (on main: lightningAmount in src/engine/powerSpec.ts; Game Show, Board Game and Bowling only)
+- [x] 242 Remove the Lucky Key and Potion actions as they are now (Googler five spots, Board Game double rolls); new actions once she picks (teacher-preferences.md 2026-12-05) (on main: no game has the Lucky Key or the old Potion actions)
+- [x] 243 Prize Chest: choose 1 of 3 power-ups, in Game Show, Board Game and Googler (teacher-preferences.md 2026-12-05) (on main: chestChoices in src/engine/powerSpec.ts; Game Show, Board Game and Googler)
+- [x] 244 Potion: super rare, 2 random positive power-ups at once, in Game Show, Board Game and Bowling (teacher-preferences.md 2026-12-05) (on main: potionPair in src/engine/powerSpec.ts; Game Show, Board Game and Bowling)
+- [x] 245 Remove the Lucky Key entirely (teacher-preferences.md 2026-12-05) (on main: no game has it; the Brand Kit drawing stays in src/brand/CrayonKit.tsx)
+- [x] 246 Match Three: power-ups sit on the board between squares (never in a cell, never a match piece); a match in a square touching one engages it (teacher-preferences.md 2026-12-05) (on main: power-ups on the board corners, src/games/match-three/MatchThree.tsx, with unit tests)
+- [x] 247 Player icons = team avatars: her 10 crayon circles (assets/player-icons) in every game, bare with a glow on the picked one; the team setup name is a white input (teacher-preferences.md 2026-12-05; mockup waiting on her OK) (on main: her crayon icons in every game, commit 2a3f8fe)
+- [x] 248 Name input: bare randomizer die, no placeholder text; no turn banner anywhere (teacher-preferences.md 2026-12-05) (on main: commits 2a3f8fe and 0615172)
 - [x] 249 Chart: "the little note of whether or not I've uploaded a sound for each of the power-ups, and then a background song for each of the game" (song in the left column, sound note at the bottom of the yellow row)
 - [x] 250 Tornado sound: her "kid blowing into the microphone" ("use this for tornado")
 - [x] 251 "never allow me to upload the same sound effect to multiple power ups, or background songs to the same games" (music.test.ts guards it; Territory no longer borrows Game Show's song)
@@ -964,74 +964,74 @@ Public pages (owner 2026-12-04):
 - [x] 290 **Computer level set by the teacher.** The computer player's level is chosen by the teacher in Create an Activity; students never see it.
 - [x] 291 **No power-up picking for students.** Students never pick power-ups; the teacher sets them in Create an Activity.
 - [x] 292 **Create an Activity: Additional settings.** Don't overwhelm the teacher: Create an Activity shows defaults, and power-ups and the other game settings sit behind an "Additional settings" button she can open before making the homework or any activity.
-- [ ] 293 "increase frequency of power ups in board game" (now about one square in four)
+- [ ] 293 "increase frequency of power ups in board game" (built 2026-12-06 on the branch, review pending: about one square in three, was one in four; guess, to confirm: one in three)
 - [x] 294 "no computer is thinking tag ever. reduce the thinking time for computer players by 1.5 seconds and dont have wait think time before dice roll in board game"; "keep thinking tag only on question screen. not game play" (built in the shared pace, every game; reviewer pending)
 - [x] 295 "For a board game, dice should be shown further down on the screen, like bottom aligned almost. And it should be a little bit larger." (built; reviewer pending)
 - [x] 296 Class page: "Homework should take over assignments in the tab" (the Assignments tab becomes Homework; her screenshot of George School, 3 "Assigned set" cards)
 - [x] 297 "remove the sets assigned per student's logic entirely ... There's never going to be sets assigned per student that aren't in a homework assignment ... scrape the whole website for it, make sure that it's removed and that we never use it in the future" (every page, code path, string, test, doc, blog post and help line; homework links are the only "later" way to play)
 - [x] 298 Owner answers 2026-12-05: "choice boards for game type and themes should still stay. homework must have class; that cant be anyone with link." Homework is made only for a class (Who's Playing lists that class); choice boards (a choice of games and of themes) stay. "A game for each student" lives only inside choice boards (owner 2026-12-05: "game for each student is only within choice boards"); it stays there and nowhere else. Older items 137-181 approved ("confirm remaining"); 172 closed as replaced by 210.
-- [ ] 299 "dont do it, just add to the queue to confirm the grow year license" (she sent the font's More_Info.txt and Read_Me.pdf on 2026-12-05; read both, confirm commercial use for web, app and marketing, and record it in docs/asset-ledger.md)
+- [ ] 299 "dont do it, just add to the queue to confirm the grow year license" (she sent the font's More_Info.txt and Read_Me.pdf on 2026-12-05; read both, confirm commercial use for web, app and marketing, and record it in docs/asset-ledger.md) (built 2026-12-06 on the branch, review pending: her answer "It's commercial use, all good." recorded in docs/asset-ledger.md, commit 7db11d8)
 - [x] 300 "yes sound effects high is fine. on default all games sound effects and background music should be medium." (Settings start Music and Sound effects on Medium, level 2 of 3, in every game; already the default in src/settings/settings.ts; to check in each game that no game overrides it) (done 2026-12-06: defaults are Medium; a unit test fails if any game file sets music or effects levels or a volume)
-- [ ] 301 Fix the real cause of the GitHub failure emails (owner, 2026-12-05: "i want to fix the problem not just silence the emails"): (a) steady the timing-sensitive tests that fail on GitHub's slower machines: engine.spec.ts:7 Star Quiz, engine.spec.ts:103 Question Tracker stars, googler.spec.ts:8, game-show.spec.ts:13 and :135 Share Mirror, match-three.spec.ts:111, keyboard.spec.ts:24; each must pass 10 runs in a row on a slowed CPU; (b) one road to main: every chat merges the newest main and passes the full run before pushing, and (owner's GitHub setting, to confirm) main requires the green check before it accepts a push; (c) watch main's check after every push and fix a red one the same hour.
+- [ ] 301 Fix the real cause of the GitHub failure emails (owner, 2026-12-05: "i want to fix the problem not just silence the emails"): (a) steady the timing-sensitive tests that fail on GitHub's slower machines: engine.spec.ts:7 Star Quiz, engine.spec.ts:103 Question Tracker stars, googler.spec.ts:8, game-show.spec.ts:13 and :135 Share Mirror, match-three.spec.ts:111, keyboard.spec.ts:24; each must pass 10 runs in a row on a slowed CPU; (b) one road to main: every chat merges the newest main and passes the full run before pushing, and (owner's GitHub setting, to confirm) main requires the green check before it accepts a push; (c) watch main's check after every push and fix a red one the same hour. (built: the slow-machine tests were steadied in PR #6 and main's check was green on 2426f04 (run 47621753896). Not proven: 10 runs in a row on a slowed CPU for each test. Waiting on you for (b): the GitHub setting that makes main require the green check)
 - [x] 302 Email marketing designer in the Developer Portal (owner, 2026-12-05: "add it to the queue after homework"; build after 275-292): drag-and-drop emails in the Brand Kit look with saved templates (newsletter, launch, welcome, beta invite), phone and computer preview, send a test to her, lists of adult sign-ups tagged free/Plus/Pro/beta from sign-ups and Stripe, her Approve before anything sends, marketing bible check, opens/clicks/unsubscribes into marketing lessons, welcome and trial-ending series; sent through Resend from a side address with unsubscribe and the business address (CAN-SPAM). Her inbox is Google Workspace (she buys it).
 - [x] 303 (owner, 2026-12-05, answering the Classic Art Director's color and outline question) "reccomend distinct different power ups in design guide theme thing": each game's theme guide recommends power-ups that look clearly different from each other (different main color and shape). It is advice in the guide only, never a block on publishing.
 - [x] 304 (owner, 2026-12-05) "all the art from custom themes should get a boarder that comes with our templates. image it similar to the boarder around the space for the printable templates, but things like game spaces and player icons will have an automatic border." Game spaces, player icons and other custom-theme art get the template's border added by the game automatically. Power-ups: "power ups have the ability to have a transparent background but if they arent, they should be circle and have an auto black boarder like the others." A power-up with a transparent background shows as drawn; any other power-up is cut to a circle with the automatic black border. Fixed on the branch 2026-12-06: shared FramedArt (src/theme/FramedArt.tsx) in every power-up (ItemArt), every player/team icon (TeamBadge) and Four in a Row theme pieces; Board Game spaces, cards and sign-in pictures already wear the template outline. Checked in the Theme Builder preview with a solid and a see-through upload.
-- [ ] 305 (owner, 2026-12-05: "IMPORTANT ... DONT START") "change power up size on templates to circle like player icons if they arent already circle. power up templates shoul dhave a note that they can have a transparent background in the actual game." Power-up spaces on every printable and digital template become circles the size of the player icon circles, with a note on each power-up template that the power-up can have a transparent background in the game.
+- [ ] 305 (owner, 2026-12-05: "IMPORTANT ... DONT START") "change power up size on templates to circle like player icons if they arent already circle. power up templates shoul dhave a note that they can have a transparent background in the actual game." Power-up spaces on every printable and digital template become circles the size of the player icon circles, with a note on each power-up template that the power-up can have a transparent background in the game. (built 2026-12-06 on the branch, review pending: circles the size of the player icons with the see-through note, commit 7db11d8, src/theme/builder/TemplatePage.tsx)
 
 ## P. Owner requests 2026-12-05 (Classic redesign for launch; numbered on its own branch, so 202-207 here are P202-P207)
 
-- [ ] 202 "develop all of the assets for the classic themes for the currently published games that are in alignment with the texture, colors, and general design feel of the power-ups and everything else listed in the brand page." Start with Game Show: every Theme Builder piece as its own asset (Background, Card back, Team 1-10 icons, Question background, six power-ups). Mockups: docs/mockups/2026-12-05-classic-game-show/ (waiting on her approval).
-- [ ] 203 "the board game cover needs to be redesigned to match the new standard."
-- [ ] 204 Ten universal round icons for every Classic theme with round icons: beach ball, donut (pink frosted), chicken head, basketball, pepperoni pizza, lemon slice, bunny face, chocolate chip cookie, squishy dumpling (gold), yellow smiley face. "the whole circle is the image ... the outline of the circle, but otherwise it's just the image and it's fit into the circle." Mockup drawn, waiting on her approval.
-- [ ] 205 "show me mock ups here for me to approve before every putting anything to a preview or main link."
-- [ ] 206 Found while mocking up: Classic Game Show's Treasure Jar shows the Prize Chest art, Spin Wheel shows the Mystery Box art, and Roll Again and Gems for All still use the old non-kit art (src/theme/ItemArt.tsx kitFor). Fix with the mockup's new Treasure Jar and Gems for All kit pieces once approved.
+- [ ] 202 "develop all of the assets for the classic themes for the currently published games that are in alignment with the texture, colors, and general design feel of the power-ups and everything else listed in the brand page." Start with Game Show: every Theme Builder piece as its own asset (Background, Card back, Team 1-10 icons, Question background, six power-ups). Mockups: docs/mockups/2026-12-05-classic-game-show/ (waiting on her approval). (Game Show, Board Game and Match Three art from her zips is in play, on main PR #6 (310 to 312); the other published games not started)
+- [ ] 203 "the board game cover needs to be redesigned to match the new standard." (built 2026-12-06 on the branch, review pending: commit 7db11d8, src/games/covers.tsx; the Game Show and Match Three covers were also redone in her art)
+- [x] 204 Ten universal round icons for every Classic theme with round icons: beach ball, donut (pink frosted), chicken head, basketball, pepperoni pizza, lemon slice, bunny face, chocolate chip cookie, squishy dumpling (gold), yellow smiley face. "the whole circle is the image ... the outline of the circle, but otherwise it's just the image and it's fit into the circle." Mockup drawn, waiting on her approval. (replaced by 207: her own 10 icons, tire for bunny, on main)
+- [ ] 205 "show me mock ups here for me to approve before every putting anything to a preview or main link." (standing rule, in docs/teacher-preferences.md 2026-12-05; it applies to every change and never closes)
+- [x] 206 Found while mocking up: Classic Game Show's Treasure Jar shows the Prize Chest art, Spin Wheel shows the Mystery Box art, and Roll Again and Gems for All still use the old non-kit art (src/theme/ItemArt.tsx kitFor). Fix with the mockup's new Treasure Jar and Gems for All kit pieces once approved. (replaced by 212 and the power-up chart, on main PR #2: the Treasure Jar is gone; the Wheel and Bag O' Gems wear their own kit pictures)
 - [x] 207 "lets use these for the classic round icons. show me them here cut out and all the same size. (make sure you dont cut out the middle of the donut)" Her 10 (dumpling, chicken, donut, basketball, beach ball, pizza, lemon, tire, cookie, smiley; tire replaces bunny) cut out to 512px transparent PNGs, same size, donut middle kept: docs/mockups/2026-12-05-classic-round-icons/. Waiting on her approval and the art's source and license for docs/asset-ledger.md.
-- [ ] 208 "lets work on the game show redesign. this is the background and card back. the radial is the question background" Her three pictures (stage curtains, yellow squiggle card back, radial burst) as Classic Game Show. Mockups at docs/mockups/2026-12-05-game-show-v2/ (laptop and iPad portrait), waiting on her approval.
-- [ ] 209 "for universal components like the back of the scoreboard and the game show background that change in size ... Allow the user to not upload an image, not design with the paintbrush editor, but just choose a color." Built: color-only pieces (src/theme/colorPieces.ts) for Scoreboard back (every game with the shared scoreboard) and Game board back (Game Show); the Theme Builder shows swatches plus Any color. Browser-checked at 1440x900, 1180x820, 820x1180. Waiting on a Quality Reviewer pass and her look.
-- [ ] 210 "For the classic theme, I want the whole back of the game board and the back of the score board (not the individual names/lists of players) to be the dark purple color." Built: Classic board back and scoreboard back are Grape deep #4b2fc9 in play and in the Theme Builder preview. Waiting on review and her look.
-- [ ] 211 "The lights around the score board (flickering in pattern around the board as the game goes on (calm mode turns to solid) are automatic and cannot be changed at all with any theme." Built in Game Show: Lemon and Paper bulbs on all four sides of the scoreboard (BulbRing), chasing in full motion, solid in calm or still motion; no theme setting. Waiting on review and her look.
-- [ ] 212 "for game show, the numbers on the backs of the cards should not have a white pill background but rather they should have a slight lift so the number is prominent but thats all." Built on the category grid (the only cards with numbers; surprise cards show none). Waiting on her look.
-- [ ] 213 "replace the card backs with this." Her pale yellow diagonal crayon-stripe card back. The picture did not come through as a file, so it can't be used yet; asked her to attach it again.
-- [ ] 214 "Rather than specific choices being presented, it should always just be a random color selector, and we can have a little eyedropper to the preview menu so it's easy for them to pick a color from their actual game." Built: each color piece is one color picker (any color); "Pick a color" in the preview menu, then tap the game preview, and the color goes to the piece (asked which when a game has two). Works on iPads too (reads the preview itself, no browser eyedropper needed). Reviewer fixes the same turn: the scoreboard lights take no room (scoreboard back to its old size on every screen), and every game's Theme Builder preview shows the Scoreboard back color (shared ScoreBack in src/theme/builder/previews/scores.tsx). Waiting on the reviewer's re-check and her look.
-- [ ] 215 Card back file received (2026-12-05): Classic Game Show card back is her pale yellow crayon stripes (public/classic/game-show/card-back.webp), in play and in the v2 mockup (docs/mockups/2026-12-05-game-show-v2, now with lifted numbers, dark purple board and scoreboard back, scoreboard lights). Waiting on her look.
-- [ ] 216 "If the game mode is turned to portrait mode, let's just keep the original sizing and just have it so like the most prominent color can fill the solid area on the bottom. So like we'll always recommend widescreen view. Make this an expectation universally, audit for all, and review to make sure that this is the case. We don't want our backgrounds to be weird and broken off." Built: photoGround and .photo-fit (src/theme/photoFill.ts, src/index.css) for every background picture (theme backdrop, Game Show stage picture, Board Game and Question Tracker background pieces, question background); portrait shows the whole picture at the top over its most prominent bottom-edge color. Theme guide tip recommends widescreen. Audit and Quality Reviewer pass pending.
-- [ ] 217 "we are going to work on the board game main template now here is the background and the regular squares I want to remove the roll again and lose a turn squares entirely from the board game. Let's rely heavier on the power-ups to make it interesting." Built: no lose-a-turn or roll-again squares anywhere (game, Theme Builder pieces, cover, how to play); hidden power-ups now about one square in four (was one in six). Classic regular squares are her four crayon squares (pink, yellow, teal, orange). Her meadow background did not come through as a file: asked again.
-- [ ] 218 "use the arrow as start and the flag as finish" Flag is the Classic Finish; her arrow (third zip) is the Start, her meadow the Classic background (built; browser check pending).
-- [ ] 219 (built, browser check pending) "add to queue: just show the yellow as the word "Play"" (question set card, teacher Question sets page: the yellow "Play or share" button reads just "Play").
-- [ ] 220 (built, browser-checked at 1440x900, 1180x820, 820x1180, 390x844; reviewer pending) "Question tracker should not have a specific question screen background because the objects that have been earned should always frame the question ... the background would be there and can be moved with orientation of different devices and the objects should always appear around the question" No question background piece in Question Tracker; the sky shows round the card; earned items are placed around the question card and never under the top buttons; the sky covers the screen and shifts with the turn.
+- [x] 208 "lets work on the game show redesign. this is the background and card back. the radial is the question background" Her three pictures (stage curtains, yellow squiggle card back, radial burst) as Classic Game Show. Mockups at docs/mockups/2026-12-05-game-show-v2/ (laptop and iPad portrait), waiting on her approval. (replaced by 310: her curtains and radial burst are in play, on main PR #6)
+- [ ] 209 "for universal components like the back of the scoreboard and the game show background that change in size ... Allow the user to not upload an image, not design with the paintbrush editor, but just choose a color." Built: color-only pieces (src/theme/colorPieces.ts) for Scoreboard back (every game with the shared scoreboard) and Game board back (Game Show); the Theme Builder shows swatches plus Any color. Browser-checked at 1440x900, 1180x820, 820x1180. Waiting on a Quality Reviewer pass and her look. (on main, src/theme/colorPieces.ts; review and your look pending)
+- [ ] 210 "For the classic theme, I want the whole back of the game board and the back of the score board (not the individual names/lists of players) to be the dark purple color." Built: Classic board back and scoreboard back are Grape deep #4b2fc9 in play and in the Theme Builder preview. Waiting on review and her look. (on main; review and your look pending)
+- [ ] 211 "The lights around the score board (flickering in pattern around the board as the game goes on (calm mode turns to solid) are automatic and cannot be changed at all with any theme." Built in Game Show: Lemon and Paper bulbs on all four sides of the scoreboard (BulbRing), chasing in full motion, solid in calm or still motion; no theme setting. Waiting on review and her look. (on main; review and your look pending)
+- [ ] 212 "for game show, the numbers on the backs of the cards should not have a white pill background but rather they should have a slight lift so the number is prominent but thats all." Built on the category grid (the only cards with numbers; surprise cards show none). Waiting on her look. (on main; waiting on you: your look)
+- [x] 213 "replace the card backs with this." Her pale yellow diagonal crayon-stripe card back. The picture did not come through as a file, so it can't be used yet; asked her to attach it again. (replaced by 215: the file came through)
+- [ ] 214 "Rather than specific choices being presented, it should always just be a random color selector, and we can have a little eyedropper to the preview menu so it's easy for them to pick a color from their actual game." Built: each color piece is one color picker (any color); "Pick a color" in the preview menu, then tap the game preview, and the color goes to the piece (asked which when a game has two). Works on iPads too (reads the preview itself, no browser eyedropper needed). Reviewer fixes the same turn: the scoreboard lights take no room (scoreboard back to its old size on every screen), and every game's Theme Builder preview shows the Scoreboard back color (shared ScoreBack in src/theme/builder/previews/scores.tsx). Waiting on the reviewer's re-check and her look. (on main; review and your look pending)
+- [ ] 215 Card back file received (2026-12-05): Classic Game Show card back is her pale yellow crayon stripes (public/classic/game-show/card-back.webp), in play and in the v2 mockup (docs/mockups/2026-12-05-game-show-v2, now with lifted numbers, dark purple board and scoreboard back, scoreboard lights). Waiting on her look. (on main; waiting on you: your look)
+- [ ] 216 "If the game mode is turned to portrait mode, let's just keep the original sizing and just have it so like the most prominent color can fill the solid area on the bottom. So like we'll always recommend widescreen view. Make this an expectation universally, audit for all, and review to make sure that this is the case. We don't want our backgrounds to be weird and broken off." Built: photoGround and .photo-fit (src/theme/photoFill.ts, src/index.css) for every background picture (theme backdrop, Game Show stage picture, Board Game and Question Tracker background pieces, question background); portrait shows the whole picture at the top over its most prominent bottom-edge color. Theme guide tip recommends widescreen. Audit and Quality Reviewer pass pending. (on main; audit and Quality Reviewer pass pending)
+- [x] 217 "we are going to work on the board game main template now here is the background and the regular squares I want to remove the roll again and lose a turn squares entirely from the board game. Let's rely heavier on the power-ups to make it interesting." Built: no lose-a-turn or roll-again squares anywhere (game, Theme Builder pieces, cover, how to play); hidden power-ups now about one square in four (was one in six). Classic regular squares are her four crayon squares (pink, yellow, teal, orange). Her meadow background did not come through as a file: asked again. (on main; checked in play with 311, PR #6, reviewer PASS)
+- [x] 218 "use the arrow as start and the flag as finish" Flag is the Classic Finish; her arrow (third zip) is the Start, her meadow the Classic background (built; browser check pending). (on main; checked in play with 311, PR #6, reviewer PASS)
+- [ ] 219 (built, browser check pending) "add to queue: just show the yellow as the word "Play"" (question set card, teacher Question sets page: the yellow "Play or share" button reads just "Play"). (on main, commit 83a1a72; browser check and review pending; the FAQ and a blog post still say "Play or share") (2026-12-06: the FAQ and the blog post now say "tap Play" too)
+- [x] 220 (built, browser-checked at 1440x900, 1180x820, 820x1180, 390x844; reviewer pending) "Question tracker should not have a specific question screen background because the objects that have been earned should always frame the question ... the background would be there and can be moved with orientation of different devices and the objects should always appear around the question" No question background piece in Question Tracker; the sky shows round the card; earned items are placed around the question card and never under the top buttons; the sky covers the screen and shifts with the turn. (on main; reviewer PASS 2026-12-05, docs/reviews/2026-12-05.md)
 - [x] 221 "bottom edge of the picture. default. default. show" Fill from the bottom edge (as built); eyedropper and setup picture stay as they are; Game Show portrait screenshots sent (Classic curtains are drawn to the screen, so they fill a portrait screen whole).
-- [ ] 222 (built, browser-checked at 1440x900, 820x1180, 1180x820, 1190x540; specials not yet seen in play; reviewer pending) "use these for match three. image 1 should be the 6 regular pieces, and then we should have 3 special pieces. (ignore the shooting star icon entierly)" 4 in a row or column: green gem, clears its row or column; 5 in an L or T: gold star, bursts the 3x3 twice; 5 in a straight line: purple crystals, swap with any piece to clear that kind. Specials have no color and go off when swapped (guess, to confirm). "DO NOT REDESIGN OR ADD ANY STRIPES": her art as drawn.
+- [x] 222 (built, browser-checked at 1440x900, 820x1180, 1180x820, 1190x540; specials not yet seen in play; reviewer pending) "use these for match three. image 1 should be the 6 regular pieces, and then we should have 3 special pieces. (ignore the shooting star icon entierly)" 4 in a row or column: green gem, clears its row or column; 5 in an L or T: gold star, bursts the 3x3 twice; 5 in a straight line: purple crystals, swap with any piece to clear that kind. Specials have no color and go off when swapped (guess, to confirm). "DO NOT REDESIGN OR ADD ANY STRIPES": her art as drawn. (on main; reviewer PASS 2026-12-05; every special seen going off in play in 312, PR #6)
 - [x] 223 "rename the special peices in the theme builder to \"Special Piece: 4 in a row/column\"" One row/column piece; "Special Piece: 5 in an L or T", "Special Piece: 5 in a straight line".
-- [ ] 224 (built, browser-checked at 1440x900, 820x1180, 1180x820, 1190x540; reviewer pending) "change the background of the match three game to Windowpane in the purple and blue colors of the game board" Lavender ground with Blue Crystal hand-drawn dashed windowpane lines (calm: the wider check); plain backgrounds: flat lavender.
-- [ ] 225 (built, browser-checked; reviewer pending) "make the blue the main color and the purple the accent for background" Match Three Windowpane: Blue Crystal ground, Lavender lines; plain backgrounds flat blue.
-- [ ] 226 (built; browser-checked: a green gem made in play, tapped, cleared its column; reviewer pending) "Special pieces should look exactly like I uploaded them. And they can be interacted with in the same way power-ups are, and they're launched when a surrounding item has been matched." Her pictures as uploaded; tap a special to set it off (no move spent, like a power-up); a match next to one sets it off; swapping still works. How to Play and Theme Builder hints updated.
+- [x] 224 (built, browser-checked at 1440x900, 820x1180, 1180x820, 1190x540; reviewer pending) "change the background of the match three game to Windowpane in the purple and blue colors of the game board" Lavender ground with Blue Crystal hand-drawn dashed windowpane lines (calm: the wider check); plain backgrounds: flat lavender. (replaced by 225 for the colors, on main)
+- [x] 225 (built, browser-checked; reviewer pending) "make the blue the main color and the purple the accent for background" Match Three Windowpane: Blue Crystal ground, Lavender lines; plain backgrounds flat blue. (on main; reviewer PASS 2026-12-05, docs/reviews/2026-12-05.md)
+- [x] 226 (built; browser-checked: a green gem made in play, tapped, cleared its column; reviewer pending) "Special pieces should look exactly like I uploaded them. And they can be interacted with in the same way power-ups are, and they're launched when a surrounding item has been matched." Her pictures as uploaded; tap a special to set it off (no move spent, like a power-up); a match next to one sets it off; swapping still works. How to Play and Theme Builder hints updated. (on main; reviewer PASS 2026-12-05; seen in play in 312, PR #6)
 - [x] 227 (fixed on the branch: the board width is min(its height-based width, the space), checked at 820x1180, 390x844, 1180x820, 1190x540 with no scroll; reviewer pending) (reviewer finding, 2026-12-05, before the icons merge too) Pinball board at iPad portrait 820x1180 runs about 41px past the right edge and 5px past the bottom; size the board box from the space left after the top scoreboard row.
 - [x] 228 (fixed on the branch: shared scoreboard rows denser for 7+ teams; Road Hop leaves room for a 2-line score row; Lunch Rush 5px over fixed; Pinball, Game Show, Bowling, Lunch Rush, Road Hop at 1190x540, 1440x900, 820x1180 with 10 and 2 teams: no scroll; reviewer pending) (reviewer finding, 2026-12-05) Pinball with 10 teams at 1190x540: the side scoreboard is 663px tall and the page scrolls; make the 10-row scoreboard fit the height.
-- [ ] 229 (reviewer FAIL on the results box, fixed in the icons merge, re-check running) Results box with 5+ teams tied: icons wrap into rows and size by count (150/96/76/60px).
-- [ ] 230 (built in the shared power-up cards, browser-checked in Game Show, Match Three and Board Game at 1440x900, 1190x540, 820x1180, 390x844: nothing cut off, no scroll; reviewer pending) "change the motion here so the wiggle for the icons is not all in sync with eachother increase the size of the cards slightly and increase the title of the power ups" Each icon bobs on its own beat and offset; cards up about 1.5rem at the top size; names up to 1.5rem.
+- [x] 229 (reviewer FAIL on the results box, fixed in the icons merge, re-check running) Results box with 5+ teams tied: icons wrap into rows and size by count (150/96/76/60px). (on main: ad8c004, reviewer re-check PASS, docs/reviews/2026-12-05.md)
+- [x] 230 (built in the shared power-up cards, browser-checked in Game Show, Match Three and Board Game at 1440x900, 1190x540, 820x1180, 390x844: nothing cut off, no scroll; reviewer pending) "change the motion here so the wiggle for the icons is not all in sync with eachother increase the size of the cards slightly and increase the title of the power ups" Each icon bobs on its own beat and offset; cards up about 1.5rem at the top size; names up to 1.5rem. (on main: f3115e3, reviewer PASS 2026-12-05, docs/reviews/2026-12-05.md)
 - [x] 231 "for game show, the background music thats on suprise should be on category mode too" Categories now plays music-cards.mp3 (the Surprise track); the intro stays.
 - [x] 232 (reviewer FAIL 2026-12-05, fixed; re-check PASS) Pinball on upright screens: the score row sits below the logo and buttons, the board leaves room for 1 to 3 score rows (2, 4, 10 teams at 820x1180, 390x844, 1180x820: no overlap, no scroll).
 - [x] 233 (reviewer FAIL, fixed; re-check PASS) Game Show on upright screens: the board starts below the top buttons and leaves room for the measured scoreboard plus a margin (Categories and Surprise cards, 2, 4, 10 teams).
 - [x] 234 (reviewer FAIL, fixed) Match Three piece names now match her gems: Blue diamond, Pink crystal, Green crystal, Yellow triangle, Purple gem, Orange square.
-- [ ] 235 (reviewer, not blocking) Question Tracker: the "A star for your sky!" message covers a star for 2 seconds; keep its spot clear.
-- [ ] 236 (reviewer, not blocking) Match Three Theme Builder preview still shows the pastel desk, not Windowpane; game cards on Play still show the old Match Three and Board Game pictures.
-- [ ] 237 (reviewer, not blocking) Board Game: the team pieces cover her arrow Start square at the start.
-- [ ] 238 (reviewer, not blocking) Power-up cards could be bigger on upright iPads (about 300px empty above and below).
+- [x] 235 (reviewer, not blocking) Question Tracker: the "A star for your sky!" message covers a star for 2 seconds; keep its spot clear. (on main 2026-12-06, PR #6; reviewer PASS, docs/reviews/2026-12-06.md)
+- [x] 236 (reviewer, not blocking) Match Three Theme Builder preview still shows the pastel desk, not Windowpane; game cards on Play still show the old Match Three and Board Game pictures. (on main 2026-12-06, PR #6; reviewer PASS, docs/reviews/2026-12-06.md)
+- [x] 237 (reviewer, not blocking) Board Game: the team pieces cover her arrow Start square at the start. (on main 2026-12-06, PR #6; reviewer PASS, docs/reviews/2026-12-06.md)
+- [ ] 238 (reviewer, not blocking) Power-up cards could be bigger on upright iPads (about 300px empty above and below). (checked 2026-12-06 at 820x1180: the card is already about three quarters of the screen width; no change made. Waiting on you: tell us if you meant a different card)
 - [x] 239 Tied teams in the results box split into even rows (2+2, 5+5), like the power-up cards (predicted from "3 and 3, never 5 and 1"). (done 2026-12-06: tied winners sit in even rows, 2+2, 3+3, 5+5; browser-checked at 820x1180 and 1440x900 for 4, 6 and 10 ties; fixed the 6-tie case that fell to 2 columns on big screens)
 - [x] 240 Game Show Categories on a phone: board below the top buttons, names inside their cards, 2-column scores (reviewer PASS at 6b852ca, on main a6652ba).
 - [x] 241 (owner, 2026-12-05: "ipad and computer only, no phones") Game Show is iPad and computer only: mark it in its manifest so the device check tells teachers, and drop phone width from its reviews. (done 2026-12-06: Game Show manifest says tablet and computer; the device check names it on a phone; e2e/device-check.spec.ts passes)
 - [x] 242 (owner, 2026-12-05: "bottom") Upright iPad with 7 to 10 teams: the scoreboard goes in a strip at the bottom of the board (Game Show first; check every team game that uses the shared scoreboard). Also fixes the empty 5th column at 820x1180. (done 2026-12-06: shared ScoreRows puts 7-10 teams in two even rows (4+3, 5+5) with XP under each name so "Team 10" stays on one line; Game Show shows it under the board; Road Hop, Lunch Rush and Pinball keep their strip above the board, where it already sat, because their move buttons are at the bottom; browser-checked 7 and 10 teams at 820x1180 and 1440x900, no scrolling)
-- [ ] 243 (reviewer, not blocking) Board Game Theme Builder preview shows the old straight path; the game uses the winding path.
+- [x] 243 (reviewer, not blocking) Board Game Theme Builder preview shows the old straight path; the game uses the winding path. (checked 2026-12-06 with 311: the preview already uses the same winding path as play; no change needed; on main PR #6)
 
 ## Q. Owner requests 2026-12-05 (late: Classic zips, developer portal, marketing, design tab, AI theme review)
 
 Her message: "This is a long post so make sure to evaluate everything clearly and keep a detailed queue and task list. MAKE NO MISTAKES." Order: homework (275-298) first, then 302 onward, then this section unless she reorders.
 
 ### Fixed at once (regressions and small game rules)
-- [ ] 306 "WHAT HAPPENED TO THIS? REVERT BACK TO THE OLD SIZING THAT WAS LARGER" (her screenshot: How Will You Play? in Four in a Row, Share and Solo cards about 150px). Cause: a centering parent (justify-items-center) shrank the way-card box, so the cards' percent widths collapsed. Fixed in the shared WayToPlay (every game with Share/Solo/Live): cards back to min(18rem, 40vh): 270px at 1440x900, 216px at 1190x540 and 820x1180. Browser-checked in Four in a Row; to check in every game with the way step; reviewer pending.
-- [ ] 307 "remove who goes first from all games (this is from four in a row) default should always be player 1 and then down the line of players in order." Only Four in a Row had it: the "Who goes first?" row is gone, Player 1 always starts (two devices too); its help line removed.
-- [ ] 308 "ensure that all games the default questions per turn is 1." Defaults now 1 in Match Three, Farm Grow and Pinball (were 2); Four in a Row, Googler, Bubble Pop, Game Show tries already 1. Teachers can still raise it.
-- [ ] 309 "in four in a row, computer player should make move within 3 seconds" The computer's wander, settle and drop now takes 1.6 to 3 seconds (never over 3).
+- [x] 306 "WHAT HAPPENED TO THIS? REVERT BACK TO THE OLD SIZING THAT WAS LARGER" (her screenshot: How Will You Play? in Four in a Row, Share and Solo cards about 150px). Cause: a centering parent (justify-items-center) shrank the way-card box, so the cards' percent widths collapsed. Fixed in the shared WayToPlay (every game with Share/Solo/Live): cards back to min(18rem, 40vh): 270px at 1440x900, 216px at 1190x540 and 820x1180. Browser-checked in Four in a Row; to check in every game with the way step; reviewer pending. (on main 2026-12-06, PR #6; reviewer PASS, docs/reviews/2026-12-06.md)
+- [x] 307 "remove who goes first from all games (this is from four in a row) default should always be player 1 and then down the line of players in order." Only Four in a Row had it: the "Who goes first?" row is gone, Player 1 always starts (two devices too); its help line removed. (on main 2026-12-06, PR #6; reviewer PASS, docs/reviews/2026-12-06.md)
+- [x] 308 "ensure that all games the default questions per turn is 1." Defaults now 1 in Match Three, Farm Grow and Pinball (were 2); Four in a Row, Googler, Bubble Pop, Game Show tries already 1. Teachers can still raise it. (on main 2026-12-06, PR #6; reviewer PASS, docs/reviews/2026-12-06.md)
+- [x] 309 "in four in a row, computer player should make move within 3 seconds" The computer's wander, settle and drop now takes 1.6 to 3 seconds (never over 3). (on main 2026-12-06, PR #6; reviewer PASS, docs/reviews/2026-12-06.md)
 
 ### Classic theme art from her zips ("Use the zip files for the classic theme game updates.")
 - [x] 310 Game Show zip (4 pictures: yellow crayon squiggle, radial burst, pale yellow stripes, pink stage curtains). Stripes = card back (in play, 215); curtains = Classic background and radial = question background (208, mockups waiting on her look; now to build into play since she sent them for the update). The yellow squiggle is ignored (owner, 2026-12-05: "yellow squiggle can be ignored as prior card back make sure we use this yellow one instead"): the pale yellow stripes stay the card back. (done 2026-12-06: her curtains picture is the Classic background, edge to edge at every size as in her mockups; her radial burst is the Classic question background; a teacher-picked stage color or plain backgrounds still get the drawn studio; browser-checked at 1440x900, 1180x820 and 820x1180; Classic Art Director review still to run)
@@ -1069,6 +1069,14 @@ Her message: "This is a long post so make sure to evaluate everything clearly an
 - [x] 297 (restated 2026-12-05: "remove sets assigned per student as i had stated. this feature needs to be removed universally. scrape everywhere to make sure its not there.") See 297 above; repeat-log row added.
 
 
-Items 275-292 and 296-298: built 2026-12-06 on claude/eager-fermat-6xr1b1 (commit e220104 and the review fixes after it), Quality Reviewer re-check and the pull request to main still to come; not on main until GitHub's checks pass. Predicted answers (her rule "predict my answers"): from Play or share, Homework opens Create an Activity at the first step not made, with her choices ticked; Match Three homework goes straight to the board (one player, no player card), as in its own solo play.
+Items 275-292 and 296-298: built 2026-12-06 on claude/eager-fermat-6xr1b1 (commit e220104 and the review fixes after it), Quality Reviewer re-check and the pull request to main still to come; not on main until GitHub's checks pass. (Update 2026-12-06: on main as 2426f04, PR #6; main's check green.) Predicted answers (her rule "predict my answers"): from Play or share, Homework opens Create an Activity at the first step not made, with her choices ticked; Match Three homework goes straight to the board (one player, no player card), as in its own solo play.
 
-Items 313-323 built 2026-12-06 on the branch (not on main): Daily Brief header on the dashboard with her stars and the full reading; the CEO Agent tab removed ("eco agent" read as the CEO Agent, a guess) and its chat is the "Message every agent" box at the top of Agents; Affiliates under Money and growth; Plan preview, Astrology and the Theme Builder link gone; Forms and paperwork as a file list (photo release, challenge rules, theme guidelines, Vermont reminders); Access codes and beta plans inside Beta test; Review with Themes to review, Automatic checks, Question sets (new automatic check, src/data/setReview.ts) and Tell Gamify reports; Finances and Subscriptions with Subscriptions, Income forecast, Books and Stripe. Old links open the new homes.
+Items 313-323 built 2026-12-06 on the branch (not on main; update 2026-12-06: on main as 2426f04, PR #6): Daily Brief header on the dashboard with her stars and the full reading; the CEO Agent tab removed ("eco agent" read as the CEO Agent, a guess) and its chat is the "Message every agent" box at the top of Agents; Affiliates under Money and growth; Plan preview, Astrology and the Theme Builder link gone; Forms and paperwork as a file list (photo release, challenge rules, theme guidelines, Vermont reminders); Access codes and beta plans inside Beta test; Review with Themes to review, Automatic checks, Question sets (new automatic check, src/data/setReview.ts) and Tell Gamify reports; Finances and Subscriptions with Subscriptions, Income forecast, Books and Stripe. Old links open the new homes.
+
+## R. Owner requests 2026-12-06
+
+- [ ] 332 "Make sure question tracker is never stored as star quiz." (built 2026-12-06 on the branch, review pending: commit 7db11d8, src/data/legacyIds.ts with its unit test)
+- [ ] 333 "Make sure you redo the classic art for the games that have the new art for the cover photos." (built 2026-12-06 on the branch, review pending: Game Show, Board Game and Match Three covers in her Classic art; Question Tracker already was)
+- [ ] 334 "Board game places tiles should always have an auto boarder around them." (built 2026-12-06 on the branch, review pending: every square in play and the preview already had the black border; the cover now has it too; e2e checks it)
+- [ ] 335 "Cover image for board game should be 4x3 cards" (built 2026-12-06 on the branch, review pending: 4 squares across, 3 rows, Start to Finish)
+- [ ] 336 "Board game tiles should always be 1:1 and should never be resized" Her answer, 2026-12-06: the art is never stretched, squashed or cropped. Every square keeps its 1:1 shape. (built 2026-12-06 on the branch, review pending)

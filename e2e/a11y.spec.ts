@@ -46,7 +46,7 @@ test('no automated accessibility violations on the question screen and a game bo
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('gridcell').first()).toBeVisible();
   expect(await scan(page)).toEqual([]);
-  await openSetup(page, '/games/star-quiz');
+  await openSetup(page, '/games/question-tracker');
   for (;;) { const n = page.getByRole('button', { name: 'Next', exact: true }); if (!(await n.isVisible())) break; if (await n.isDisabled()) await page.getByRole('radio').first().click(); await n.click(); }
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -57,7 +57,7 @@ test('no automated accessibility violations on the question screen and a game bo
 // Full sweep for the conformance report (Stage 8): every listed game's start
 // screen, the newer teacher screens and dialogs, and the rest of the site.
 test.describe('full sweep', () => {
-  for (const g of ['castle-quest', 'game-show', 'match-three', 'four-in-a-row', 'bubble-pop', 'bowling', 'lunch-rush', 'farm-grow', 'star-quiz']) {
+  for (const g of ['castle-quest', 'game-show', 'match-three', 'four-in-a-row', 'bubble-pop', 'bowling', 'lunch-rush', 'farm-grow', 'question-tracker']) {
     test(`no automated accessibility violations on the ${g} start screen`, async ({ page }) => {
       await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'pro' })); });
       await page.goto(`/games/${gameSlug(g)}`);

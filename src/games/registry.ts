@@ -1,7 +1,7 @@
 import { matchThreeManifest } from './match-three/manifest';
 import { fourInARowManifest } from './four-in-a-row/manifest';
 import { gameShowManifest } from './game-show/manifest';
-import { starQuizManifest } from './practice/manifest';
+import { questionTrackerManifest } from './practice/manifest';
 import { castCatchManifest } from './cast-catch/manifest';
 import { memoryMatchManifest } from './memory-match/manifest';
 import { flashcardsManifest } from './flashcards/manifest';
@@ -18,7 +18,7 @@ import { googlerManifest } from './googler/manifest';
 import type { GameManifest } from './types';
 
 // Every game built, in Arcade order (development plan Part 4).
-export const ALL_GAMES: GameManifest[] = [gameShowManifest, pinballManifest, castleQuestManifest, castCatchManifest, matchThreeManifest, googlerManifest, fourInARowManifest, memoryMatchManifest, matchUpManifest, bubblePopManifest, bowlingManifest, roadHopManifest, lunchRushManifest, farmGrowManifest, starQuizManifest, territoryManifest, flashcardsManifest];
+export const ALL_GAMES: GameManifest[] = [gameShowManifest, pinballManifest, castleQuestManifest, castCatchManifest, matchThreeManifest, googlerManifest, fourInARowManifest, memoryMatchManifest, matchUpManifest, bubblePopManifest, bowlingManifest, roadHopManifest, lunchRushManifest, farmGrowManifest, questionTrackerManifest, territoryManifest, flashcardsManifest];
 
 // For now the lineup is only games where multiple-choice questions interrupt
 // play, with an easy re-theme and power-ups (teacher, 2026-10-26). Games where

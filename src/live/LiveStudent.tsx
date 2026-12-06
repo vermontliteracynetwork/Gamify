@@ -33,12 +33,12 @@ export default function LiveLobby() {
   }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
   // Question Tracker waits in its own night sky (approved mockup, batch 7):
   // her stars around the waiting card, the game's star in the card.
-  const { theme: skyTheme } = useGameTheme('star-quiz');
+  const { theme: skyTheme } = useGameTheme('question-tracker');
   const { settings } = useSettings();
   const skyRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const hole = useBoxPct(skyRef, cardRef, 14);
-  const sky = !!state && !!me && me.status !== 'removed' && routeFor(state, me.pid).gameId === 'star-quiz';
+  const sky = !!state && !!me && me.status !== 'removed' && routeFor(state, me.pid).gameId === 'question-tracker';
   const star = sky ? skyStar(skyTheme) : undefined;
   const box = `max-w-lg mx-auto px-4 grid gap-5 justify-items-center text-center ${sky ? "relative z-10 pt-[clamp(1rem,4dvh,3.5rem)] pb-4" : "pt-14 pb-16"}`;
   if (!session) return <main className={box}><p className="font-bold text-lg">{t('live.noSession')}</p><Link to="/join" className={buttonClasses('primary')}>{t('live.toJoin')}</Link></main>;
@@ -164,6 +164,6 @@ export function LiveOverlay() {
 
 // In Question Tracker's compete mode every student has a star color.
 function skyColor(state: LiveState, pid: string): string | undefined {
-  return state.gameId === 'star-quiz' && state.mode !== 'together' ? starColor(state.players, pid) : undefined;
+  return state.gameId === 'question-tracker' && state.mode !== 'together' ? starColor(state.players, pid) : undefined;
 }
 export const liveStarColor = () => { try { return sessionStorage.getItem('gamify:live-color') || undefined; } catch { return undefined; } };

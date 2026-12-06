@@ -10,7 +10,7 @@ test('Question Tracker Pet Room: a pet joins the room for every right answer', a
   test.setTimeout(90_000);
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
-  await page.goto('/games/star-quiz');
+  await page.goto('/games/question-tracker');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('radio', { name: /Pet Room/ }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();

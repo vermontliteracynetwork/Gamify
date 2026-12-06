@@ -7,6 +7,9 @@ import { classicTheme } from '../classic';
 import type { ThemePieceSpec } from '../types';
 import { isRound } from './template';
 import { CLASSIC_ITEM_ART } from '../classicItems';
+import { CrayonDieFace } from '../../games/castle-quest/park';
+import { PATTERNS, windowpaneIn } from '../../brand/PatternProposal';
+import { PP } from '../../brand/PaletteProposal';
 import { CatArt, HoleArt, MouseArt, PoofArt, RoomArt } from '../../games/territory/art';
 
 // The Classic look of one theme piece as plain SVG shapes, at the piece's own
@@ -37,20 +40,68 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
       </foreignObject>
     );
   }
+  // Her own Classic art where the Classic theme has it (Art Director,
+  // 2026-12-06: the guide showed yellow placeholder cards under her covers):
+  // the same picture the game uses, shown on screen only, never handed out.
+  const art = classicTheme(gameId).pieces?.[id]?.image;
+  if (art) {
+    const fill = id === 'background' || id === 'question-background';
+    return (
+      <g>
+        {/* Board Game squares wear their automatic border, as in play (owner,
+            2026-12-06), and the picture stays inside its rounded corners. */}
+        {gameId === 'castle-quest' && !fill && <clipPath id={`sq-${id}`}><rect x={line / 2} y={line / 2} width={w - line} height={h - line} rx={m * 0.18} /></clipPath>}
+        <image href={art} width={w} height={h} preserveAspectRatio={fill ? 'xMidYMid slice' : 'xMidYMid meet'} clipPath={gameId === 'castle-quest' && !fill ? `url(#sq-${id})` : undefined} />
+        {gameId === 'castle-quest' && !fill && <rect x={line / 2} y={line / 2} width={w - line} height={h - line} rx={m * 0.18} fill="none" stroke={INK} strokeWidth={line * 1.6} />}
+      </g>
+    );
+  }
+  if (gameId === 'castle-quest' && id === 'dice') {
+    return (
+      <foreignObject width={w} height={h}>
+        {/* The row sits low, clear of the Example badge (Art Director, 2026-12-06). */}
+        <div style={{ width: w, height: h, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around', paddingBottom: h * 0.04, boxSizing: 'border-box' }}>
+          {[1, 2, 3, 4, 5, 6].map((v) => <span key={v} style={{ width: m * 0.86, height: m * 0.86 }}><CrayonDieFace value={v} size="100%" /></span>)}
+        </div>
+      </foreignObject>
+    );
+  }
+  // Classic backgrounds and boards drawn the way play draws them (Art Director, 2026-12-06).
+  if (id === 'background' && (gameId === 'match-three' || gameId === 'four-in-a-row')) {
+    // Four in a Row's squiggle at the size the cover and stage show it (45% of the width).
+    const style = gameId === 'match-three' ? { backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) } : { backgroundColor: '#f6f0e4', ...PATTERNS.find((x) => x.id === 'squiggle-pastel')!.make(false), backgroundSize: '45% auto', backgroundPosition: 'center' };
+    return <foreignObject width={w} height={h}><div style={{ width: w, height: h, ...style }} /></foreignObject>;
+  }
+  if (id === 'background' && gameId === 'bowling') {
+    return (
+      <g>
+        <rect width={w} height={h} fill="#ddd6ff" />
+        <rect width={w} height={h * 0.3} fill="#f6f0e4" />
+        {[[0.08, 0.08, '#1fb5a8'], [0.21, 0.18, '#f055a5'], [0.36, 0.07, '#ccd537'], [0.61, 0.1, '#6a45f0'], [0.76, 0.2, '#4ba3e8'], [0.91, 0.08, '#f055a5'], [0.5, 0.2, '#ff9b28']].map(([x, y, c], i) => (
+          i % 2 ? <path key={i} d={`M${w * (x as number) - m * 0.02} ${h * (y as number) - m * 0.02} l${m * 0.04} ${m * 0.04} M${w * (x as number) + m * 0.02} ${h * (y as number) - m * 0.02} l${-m * 0.04} ${m * 0.04}`} stroke={c as string} strokeWidth={m * 0.016} strokeLinecap="round" />
+            : <circle key={i} cx={w * (x as number)} cy={h * (y as number)} r={m * 0.02} fill={c as string} />
+        ))}
+        <rect y={h * 0.28} width={w} height={h * 0.04} fill="#fabe37" stroke={INK} strokeWidth={line} />
+      </g>
+    );
+  }
+  if ((id === 'piece-1' || id === 'piece-2') && gameId === 'four-in-a-row') {
+    return <image href={CLASSIC_TEAM_ART[id === 'piece-1' ? 0 : 1]} x={(w - m) / 2} y={(h - m) / 2} width={m} height={m} />;
+  }
   if (id === 'background') {
     const bg = classicTheme(gameId).colors.background;
     return (
       <g>
         <rect width={w} height={h} fill={bg} />
-        {gameId === 'star-quiz' && Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 397) % w} cy={(i * 211) % h} r={2 + (i % 3)} fill="#ffffff" opacity={0.8} />)}
+        {gameId === 'question-tracker' && Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 397) % w} cy={(i * 211) % h} r={2 + (i % 3)} fill="#ffffff" opacity={0.8} />)}
       </g>
     );
   }
   if (id === 'board') {
-    const fill = piece.color ?? (gameId === 'four-in-a-row' ? '#a8d8f0' : '#ffffff');
+    const fill = gameId === 'match-three' ? '#fffaf0' : piece.color ?? (gameId === 'four-in-a-row' ? '#a8d8f0' : '#ffffff');
     const cols = gameId === 'four-in-a-row' ? 7 : gameId === 'match-three' ? 5 : 0;
     const rows = gameId === 'four-in-a-row' ? 6 : 5;
-    const pad = m * 0.05, cw = (w - pad * 2) / (cols || 1), ch = (h - pad * 2) / rows;
+    const pad = (gameId === 'match-three' ? line : 0) + m * 0.05, cw = (w - pad * 2) / (cols || 1), ch = (h - pad * 2) / rows;
     return (
       <g>
         <rect x={line / 2} y={line / 2} width={w - line} height={h - line} rx={m * 0.05} fill={fill} stroke={INK} strokeWidth={line} />
@@ -58,7 +109,8 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
           const cx = pad + (i % cols) * cw + cw / 2, cy = pad + Math.floor(i / cols) * ch + ch / 2;
           return gameId === 'four-in-a-row'
             ? <circle key={i} cx={cx} cy={cy} r={Math.min(cw, ch) * 0.38} fill="#ffffff" stroke={INK} strokeWidth={line / 2} />
-            : <rect key={i} x={cx - cw * 0.42} y={cy - ch * 0.42} width={cw * 0.84} height={ch * 0.84} rx={cw * 0.1} fill="#f4f4f4" stroke="#999" strokeWidth={line / 3} />;
+            // Match Three's lavender and blue checker, as in play.
+            : <rect key={i} x={cx - cw / 2} y={cy - ch / 2} width={cw} height={ch} fill={(i % cols + Math.floor(i / cols)) % 2 ? '#bfdff3' : '#ddd6ff'} />;
         })}
       </g>
     );
@@ -73,9 +125,10 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
     const k = Number(id.slice(5)) - 1;
     return <image href={CLASSIC_TEAM_ART[k % CLASSIC_TEAM_ART.length]} x={(w - m) / 2} y={(h - m) / 2} width={m} height={m} />;
   }
-  // A Bowling ball: a round ball in the player's color with finger holes.
+  // A Bowling ball: Classic rolls her player icons, as in play and on the cover.
   if (id.startsWith('ball-')) {
     const k = Number(id.slice(5)) - 1;
+    if (CLASSIC_TEAM_ART.length) return <image href={CLASSIC_TEAM_ART[k % CLASSIC_TEAM_ART.length]} x={(w - m) / 2} y={(h - m) / 2} width={m} height={m} />;
     return (
       <g>
         <circle cx={w / 2} cy={h / 2} r={m / 2 - line} fill={TEAM_COLORS[k % TEAM_COLORS.length]} stroke={INK} strokeWidth={line} />

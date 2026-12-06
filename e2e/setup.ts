@@ -147,7 +147,7 @@ export async function noPowerUps(page: Page, gameId: string) {
 
 // A game code made on this device (students join only with codes, teacher
 // 2026-10-31): saved the way the Play or share dialog saves it.
-export async function seedGameCode(page: Page, code: string, gameId = 'star-quiz', setId = LIBRARY[0].id) {
+export async function seedGameCode(page: Page, code: string, gameId = 'question-tracker', setId = LIBRARY[0].id) {
   await page.evaluate(({ code, gameId, setId }) => {
     const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
     s['game-codes'] = [...(s['game-codes'] ?? []), { code, gameId, setId, createdAt: new Date().toISOString() }];

@@ -6,8 +6,9 @@ import { GAMES } from '../games/registry';
 import type { GameManifest } from '../games/types';
 import { t } from '../i18n';
 import { ClassicPiece, ROUND_LOOK } from '../theme/builder/classicArt';
+import { CrayonDieFace } from '../games/castle-quest/park';
 import { ZonesOverlay } from '../theme/builder/BoardZones';
-import { isRound, isSolid, templatePieces } from '../theme/builder/template';
+import { iconCircle, isRound, isSolid, templatePieces } from '../theme/builder/template';
 import ItemArt from '../theme/ItemArt';
 import { allowedItem } from '../engine/powerUps';
 import type { ThemePieceSpec } from '../theme/types';
@@ -39,7 +40,8 @@ export function pieceTips(p: ThemePieceSpec): string[] {
   if (kind === 'object') tips.push(t('guide.tip.transparent'));
   if (kind === 'surface' || kind === 'background') tips.push(t('guide.tip.contrast'));
   // Widescreen is the recommended view (owner, 2026-12-05).
-  if (kind === 'background') tips.push(t('guide.tip.wide'));
+  // A tall background (Bowling's alley) is designed tall, at its own size.
+  if (kind === 'background') tips.push(t(p.width > p.height ? 'guide.tip.wide' : 'guide.tip.tall'));
   if (p.covered?.some((z) => z.card)) tips.push(t('guide.tip.cardZone'));
   else if (p.covered?.length) tips.push(t('guide.tip.boardZone'));
   if (p.color) tips.push(t('guide.tip.color'));
@@ -51,6 +53,14 @@ export const guideGames = (): GameManifest[] => GAMES;
 
 // A look at the Classic piece: drawn on screen, small, marked Example.
 function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string }) {
+  // The die's six sides in one row, its real shape (a strip, 1 to 6 left to
+  // right), big enough to read, the badge clear of them (Art Director, 2026-12-06).
+  if (gameId === 'castle-quest' && piece.id === 'dice') return (
+    <span className="relative grid grid-cols-6 gap-2 w-full select-none" aria-hidden="true">
+      {[1, 2, 3, 4, 5, 6].map((v) => <span key={v} className="w-full aspect-square"><CrayonDieFace value={v} size="100%" /></span>)}
+      <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
+    </span>
+  );
   const max = 150;
   const k = Math.min(max / piece.width, max / piece.height);
   return (
@@ -78,6 +88,8 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
   const [dl, setDl] = useState('');
   const access = useTemplateAccess(game.id);
   const items = game.items;
+  // Power-ups are circles the size of the player icons (queue 305).
+  const powerD = items ? iconCircle(game.themePieces) ?? Math.min(items.width, items.height) : 0;
   async function zip() {
     if (access !== 'ok') return;
     setDl(t('builder.dl.making'));
@@ -142,14 +154,17 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         </div>
 
         <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.piecesTitle')}</h3>
+        {/* Square pieces pair up two to a row; every other shape (backgrounds,
+            the die strip, boards) takes a whole row, so no card is left alone
+            and side-by-side cards match (Quality Reviewer, 2026-12-06). */}
         <ol className="grid lg:grid-cols-2 gap-3 list-none p-0 m-0">
           {game.themePieces.filter((p) => !p.colorOnly).map((p, i) => (
-            <li key={p.id} id={`piece-${p.id}`} className="scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid sm:grid-cols-[170px_1fr] gap-4 items-start" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-              <span className="flex items-center justify-center min-h-[150px] bg-surface-2 rounded-input border-std border-border-soft p-2"><ClassicLook piece={p} gameId={game.id} /></span>
+            <li key={p.id} id={`piece-${p.id}`} className={`scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid ${p.width !== p.height ? 'lg:col-span-2' : ''} ${p.width / p.height > 3 ? '' : 'sm:grid-cols-[170px_1fr]'} gap-4 items-start`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
+              <span className={`flex items-center justify-center min-h-[150px] bg-surface-2 rounded-input border-std border-border-soft p-2 ${p.width / p.height > 3 ? 'w-full max-w-xl justify-self-start' : ''}`}><ClassicLook piece={p} gameId={game.id} /></span>
               <div className="grid gap-1.5">
                 <h4 className="font-display text-2xl">{i + 1}. {p.label}</h4>
                 <p className="font-bold">{t(`guide.what.${pieceKind(p)}`, { hint: (p.hint ?? '').replace(/\.$/, '') })}</p>
-                <p className="text-sm font-bold"><span className="inline-block px-2 rounded-pill bg-butter border-std border-border mr-2">{t('guide.size', { w: p.width, h: p.height })}</span>{isRound(p) || ROUND_LOOK.test(p.id) ? t('guide.shapeRound') : t('guide.shapeBox')}</p>
+                <p className="text-sm font-bold"><span className="inline-block px-2 rounded-pill bg-butter border-std border-border mr-2">{t('guide.size', { w: p.width, h: p.height })}</span><span className="whitespace-nowrap">{isRound(p) || ROUND_LOOK.test(p.id) ? t('guide.shapeRound') : p.width === p.height ? t('guide.shapeSquare') : t('guide.shapeBox')}</span></p>
                 <ul className="grid gap-1 pl-5 m-0 list-disc text-sm font-semibold">{pieceTips(p).map((tip) => <li key={tip}>{tip}</li>)}</ul>
               </div>
             </li>
@@ -159,7 +174,7 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         {items && items.classic.some(allowedItem) && (
           <>
             <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.powersTitle')}</h3>
-            <p className="text-lg">{t('guide.powersSub', { w: items.width, h: items.height })}</p>
+            <p className="text-lg">{t('guide.powersSub', { w: powerD, h: powerD, see: t('builder.powerSeeThrough') })}</p>
             <ul className="grid sm:grid-cols-2 gap-3 list-none p-0 m-0">
               {items.classic.filter(allowedItem).map((it) => {
                 const ability = items.abilities.find((a) => a.id === it.ability);
