@@ -7,6 +7,7 @@ import { classicTheme } from '../classic';
 import type { ThemePieceSpec } from '../types';
 import { isRound } from './template';
 import { CLASSIC_ITEM_ART } from '../classicItems';
+import { CrayonDieFace } from '../../games/castle-quest/park';
 import { CatArt, HoleArt, MouseArt, PoofArt, RoomArt } from '../../games/territory/art';
 
 // The Classic look of one theme piece as plain SVG shapes, at the piece's own
@@ -33,6 +34,29 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
         <div style={{ width: w, height: h, position: 'relative' }}>
           {id === 'background' ? <RoomArt className="absolute inset-0" /> : id === 'entrance' ? <HoleArt className="w-full h-full" /> : id === 'poof' ? <PoofArt className="w-full h-full" />
             : id.startsWith('defender') ? <CatArt look={k} className="w-full h-full" /> : <MouseArt look={k} className="w-full h-full" />}
+        </div>
+      </foreignObject>
+    );
+  }
+  // Her own Classic art where the Classic theme has it (Art Director,
+  // 2026-12-06: the guide showed yellow placeholder cards under her covers):
+  // the same picture the game uses, shown on screen only, never handed out.
+  const art = classicTheme(gameId).pieces?.[id]?.image;
+  if (art) {
+    const fill = id === 'background' || id === 'question-background';
+    return (
+      <g>
+        <image href={art} width={w} height={h} preserveAspectRatio={fill ? 'xMidYMid slice' : 'xMidYMid meet'} />
+        {/* Board Game squares wear their automatic border, as in play (owner, 2026-12-06). */}
+        {gameId === 'castle-quest' && !fill && <rect x={line / 2} y={line / 2} width={w - line} height={h - line} rx={m * 0.18} fill="none" stroke={INK} strokeWidth={line * 1.6} />}
+      </g>
+    );
+  }
+  if (gameId === 'castle-quest' && id === 'dice') {
+    return (
+      <foreignObject width={w} height={h}>
+        <div style={{ width: w, height: h, display: 'flex', alignItems: 'center', justifyContent: 'space-around' }}>
+          {[1, 2, 3, 4, 5, 6].map((v) => <span key={v} style={{ width: m * 0.86, height: m * 0.86 }}><CrayonDieFace value={v} size="100%" /></span>)}
         </div>
       </foreignObject>
     );
