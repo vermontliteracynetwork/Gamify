@@ -1,6 +1,6 @@
 import { backdropStyle, pieceFill, pieceImage } from '../../library';
 import type { GameTheme } from '../../types';
-import { CrayonBlock, googlerGround, INK, StillEye } from '../../../games/googler/art';
+import { googlerGround, INK, SquareUnit, StillEye } from '../../../games/googler/art';
 import { classicTheme } from '../../classic';
 import { DESIGNS } from '../../../games/googler/googler';
 
@@ -26,7 +26,7 @@ export default function GooglerPreview({ theme }: { theme: GameTheme }) {
           if (ch === 'e') return <span key={`${r}-${c}`} className="absolute grid place-items-center" style={box}><StillEye look={[0.5, -0.4]} className="w-[84%]" /></span>;
           const k = Number(ch);
           const art = pieceImage(theme, DESIGNS[k % DESIGNS.length].id);
-          return <span key={`${r}-${c}`} className="absolute" style={box}>{art ? <img src={art} alt="" className="w-full h-full object-cover" /> : <CrayonBlock design={k % DESIGNS.length} seed={r + c} className="w-full h-full" />}</span>;
+          return <span key={`${r}-${c}`} className="absolute" style={box}><SquareUnit design={k % DESIGNS.length} art={art} className="w-full h-full" /></span>;
         }))}
       </div>
     </div>

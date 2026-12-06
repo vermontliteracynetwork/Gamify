@@ -129,3 +129,10 @@ const EYE_GROUND = (() => {
 // The Classic ground as a style, shared by play and its Theme Builder preview
 // (Art Director, 2026-12-06: the preview showed flat lavender, not Classic).
 export const googlerGround = (size = '720px 450px') => ({ backgroundColor: '#f6f0e4', backgroundImage: `url("${EYE_GROUND}")`, backgroundSize: size, backgroundPosition: 'center' });
+
+// One unit as it plays: the theme's square, else her Classic patterned square
+// (owner, 2026-12-06), with the ink outline every unit wears. Covers use it.
+export function SquareUnit({ design, art, className = '' }: { design: number; art?: string; className?: string }) {
+  const src = art ?? `/classic/googler/square-${(design % DESIGNS.length) + 1}.webp`;
+  return <img src={src} alt="" draggable={false} className={`object-cover rounded-[12%] border-[2px] border-[#1d1a33] box-border ${className}`} />;
+}

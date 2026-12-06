@@ -65,6 +65,11 @@ export function classicTheme(gameId: string): GameTheme {
       // Her arrow Start and crayon meadow background (owner, 2026-12-05).
       start: { image: '/classic/castle-quest/squares/start.webp' },
       background: { image: '/classic/castle-quest/meadow.webp' },
+    } : gameId === 'googler' ? {
+      // Her five patterned 1:1 squares (owner, 2026-12-06: "use these as the five
+      // classic pieces for googler"): blue faces, yellow stars, orange hatching,
+      // green loops and pink hearts. The game builds every shape from them.
+      ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`square-${n}`, { image: `/classic/googler/square-${n}.webp` }])),
     } : gameId === 'match-three' ? {
       // The owner's crayon gems (2026-12-05): six regular pieces and three
       // special pieces (her green gem, used as drawn, for 4, gold star for an L or T,

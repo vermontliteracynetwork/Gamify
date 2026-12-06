@@ -27,12 +27,13 @@ const WEIGHTS = [0.8, 1.1, 1.1, 1.2, 0.8, 1.1, 1.1];
 // The five square designs (owner, 2026-12-06: "the user should create 5
 // different design/color/pattern 1:1 squares ... googler blocks must be perfect
 // squares"). Every unit on the board is one of these 1:1 squares; a dropped
-// shape is built from one design. Classic's are the five brand colors.
+// shape is built from one design. Classic's are her five patterned squares
+// (src/theme/classic.ts); the colors here match them for sparks and drop guides.
 export interface DesignSpec { id: string; name: string; color: string; pastel: string }
 export const DESIGNS: DesignSpec[] = [
   { id: 'square-1', name: 'Square 1', color: '#4ba3e8', pastel: '#bfdff3' },
   { id: 'square-2', name: 'Square 2', color: '#fabe37', pastel: '#fff1b8' },
-  { id: 'square-3', name: 'Square 3', color: '#6a45f0', pastel: '#ddd6ff' },
+  { id: 'square-3', name: 'Square 3', color: '#ff9b28', pastel: '#ffe0c7' },
   { id: 'square-4', name: 'Square 4', color: '#22b04a', pastel: '#c8f0dc' },
   { id: 'square-5', name: 'Square 5', color: '#f055a5', pastel: '#ffd3e6' },
 ];

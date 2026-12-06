@@ -7,7 +7,8 @@ import { houseFor } from '../theme/house';
 import type { GameTheme } from '../theme/types';
 import { CatArt, MouseArt, PoofArt, RoomArt } from './territory/art';
 import { ClassicPiece } from './match-three/pieces';
-import { CrayonBlock, StillEye } from './googler/art';
+import { SquareUnit, StillEye } from './googler/art';
+import { DESIGNS } from './googler/googler';
 import { CrayonDieFace, PK } from './castle-quest/park';
 import { BUBBLE_COLORS } from './bubble-pop/manifest';
 import { PATTERNS } from '../brand/PatternProposal';
@@ -168,11 +169,11 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
                 if (ch === '.' || ch === ' ') return null;
                 return (
                   <span key={`${r}-${c}`} className="absolute grid place-items-center" style={{ left: `${c * cw}%`, top: `${r * chh}%`, width: `${cw}%`, height: `${chh}%` }}>
-                    {ch === 'e' ? <StillEye look={[r % 2 ? 0.7 : -0.5, -0.6]} className="h-[84%] aspect-square" /> : <CrayonBlock design={Number(ch) % 5} seed={r + c} className="w-full h-full" />}
+                    {ch === 'e' ? <StillEye look={[r % 2 ? 0.7 : -0.5, -0.6]} className="h-[84%] aspect-square" /> : <SquareUnit design={Number(ch) % 5} art={theme && pieceImage(theme, DESIGNS[Number(ch) % 5].id)} className="w-full h-full" />}
                   </span>
                 );
               }))}
-              {[[0, 4], [0, 5], [0, 6], [1, 5]].map(([r, c]) => <span key={`h${r}${c}`} className="absolute" style={{ left: `${c * cw}%`, top: `${r * chh}%`, width: `${cw}%`, height: `${chh}%` }}><CrayonBlock design={2} seed={c} className="w-full h-full" /></span>)}
+              {[[0, 4], [0, 5], [0, 6], [1, 5]].map(([r, c]) => <span key={`h${r}${c}`} className="absolute" style={{ left: `${c * cw}%`, top: `${r * chh}%`, width: `${cw}%`, height: `${chh}%` }}><SquareUnit design={2} art={theme && pieceImage(theme, DESIGNS[2].id)} className="w-full h-full" /></span>)}
             </div>
           </div>
         </div>

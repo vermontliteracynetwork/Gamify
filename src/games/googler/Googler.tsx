@@ -619,7 +619,7 @@ export default function Googler() {
                             (teacher, 2026-11-26); a power-up wiggles gently inside its square. */}
                         {x.eye !== undefined ? <span className="absolute inset-0 grid place-items-center"><GooglyEye eye={x.eye} still={still} className="w-[84%]" /></span>
                           : item ? <PowerCell item={item} size={cellPx * 0.8} still={still || !loop} seed={x.id} />
-                          : art ? <img src={art} alt="" draggable={false} className="w-full h-full object-cover rounded-[12%]" /> : <CrayonBlock design={x.design} seed={x.id} className="w-full h-full" />}
+                          : art ? <img src={art} alt="" draggable={false} className="w-full h-full object-cover rounded-[12%] border-[2px] border-[#1d1a33] box-border" /> : <CrayonBlock design={x.design} seed={x.id} className="w-full h-full" />}
                       </motion.div>
                     );
                   }))}
@@ -634,7 +634,7 @@ export default function Googler() {
                             <motion.span key={`${sel}-${i}`} className="absolute" style={{ left: `${(c / COLS) * 100}%`, top: `${(r / h) * 100}%`, width: `${100 / COLS}%`, height: `${100 / h}%` }}
                               initial={still ? false : { scale: 0.6, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 16 }}>
                               {block.eyeAt === i && block.eye !== undefined ? <span className="absolute inset-0 grid place-items-center"><GooglyEye eye={block.eye} still={still} className="w-[84%]" /></span>
-                                : blockArt(block.design) ? <img src={blockArt(block.design)} alt="" className="w-full h-full object-cover rounded-[12%]" draggable={false} /> : <CrayonBlock design={block.design} seed={i} className="w-full h-full" />}
+                                : blockArt(block.design) ? <img src={blockArt(block.design)} alt="" className="w-full h-full object-cover rounded-[12%] border-[2px] border-[#1d1a33] box-border" draggable={false} /> : <CrayonBlock design={block.design} seed={i} className="w-full h-full" />}
                             </motion.span>
                           ))}
                         </motion.div>
@@ -651,7 +651,7 @@ export default function Googler() {
                         {sp.cells.map(([r, c], i) => (
                           <span key={i} className="absolute" style={{ left: `${(c / COLS) * 100}%`, top: `${(r / h) * 100}%`, width: `${100 / COLS}%`, height: `${100 / h}%` }}>
                             {falling.block.eyeAt === i && falling.block.eye !== undefined ? <span className="absolute inset-0 grid place-items-center"><GooglyEye eye={falling.block.eye} still={still} className="w-[84%]" /></span>
-                              : blockArt(falling.block.design) ? <img src={blockArt(falling.block.design)} alt="" className="w-full h-full object-cover rounded-[12%]" draggable={false} /> : <CrayonBlock design={falling.block.design} seed={i} className="w-full h-full" />}
+                              : blockArt(falling.block.design) ? <img src={blockArt(falling.block.design)} alt="" className="w-full h-full object-cover rounded-[12%] border-[2px] border-[#1d1a33] box-border" draggable={false} /> : <CrayonBlock design={falling.block.design} seed={i} className="w-full h-full" />}
                           </span>
                         ))}
                       </motion.div>
