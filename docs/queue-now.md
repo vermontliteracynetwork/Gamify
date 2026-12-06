@@ -48,17 +48,17 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 - [ ] 312 Match Three: same 6 gems and 3 specials already in play with your rules; still to see every special go off and pass review. No stripes, ever.
 
 ## 4. Developer Portal
-- [ ] 313 Daily Brief: a newspaper-style header on the dashboard (no tab)
-- [ ] 314 Remove the eco agent tab
-- [ ] 315 "Agents" (renamed), with one message box to every agent, like an operator
-- [ ] 316 Affiliates moves under Money and growth
-- [ ] 317 Remove the plan preview tab
-- [ ] 318 Remove the astrology tab (its information is kept)
-- [ ] 319 Remove the Theme Builder link
-- [ ] 320 Drafts becomes "Forms and paperwork", a folder list
-- [ ] 321 Access codes and beta plans move to Beta test or Coupons
-- [ ] 322 New "Review" tab: public question sets and themes, auto-strike sections, Tell Gamify reports
-- [ ] 323 One "Finances and Subscriptions" section (subscriptions, income forecast, books as sub-tabs)
+- [x] 313 Daily Brief: a newspaper-style header on the dashboard (no tab)
+- [x] 314 Remove the eco agent tab
+- [x] 315 "Agents" (renamed), with one message box to every agent, like an operator
+- [x] 316 Affiliates moves under Money and growth
+- [x] 317 Remove the plan preview tab
+- [x] 318 Remove the astrology tab (its information is kept)
+- [x] 319 Remove the Theme Builder link
+- [x] 320 Drafts becomes "Forms and paperwork", a folder list
+- [x] 321 Access codes and beta plans move to Beta test or Coupons
+- [x] 322 New "Review" tab: public question sets and themes, auto-strike sections, Tell Gamify reports
+- [x] 323 One "Finances and Subscriptions" section (subscriptions, income forecast, books as sub-tabs)
 - [ ] 329 New "Design" tab: every mockup for every game and shared part, plus the whole Brand Kit
 
 ## 5. Marketing tab

@@ -1039,17 +1039,17 @@ Her message: "This is a long post so make sure to evaluate everything clearly an
 - [ ] 312 Match Three zip and rules (re-sent): "6 regular pieces, and then we should have 3 special pieces. (ignore the shooting star icon entierly)". Regular: match 3 in a row or column to clear them. Special Piece 1 (green gem) = 4 in a row or column: clears an entire row or column. Special Piece 2 (gold star) = 5 in an L or T: explodes in a 3x3 area (the 8 around it) and detonates twice. Special Piece 3 (purple crystals) = 5 in a straight line: swap it with any piece to clear every piece of that color. Theme Builder names "Special Piece: 4 in a row/column", "Special Piece: 5 in an L or T", "Special Piece: 5 in a straight line". "DO NOT REDESIGN OR ADD ANY STRIPES" (saved in teacher-preferences). Same art and rules as 222-226, already in the game; still to see each special go off in play and pass review.
 
 ### Developer portal (/owner)
-- [ ] 313 "Change morning brief - remove tab and instead create a header section on the dashboard that shows my morning brief like a simple dashboard, morning newspaper view. Rename it Daily Brief"
-- [ ] 314 "Remove eco agent tab"
-- [ ] 315 "Rename agent directory to "Agents" and add a section at the top where I can message all agents, without needing to enter a Claude chat. Agents relevant will respond as needed. Think of it like me talking to an operator/secretary"
-- [ ] 316 "Move affiliates tab to under money and growth"
-- [ ] 317 "Remove plan preview tab"
-- [ ] 318 "Remove individual astrology tab without removing the real information behind it"
-- [ ] 319 "Remove the theme builder link"
-- [ ] 320 "Change drafts tab to "Forms and paperwork" store like a folder in list view"
-- [ ] 321 "Move the Access codes and beta plans to where they need to be in beta test or coupons, etc."
-- [ ] 322 "Add a tab that has the public facing question sets and themes. We will need to set a system to review question sets, similar to reviewing themes. This tab should be called "Review" and should have sections for what has auto strikes for review, etc. Tell gamify reports should also move to the review tab"
-- [ ] 323 "Combine subscriptions, income forecast, and books to one general Finances and Subscriptions section with sub tabs as relevant"
+- [x] 313 "Change morning brief - remove tab and instead create a header section on the dashboard that shows my morning brief like a simple dashboard, morning newspaper view. Rename it Daily Brief"
+- [x] 314 "Remove eco agent tab"
+- [x] 315 "Rename agent directory to "Agents" and add a section at the top where I can message all agents, without needing to enter a Claude chat. Agents relevant will respond as needed. Think of it like me talking to an operator/secretary"
+- [x] 316 "Move affiliates tab to under money and growth"
+- [x] 317 "Remove plan preview tab"
+- [x] 318 "Remove individual astrology tab without removing the real information behind it"
+- [x] 319 "Remove the theme builder link"
+- [x] 320 "Change drafts tab to "Forms and paperwork" store like a folder in list view"
+- [x] 321 "Move the Access codes and beta plans to where they need to be in beta test or coupons, etc."
+- [x] 322 "Add a tab that has the public facing question sets and themes. We will need to set a system to review question sets, similar to reviewing themes. This tab should be called "Review" and should have sections for what has auto strikes for review, etc. Tell gamify reports should also move to the review tab"
+- [x] 323 "Combine subscriptions, income forecast, and books to one general Finances and Subscriptions section with sub tabs as relevant"
 
 ### Marketing tab
 - [ ] 324 "Content Calendar - I want to be able to see the full ratio of the posts (videos, images, etc.) on the calendar. Double click to see it in its own view, full edit everything to save and push to calendar again"
@@ -1065,8 +1065,10 @@ Her message: "This is a long post so make sure to evaluate everything clearly an
 - [ ] 330 "Within criteria for ai pass/fail themes automatically we will need to have standards like quality of design, inappropriate imagery or language, contrast and color selections (making sure filling in full space and not leaving white space)." (src/theme/autoReview.ts and docs/community-theme-guidelines.md)
 
 ### Added later the same night
-- [ ] 331 Compare chart, Live class lobby row (her screenshot): "fix the wording on this. its confusing. what does this even mean?" The Free cell "Codes: each student plays at their own pace" is replaced with plain words.
+- [x] 331 Compare chart, Live class lobby row (her screenshot): "fix the wording on this. its confusing. what does this even mean?" The Free cell "Codes: each student plays at their own pace" is replaced with plain words.
 - [x] 297 (restated 2026-12-05: "remove sets assigned per student as i had stated. this feature needs to be removed universally. scrape everywhere to make sure its not there.") See 297 above; repeat-log row added.
 
 
 Items 275-292 and 296-298: built 2026-12-06 on claude/eager-fermat-6xr1b1 (commit e220104 and the review fixes after it), Quality Reviewer re-check and the pull request to main still to come; not on main until GitHub's checks pass. Predicted answers (her rule "predict my answers"): from Play or share, Homework opens Create an Activity at the first step not made, with her choices ticked; Match Three homework goes straight to the board (one player, no player card), as in its own solo play.
+
+Items 313-323 built 2026-12-06 on the branch (not on main): Daily Brief header on the dashboard with her stars and the full reading; the CEO Agent tab removed ("eco agent" read as the CEO Agent, a guess) and its chat is the "Message every agent" box at the top of Agents; Affiliates under Money and growth; Plan preview, Astrology and the Theme Builder link gone; Forms and paperwork as a file list (photo release, challenge rules, theme guidelines, Vermont reminders); Access codes and beta plans inside Beta test; Review with Themes to review, Automatic checks, Question sets (new automatic check, src/data/setReview.ts) and Tell Gamify reports; Finances and Subscriptions with Subscriptions, Income forecast, Books and Stripe. Old links open the new homes.

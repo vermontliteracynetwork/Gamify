@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { Bank, ChatCircleDots, CheckSquare, Coins, Crown, GameController, MagnifyingGlass, PaintBrush, PersonArmsSpread, RocketLaunch, Sparkle, SpeakerHigh, type Icon } from '@phosphor-icons/react';
 import { CEO_ID, TEAM, type AgentStatus } from './agents';
 import { repoFile } from './repo';
+import CeoCard from './CeoCard';
 
 // The agent team as a directory (owner, 2026-11-30: "Agent team in general
 // should look more like a directory. Put all of the things that I need to do
 // in one centralized list"): a search box, then one card per agent with its
 // picture, name, role, who it reports to, what it is working on and an Ask
-// button that opens the CEO Agent chat addressed to it. What an agent needs
+// button that addresses the message box at the top to it. What an agent needs
 // from her lives in To do, never here.
 const ICONS: Record<string, Icon> = {
   ceo: Crown, 'design-chair': PaintBrush, claudia: Sparkle, 'qa-tester': CheckSquare,
@@ -28,6 +29,8 @@ export default function TeamCard() {
   const boss = (id: string) => TEAM.find((a) => a.id === id)?.name;
   return (
     <div className="grid gap-5">
+      {/* One message box to every agent, first (owner, 2026-12-05). */}
+      <CeoCard />
       <label className="relative max-w-md">
         <span className="sr-only">Search the team</span>
         <MagnifyingGlass size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717a]" aria-hidden="true" />
@@ -50,7 +53,7 @@ export default function TeamCard() {
               {a.reportsTo && <p className="text-xs font-semibold text-[#71717a] m-0">Reports to {boss(a.reportsTo)}</p>}
               {a.workingOn[0] && <p className="text-sm m-0 leading-snug"><span className="font-bold">Now: </span>{a.workingOn[0]}</p>}
               <div className="flex items-center gap-3 mt-1">
-                <Link to={`/owner?s=ceo&ask=${a.id === CEO_ID ? 'ceo_agent' : a.id.replace(/-/g, '_')}`} className="dash-link !px-0"><ChatCircleDots size={16} aria-hidden="true" />Ask</Link>
+                <Link replace to={`/owner?s=team&ask=${a.id === CEO_ID ? 'ceo_agent' : a.id.replace(/-/g, '_')}`} className="dash-link !px-0"><ChatCircleDots size={16} aria-hidden="true" />Ask</Link>
                 {a.file && <a href={repoFile(a.file)} target="_blank" rel="noreferrer" className="dash-link !px-0">Instructions</a>}
                 <span className="ml-auto text-xs text-[#a1a1aa]">Updated {a.updated}</span>
               </div>

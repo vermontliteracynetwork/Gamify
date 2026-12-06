@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, ChartLineUp, ChatCircleDots, CreditCard, Crown, CurrencyDollar, Eye, Stack, Handshake, ListChecks, Megaphone, MoonStars, Notebook, PaintBrush, RocketLaunch, Robot, Ticket, UsersThree, type Icon } from '@phosphor-icons/react';
+import { ArrowRight, ChartLineUp, ChatCircleDots, CreditCard, CurrencyDollar, FolderOpen, Stack, Handshake, ListChecks, Megaphone, Notebook, PaintBrush, RocketLaunch, Robot, Ticket, UsersThree, type Icon } from '@phosphor-icons/react';
 import { data } from '../data';
 import { useAsync } from '../data/hooks';
 import { useSettings } from '../settings/SettingsContext';
@@ -14,7 +14,6 @@ import { mrrOf } from './forecast';
 import { POSTS, shownStatus, type Decision } from './marketing/plan';
 import type { useOwnerStats } from './DevCards';
 import { HOME } from './homeCopy';
-import { MOON_DAY, WINDOWS, WINDOW_DATES, moonLongitude, signOf } from './astro';
 import { supabase } from '../data/supabase';
 import type { GameTheme } from '../theme/types';
 
@@ -93,9 +92,6 @@ export default function HomeCards({ owner, go }: { owner: ReturnType<typeof useO
   const tiers = stats?.tiers ?? {};
   const paid = (tiers.plus ?? 0) + (tiers.pro ?? 0) + (tiers.homeschool ?? 0) + (tiers.school ?? 0);
   const mrr = mrrOf({ plus: tiers.plus ?? 0, pro: tiers.pro ?? 0, homeschool: tiers.homeschool ?? 0, schoolSeats: tiers.school ?? 0 });
-  const moon = signOf(moonLongitude(new Date()));
-  const today = new Date().toISOString().slice(0, 10);
-  const windowNow = WINDOWS.find((w) => { const r = WINDOW_DATES[w.id]; return r && r[0] <= today && r[1] >= today; });
   const working = TEAM.filter((m) => m.status === 'working').length;
   const okPosts = POSTS.filter((p) => shownStatus(p, decisions) === 'needs-ok').length;
   const pending = themes.filter((th) => th.gallery?.status === 'pending').length;
@@ -110,8 +106,6 @@ export default function HomeCards({ owner, go }: { owner: ReturnType<typeof useO
       { id: 'reports', icon: ChatCircleDots, value: fresh, label: HOME.reports, action: HOME.read, to: 'feedback', tone: fresh ? 'needs' : 'calm' },
       { id: 'launch', icon: RocketLaunch, value: days, label: days === 1 ? HOME.launchOne : HOME.launch, action: HOME.checklist, to: 'release', tone: 'calm', chip: HOME.ready(pct),
         extra: <Bar pct={pct} still={still} label={HOME.ready(pct)} /> },
-      // Her stars as one recommendation, tile-sized (owner, 2026-11-30: "recommendations on what to do based on my astrological report").
-      { id: 'astro', icon: MoonStars, value: <span className="text-xl leading-tight block">{moon} Moon</span>, label: MOON_DAY[moon].focus, action: HOME.stars, to: 'astro', tone: 'calm', extra: windowNow && <span className="text-sm font-semibold leading-snug">{windowNow.step}</span> },
     ] },
     { id: 'money', title: HOME.groupMoney, cards: [
       { id: 'teachers', icon: UsersThree, value: stats ? stats.teachers : '–', label: HOME.teachers, action: HOME.open, to: 'subs', tone: 'calm', chip: stats ? HOME.freePaid(tiers.free ?? 0, paid) : HOME.noCloud },
@@ -128,13 +122,11 @@ export default function HomeCards({ owner, go }: { owner: ReturnType<typeof useO
     ] },
   ];
   const tools: { icon: Icon; label: string; to: string }[] = [
-    { icon: Crown, label: t('owner.ceo'), to: 'ceo' },
     { icon: ChartLineUp, label: t('owner.chart'), to: 'growth' },
     { icon: Notebook, label: t('owner.books'), to: 'books' },
     { icon: Handshake, label: t('owner.affiliates'), to: 'affiliates' },
     { icon: Ticket, label: HOME.access, to: 'access' },
-    { icon: Eye, label: t('owner.preview'), to: 'preview' },
-    { icon: MoonStars, label: t('owner.astro'), to: 'astro' },
+    { icon: FolderOpen, label: t('owner.drafts'), to: 'forms' },
   ];
 
   return (

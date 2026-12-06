@@ -43,7 +43,7 @@ export default function AstroCard() {
           ))}
         </ul>
         <p className="dash-sub m-0">{t('astro.note')}</p>
-        <Link to="/owner?s=ceo&ask=astrology_advisor" className={`${buttonClasses('primary', 'justify-self-start self-start', 'sm')}`}>
+        <Link to="/owner?s=team&ask=astrology_advisor" className={`${buttonClasses('primary', 'justify-self-start self-start', 'sm')}`}>
           <ChatCircleDots size={18} aria-hidden="true" />{t('astro.ask')}
         </Link>
       </section>

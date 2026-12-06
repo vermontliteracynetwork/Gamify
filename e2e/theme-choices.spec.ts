@@ -75,7 +75,7 @@ test('share a class theme in the gallery: owner approves, and it shows on the Th
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
   await expect(page.getByText('Type the same PIN again', { exact: false })).toBeVisible();
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
-  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Gallery review' }).click();
+  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Review', exact: true }).click();
   await page.getByLabel('Theme Building Challenge: special day').selectOption('pizza-day');
   await expect(page.getByText(/Rainbow Room · Test Teacher · Pizza, Pizza Day/)).toBeVisible();
   await page.getByRole('button', { name: 'Approve' }).click();
@@ -101,7 +101,7 @@ test('share a class theme in the gallery: owner approves, and it shows on the Th
   // The owner picks the winner from the top 10; it shows at 12:00 am Eastern on the day.
   await page.goto('/owner');
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
-  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Gallery review' }).click();
+  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Review', exact: true }).click();
   await page.getByLabel('Theme Building Challenge: special day').selectOption('pizza-day');
   await page.getByRole('button', { name: 'Pick as winner' }).click();
   await expect(page.getByRole('button', { name: 'Winner (tap to undo)' })).toBeVisible();

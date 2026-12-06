@@ -77,29 +77,25 @@ test('a teacher asks for help with Tell Gamify, and it reaches the owner dashboa
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
   await expect(page.getByText('Type the same PIN again', { exact: false })).toBeVisible();
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
-  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Tell Gamify reports' }).click();
-  const card = page.getByRole('region', { name: 'Tell Gamify reports' });
+  // Tell Gamify reports live in Review (owner, 2026-12-05).
+  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Review' }).click();
+  await page.getByRole('tab', { name: 'Tell Gamify reports' }).click();
+  const card = page.getByRole('region', { name: 'Review' });
   await card.getByRole('radio', { name: /Help requests \(1\)/ }).click();
   await expect(card.getByText('How do I print the theme template?')).toBeVisible();
 });
 
-test('developer dashboard: Books opens, plan preview with a banner', async ({ page }, info) => {
+test('developer dashboard: Finances and Subscriptions holds Subscriptions and Books', async ({ page }) => {
   await page.goto('/owner');
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
   await expect(page.getByText('Type the same PIN again', { exact: false })).toBeVisible();
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
-  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Subscriptions' }).click();
-  await expect(page.getByRole('region', { name: 'Subscriptions' })).toContainText('Real numbers show here once the cloud is connected.');
+  // One section with sub-tabs (owner, 2026-12-05).
+  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Finances and Subscriptions' }).click();
+  const fin = page.getByRole('region', { name: 'Finances and Subscriptions' });
+  await expect(fin.getByRole('tab', { name: 'Subscriptions' })).toHaveAttribute('aria-selected', 'true');
+  await expect(fin).toContainText('Real numbers show here once the cloud is connected.');
   // Bookkeeping became Gamify Books (2026-11-25, its own tests in src/owner/books): it opens with its search.
-  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Books', exact: true }).click();
+  await fin.getByRole('tab', { name: 'Books', exact: true }).click();
   await expect(page.getByRole('tablist', { name: 'Books sections' }).or(page.getByRole('group', { name: 'Books sections' })).first()).toBeVisible();
-
-  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('button', { name: 'Plan preview' }).click();
-  const preview = page.getByRole('region', { name: 'Plan preview' });
-  await preview.getByRole('radio', { name: 'Pro' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Previewing the Pro plan' })).toBeVisible();
-  await page.goto('/teacher/account');
-  await expect(page.getByRole('status').filter({ hasText: 'Previewing the Pro plan' })).toBeVisible();
-  await page.getByRole('button', { name: 'Stop preview' }).click();
-  await expect(page.getByText('Previewing the Pro plan')).toHaveCount(0);
 });
