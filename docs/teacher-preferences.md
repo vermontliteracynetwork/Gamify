@@ -855,3 +855,5 @@ line that fits, and add each new preference the same turn she says it.
 - Power-up templates (owner, 2026-12-05/06): power-up spaces are circles the size of the player icons, with a note that a see-through background works in the game.
 - Question Tracker (owner, 2026-12-06): "never stored as star quiz": its id, saved data, links and files say question-tracker.
 - Board Game squares (owner, 2026-12-06): "Board game tiles should always be 1:1 and should never be resized." Her answer: the art is never stretched, squashed or cropped; each square keeps its 1:1 shape everywhere (squares may still get smaller on a longer board or a small screen so the whole board fits with no scrolling).
+
+- **Covers: one format and one size everywhere (owner, 2026-12-06).** "the cover photos used under 'The Games' need to be the same format and size of cover photos used EVERYWHERE." Every game cover is 4:3 on every page (`coverBox` in `src/games/covers.tsx` drops any page's own shape). The Game Show cover is a 4 x 3 grid of cards at their real game size (300 x 220); Board Game squares are always 1:1, art never stretched.
