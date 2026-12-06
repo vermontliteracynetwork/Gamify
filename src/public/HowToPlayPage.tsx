@@ -69,7 +69,7 @@ export default function HowToPlayPage() {
             {h && <p className="text-xl font-semibold leading-snug">{h.goal}</p>}
             <div className="flex flex-wrap gap-2">{shownModes(game.modes).map((m) => <ModeBadge key={m} mode={m} withHint />)}</div>
           </div>
-          <GameCover gameId={game.id} className="aspect-[16/9] w-full rounded-panel border-bold border-border" />
+          <GameCover gameId={game.id} className="w-full rounded-panel border-bold border-border" />
           <div className="flex flex-wrap gap-3">
             {teacher && <Link to={`/games/${gameSlug(game.id)}`} className={buttonClasses('go', 'min-h-12 px-6')}><Play weight="fill" size={18} />{t('tgames.play')}</Link>}
             <a href="#design" className={buttonClasses('secondary', 'hover-pop min-h-12')}><PaintBrush weight="bold" size={18} />{t('howto.themeGuide')}</a>

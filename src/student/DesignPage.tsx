@@ -75,7 +75,7 @@ export default function DesignPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {games.map((g) => (
               <button key={g.id} type="button" onClick={() => pick(g.id)} className="rounded-panel bg-surface border-bold border-border overflow-hidden text-left active:scale-[0.98]" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-                <GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border" />
+                <GameCover gameId={g.id} className="border-b-[2.5px] border-border" />
                 <span className="block p-3 font-display text-xl">{g.name}</span>
               </button>
             ))}

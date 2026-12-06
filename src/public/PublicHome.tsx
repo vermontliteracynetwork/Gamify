@@ -113,7 +113,7 @@ export default function PublicHome() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {GAMES.map((g) => (
               <Link key={g.id} to={teacherIn ? `/games/${gameSlug(g.id)}` : '/login?mode=signup'} className={`hover-lift group block ${CARD} overflow-hidden no-underline text-text`}>
-                <span className="block overflow-hidden border-b-[3px] border-border"><CyclingCover gameId={g.id} className="aspect-[16/9]" /></span>
+                <span className="block overflow-hidden border-b-[3px] border-border"><CyclingCover gameId={g.id} /></span>
                 <div className="p-4 grid gap-2">
                   <h3 className="font-display text-2xl"><Title text={g.name} /></h3>
                   {/* Just the icon in its color, small, in one row (teacher, 2026-11-16). */}

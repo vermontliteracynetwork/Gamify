@@ -55,8 +55,17 @@ const BOARD_BOX = 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h
 // custom themes"). A theme keeps the Classic cover's layout and board box and
 // swaps in its own backdrop, and its own pieces where the cover shows them
 // (Match Three tiles, Four in a Row discs).
+// One size everywhere too (owner, 2026-12-06: "all cover photos need to be the
+// same format and size"): every cover is 4:3, whatever page shows it. A
+// caller's own aspect is dropped; only a cover told to fill a box (h-full,
+// a game scene or a 4:3 mat) skips the 4:3 rule.
+export const COVER_ASPECT = 'aspect-[4/3]';
+export function coverBox(className: string) {
+  const own = className.replace(/(?:\S+:)?aspect-\[[^\]]+\]/g, '').replace(/\s+/g, ' ').trim();
+  return /(^|\s)h-full(\s|$)/.test(own) ? own : `${COVER_ASPECT} ${own}`;
+}
 export function GameCover({ gameId, className = '', theme }: { gameId: string; className?: string; theme?: GameTheme }) {
-  const el = coverArt(gameId, `relative overflow-hidden ${className}`, theme) as ReactElement<{ style?: CSSProperties }>;
+  const el = coverArt(gameId, `relative overflow-hidden ${coverBox(className)}`, theme) as ReactElement<{ style?: CSSProperties }>;
   if (!theme) return el;
   const own = el.props.style ?? {};
   return cloneElement(el, { style: { containerType: own.containerType, ...backdropStyle(theme, false) } });
@@ -71,25 +80,42 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
   const tiles = tileArt(theme);
   const discs = theme?.discs ?? [];
   switch (gameId) {
-    case 'game-show':
-      // Her Classic art (owner, 2026-12-05/06: "redo the classic art for the
-      // games that have the new art for the cover photos"): her pink curtain
-      // stage, the dark purple board back with the scoreboard-style bulbs,
-      // and her pale yellow striped card backs with lifted Grow Year numbers.
+    case 'game-show': {
+      // Her Classic art (owner, 2026-12-05/06): her pink curtain stage, the
+      // dark purple board back with the scoreboard-style bulbs, and her pale
+      // yellow striped card backs with lifted Grow Year numbers. A 4 x 3 grid
+      // of cards at their real game size, 300 x 220 (owner, 2026-12-06: "i
+      // want the cards to be the actual size for the game show. make the cover
+      // image a 4x3 grid"). One SVG that keeps its shape, so a card is never
+      // stretched whatever the cover's size.
+      const CW = 15, CH = 11, G = 1.6, PX = 2.6, PY = 3.4;
+      const BW = 4 * CW + 3 * G + 2 * PX, BH = 3 * CH + 2 * G + 2 * PY;
       return (
-        <div className={base} style={{ containerType: 'inline-size', background: `${CLASSIC_BOARD_BACK} url(/classic/game-show/stage.webp) center / cover` }} aria-hidden="true">
-          <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] p-[5%] grid grid-cols-3 grid-rows-2 gap-[4%] shadow-[0_0.25rem_0_#1d1a33]`} style={{ background: CLASSIC_BOARD_BACK }}>
-            <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 80" preserveAspectRatio="none">
-              {Array.from({ length: 13 }, (_, i) => <circle key={i} cx={8 + i * 7} cy="2.6" r="1.1" fill={i % 2 ? '#fffaf0' : '#fabe37'} />)}
-              {Array.from({ length: 13 }, (_, i) => <circle key={`b${i}`} cx={8 + i * 7} cy="77.4" r="1.1" fill={i % 2 ? '#fabe37' : '#fffaf0'} />)}
-            </svg>
-            {[100, 100, 100, 200, 200, 200].map((n, i) => (
-              <span key={i} className="relative grid place-items-center rounded-[14%] border-[0.18rem] border-[#1d1a33] shadow-[0_0.18rem_0_#1d1a33] text-[clamp(0.3rem,4.2cqw,1.6rem)] tabular-nums leading-none"
-                style={{ background: '#fff1b8 url(/classic/game-show/card-back.webp) center / cover', fontFamily: "'Grow Year', var(--font-display)", color: '#1d1a33', textShadow: '0 2px 0 rgba(255,250,240,0.95), 0 3px 4px rgba(29,26,51,0.28)' }}>{n}</span>
-            ))}
-          </div>
+        <div className={base} style={{ background: `${CLASSIC_BOARD_BACK} url(/classic/game-show/stage.webp) center / cover` }} aria-hidden="true">
+          <svg className="absolute inset-[7%]" style={{ width: '86%', height: '86%' }} viewBox={`-0.6 -0.6 ${BW + 1.2} ${BH + 1.6}`} preserveAspectRatio="xMidYMid meet">
+            <defs><clipPath id="gs-cover-card"><rect width={CW} height={CH} rx="1.9" /></clipPath></defs>
+            <rect x="0" y="0.8" width={BW} height={BH} rx="3.6" fill="#1d1a33" />
+            <rect x="0" y="0" width={BW} height={BH} rx="3.6" fill={CLASSIC_BOARD_BACK} stroke="#1d1a33" strokeWidth="0.9" />
+            {Array.from({ length: 15 }, (_, i) => {
+              const x = PX + 1 + i * ((BW - 2 * PX - 2) / 14);
+              return <g key={i}><circle cx={x} cy={PY / 2} r="0.55" fill={i % 2 ? '#fffaf0' : '#fabe37'} /><circle cx={x} cy={BH - PY / 2} r="0.55" fill={i % 2 ? '#fabe37' : '#fffaf0'} /></g>;
+            })}
+            {[100, 200, 300].map((n, r) => [0, 1, 2, 3].map((c) => {
+              const x = PX + c * (CW + G), y = PY + r * (CH + G);
+              return (
+                <g key={`${r}-${c}`} transform={`translate(${x} ${y})`}>
+                  <rect y="0.7" width={CW} height={CH} rx="1.9" fill="#1d1a33" />
+                  <rect width={CW} height={CH} rx="1.9" fill="#fff1b8" />
+                  <image href="/classic/game-show/card-back.webp" width={CW} height={CH} preserveAspectRatio="xMidYMid slice" clipPath="url(#gs-cover-card)" />
+                  <rect width={CW} height={CH} rx="1.9" fill="none" stroke="#1d1a33" strokeWidth="0.7" />
+                  <text x={CW / 2} y={CH / 2 + 1.5} textAnchor="middle" fontSize="4.2" fill="#1d1a33" stroke="#fffaf0" strokeWidth="0.7" paintOrder="stroke" style={{ fontFamily: "'Grow Year', var(--font-display)" }}>{n}</text>
+                </g>
+              );
+            }))}
+          </svg>
         </div>
       );
+    }
     case 'match-three':
       // Her six gems on the Lavender and Blue crystal checker, three lit in a
       // match (the board only: her cover rule, 2026-11-24).
@@ -318,31 +344,43 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       // Even gaps (Art Director, 2026-12-06): the board box is exactly four
       // squares by three with one gap size, in units of 100 x 74. Small ink
       // chevrons between squares and a bend at each row end show the way.
-      const X = (c: number) => c * 26, Y = (r: number) => r * 26;
+      // One SVG that keeps its shape, so every square is a true 1:1 square at
+      // any cover size and the art is never stretched (owner, 2026-12-06:
+      // "Board game tiles should always be 1:1 and should never be resized").
+      const X = (c: number) => c * 26, Y = (r: number) => r * 26, S = 22;
       return (
         <div className={base} style={{ background: `${PK.mint} url(/classic/castle-quest/meadow.webp) center / cover` }} aria-hidden="true">
-          <div className="absolute left-[54%] top-1/2 -translate-x-1/2 -translate-y-1/2 h-[72%] max-w-[78%] aspect-[100/74]">
-            <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox="0 0 100 74">
-              <g fill="none" stroke="#1d1a33" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-                {[0, 1, 2].map((r) => [0, 1, 2].map((c) => {
-                  const x = X(c) + 24, y = Y(r) + 11, d = r === 1 ? -1 : 1;
-                  return <path key={`${r}-${c}`} d={`M${x - 0.9 * d} ${y - 1.6} L${x + 0.9 * d} ${y} L${x - 0.9 * d} ${y + 1.6}`} />;
-                }))}
-                <path d="M100.8 11 C106.5 11 106.5 37 100.8 37" /><path d="M103 34.6 L100.8 37 L103.4 38.8" />
-                <path d="M-0.8 37 C-6.5 37 -6.5 63 -0.8 63" /><path d="M-3 60.6 L-0.8 63 L-3.4 64.8" />
-              </g>
-            </svg>
+          <svg className="absolute" style={{ left: '3%', top: '9%', width: '88%', height: '82%' }} viewBox="-22 -3 130 80" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <clipPath id="cq-cover-square"><rect width={S} height={S} rx="4.8" /></clipPath>
+              <clipPath id="cq-cover-icon"><circle cx="8.25" cy="8.25" r="8.25" /></clipPath>
+            </defs>
+            <g fill="none" stroke="#1d1a33" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+              {[0, 1, 2].map((r) => [0, 1, 2].map((c) => {
+                const x = X(c) + 24, y = Y(r) + 11, d = r === 1 ? -1 : 1;
+                return <path key={`${r}-${c}`} d={`M${x - 0.9 * d} ${y - 1.6} L${x + 0.9 * d} ${y} L${x - 0.9 * d} ${y + 1.6}`} />;
+              }))}
+              <path d="M100.8 11 C106.5 11 106.5 37 100.8 37" /><path d="M103 34.6 L100.8 37 L103.4 38.8" />
+              <path d="M-0.8 37 C-6.5 37 -6.5 63 -0.8 63" /><path d="M-3 60.6 L-0.8 63 L-3.4 64.8" />
+            </g>
             {trail.map(([c, r], i) => (
-              <span key={i} className="absolute rounded-[22%] border-[0.18rem] border-[#1d1a33] overflow-hidden" data-cover-square
-                style={{ left: `${X(c)}%`, top: `${(Y(r) / 74) * 100}%`, width: '22%', height: `${(22 / 74) * 100}%`, background: `#fffaf0 center / contain no-repeat url("${src(i)}")`, boxShadow: '0 0.18rem 0 #1d1a33', transform: `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }} />
+              <g key={i} data-cover-square transform={`translate(${X(c)} ${Y(r)}) rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]} ${S / 2} ${S / 2})`}>
+                <rect y="0.9" width={S} height={S} rx="4.8" fill="#1d1a33" />
+                <rect width={S} height={S} rx="4.8" fill="#fffaf0" />
+                <image href={src(i)} width={S} height={S} preserveAspectRatio="xMidYMid meet" clipPath="url(#cq-cover-square)" />
+                <rect width={S} height={S} rx="4.8" fill="none" stroke="#1d1a33" strokeWidth="0.9" />
+              </g>
             ))}
             {/* Two of her player icons wait beside Start, three quarters of a square each. */}
-            <span className="absolute flex flex-col items-center gap-[0.15rem]" style={{ right: 'calc(100% + 0.35rem)', top: `${((11 - 16.5) / 74) * 100}%`, width: '16.5%' }}>
-              {[0, 1].map((k) => (
-                <img key={k} src={CLASSIC_TEAM_ART[k]} alt="" draggable="false" className="w-full aspect-square rounded-full border-[0.14rem] border-[#1d1a33] bg-[#fffaf0]" style={{ boxShadow: '0 0.12rem 0 #1d1a33' }} />
-              ))}
-            </span>
-          </div>
+            {[0, 1].map((k) => (
+              <g key={k} transform={`translate(-19.5 ${-5.5 + k * 18})`}>
+                <circle cx="8.25" cy="8.95" r="8.25" fill="#1d1a33" />
+                <circle cx="8.25" cy="8.25" r="8.25" fill="#fffaf0" />
+                <image href={CLASSIC_TEAM_ART[k]} width="16.5" height="16.5" preserveAspectRatio="xMidYMid meet" clipPath="url(#cq-cover-icon)" />
+                <circle cx="8.25" cy="8.25" r="8.25" fill="none" stroke="#1d1a33" strokeWidth="0.7" />
+              </g>
+            ))}
+          </svg>
           {/* The die rests on the grass beside the board, clear of the finish square (owner, 2026-11-26). */}
           <span className="absolute right-[1.5%] bottom-[5%] w-[9.5%] rotate-6"><CrayonDieFace value={3} size="100%" /></span>
         </div>
@@ -397,7 +435,7 @@ export function ThemeCover({ theme, className = '' }: { theme: GameTheme; classN
   const room = theme.pieces.background?.image;
   if (theme.itemImages?.length && room) {
     return (
-      <div className={`relative overflow-hidden ${className}`} style={{ background: `${theme.colors.background} center / cover url("${room}")` }} aria-hidden="true">
+      <div className={`relative overflow-hidden ${coverBox(className)}`} style={{ background: `${theme.colors.background} center / cover url("${room}")` }} aria-hidden="true">
         {theme.itemImages.slice(0, 4).map((src, i) => (
           <img key={src} src={src} alt="" className="absolute w-[17%] object-contain" style={{ left: `${12 + i * 21}%`, bottom: `${8 + (i % 2) * 10}%`, imageRendering: theme.pixelArt ? 'pixelated' : undefined }} />
         ))}
@@ -430,7 +468,7 @@ export function CyclingCover({ gameId, className = '' }: { gameId: string; class
   }, [looks.length, count]);
   if (!looks.length) return <GameCover gameId={gameId} className={className} />;
   return (
-    <div ref={box} className={`relative overflow-hidden ${className}`}>
+    <div ref={box} className={`relative overflow-hidden ${coverBox(className)}`}>
       <AnimatePresence initial={false}>
         <motion.div key={i} className="absolute inset-0" initial={reduce ? { opacity: 0 } : { opacity: 0, x: '12%' }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: '-12%' }} transition={{ duration: 0.45 }}>
           {i === 0 ? <GameCover gameId={gameId} className="w-full h-full" /> : <ThemeCover theme={looks[i - 1]} className="w-full h-full" />}

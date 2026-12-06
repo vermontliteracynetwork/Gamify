@@ -213,7 +213,7 @@ function HeroFan() {
         <motion.div key={g.id} className="absolute top-1/2 w-[52%] rounded-[1.4rem] border-[3px] border-border overflow-hidden bg-white"
           style={{ left: `${spots[i].left}%`, zIndex: spots[i].z, boxShadow: '0 8px 0 var(--ink), 0 14px 26px rgba(29,26,51,0.22)', x: '-50%', y: '-50%', rotate: spots[i].r }}
           animate={reduce ? undefined : { y: ['-50%', '-53%', '-50%'] }} transition={{ duration: 3 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 }}>
-          <GameCover gameId={g.id} className="aspect-[4/3]" />
+          <GameCover gameId={g.id} />
         </motion.div>
       ))}
     </div>
@@ -232,7 +232,7 @@ function GameIcon({ g, i, on, side, onPick }: { g: (typeof GAMES)[number]; i: nu
       animate={reduce ? { rotate: tilt } : { rotate: [tilt - 2.5, tilt + 2.5, tilt - 2.5], y: [0, -3, 0], boxShadow: on ? ['0 0 0 4px var(--color-lemon), 0 0 18px 6px rgba(250,190,55,0.55), 0 6px 0 var(--ink)', '0 0 0 4px var(--color-lemon), 0 0 30px 12px rgba(250,190,55,0.75), 0 6px 0 var(--ink)', '0 0 0 4px var(--color-lemon), 0 0 18px 6px rgba(250,190,55,0.55), 0 6px 0 var(--ink)'] : '0 6px 0 var(--ink), 0 10px 18px rgba(29,26,51,0.22)' }}
       transition={{ duration: 2.6 + (i % 3) * 0.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.21 }}
       whileHover={reduce ? undefined : { rotate: tilt, y: -6, scale: 1.08, transition: { duration: 0.2 } }}>
-      <GameCover gameId={g.id} className="aspect-[4/3]" />
+      <GameCover gameId={g.id} />
       <span className="sr-only">{g.name}</span>
     </motion.button>
   );

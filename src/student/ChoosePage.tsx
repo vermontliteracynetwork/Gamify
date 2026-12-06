@@ -31,7 +31,7 @@ export default function ChoosePage() {
           <motion.li key={g.id} className="min-w-0" style={{ width: `min(${games.length <= 2 ? 24 : 18}rem, calc((100% - ${(across - 1) * 1.25}rem) / ${across}))` }} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : i * 0.07 }}
             whileHover={reduce ? undefined : { y: -6 }} whileTap={{ scale: 0.97 }}>
             <Link to={`/games/${gameSlug(g.id)}?set=${setId}${themes[g.id] ? `&theme=${themes[g.id]}` : ''}${way(g.id)}`} className="block rounded-panel border-bold border-border bg-surface overflow-hidden no-underline text-text" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-              <GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border" />
+              <GameCover gameId={g.id} className="border-b-[2.5px] border-border" />
               <span className="block p-3 font-display text-2xl text-center uppercase"><Title text={g.name} /></span>
             </Link>
           </motion.li>

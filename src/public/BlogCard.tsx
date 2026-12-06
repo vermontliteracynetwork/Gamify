@@ -29,7 +29,7 @@ export function PostCover({ gameId }: { gameId: string }) {
   return (
     <span aria-hidden="true" className="h-[10.5rem] sm:h-[16.25rem] rounded-panel border-[3px] border-border bg-butter grid place-items-center overflow-hidden">
       <span className="block rounded-[1.125rem] p-2 sm:p-3 bg-white border-[3px] border-border">
-        <span className="block w-[8rem] sm:w-[13rem] aspect-[10/9] overflow-hidden rounded-[0.625rem] border-bold border-border">
+        <span className="block w-[8rem] sm:w-[13rem] aspect-[4/3] overflow-hidden rounded-[0.625rem] border-bold border-border">
           <GameCover gameId={gameId} className="w-full h-full" />
         </span>
       </span>
@@ -71,7 +71,7 @@ export function Steps({ items, label }: { items: string[]; label?: (n: number) =
 // A game's own art as a card header (theme guides and How to play cards), so
 // a reader sees which game it is at a glance.
 export function GameHeader({ gameId }: { gameId: string }) {
-  return <span className="block h-36 overflow-hidden border-b-[3px] border-border"><GameCover gameId={gameId} className="w-full h-full cover-zoom" /></span>;
+  return <span className="block overflow-hidden border-b-[3px] border-border"><GameCover gameId={gameId} className="w-full cover-zoom" /></span>;
 }
 
 export type Topic = 'all' | 'classroom' | 'themes' | 'howto' | 'homeschool';

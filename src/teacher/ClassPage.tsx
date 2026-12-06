@@ -346,7 +346,7 @@ function AssignmentsTab({ classroomId, assignments, reload }: { classroomId: str
             const link = a.code ? `${window.location.origin}/join/${a.code}` : '';
             return (
               <li key={a.id} className="bg-surface border-bold border-border rounded-panel overflow-hidden flex flex-col min-w-0" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-                {games[0] && <GameCover gameId={games[0]} className="aspect-[16/9] border-b-[2.5px] border-border" />}
+                {games[0] && <GameCover gameId={games[0]} className="border-b-[2.5px] border-border" />}
                 <div className="p-4 grid gap-2 flex-1 content-start min-w-0">
                   <span className="justify-self-start inline-flex items-center gap-1.5 rounded-pill border-std border-border bg-butter px-2.5 min-h-8 text-sm font-bold"><Icon weight="bold" size={16} aria-hidden="true" />{t(`asg.kind.${kind}` as StringKey)}</span>
                   <h3 className="font-heading font-bold text-xl leading-tight m-0 break-words">{title}</h3>

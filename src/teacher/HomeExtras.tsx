@@ -40,7 +40,7 @@ export function BlogCycler() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={p.slug} initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: -24 }} transition={{ duration: 0.28 }}>
           <Link to={`/blog/${p.slug}`} className="block no-underline text-text">
-            <GameCover gameId={p.cover} className="aspect-[16/6] lg:aspect-[16/8] border-b-[2.5px] border-border" />
+            <GameCover gameId={p.cover} className="border-b-[2.5px] border-border" />
             <span className="grid gap-1 p-4">
               <span id="th-blog" className="font-heading font-bold text-lg leading-snug">{p.title}</span>
               <span className="text-sm font-semibold text-muted leading-snug line-clamp-3">{p.summary}</span>

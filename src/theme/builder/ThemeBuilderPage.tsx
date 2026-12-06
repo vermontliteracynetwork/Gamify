@@ -88,7 +88,7 @@ function GamePicker({ owner, base }: { owner: boolean; base: string }) {
               <li key={th.id}>
                 <Link to={`${base}/${th.gameId}?id=${th.id}`} className="group rounded-panel bg-surface border-bold border-border no-underline overflow-hidden flex flex-col h-full" style={{ boxShadow: 'var(--shadow-sticker)' }}>
                   {/* The standard cover retextured with the theme (owner, 2026-12-04: no cover image piece). */}
-                  <GameCover gameId={th.gameId} theme={th} className="aspect-[16/10] border-b-[2.5px] border-border" />
+                  <GameCover gameId={th.gameId} theme={th} className="border-b-[2.5px] border-border" />
                   <span className="p-4 grid gap-1">
                     <span className="font-display text-xl font-bold text-text">{th.name}</span>
                     <span className="text-sm font-bold text-muted">{BUILDER_TARGETS.find((g) => g.id === th.gameId)?.name}</span>
@@ -107,7 +107,7 @@ function GamePicker({ owner, base }: { owner: boolean; base: string }) {
           const locked = !owner && TIERS[tier].themeBuilder === 'trial' && g.id !== THEME_TRIAL_GAME;
           return (
             <Link key={g.id} to={`${base}/${g.id}`} className="group rounded-panel bg-surface border-bold border-border no-underline overflow-hidden flex flex-col" style={{ boxShadow: 'var(--shadow-sticker)' }}>
-              <GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border" />
+              <GameCover gameId={g.id} className="border-b-[2.5px] border-border" />
               <span className="p-4 grid gap-1">
                 <span className="font-display text-xl font-bold text-text flex items-center gap-2">{locked && <LockSimple weight="fill" size={18} aria-label={t('builder.lockedGame')} />}{g.name}</span>
                 <span className="text-sm font-bold text-muted">{t('builder.designs', { count: mine.length })} · {t('builder.pieces', { count: g.themePieces.length })}</span>

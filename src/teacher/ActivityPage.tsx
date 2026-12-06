@@ -327,7 +327,7 @@ export default function ActivityPage() {
                       <button key={g.id} type="button" role={isBoard ? 'checkbox' : 'radio'} aria-checked={on} disabled={!open}
                         onClick={() => { if (isBoard) setBoard(on ? board.filter((x) => x !== g.id) : [...board, g.id]); else { setGameId(g.id); setHow(''); } }}
                         className={`${card(on)} overflow-hidden disabled:opacity-40`}>
-                        <span className="relative block"><GameCover gameId={g.id} className="aspect-[16/10]" />{!open && <LockSimple weight="fill" size={28} className="absolute top-2 right-2" />}{on && isBoard && <Check weight="bold" size={22} className="absolute top-2 left-2 rounded-full bg-kelly border-std border-border p-0.5" />}</span>
+                        <span className="relative block"><GameCover gameId={g.id} />{!open && <LockSimple weight="fill" size={28} className="absolute top-2 right-2" />}{on && isBoard && <Check weight="bold" size={22} className="absolute top-2 left-2 rounded-full bg-kelly border-std border-border p-0.5" />}</span>
                         <span className="p-2 grid gap-1"><span className="font-display text-lg">{g.name}</span><span className="flex gap-1.5">{shownModes(g.modes).map((m) => <ModeDot key={m} mode={m} small />)}</span></span>
                       </button>
                     );

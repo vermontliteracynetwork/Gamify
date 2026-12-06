@@ -62,7 +62,7 @@ export default function HostDialog({ set, onClose }: { set: QuestionSet; onClose
                 return (
                   <button key={g.id} type="button" role="radio" aria-checked={gameId === g.id} disabled={!open} onClick={() => { setGameId(g.id); setWhere(g.modes.includes('share') ? 'screen' : 'devices'); setCode(null); setStatus(''); }}
                     className={`rounded-input border-bold overflow-hidden text-left bg-surface ${gameId === g.id ? 'border-border ring-4 ring-border ring-offset-4 ring-offset-paper' : 'border-border-soft'} disabled:opacity-40`}>
-                    <span className="relative block"><GameCover gameId={g.id} className="aspect-[100/62]" />{!open && <LockSimple weight="fill" size={28} className="absolute top-2 right-2" />}</span>
+                    <span className="relative block"><GameCover gameId={g.id} />{!open && <LockSimple weight="fill" size={28} className="absolute top-2 right-2" />}</span>
                     <span className="p-2.5 flex items-center justify-between gap-2"><span className="font-display text-lg leading-tight">{g.name}</span><span className="flex gap-1 shrink-0">{g.modes.map((m) => <ModeDot key={m} mode={m} />)}</span></span>
                   </button>
                 );

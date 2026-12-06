@@ -28,8 +28,8 @@ export default function GamesPage() {
               <div className="relative">
                 {/* A game picked here opens with its quick start settings (owner, 2026-11-30). */}
                 {open
-                  ? <Link to={`/games/${gameSlug(g.id)}`} aria-label={t('tgames.quickHint', { name: g.name })} className="block"><GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border" /></Link>
-                  : <GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border grayscale opacity-60" />}
+                  ? <Link to={`/games/${gameSlug(g.id)}`} aria-label={t('tgames.quickHint', { name: g.name })} className="block"><GameCover gameId={g.id} className="border-b-[2.5px] border-border" /></Link>
+                  : <GameCover gameId={g.id} className="border-b-[2.5px] border-border grayscale opacity-60" />}
                 {!open && <span className="absolute inset-0 flex items-center justify-center"><span className="w-14 h-14 rounded-full bg-surface border-heavy border-border flex items-center justify-center"><LockSimple weight="fill" size={28} aria-label={t('tgames.locked', { name: g.name })} /></span></span>}
               </div>
               <div className="p-4 flex flex-col gap-2 flex-1">

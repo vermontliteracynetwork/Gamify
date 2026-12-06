@@ -31,12 +31,12 @@ type Geo = { colW: number; vw: number; vh: number };
 function fitGrid(cols: number, colW: number, vh: number, wide: boolean, phone: boolean) {
   const rows = 6 / cols, gap = phone ? 16 : wide ? 22 : 26, frac = wide ? 0.88 : 0.9, fill = wide ? 0.88 : 0.8;
   let gw = colW * frac;
-  let cw = (gw - (cols - 1) * gap) / cols, ch = cw * 0.9;
+  let cw = (gw - (cols - 1) * gap) / cols, ch = cw * 0.8;
   let gh = rows * ch + (rows - 1) * gap, boxH = gh / fill;
   // Short laptop windows (1190 x 540): fit the screen height, stickers included.
   const maxH = Math.max(400, vh - 175);
   if (wide && boxH > maxH) {
-    boxH = maxH; gh = boxH * fill; ch = (gh - (rows - 1) * gap) / rows; cw = ch / 0.9;
+    boxH = maxH; gh = boxH * fill; ch = (gh - (rows - 1) * gap) / rows; cw = ch / 0.8;
     gw = cols * cw + (cols - 1) * gap;
   }
   return { cols, gap, cw, ch, gw, gh, boxH };
@@ -75,10 +75,10 @@ export default function HomeCollage() {
             {COVERS.map((id, i) => {
               const rot = tilted ? TILTS[i] : 0;
               return (
-                <motion.div key={id} data-card className="relative bg-white box-border" style={{ width: g.cw, height: g.ch, padding: g.mat, borderRadius: 14, border: `2.5px solid ${INK}`, boxShadow: '0 4px 0 rgba(29,26,51,0.2)' }}
+                <motion.div key={id} data-card className="relative bg-white box-border" style={{ width: g.cw, padding: g.mat, borderRadius: 14, border: `2.5px solid ${INK}`, boxShadow: '0 4px 0 rgba(29,26,51,0.2)' }}
                   initial={reduce ? false : { opacity: 0, y: 20, rotate: rot }} animate={{ opacity: 1, y: 0, rotate: rot }} transition={{ delay: reduce ? 0 : 0.08 * i }}
                   whileHover={reduce ? undefined : { y: -8, scale: 1.04, rotate: 0, transition: { type: 'spring', stiffness: 400, damping: 14 } }}>
-                  <CyclingCover gameId={id} className="w-full h-full rounded-[8px]" />
+                  <CyclingCover gameId={id} className="w-full rounded-[8px]" />
                   {tilted && TAPED.includes(i) && <Suspense fallback={null}><Tape tone={i + 1} w={g.cw * 0.38} rot={-5} style={{ left: '50%', top: -10, marginLeft: -(g.cw * 0.38) / 2 }} /></Suspense>}
                 </motion.div>
               );

@@ -121,7 +121,7 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 items-start">
           <figure className="m-0 grid gap-3 lg:sticky lg:top-24">
             <span className="relative block rounded-panel overflow-hidden border-bold border-border select-none" style={{ boxShadow: 'var(--shadow-sticker)' }} onContextMenu={(e) => e.preventDefault()}>
-              <GameCover gameId={game.id} className="aspect-[10/9] w-full pointer-events-none" />
+              <GameCover gameId={game.id} className="w-full pointer-events-none" />
               <span className="absolute left-3 top-3 px-3 py-1 rounded-pill bg-butter border-std border-border font-bold text-sm">{t('guide.exampleTag')}</span>
             </span>
             <figcaption className="font-semibold leading-relaxed">{t('guide.classicNote')}</figcaption>
