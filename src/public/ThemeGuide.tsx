@@ -155,7 +155,7 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.piecesTitle')}</h3>
         <ol className="grid lg:grid-cols-2 gap-3 list-none p-0 m-0">
           {game.themePieces.filter((p) => !p.colorOnly).map((p, i) => (
-            <li key={p.id} id={`piece-${p.id}`} className={`scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid ${p.width / p.height > 3 ? '' : 'sm:grid-cols-[170px_1fr]'} gap-4 items-start`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
+            <li key={p.id} id={`piece-${p.id}`} className={`scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid ${p.width / p.height > 3 ? 'lg:col-span-2' : 'sm:grid-cols-[170px_1fr]'} gap-4 items-start`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
               <span className="flex items-center justify-center min-h-[150px] bg-surface-2 rounded-input border-std border-border-soft p-2"><ClassicLook piece={p} gameId={game.id} /></span>
               <div className="grid gap-1.5">
                 <h4 className="font-display text-2xl">{i + 1}. {p.label}</h4>
