@@ -129,27 +129,24 @@ function Room({ game }: { game: GameCode }) {
     });
     return () => { off(); l.close(); };
   }, [game.code]);
-  // Every change goes out to every student at once; the question sets in use
-  // go out when they change (each student's own set, teacher 2026-10-26).
+  // Every change goes out to every student at once; the question set goes out
+  // when it changes (one set for the class: no sets per student, owner 2026-12-05).
   useEffect(() => { link.current?.send({ t: 'state', state }); }, [state]);
   const { value: mine = [] } = useMySets();
   const allSets = useMemo(() => [...mine, ...LIBRARY], [mine]);
   const allSetsRef = useRef<QuestionSet[]>(allSets);
   allSetsRef.current = allSets;
   function setsFor(s: LiveState): QuestionSet[] {
-    const ids = new Set([s.setId, ...Object.values(s.assign ?? {}).map((a) => a.setId).filter((x): x is string => !!x)]);
-    return allSetsRef.current.filter((x) => ids.has(x.id));
+    return allSetsRef.current.filter((x) => x.id === s.setId);
   }
-  const setKey = [state.setId, ...Object.values(state.assign ?? {}).map((a) => a.setId ?? '')].join('|');
+  const setKey = state.setId;
   useEffect(() => { link.current?.send({ t: 'sets', sets: setsFor(state) }); }, [setKey, allSets]); // eslint-disable-line react-hooks/exhaustive-deps
   const setsInUse = useMemo(() => setsFor(state), [setKey, allSets]); // eslint-disable-line react-hooks/exhaustive-deps
   // Play again starts the private answer log over.
   useEffect(() => { setLog((lg) => (lg.round === state.round ? lg : emptyLog(state.round))); setReveal(null); }, [state.round]);
   const revealed = reveal ? setsInUse.flatMap((x) => x.questions).find((q) => q.id === reveal) : undefined;
-  // Groups, a game per group and a set per student: Plus, Homeschool and Pro.
+  // Groups and a game per group: Plus, Homeschool and Pro.
   const paid = tier !== 'free';
-  const assignOf = (pid: string) => state.assign?.[pid] ?? {};
-  const setAssign = (pid: string, patch: { group?: number; setId?: string }) => update((s) => ({ ...s, assign: { ...s.assign, [pid]: { ...s.assign?.[pid], ...patch } } }));
 
   const update = (fn: (s: LiveState) => LiveState) => setState((s) => ({ ...fn(s), at: Date.now() }));
   const setPlayer = (pid: string, patch: Partial<LivePlayer>) => update((s) => ({ ...s, players: s.players.map((p) => (p.pid === pid ? { ...p, ...patch } : p)) }));
@@ -217,13 +214,6 @@ function Room({ game }: { game: GameCode }) {
     if (settings.celebrations !== 'off' && settings.motion !== 'still') void confetti({ particleCount: 120, spread: 90, origin: { y: 0.4 }, disableForReducedMotion: true });
   }
   const gameName = getGame(game.gameId)?.name ?? game.gameId;
-  // A student's question set: the class set first, called Default, then the rest (teacher, 2026-11-06).
-  const SetSelect = ({ value, label, onChange }: { value: string; label: string; onChange: (v: string) => void }) => (
-    <select value={value} aria-label={label} onChange={(e) => onChange(e.target.value)} className="min-h-10 max-w-56 px-2 rounded-input border-std border-border font-bold text-sm bg-surface">
-      <option value={state.setId}>{t('live.defaultSet')}</option>
-      {allSets.filter((x) => x.id !== state.setId).map((x) => <option key={x.id} value={x.id}>{x.name || t('sets.untitled')}</option>)}
-    </select>
-  );
 
   return (
     <ThemedPage theme={screen.theme}>
@@ -273,9 +263,6 @@ function Room({ game }: { game: GameCode }) {
                         className="min-h-10 pl-1 pr-3 rounded-pill border-std border-border bg-surface font-bold text-sm inline-flex items-center gap-1.5">
                         <SideBadge side={state.teams[p.pid]} size="2rem" />{t(state.teams[p.pid] === 'defender' ? 'territory.cats' : 'territory.mice')}
                       </button>
-                    )}
-                    {paid && p.status === 'in' && (
-                      <SetSelect value={assignOf(p.pid).setId ?? state.setId} label={t('live.setFor', { name: p.name })} onChange={(v) => setAssign(p.pid, { setId: v })} />
                     )}
                     {p.status === 'pending' && <Button variant="main" onClick={() => setPlayer(p.pid, { status: 'in' })}><Check weight="bold" size={16} />{t('live.letIn', { name: p.name })}</Button>}
                     <button type="button" onClick={() => setEditing(p.pid)} aria-label={t('live.rename', { name: p.name })} className="w-10 h-10 rounded-full border-std border-border bg-surface flex items-center justify-center"><PencilSimple weight="bold" size={16} /></button>
@@ -352,7 +339,6 @@ function Room({ game }: { game: GameCode }) {
             <ClassView state={state} gameName={gameName} setName={allSets.find((x) => x.id === state.setId)?.name || t('sets.untitled')} sets={setsInUse} log={log} seenAt={seenAt.current} now={now}
               canMonitor={canMonitor} customMessage={TIERS[tier].customLockMessage} paid={paid} message={message} setMessage={setMessage} templates={TEMPLATES.map((k) => t(k))} lock={lock}
               onPause={() => update((s) => ({ ...s, phase: s.phase === 'paused' ? 'play' : 'paused' }))} onEnd={() => setConfirmEnd(true)} onClose={() => setMonOpen(false)}
-              setSelect={(pl) => <SetSelect value={assignOf(pl.pid).setId ?? state.setId} label={t('live.setFor', { name: pl.name })} onChange={(v) => setAssign(pl.pid, { setId: v })} />}
               timeLeft={timeLeft !== null ? clock(timeLeft) : null} goal={goal} classRight={classRight} reveal={reveal} setReveal={setReveal}
               screenNow={t(revealed ? 'live.cv.onScreen.answer' : state.mode === 'together' && !territory ? 'live.board.goal' : skyGame ? 'live.cv.onScreen.sky' : territory ? 'live.cv.onScreen.room' : 'live.cv.onScreen.board')} />
           )}

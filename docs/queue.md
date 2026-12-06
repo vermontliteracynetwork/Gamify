@@ -1034,7 +1034,7 @@ Her message: "This is a long post so make sure to evaluate everything clearly an
 - [ ] 309 "in four in a row, computer player should make move within 3 seconds" The computer's wander, settle and drop now takes 1.6 to 3 seconds (never over 3).
 
 ### Classic theme art from her zips ("Use the zip files for the classic theme game updates.")
-- [ ] 310 Game Show zip (4 pictures: yellow crayon squiggle, radial burst, pale yellow stripes, pink stage curtains). Stripes = card back (in play, 215); curtains = Classic background and radial = question background (208, mockups waiting on her look; now to build into play since she sent them for the update). The yellow squiggle was the first card back, replaced by stripes in 215: kept out unless she says where it goes (to confirm).
+- [ ] 310 Game Show zip (4 pictures: yellow crayon squiggle, radial burst, pale yellow stripes, pink stage curtains). Stripes = card back (in play, 215); curtains = Classic background and radial = question background (208, mockups waiting on her look; now to build into play since she sent them for the update). The yellow squiggle is ignored (owner, 2026-12-05: "yellow squiggle can be ignored as prior card back make sure we use this yellow one instead"): the pale yellow stripes stay the card back.
 - [ ] 311 Board Game zip (pink, yellow, teal, orange squares, arrow Start, flag Finish, meadow): the same pictures already in play (217-218). Recheck in play: P237 pieces covering the arrow Start, P243 Theme Builder preview path.
 - [ ] 312 Match Three zip and rules (re-sent): "6 regular pieces, and then we should have 3 special pieces. (ignore the shooting star icon entierly)". Regular: match 3 in a row or column to clear them. Special Piece 1 (green gem) = 4 in a row or column: clears an entire row or column. Special Piece 2 (gold star) = 5 in an L or T: explodes in a 3x3 area (the 8 around it) and detonates twice. Special Piece 3 (purple crystals) = 5 in a straight line: swap it with any piece to clear every piece of that color. Theme Builder names "Special Piece: 4 in a row/column", "Special Piece: 5 in an L or T", "Special Piece: 5 in a straight line". "DO NOT REDESIGN OR ADD ANY STRIPES" (saved in teacher-preferences). Same art and rules as 222-226, already in the game; still to see each special go off in play and pass review.
 
@@ -1063,3 +1063,7 @@ Her message: "This is a long post so make sure to evaluate everything clearly an
 
 ### AI-approved themes
 - [ ] 330 "Within criteria for ai pass/fail themes automatically we will need to have standards like quality of design, inappropriate imagery or language, contrast and color selections (making sure filling in full space and not leaving white space)." (src/theme/autoReview.ts and docs/community-theme-guidelines.md)
+
+### Added later the same night
+- [ ] 331 Compare chart, Live class lobby row (her screenshot): "fix the wording on this. its confusing. what does this even mean?" The Free cell "Codes: each student plays at their own pace" is replaced with plain words.
+- [ ] 297 (restated 2026-12-05: "remove sets assigned per student as i had stated. this feature needs to be removed universally. scrape everywhere to make sure its not there.") See 297 above; repeat-log row added.

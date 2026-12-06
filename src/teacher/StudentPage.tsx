@@ -52,7 +52,8 @@ export default function StudentPage() {
   if (!classroom || !student) return null;
   const setName = (x?: string) => sets.find((s) => s.id === x)?.name ?? t('reports.noSet');
   const gameName = (g: string) => GAMES.find((x) => x.id === g)?.name ?? g;
-  const own = assignments.filter((a) => !a.studentId || a.studentId === sid);
+  // The class's homework (owner, 2026-12-05: no sets assigned per student, ever).
+  const own = assignments.filter((a) => !a.studentId);
   const chips = supportChips(student);
   const sub = chips.length ? t('sp.subSupports', { cls: classroom.name, supports: chips.join(', ') }) : classroom.name;
 
@@ -155,7 +156,7 @@ export default function StudentPage() {
           <PortalCard labelledBy="sp-sets" title={t('cv.assignedHere', { name: student.name })}>
             {own.length === 0 ? <p className="text-sm font-semibold">{t('class.noAssigned')}</p> : (
               <ul className="flex flex-wrap gap-1.5 list-none p-0 m-0">
-                {own.map((a) => <li key={a.id}><Chip bg="var(--color-gamify)"><b>{setName(a.setId)}</b><span className="text-muted">· {a.studentId ? student.name : t('class.wholeClass')}</span></Chip></li>)}
+                {own.map((a) => <li key={a.id}><Chip bg="var(--color-gamify)"><b>{setName(a.setId)}</b><span className="text-muted">· {t('class.wholeClass')}</span></Chip></li>)}
               </ul>
             )}
           </PortalCard>

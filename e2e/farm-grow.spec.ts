@@ -12,8 +12,9 @@ test('Farm Grow: answers earn jobs, a watered seed grows each night and gets pic
   page.on('pageerror', (e) => problems.push(e.message));
   await openSetup(page, '/games/farm-grow');
   await finishSetup(page);
-  await answerAll(page, 2);
-  await expect(page.getByLabel('4 jobs left')).toBeVisible({ timeout: 8000 });
+  // One question a day by default (owner, 2026-12-05); a right answer earns 2 jobs.
+  await answerAll(page, 1);
+  await expect(page.getByLabel('2 jobs left')).toBeVisible({ timeout: 8000 });
   await page.getByRole('radio', { name: /Pumpkin/ }).click();
   await page.getByRole('button', { name: 'Plot 5: empty, tap to plant' }).click();
   await page.getByRole('button', { name: 'Plot 5: Pumpkin, size 1, needs water' }).click();
@@ -23,7 +24,7 @@ test('Farm Grow: answers earn jobs, a watered seed grows each night and gets pic
   // Three nights of watering ripen it.
   for (let night = 1; night <= 3; night++) {
     await page.getByRole('button', { name: 'End the day' }).click();
-    await answerAll(page, 2);
+    await answerAll(page, 1);
     if (night < 3) await page.getByRole('button', { name: `Plot 5: Pumpkin, size ${night + 1}, needs water` }).click();
   }
   await page.getByRole('button', { name: 'Plot 5: Pumpkin, ready to pick' }).click();

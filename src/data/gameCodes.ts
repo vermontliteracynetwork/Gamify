@@ -11,12 +11,22 @@ import type { Tier } from '../config';
 // Saved on this device until cloud accounts (Stage 5) share them.
 // `due` (YYYY-MM-DD) makes it homework: the code works through that day.
 // `plan`: homework made during the Plus trial keeps Plus until its due date.
-export interface GameCode { code: string; gameId: string; setId: string; createdAt: string; live?: boolean; versus?: boolean; mirror?: boolean; design?: boolean; rosterClass?: string; cloud?: boolean; due?: string; themeId?: string; lobby?: ClassLobby; minutes?: number; endAt?: number; goal?: number; plan?: Tier }
+export interface GameCode { code: string; gameId: string; setId: string; createdAt: string; live?: boolean; versus?: boolean; mirror?: boolean; design?: boolean; rosterClass?: string; cloud?: boolean; due?: string; starts?: string; themeId?: string; themeIds?: string[]; lobby?: ClassLobby; minutes?: number; endAt?: number; goal?: number; plan?: Tier; homework?: HomeworkPlan }
+// Homework (owner, 2026-12-05): a start and an end date ("don't say due"),
+// how the game ends, picked by the teacher in a drop-down ("How the game
+// ends": a number of questions or the whole set, an accuracy, a time or a
+// game XP), and every game setting, so students never set anything.
+export type HomeworkEnd = 'questions' | 'accuracy' | 'time' | 'xp';
+export interface HomeworkPlan { endBy: HomeworkEnd; n: number; cpuLevel?: 'easy' | 'medium' | 'hard'; powerOff?: string[]; settings?: Record<string, Record<string, unknown>> }
+// Accuracy counts once a student has answered at least this many questions.
+export const ACCURACY_MIN = 10;
+// The day a homework code opens (YYYY-MM-DD), or undefined when it is open now.
+export const notOpenYet = (c: GameCode, today = new Date().toLocaleDateString('en-CA')) => (c.starts && c.starts > today ? c.starts : undefined);
 // The teacher's clock (2026-10-31): `minutes` each student plays, or
 // `endAt` (ms) when every game ends together; `goal` ends a game at a score.
 // `due`: a choice board sent as homework (owner, 2026-11-27) lasts until its due date.
 // themeId: the look the teacher picked in Create an Activity (owner, 2026-11-30).
-export interface PlayLimits { minutes?: number; endAt?: number; goal?: number; due?: string; themeId?: string }
+export interface PlayLimits { minutes?: number; endAt?: number; goal?: number; due?: string; themeId?: string; themeIds?: string[]; starts?: string; homework?: HomeworkPlan; rosterClass?: string }
 
 // Pro class lobby (teacher, 2026-10-31): one fresh code for a class; each
 // student (or group) gets their own game and set, or picks from a choice
@@ -51,7 +61,8 @@ export async function makeGameCode(gameId: string, setId: string, kind: 'play' |
   const all = await withTimeout(listGameCodes()).catch((e) => { console.warn('game codes not loaded', e); return [] as GameCode[]; });
   const live = kind === 'live', versus = kind === 'versus', mirror = kind === 'mirror', design = kind === 'design';
   // A two-device game gets a fresh code every time; others reuse theirs.
-  const same = versus || mirror || limits.minutes || limits.endAt || limits.goal ? undefined : all.find((c) => c.gameId === gameId && c.setId === setId && !!c.live === live && !c.versus && !!c.design === design && c.due === due && c.themeId === limits.themeId);
+  // Homework is one code per activity, never another activity's code.
+  const same = versus || mirror || limits.homework || limits.minutes || limits.endAt || limits.goal ? undefined : all.find((c) => c.gameId === gameId && c.setId === setId && !!c.live === live && !c.versus && !!c.design === design && c.due === due && c.themeId === limits.themeId);
   if (same) return same;
   // A class list or cloud hiccup never stops a game from opening (teacher, 2026-11-06).
   const classCodes = (await withTimeout(data.listClassrooms()).catch(() => [])).map((c) => c.joinCode ?? '');
@@ -92,12 +103,18 @@ async function shareToCloud(code: GameCode, kind: 'play' | 'live' | 'versus' | '
   if (!supabase || !(await supabase.auth.getSession()).data.session) return;
   const set = code.setId ? (await data.getQuestionSet(code.setId)) ?? LIBRARY.find((s) => s.id === code.setId) : undefined;
   const classes = (await data.listClassrooms()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  await supabase.from('game_codes').upsert({
+  const row = {
     code: code.code, game_id: code.gameId, set_id: code.setId, kind,
-    set_snapshot: set ?? {}, roster_class: classes[0]?.id ?? null,
-    // Homework due dates need 0009_homework_due.sql.
+    // The class the teacher picked (homework is always for one class, owner 2026-12-05).
+    set_snapshot: set ?? {}, roster_class: code.rosterClass ?? classes[0]?.id ?? null,
+    // Homework end dates need 0009_homework_due.sql.
     ...(code.due && { due: code.due }),
-  });
+  };
+  // The start date and the teacher's game settings travel with the code
+  // (0022_homework_plan.sql); before that runs, the code still saves without them.
+  const settings = { ...(code.homework && { homework: code.homework }), ...(code.themeId && { themeId: code.themeId }), ...(code.themeIds && { themeIds: code.themeIds }), ...(code.minutes && { minutes: code.minutes }), ...(code.goal && { goal: code.goal }) };
+  const { error } = await supabase.from('game_codes').upsert({ ...row, ...(code.starts && { starts: code.starts }), settings });
+  if (error) await supabase.from('game_codes').upsert(row);
 }
 
 // Sets that arrived with a cloud game code, kept for this tab so the game
@@ -123,11 +140,15 @@ export async function findGameCode(code: string): Promise<GameCode | undefined> 
   const { data: rows, error } = await supabase.rpc('game_by_code', { c: code });
   // A blocked or offline network is not a wrong code (queue 175): say so.
   if (error && !rows) throw new Error('unreachable');
-  const r = (rows as { code: string; game_id: string; set_id: string; kind: string; set_snapshot: QuestionSet; roster_class: string | null; created_at: string }[] | null)?.[0];
+  const r = (rows as { code: string; game_id: string; set_id: string; kind: string; set_snapshot: QuestionSet; roster_class: string | null; created_at: string; due?: string | null; starts?: string | null; settings?: Partial<GameCode> | null }[] | null)?.[0];
   if (!r) return undefined;
   if (r.set_snapshot?.id) rememberSet(r.set_snapshot);
+  const extra = r.settings ?? {};
   return {
     code: r.code, gameId: r.game_id, setId: r.set_id, createdAt: r.created_at, cloud: true, rosterClass: r.roster_class ?? undefined,
+    ...(r.due && { due: r.due }), ...(r.starts && { starts: r.starts }),
+    ...(extra.homework && { homework: extra.homework }), ...(extra.themeId && { themeId: extra.themeId }), ...(extra.themeIds && { themeIds: extra.themeIds }),
+    ...(extra.minutes && { minutes: extra.minutes }), ...(extra.goal && { goal: extra.goal }),
     ...(r.kind === 'live' && { live: true }), ...(r.kind === 'versus' && { versus: true }), ...(r.kind === 'mirror' && { mirror: true }),
   };
 }

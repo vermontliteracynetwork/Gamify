@@ -16,13 +16,13 @@ Dashboard that came from a third party still has to pass the asset rules in
   correct index, optional image + alt text) and **typed** (build a
   sentence, fill in blanks). Typed questions show answer boxes instead of
   choice buttons.
-- Pool: in Gamify, the sets **currently assigned to this student** (whole
-  class + their own, product plan Mode 3); an assignment code uses only its
-  own set.
+- Pool: in Gamify, the set of the activity the student joined (a code, a
+  homework link or a choice board uses only its own set). No sets are ever
+  assigned to one student (owner, 2026-12-05).
 - Picker: if any set is starred, all questions come from starred sets;
   otherwise every set is equally likely. Random set, then random question,
   avoiding an immediate repeat.
-- Star can apply to all students or chosen students; support settings
+- Star applies to the whole class; support settings
   (for example capital letter / punctuation checks on typed answers) can
   differ per student.
 - No sets at all: a generated fallback question (simple math) so a game

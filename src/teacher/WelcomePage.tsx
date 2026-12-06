@@ -45,7 +45,7 @@ export default function WelcomePage() {
     t('welcome.plus.themes'),
     t('welcome.plus.live'),
   ];
-  const proLines: StringKey[] = ['upgrade.pro.3', 'upgrade.pro.2', 'plans.pro.more.2', 'plans.pro.more.3'];
+  const proLines: StringKey[] = ['upgrade.pro.3', 'upgrade.pro.2', 'plans.pro.more.2', 'upgrade.pro.1'];
   const arrive = (i: number) => menuEnter(i, still);
   const press = still ? {} : PRESS;
 

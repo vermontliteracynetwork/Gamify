@@ -36,8 +36,10 @@ test('Homeschool: the teacher adds students (no class), assigns a set, sets supp
   await expect(page.getByRole('tab', { name: 'Assigned sets' })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Ways to play' })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Groups' })).toHaveCount(0);
-  await page.getByRole('tab', { name: 'Assignments' }).click();
-  await expect(page.getByText('Nothing assigned yet.', { exact: false })).toBeVisible();
+  // The tab is Homework (owner, 2026-12-05: "Homework should take over assignments in the tab").
+  await expect(page.getByRole('tab', { name: 'Assignments' })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Homework' }).click();
+  await expect(page.getByText('No homework yet.', { exact: false })).toBeVisible();
   await page.screenshot({ path: `test-results/class-assignments-${info.project.name}.png`, fullPage: true });
 
   // Student sign-in through a game code (no class codes or Arcade, teacher

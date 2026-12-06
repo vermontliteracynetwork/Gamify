@@ -294,7 +294,7 @@ function ClassView() {
   return (
     <Shell active="classes" crumb="Classes" title="Room 12, Grade 2" actions={<><Btn><Printer weight="bold" size={18} />Progress report</Btn><Btn main><Plus weight="bold" size={18} />Create an Activity</Btn></>}>
       <div className="h-full flex flex-col gap-3">
-        <div className="flex gap-1.5">{['Students', 'Groups', 'Report', 'Assigned sets', 'Ways to play'].map((t, i) => <span key={t} className="h-10 px-4 rounded-full font-bold text-[14px] inline-flex items-center" style={i === 0 ? { background: PP.gamify, border: `2px solid ${I}` } : { background: PP.paper }}>{t}</span>)}</div>
+        <div className="flex gap-1.5">{['Students', 'Groups', 'Report', 'Homework', 'Ways to play'].map((t, i) => <span key={t} className="h-10 px-4 rounded-full font-bold text-[14px] inline-flex items-center" style={i === 0 ? { background: PP.gamify, border: `2px solid ${I}` } : { background: PP.paper }}>{t}</span>)}</div>
         <div className="flex-1 min-h-0 grid grid-cols-[1fr_350px] gap-4">
           <Card title="24 students" tip="Students sign in by tapping their picture, then a 4 digit PIN. No email, no last names needed." right={<Btn small><Plus weight="bold" size={14} />Add students</Btn>} pad={16}>
             <table className="w-full text-[14px] border-collapse">
@@ -941,7 +941,7 @@ const VIEWS: { n: string; name: string; view: ReactNode; why: string; changed: s
     changed: 'New page. Uses the fields reports.ts already has (first try, right, topWrong, avgSeconds, tries) per question and per student, sorted by need.' },
   { n: '7c', name: 'Reports: one student', view: <StudentReport />,
     why: 'Self-referenced growth (compared with his own start, never classmates) supports competence without social comparison (self-determination theory). Skills as Mastered, Practicing, Not yet uses mastery language, not grades.',
-    changed: 'Today the student page lists assigned sets and a report. New: growth line with his starting point, skills in three bands, stickers earned, recent play and the teacher\'s own notes; Family report prints it.' },
+    changed: 'Today the student page lists the class\'s homework and a report. New: growth line with his starting point, skills in three bands, stickers earned, recent play and the teacher\'s own notes; Family report prints it.' },
   { n: '7d', name: 'Small group and 1:1 (interventionists)', view: <SmallGroup />,
     why: 'Progress monitoring with a goal line and an aim line is standard practice in intervention (curriculum-based measurement, from memory). Decision rule shown in words: on track, or below the aim line, with the next step.',
     changed: 'New. A goal the teacher writes, one small chart per student with the 80% goal and aim line, minutes, the most common slip and a next-step button for each.' },

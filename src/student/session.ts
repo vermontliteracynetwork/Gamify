@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { data } from '../data';
 import type { Tier } from '../config';
+import type { HomeworkPlan } from '../data/gameCodes';
 import { useMySets } from '../data/hooks';
 import { LIBRARY } from '../data/library';
 import { remoteSet } from '../data/gameCodes';
@@ -16,7 +17,7 @@ import type { PoolSet } from '../engine/picker';
 // (2026-10-31): the game ends at that time or that score, whichever first.
 // `plan`: a homework link made during the teacher's Plus trial carries Plus
 // until its due date (owner, 2026-11-26).
-export interface ArcadeSession { classroomId: string; studentId: string; name: string; gameId?: string; board?: { gameIds: string[]; setId: string; themes?: Record<string, string> }; endAt?: number; goal?: number; plan?: Tier }
+export interface ArcadeSession { classroomId: string; studentId: string; name: string; gameId?: string; board?: { gameIds: string[]; setId: string; themes?: Record<string, string> }; endAt?: number; goal?: number; plan?: Tier; homework?: HomeworkPlan; themeIds?: string[] }
 const KEY = 'gamify:arcade-session';
 const EVENT = 'gamify-arcade-session';
 
@@ -37,9 +38,11 @@ export function useSession(): ArcadeSession | null {
   return s;
 }
 
-// Assignments that apply to a student today: the class's and their own.
-export function activeAssignments(all: SetAssignment[], studentId: string, today = new Date().toISOString().slice(0, 10)): SetAssignment[] {
-  return all.filter((a) => (!a.studentId || a.studentId === studentId) && (!a.startsOn || a.startsOn <= today) && (!a.endsOn || a.endsOn >= today));
+// Assignments that apply to a student today: the class's only. There are no
+// sets assigned per student (owner, 2026-12-05: "remove the sets assigned per
+// student's logic entirely"); an old one saved for one student is ignored.
+export function activeAssignments(all: SetAssignment[], _studentId: string, today = new Date().toISOString().slice(0, 10)): SetAssignment[] {
+  return all.filter((a) => !a.studentId && (!a.startsOn || a.startsOn <= today) && (!a.endsOn || a.endsOn >= today));
 }
 
 // The signed-in student's record, their question pool and the play modes

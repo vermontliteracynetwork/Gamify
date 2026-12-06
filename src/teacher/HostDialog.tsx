@@ -2,11 +2,11 @@ import ClassModeIcon from '../live/ClassModeIcon';
 import { useState } from 'react';
 import { copyText } from '../ui/copyText';
 import { useNavigate } from 'react-router-dom';
-import { Broadcast, CalendarCheck, Copy, LockSimple, Play, QrCode, ShareNetwork, Television, UsersThree, X } from '@phosphor-icons/react';
+import { Broadcast, CalendarCheck, Copy, LockSimple, Play, QrCode, ShareNetwork, Television, X } from '@phosphor-icons/react';
 import { canPlayGame, TIERS } from '../config';
-import { data, newId } from '../data';
+
 import { GAME_CODE_DAYS, gameLink, makeGameCode, type GameCode } from '../data/gameCodes';
-import { useAsync, useTier } from '../data/hooks';
+import { useTier } from '../data/hooks';
 import { missingDetails } from '../data/setDetails';
 import type { QuestionSet } from '../data/types';
 import { GameCover } from '../games/covers';
@@ -24,7 +24,7 @@ import { gameSlug } from '../games/slug';
 // Host or assign one set (Part 3B, path 2): pick a game from cover cards,
 // then how the class plays it (teacher, 2026-10-26): on the big screen (teams
 // the teacher makes, random teams, or the whole class together), on their own
-// devices with a code (compete or together), or as homework with a due date.
+// devices with a code (compete or together), or as homework (made in Create an Activity).
 type Where = 'screen' | 'devices' | 'homework';
 const WHERE = [
   { id: 'screen' as const, icon: Television, bg: 'var(--lemon)' },
@@ -34,28 +34,14 @@ const WHERE = [
 export default function HostDialog({ set, onClose }: { set: QuestionSet; onClose: () => void }) {
   const tier = useTier();
   const navigate = useNavigate();
-  const { value: classes = [] } = useAsync(() => data.listClassrooms());
   const [gameId, setGameId] = useState<string | null>(null);
   const [code, setCode] = useState<GameCode | null>(null);
-  const [classId, setClassId] = useState('');
   const [status, setStatus] = useState('');
   const [where, setWhere] = useState<Where>('screen');
   const [teams, setTeams] = useState<'teacher' | 'random' | 'class'>('teacher');
   const [together, setTogether] = useState<'compete' | 'together'>('compete');
-  const today = new Date().toLocaleDateString('en-CA');
-  const days = TIERS[tier].homeworkDaysAhead;
-  const lastDue = Number.isFinite(days) ? new Date(Date.now() + days * 86400000).toLocaleDateString('en-CA') : undefined;
-  const [due, setDue] = useState(() => new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-CA'));
-  const dueOk = !!due && due >= today && (!lastDue || due <= lastDue);
   const missing = missingDetails(set);
   const game = GAMES.find((g) => g.id === gameId);
-
-  async function assign() {
-    const current = await data.listAssignments(classId);
-    if (current.filter((a) => !a.studentId).length >= TIERS[tier].assignedSetsPerStudent) { setStatus(t('host.assignLimit')); return; }
-    await data.saveAssignment({ id: newId('asg'), classroomId: classId, setId: set.id, starred: false });
-    setStatus(t('host.assigned', { name: classes.find((c) => c.id === classId)?.name ?? '' }));
-  }
 
   return (
     // A full view, not a small card (teacher, 2026-11-06: "I prefer a full
@@ -127,23 +113,11 @@ export default function HostDialog({ set, onClose }: { set: QuestionSet; onClose
                   </div>
                 )}
                 {where === 'homework' && TIERS[tier].homework && (
+                  // Homework is made in Create an Activity only (owner, 2026-12-05): a
+                  // class, a start and an end date, how the game ends and every setting.
                   <div className="rounded-input border-std border-border-soft p-3 grid gap-3">
-                    <label className="flex flex-wrap items-center gap-2 font-bold">{t('host.due')}
-                      <input type="date" value={due} min={today} max={lastDue} onChange={(e) => { setDue(e.target.value); setCode(null); }}
-                        className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface" />
-                    </label>
-                    {Number.isFinite(TIERS[tier].homeworkDaysAhead) && <p className="text-sm font-semibold text-muted">{t('host.dueLimit', { days: TIERS[tier].homeworkDaysAhead })}</p>}
-                    {code ? <CodeBox code={code} setName={set.name} onCopied={() => setStatus(t('host.copied'))} />
-                      : <Button variant="main" className="justify-self-start" disabled={!dueOk} onClick={async () => setCode(await makeGameCode(game.id, set.id, 'play', due))}><QrCode weight="bold" size={18} />{t('host.makeHomework')}</Button>}
-                    {classes.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <select aria-label={t('reports.class')} value={classId} onChange={(e) => setClassId(e.target.value)} className="min-h-11 px-3 rounded-input border-std border-border font-bold">
-                          <option value="">{t('host.pickClass')}</option>
-                          {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                        </select>
-                        <Button disabled={!classId} onClick={() => void assign()}><UsersThree weight="bold" size={18} />{t('host.assignBtn')}</Button>
-                      </div>
-                    )}
+                    <p className="font-semibold m-0">{t('host.homeworkThere')}</p>
+                    <Button variant="main" className="justify-self-start" onClick={() => navigate(`/teacher/activity?game=${game.id}&set=${set.id}&when=homework`)}><CalendarCheck weight="bold" size={18} />{t('host.makeHomework')}</Button>
                   </div>
                 )}
               </>
@@ -186,7 +160,9 @@ export function CodeBox({ code, setName, onCopied, big = false }: { code: GameCo
         <a href={classroomShare(gameLink(code), setName)} target="_blank" rel="noreferrer" className={buttonClasses('secondary')}><ShareNetwork weight="bold" size={18} />{t('host.classroom')}</a>
       </div>
       {manual && <label className="grid gap-1 font-bold text-sm w-full max-w-md">{t('host.copyByHand')}<input readOnly value={gameLink(code)} autoFocus onFocus={(e) => e.currentTarget.select()} className={fieldClasses()} /></label>}
-      <p className="text-xs font-bold text-muted">{code.due ? t('host.dueOn', { date: new Date(`${code.due}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) }) : t('host.expires', { days: GAME_CODE_DAYS })}</p>
+      <p className="text-xs font-bold text-muted">{code.due && code.starts ? t('hw.openRange', { start: longDay(code.starts), end: longDay(code.due) }) : code.due ? t('host.dueOn', { date: longDay(code.due) }) : t('host.expires', { days: GAME_CODE_DAYS })}</p>
     </div>
   );
 }
+
+const longDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });

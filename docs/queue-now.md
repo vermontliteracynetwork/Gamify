@@ -1,0 +1,84 @@
+# The queue, in order (2026-12-05, late)
+
+Full wording for every item is in `docs/queue.md` (numbers match).
+[x] = fixed on the branch, still needs review and a merge to main before it counts as done.
+
+## 0. Fixed at once (your messages tonight)
+- [x] 306 How Will You Play? cards back to the larger size (every game with Share/Solo)
+- [x] 307 No "Who goes first?": Player 1 starts, then the other players in order
+- [x] 308 Every game defaults to 1 question per turn (Match Three, Farm Grow, Pinball changed from 2)
+- [x] 309 Four in a Row: the computer moves within 3 seconds
+
+## 1. Homework and Create an Activity (working now, in this order)
+- [ ] 275 Start date and end date, never "Due"
+- [ ] 276 No "look at your teacher" screen on homework
+- [ ] 277-279 Homework done screen: purple background, "YOU'VE COMPLETED YOUR HOMEWORK" (Grow Year, black capitals, animated), "Have another assignment?" and Join
+- [ ] 280 Teacher picks how homework ends: question set or number of questions, accuracy %, a time, or game XP
+- [ ] 281 The homework link is made once (no second code)
+- [ ] 282 Loading animation while the link is made
+- [ ] 283 A homework link joins by itself: loading, then Who's Playing
+- [ ] 284 Names centered on Who's Playing
+- [ ] 285 Games in even rows (2 and 2)
+- [ ] 286 Tap a game, then Play; Pick a Theme only when the teacher gave choices
+- [ ] 287 No Share or Solo on homework
+- [ ] 288 Every game setting lives in Create an Activity
+- [ ] 289 Student is Player 1 and picks a picture; the computer gets a leftover picture and a silly name
+- [ ] 290 Teacher sets the computer level
+- [ ] 291 Students never pick power-ups
+- [ ] 292 "Additional settings" button, defaults first
+- [ ] 296 Class page: Assignments tab becomes Homework
+- [ ] 297 Remove sets assigned per student everywhere, for good
+- [ ] 298 Homework must have a class; choice boards stay; a game for each student only inside choice boards
+
+## 2. Then
+- [ ] 302 + 328 Email marketing designer and email campaigns in the Developer Portal
+- [ ] 303 Theme guides recommend power-ups that look clearly different (advice only)
+- [ ] 304 Automatic template border on custom-theme art; power-ups transparent or a black-bordered circle
+- [ ] 305 Power-up template spaces become circles, with the transparent-background note
+- [ ] 299 Confirm the Grow Year font license
+- [ ] 300 Every game starts Music and Sound effects on Medium
+- [ ] 301 Steady the slow-machine tests on GitHub
+- [ ] 241 Game Show: iPad and computer only
+- [ ] 242 Upright iPad with 7-10 teams: scoreboard strip at the bottom
+- [ ] 239 Tied teams in the results box in even rows
+
+## 3. Classic art from your zips
+- [ ] 310 Game Show: curtains background and radial question background into play (stripes card back already in). The yellow squiggle is ignored; the pale yellow stripes stay the card back (your answer)
+- [ ] 311 Board Game: same squares, arrow, flag and meadow already in play; fix pieces covering the arrow (P237) and the old path in the Theme Builder preview (P243)
+- [ ] 312 Match Three: same 6 gems and 3 specials already in play with your rules; still to see every special go off and pass review. No stripes, ever.
+
+## 4. Developer Portal
+- [ ] 313 Daily Brief: a newspaper-style header on the dashboard (no tab)
+- [ ] 314 Remove the eco agent tab
+- [ ] 315 "Agents" (renamed), with one message box to every agent, like an operator
+- [ ] 316 Affiliates moves under Money and growth
+- [ ] 317 Remove the plan preview tab
+- [ ] 318 Remove the astrology tab (its information is kept)
+- [ ] 319 Remove the Theme Builder link
+- [ ] 320 Drafts becomes "Forms and paperwork", a folder list
+- [ ] 321 Access codes and beta plans move to Beta test or Coupons
+- [ ] 322 New "Review" tab: public question sets and themes, auto-strike sections, Tell Gamify reports
+- [ ] 323 One "Finances and Subscriptions" section (subscriptions, income forecast, books as sub-tabs)
+- [ ] 329 New "Design" tab: every mockup for every game and shared part, plus the whole Brand Kit
+
+## 5. Marketing tab
+- [ ] 324 Calendar shows each post's real shape; double-click opens it to edit fully, save and send back
+- [ ] 325 Mockups in each platform's real frame; a much simpler, roomier look, run like a hired agency
+- [ ] 326 Default post times and frequency (TikTok at least one video a day) for the one-week launch, beta and early-sale campaign
+- [ ] 327 The adaptive marketing engine: organic and paid data from every platform, read by the team, reported daily and weekly
+
+## 6. AI theme review
+- [ ] 330 Automatic pass/fail: design quality, inappropriate imagery or language, contrast and colors, art fills the space with no white space
+
+## 7. Reviewer notes and Classic redesign still open
+- P235 Question Tracker message covers a star
+- P236 Match Three Theme Builder preview and Play cards show old pictures
+- P238 Bigger power-up cards on upright iPads
+- P202 All Classic assets for published games in the brand-kit style
+- P203 New Board Game cover
+- P205 Mockups to you before any preview or main link
+- P206 Leftover non-kit power-up art: recheck
+
+## Waiting on you
+- Community theme guidelines; beta criteria; legal entity (LLC); affiliate decisions
+- Domain, then Google Workspace, Stripe and the other accounts (the marketing engine and email need these to read live data)

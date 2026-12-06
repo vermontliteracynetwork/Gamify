@@ -39,7 +39,7 @@ export function quotePdf(req: QuoteRequest, q: QuoteDetails): Uint8Array {
     { text: `Total: ${money(q.total)} a year (full price would be ${money(q.fullTotal)})`, size: 14, bold: true, gap: 4 },
     { text: 'Every teacher gets', size: 12, bold: true, gap: 18 },
     { text: '- Every game, unlimited question sets and students, reports kept for good', size: 11 },
-    { text: '- Live games with a monitor and lock, groups, a set for each student', size: 11 },
+    { text: '- Live games with a monitor and lock, and choice boards', size: 11 },
     { text: '- The Theme Builder, unlimited, and every starter theme', size: 11 },
     { text: '- Accessibility features for every student, never paywalled', size: 11 },
     { text: '- No ads, no trackers, no student emails; we sign your data privacy agreement', size: 11 },

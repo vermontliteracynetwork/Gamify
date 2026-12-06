@@ -18,6 +18,7 @@ import NotFoundPage from './public/NotFoundPage';
 
 import { RequireGame, RequireSignIn, RequireTeacher } from './public/SignInGate';
 import { SessionSupports } from './student/session';
+import { HomeworkWatch } from './engine/homework';
 import { useSettings } from './settings/SettingsContext';
 import { pageTitle } from './ui/pageTitle';
 import { UpgradeHost } from './billing/Upgrade';
@@ -35,6 +36,7 @@ import SoundHint from './engine/SoundHint';
 const QuestionSetsPage = lazyPage(() => import('./teacher/QuestionSetsPage'));
 const TeacherBetaPage = lazyPage(() => import('./teacher/BetaPage'));
 const TeacherTimePage = lazyPage(() => import('./student/TeacherTimePage'));
+const HomeworkDonePage = lazyPage(() => import('./student/HomeworkDonePage'));
 const ChoosePage = lazyPage(() => import('./student/ChoosePage'));
 const ActivityPage = lazyPage(() => import('./teacher/ActivityPage'));
 const TeacherGamesPage = lazyPage(() => import('./teacher/GamesPage'));
@@ -185,6 +187,7 @@ function AnimatedRoutes() {
           <Route path="/join" element={<JoinPage />} />
           <Route path="/choose" element={<ChoosePage />} />
           <Route path="/look-up" element={<TeacherTimePage />} />
+          <Route path="/homework-done" element={<HomeworkDonePage />} />
           <Route path="/join/:code" element={<JoinPage />} />
           <Route path="/show/:code" element={<RequireTeacher><CodeScreen /></RequireTeacher>} />
           <Route path="/play" element={<RequireSignIn><Home /></RequireSignIn>} />
@@ -298,7 +301,7 @@ function AmbientBackground() {
 
 function Supports() {
   const { setOverrides } = useSettings();
-  return <SessionSupports setOverrides={setOverrides} />;
+  return <><SessionSupports setOverrides={setOverrides} /><HomeworkWatch /></>;
 }
 
 // Recorded sounds load on the first tap (iPads only allow audio after one).

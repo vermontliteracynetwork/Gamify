@@ -6,7 +6,7 @@ import { ArrowRight, House, Question } from '@phosphor-icons/react';
 // join, live) offer Join with a code; everything else offers the home page.
 export default function NotFoundPage() {
   const { pathname } = useLocation();
-  const student = /^\/(join|choose|live|mirror|play|look-up|arcade|games)\b/.test(pathname);
+  const student = /^\/(join|choose|live|mirror|play|look-up|homework-done|arcade|games)\b/.test(pathname);
   return (
     <main className="min-h-[calc(100dvh-4rem)] grid place-items-center px-4 py-10 text-center">
       <div className="grid justify-items-center gap-5 max-w-xl">

@@ -68,9 +68,9 @@ test('Match Three: swaps make matches, a round ends in a question break', async 
   // The meter pill shows the score as XP and a star for each move made (owner, 2026-12-04).
   expect(Number((await page.getByLabel(/^\d+ points$/).first().getAttribute('aria-label'))!.split(' ')[0])).toBeGreaterThan(0);
   await expect(page.getByRole('meter', { name: '3 of 3 moves made before the next question' })).toHaveAttribute('aria-valuenow', '3');
-  // Two questions a break (the default); each answer's message plays, then
-  // Continue, and the board comes back with new moves.
-  for (let k = 0; k < 2; k++) await answerSolo(page);
+  // One question a break (the default, owner 2026-12-05); its message plays,
+  // then Continue, and the board comes back with new moves.
+  await answerSolo(page);
   await expect(page.getByLabel('Moves left this round: 3')).toBeVisible({ timeout: 8000 });
   await expect(page.getByRole('meter', { name: '0 of 3 moves made before the next question' })).toBeVisible();
   await expect(page.getByText(/moves? left$/)).toHaveCount(0);
@@ -139,7 +139,7 @@ for (const pw of [
     // Low luck only once the question is up (a board refill with it would never end).
     await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 15000 });
     await page.evaluate(() => { (window as unknown as { lowLuck?: boolean }).lowLuck = true; });
-    for (let k = 0; k < 2; k++) await answerSolo(page);
+    await answerSolo(page); // one question a break (owner, 2026-12-05)
     // The card says it is on the board; a tap anywhere closes it.
     const card = page.getByRole('dialog').filter({ hasText: `${pw.name} is on the board` });
     await expect(card).toBeVisible({ timeout: 8000 });

@@ -2,7 +2,7 @@ import { copyText } from '../ui/copyText';
 import { useCrumbLabel } from '../ui/Breadcrumbs';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CalendarCheck, Copy, GearSix, Minus, Plus, QrCode, SquaresFour, Trash, TrendDown, TrendUp, UploadSimple, UsersThree } from '@phosphor-icons/react';
+import { CalendarCheck, Copy, GearSix, Minus, Plus, QrCode, SquaresFour, Trash, TrendDown, TrendUp, UploadSimple } from '@phosphor-icons/react';
 import { GameCover } from '../games/covers';
 import type { StringKey } from '../i18n/en';
 import { TIERS } from '../config';
@@ -33,6 +33,8 @@ import type { GameTheme } from '../theme/types';
 // No Ways to play tab (owner, 2026-11-30): there is no student side to hide modes on.
 type Tab = 'students' | 'assignments';
 const TABS: Tab[] = ['students', 'assignments'];
+// "Homework should take over assignments in the tab" (owner, 2026-12-05): ?tab=homework opens it too.
+const tabFrom = (v: string | null): Tab => (v === 'homework' ? 'assignments' : (TABS as string[]).includes(v ?? '') ? v as Tab : 'students');
 
 // One classroom, in the approved teacher portal look (/brand?tab=teacher,
 // view 3b, 2026-11-25): the roster as a scannable table (picture, hidden
@@ -45,7 +47,7 @@ export default function ClassPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(() => (TABS as string[]).includes(params.get('tab') ?? '') ? params.get('tab') as Tab : 'students');
+  const [tab, setTab] = useState<Tab>(() => tabFrom(params.get('tab')));
   const { value: classes = [] } = useAsync(() => data.listClassrooms());
   const { value: students = [], reload: reloadStudents } = useAsync(() => data.listStudents(id), [id]);
   const { value: assignments = [], reload: reloadAssignments } = useAsync(() => data.listAssignments(id), [id]);
@@ -309,7 +311,10 @@ export function SupportsDialog({ student, onClose }: { student: Student; onClose
 // Activity with this class: homework, a game with a code, a game for each
 // student, or a choice board, each with its game, questions, theme, dates and
 // link. Games played right now (this device, a live lobby) are not kept here.
-const KIND_ICON = { homework: CalendarCheck, code: QrCode, each: UsersThree, board: SquaresFour } as const;
+// The tab is Homework (owner, 2026-12-05: "Homework should take over
+// assignments in the tab"); sets assigned per student are gone for good
+// (owner, 2026-12-05), so old per-student and "Assigned set" cards never show.
+const KIND_ICON = { homework: CalendarCheck, code: QrCode, board: SquaresFour } as const;
 function AssignmentsTab({ classroomId, assignments, reload }: { classroomId: string; assignments: SetAssignment[]; reload: () => void }) {
   const { value: mine = [] } = useMySets();
   const { themes: made } = useMadeThemes();
@@ -319,12 +324,13 @@ function AssignmentsTab({ classroomId, assignments, reload }: { classroomId: str
   const gameName = (g: string) => GAMES.find((x) => x.id === g)?.name ?? g;
   const themeName = (g: string | undefined, id: string) => (g ? themesFor(g, made).find((th) => th.id === id)?.name : undefined) ?? 'Classic';
   const day = (d?: string) => (d ? new Date(d.length > 10 ? d : `${d}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '');
-  const list = [...assignments].sort((a, b) => (b.createdAt ?? b.startsOn ?? '').localeCompare(a.createdAt ?? a.startsOn ?? ''));
+  const shown = assignments.filter((a) => !a.studentId && a.kind && a.kind !== 'each');
+  const list = [...shown].sort((a, b) => (b.createdAt ?? b.startsOn ?? '').localeCompare(a.createdAt ?? a.startsOn ?? ''));
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="font-heading font-bold text-2xl m-0 flex-1 min-w-0">{t('asg.title', { count: assignments.length })}</h2>
-        <Link to={`/teacher/activity?class=${classroomId}`} className={buttonClasses('main')}><Plus weight="bold" size={18} />{t('asg.new')}</Link>
+        <h2 className="font-heading font-bold text-2xl m-0 flex-1 min-w-0">{t('asg.title', { count: shown.length })}</h2>
+        <Link to={`/teacher/activity?class=${classroomId}&when=homework`} className={buttonClasses('main')}><Plus weight="bold" size={18} />{t('asg.new')}</Link>
       </div>
       {list.length === 0 ? (
         <Panel className="grid gap-2 justify-items-start">
@@ -333,7 +339,7 @@ function AssignmentsTab({ classroomId, assignments, reload }: { classroomId: str
       ) : (
         <ul className="list-none m-0 p-0 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((a) => {
-            const kind = a.kind ?? 'code';
+            const kind = a.kind as keyof typeof KIND_ICON;
             const Icon = KIND_ICON[kind];
             const games = a.gameIds ?? (a.gameId ? [a.gameId] : []);
             const title = kind === 'board' || games.length > 1 ? t('asg.boardTitle', { count: games.length }) : games[0] ? gameName(games[0]) : setName(a.setId);
@@ -342,7 +348,7 @@ function AssignmentsTab({ classroomId, assignments, reload }: { classroomId: str
               <li key={a.id} className="bg-surface border-bold border-border rounded-panel overflow-hidden flex flex-col min-w-0" style={{ boxShadow: 'var(--shadow-sticker)' }}>
                 {games[0] && <GameCover gameId={games[0]} className="aspect-[16/9] border-b-[2.5px] border-border" />}
                 <div className="p-4 grid gap-2 flex-1 content-start min-w-0">
-                  <span className="justify-self-start inline-flex items-center gap-1.5 rounded-pill border-std border-border bg-butter px-2.5 min-h-8 text-sm font-bold"><Icon weight="bold" size={16} aria-hidden="true" />{t(`asg.kind.${a.kind ? kind : 'set'}` as StringKey)}</span>
+                  <span className="justify-self-start inline-flex items-center gap-1.5 rounded-pill border-std border-border bg-butter px-2.5 min-h-8 text-sm font-bold"><Icon weight="bold" size={16} aria-hidden="true" />{t(`asg.kind.${kind}` as StringKey)}</span>
                   <h3 className="font-heading font-bold text-xl leading-tight m-0 break-words">{title}</h3>
                   <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
                     <dt className="font-bold text-muted">{t('asg.questions')}</dt><dd className="m-0 font-semibold break-words">{setName(a.setId)}</dd>

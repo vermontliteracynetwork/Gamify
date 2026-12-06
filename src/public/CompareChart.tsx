@@ -35,8 +35,6 @@ export function compareGroups(): Group[] {
     { id: 'games', title: t('cmp.s.games'), rows: [
       row('pricing.row.games', 'cmp.games.what', (x) => (x === 'free' ? t('cmp.games.free') : x === 'pro' ? t('cmp.games.pro') : t('cmp.games.all'))),
       row('cmp.liveLobby', 'cmp.liveLobby.what', (x) => (TIERS[x].liveMode ? true : t('cmp.liveLobby.free'))),
-      row('cmp.groups', 'cmp.groups.what', (x) => TIERS[x].setPerStudent),
-      row('pricing.row.each', 'cmp.each.what', (x) => TIERS[x].gamePerStudent),
       row('pricing.row.board', 'cmp.board.what', (x) => TIERS[x].themeChoices),
       row('cmp.homework', 'cmp.homework.what', (x) => TIERS[x].homework),
     ] },
@@ -48,7 +46,6 @@ export function compareGroups(): Group[] {
     { id: 'sets', title: t('cmp.s.sets'), tip: t('cmp.s.setsTip'), rows: [
       row('pricing.row.sets', 'cmp.sets.what', (x) => fmt(TIERS[x].savedQuestionSets)),
       row('cmp.library', 'cmp.library.what', all),
-      row('pricing.row.assigned', 'cmp.assigned.what', (x) => (TIERS[x].assignedSetsPerStudent ? fmt(TIERS[x].assignedSetsPerStudent) : false)),
     ] },
     { id: 'themes', title: t('cmp.s.themes'), rows: [
       row('pricing.row.themes', 'cmp.builder.what', (x) => ({ trial: t('pricing.themeTrial'), 'one-per-game': t('pricing.themeOne'), 'three-per-game': t('pricing.themeThree'), unlimited: t('pricing.unlimited') })[TIERS[x].themeBuilder]),

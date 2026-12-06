@@ -26,9 +26,10 @@ export interface LiveState {
   closedByTeacher?: boolean;
   goal?: number;
   // Groups, each playing its own game (Plus, Homeschool and Pro), and each
-  // student's group and question set (their own level, same game).
+  // student's group. Every student plays the class's one question set: no
+  // sets assigned per student, ever (owner, 2026-12-05).
   groups?: { gameId: string }[];
-  assign?: Record<string, { group?: number; setId?: string }>;
+  assign?: Record<string, { group?: number }>;
   // Compete ends when someone reaches `right`, or `minutes` after the start
   // (teacher, 2026-10-26); neither means the teacher ends it.
   endAt?: { right?: number; minutes?: number };
@@ -48,14 +49,14 @@ export function starColor(players: LivePlayer[], pid: string): string {
   return STAR_COLORS[Math.max(0, i) % STAR_COLORS.length];
 }
 
-// Where one student goes when the game starts: their group's game with their
-// own set. In a two-player game the group plays in pairs (seat 0 hosts); an
+// Where one student goes when the game starts: their group's game with the
+// class's question set. In a two-player game the group plays in pairs (seat 0 hosts); an
 // odd one out plays the computer.
 export function routeFor(s: LiveState, pid: string): { gameId: string; setId: string; pair?: { code: string; seat: 0 | 1 } } {
   const a = s.assign?.[pid] ?? {};
   const g = Math.min(a.group ?? 0, (s.groups?.length ?? 1) - 1);
   const gameId = s.groups?.[g]?.gameId ?? s.gameId;
-  const setId = a.setId ?? s.setId;
+  const setId = s.setId;
   if (gameId !== 'four-in-a-row') return { gameId, setId };
   const members = s.players.filter((p) => p.status === 'in' && Math.min(s.assign?.[p.pid]?.group ?? 0, (s.groups?.length ?? 1) - 1) === g).map((p) => p.pid);
   const i = members.indexOf(pid);
