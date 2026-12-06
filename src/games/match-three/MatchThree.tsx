@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { m3Board, m3Ground } from './classicLook';
 import HintButton from '../../engine/HintButton';
 import { impact } from '../../engine/impact';
 import { AnimatePresence, motion } from 'motion/react';
@@ -94,7 +95,7 @@ export default function MatchThree() {
   const [fx, setFx] = useState<{ id: number; special: Special; row: number; col: number }[]>([]);
   const [sparks, setSparks] = useState<{ id: number; seed: number; row: number; col: number; color: string }[]>([]);
   const [outlines, setOutlines] = useState<{ id: string; r0: number; c0: number; r1: number; c1: number }[]>([]);
-  // Classic draws its own board (paper with the checker); a theme's board wins.
+  // Classic draws its own board (her orange sparkle under the checker); a theme's board wins.
   const classicBoard = !theme.pieces.board;
   const goals = starGoals(plan.current.rounds * plan.current.moves, plan.current.size);
   const stars = goals.filter((g) => score >= g).length;
@@ -359,7 +360,7 @@ export default function MatchThree() {
           meter={<SoloMeter score={score} label={t('bm.round', { n: round, total: plan.current.rounds })} meterLabel={t('bm.moves', { count: moves })} starsLabel={t('m3.movesMade', { done: MOVES_PER_ROUND - Math.min(moves, MOVES_PER_ROUND), count: MOVES_PER_ROUND })} round={round} rounds={plan.current.rounds} perRound={MOVES_PER_ROUND} left={Math.min(moves, MOVES_PER_ROUND)} />}
           score={<SoloScore />}
           board={
-          <div className="relative w-full h-full p-[2.2%] rounded-[1.5rem] border-[4px] border-border" style={{ ...(classicBoard ? { background: 'var(--paper)' } : pieceFill(theme, 'board', '#ffffff')), boxShadow: '0 6px 0 var(--color-border)' }}>
+          <div className="relative w-full h-full p-[2.2%] rounded-[1.5rem] border-[4px] border-border" style={{ ...(classicBoard ? m3Board() : pieceFill(theme, 'board', '#ffffff')), boxShadow: '0 6px 0 var(--color-border)' }}>
             {note && <p className="absolute left-1/2 -top-4 -translate-x-1/2 z-10 max-w-[90%] text-center rounded-pill border-std border-border bg-surface px-3 py-0.5 text-sm font-bold" role="status">{note}</p>}
             <div className="relative w-full h-full">
             {/* The checker under the pieces: one square per cell (pattern rule). */}
@@ -536,14 +537,14 @@ function matchRuns(g: Grid, cleared: Set<string>) {
   return out;
 }
 
-// The stage ground. Classic: Windowpane in the board's own colors, blue ground
-// and purple lines (owner, 2026-12-05; plain backgrounds: flat blue). A theme's background picture or
-// the teacher's own stage color wins.
+// The stage ground. Classic: her crayon gems on pink (owner, 2026-12-06; plain
+// backgrounds: flat pink). A theme's background picture or the teacher's own
+// stage color wins.
 function Ground({ theme }: { theme: GameTheme }) {
   const { settings } = useSettings();
   const stage = useStageColor(theme.gameId);
   if (pieceImage(theme, 'background')) return <div className="absolute inset-0" style={pieceFill(theme, 'background', theme.colors.background)} aria-hidden="true" />;
   if (stage || theme.source !== 'house' || theme.name !== 'Classic') return null;
   const plain = settings.backgrounds === 'plain';
-  return <div className="absolute inset-0" style={plain ? { background: PP.blueCrystal } : { backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, settings.calm) }} aria-hidden="true" />;
+  return <div className="absolute inset-0" style={m3Ground(plain)} aria-hidden="true" data-classic-ground />;
 }

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { m3Board, m3Ground } from '../../games/match-three/classicLook';
 import { ClassicPiece } from '../../games/match-three/pieces';
 import { Flag, GearSix, Star } from '@phosphor-icons/react';
 import { classicTheme } from '../classic';
@@ -335,12 +336,12 @@ function MatchThreeReal({ theme, size }: { theme: GameTheme; size?: number }) {
   const n = size ?? 7;
   const classicBoard = !theme.pieces.board;
   const checker = PATTERNS.find((x) => x.id === 'checker')?.make(false) ?? {};
-  const paper = PATTERNS.find((x) => x.id === 'cutpaper-pastel')?.make(false) ?? {};
-  const ground = pieceImage(theme, 'background') ? pieceFill(theme, 'background', theme.colors.background) : { backgroundColor: '#f6f0e4', ...paper };
+  // Her Classic pink gems and orange sparkle board where the draft leaves them empty (owner, 2026-12-06).
+  const ground = pieceImage(theme, 'background') ? pieceFill(theme, 'background', theme.colors.background) : m3Ground();
   return (
     <div className="absolute inset-0" style={ground}>
       <span className="absolute rounded-pill border-std border-border bg-white" style={{ left: pctX(387), top: pctY(53), width: pctX(416), height: pctY(47), boxShadow: '0 2px 0 #000' }} />
-      <div className="absolute p-[2.2%] rounded-[0.6rem] border-std border-border" style={{ left: pctX(240), top: pctY(110), width: pctX(722), height: pctY(722), ...(classicBoard ? { background: 'var(--paper)' } : pieceFill(theme, 'board', '#ffffff')), boxShadow: '0 3px 0 #000' }}>
+      <div className="absolute p-[2.2%] rounded-[0.6rem] border-std border-border" style={{ left: pctX(240), top: pctY(110), width: pctX(722), height: pctY(722), ...(classicBoard ? m3Board('6rem') : pieceFill(theme, 'board', '#ffffff')), boxShadow: '0 3px 0 #000' }}>
         <div className="grid w-full h-full rounded-[0.4rem]" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${n}, minmax(0, 1fr))`, ...(classicBoard ? { ...checker, backgroundSize: `${200 / n}% ${200 / n}%` } : {}) }}>
           {Array.from({ length: n * n }, (_, i) => {
             const k = (i * 7 + Math.floor(i / n) * 3) % 6;

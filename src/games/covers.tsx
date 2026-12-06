@@ -1,4 +1,5 @@
 import { cloneElement, useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { m3Board, m3Ground } from './match-three/classicLook';
 import { backdropStyle, pieceColor, pieceImage } from '../theme/library';
 import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
@@ -128,8 +129,9 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
       return (
         // Her Windowpane in the board's own colors, blue ground and lavender
         // lines, as in play (owner, 2026-12-05).
-        <div className={base} style={{ backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) }} aria-hidden="true">
-          <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] bg-[#fffaf0] p-[2.5%] grid grid-cols-5 grid-rows-4 shadow-[0_0.25rem_0_#1d1a33]`}>
+        // Her pink gems behind and her orange sparkle board back (owner, 2026-12-06), as in play.
+        <div className={base} style={m3Ground()} aria-hidden="true">
+          <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] p-[2.5%] grid grid-cols-5 grid-rows-4 shadow-[0_0.25rem_0_#1d1a33]`} style={m3Board('4rem')}>
             {[[4, 3, 0, 1, 2], [5, 1, 1, 1, 3], [2, 0, 4, 5, 1], [3, 2, 5, 0, 4]].map((row, r) => row.map((k, c) => {
               // One of each special piece, spread over the board on the cream and
               // gold ground play gives them (owner, 2026-12-06: "show one of each of
