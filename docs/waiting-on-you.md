@@ -78,3 +78,9 @@ Things only Kayden can do (money, accounts, legal, going live). The same list sh
 - [done 2026-12-06, run by the owner] (2026-12-06, setup) Run supabase/migrations/0022_homework_plan.sql so homework links carry the start date and the teacher's settings to students' devices (safe to run twice).
 - (2026-12-06, setup) Run supabase/migrations/0023_question_tracker_id.sql so the cloud copies of Question Tracker data are saved under question-tracker, never the old "star quiz" id (safe to run twice; the app already reads the old rows the new way).
 - (2026-12-06, decision) Game Show on an upright iPad: your whole stage at the top with the floor color below (your 216 rule, recommended), or the zoomed curtains it shows now?
+
+## Update 2026-12-06 (your order and your social accounts)
+
+- **Order (your words):** "trademark search, domain, emails, then llc". The domain and Google Workspace start in your name and move to the LLC once it is formed.
+- **Trademark search done (your export, 2026-12-06):** every plain GAMIFY mark is dead; the live ones near us are GAMIFY CATHOLIC SCHOOLS (school software), GAMIFYPRO (pending, software) and GAMIFY YOUR GOALS TO WIN (online courses). Notes: docs/legal/trademark-search-2026-12-06.md. Next: attorney clearance opinion, then buy the domain.
+- **Sign up for the social accounts, one to do each (2026-12-06):** Instagram (professional), Facebook Page, TikTok (business), X, Threads (signs in with Instagram, so after it) and Pinterest (business). Same handle on each if free (guess to confirm: @learngamify); use your Gamify email; two-step sign-in on.
