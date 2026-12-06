@@ -46,6 +46,8 @@ describe('Board Game board', () => {
       const k = spaceKinds(52, seeded(seed));
       const p = placePowers(k, seeded(seed + 9));
       expect(p.size).toBeGreaterThan(2);
+      // About one square in three (queue 293).
+      expect(p.size).toBeGreaterThanOrEqual(Math.max(5, Math.round(k.length / 3)) - 1);
       for (const i of p) { expect(k[i]).toBe('regular'); expect(p.has(i + 1)).toBe(false); }
     }
   });

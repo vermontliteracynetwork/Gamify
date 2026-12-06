@@ -964,7 +964,7 @@ Public pages (owner 2026-12-04):
 - [x] 290 **Computer level set by the teacher.** The computer player's level is chosen by the teacher in Create an Activity; students never see it.
 - [x] 291 **No power-up picking for students.** Students never pick power-ups; the teacher sets them in Create an Activity.
 - [x] 292 **Create an Activity: Additional settings.** Don't overwhelm the teacher: Create an Activity shows defaults, and power-ups and the other game settings sit behind an "Additional settings" button she can open before making the homework or any activity.
-- [ ] 293 "increase frequency of power ups in board game" (now about one square in four) (not started as of 2026-12-06: still about one square in four, src/games/castle-quest/board.ts)
+- [ ] 293 "increase frequency of power ups in board game" (built 2026-12-06 on the branch, review pending: about one square in three, was one in four; guess, to confirm: one in three)
 - [x] 294 "no computer is thinking tag ever. reduce the thinking time for computer players by 1.5 seconds and dont have wait think time before dice roll in board game"; "keep thinking tag only on question screen. not game play" (built in the shared pace, every game; reviewer pending)
 - [x] 295 "For a board game, dice should be shown further down on the screen, like bottom aligned almost. And it should be a little bit larger." (built; reviewer pending)
 - [x] 296 Class page: "Homework should take over assignments in the tab" (the Assignments tab becomes Homework; her screenshot of George School, 3 "Assigned set" cards)

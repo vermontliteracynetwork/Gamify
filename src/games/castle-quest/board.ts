@@ -191,15 +191,16 @@ export function spaceKinds(n: number, _rnd: Rnd = Math.random): SpaceKind[] {
 }
 
 // Hidden power-up squares (teacher, 2026-11-01: no sign of a power-up until
-// you land on it): about one in six regular squares, placed at random, never
+// you land on it): about one in three regular squares, placed at random, never
 // side by side. What each one holds is dealt when you land on it (the shared
 // dealer: each power-up as often as the others, never the same one twice in a
 // row, the Potion super rare), so it always fits the player who finds it.
 export function placePowers(kinds: SpaceKind[], rnd: Rnd = Math.random): Set<number> {
   const out = new Set<number>();
   const n = kinds.length;
-  // About one in four squares (owner, 2026-12-05: "rely heavier on the power-ups"; was one in six).
-  const want = Math.max(4, Math.round(n / 4));
+  // About one in three squares (owner, 2026-12-06, queue 293: "increase
+  // frequency of power ups in board game"; was one in four, one in six before).
+  const want = Math.max(5, Math.round(n / 3));
   let tries = 0;
   while (out.size < want && tries++ < 500) {
     const i = 2 + Math.floor(rnd() * (n - 4));
