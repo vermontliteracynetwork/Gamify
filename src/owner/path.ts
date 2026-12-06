@@ -25,7 +25,8 @@ export const PATH: PathStop[] = [
   { id: 'business', title: 'Business', why: 'The company that sells Gamify, its name and its cover.', icon: Buildings, color: '#bfdff3', tasks: [
     // Her order (owner, 2026-12-06: "trademark search, domain, emails, then llc").
     { id: 'trademark', label: 'Trademark search', to: 'https://tmsearch.uspto.gov/', source: { waiting: 'domain' } },
-    { id: 'domain', label: 'Buy the domain', to: 'https://domains.google/', source: { waiting: 'domain' } },
+    // Where to buy is still her choice (Cloudflare, Porkbun or Vercel were advice, 2026-11-30): open her To do item, not a shop.
+    { id: 'domain', label: 'Buy the domain (where: your choice)', to: '/owner?s=todo', source: { waiting: 'domain' } },
     { id: 'google-workspace', label: 'Buy your email at Google Workspace', to: 'https://workspace.google.com/', source: { waiting: 'google-workspace' } },
     { id: 'llc', label: 'Form the Gamify LLC', to: 'https://sos.vermont.gov/corporations/', source: { waiting: 'gamify-llc' } },
     { id: 'insurance', label: 'Liability and cyber insurance', to: '/owner?s=ceo', source: { waiting: 'insurance' } },

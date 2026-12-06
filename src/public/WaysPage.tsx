@@ -10,6 +10,7 @@ import PillSelect from '../ui/PillSelect';
 import { POSTS, type Post } from './posts';
 import { HowToPlayCard, howToGames } from './HowToPlayPage';
 import PublicFooter from './PublicFooter';
+import NewsletterSignup from './NewsletterSignup';
 import { useScrapbookGround } from './scrapbook/Shell';
 
 // Grade bands for the filter; a post shows when its grades overlap the band.
@@ -59,6 +60,7 @@ export function WaysList() {
           {topic === 'howto' && howToGames().map((g) => <HowToPlayCard key={g.id} game={g} />)}
         </div>
         {posts.length === 0 && topic !== 'howto' && <p className="font-bold">{t('ways.none')}</p>}
+        <NewsletterSignup source="blog-index" />
       </SbMain>
       <PublicFooter />
     </>
@@ -107,6 +109,7 @@ export function WaysPost() {
             {/* Sign up is a main action, so Grape (New direction rule 9; the A mockup). */}
             <Link to="/login?mode=signup" className={buttonClasses('main', 'justify-self-start hover-pop', 'lg')}>{t('ways.start')}<ArrowRight weight="bold" size={20} /></Link>
           </section>
+          <NewsletterSignup source="blog-post" />
         </article>
       </main>
       <PublicFooter />

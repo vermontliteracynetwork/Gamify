@@ -12,7 +12,7 @@ import { BANNED, NARROW_GRADE, SAYS_K12, withoutIdeaBands } from './plan';
 // business mailing address (CAN-SPAM).
 export type BlockKind = 'heading' | 'text' | 'button' | 'image' | 'divider';
 export interface EmailBlock { id: string; kind: BlockKind; text?: string; href?: string; src?: string; alt?: string }
-export type ListId = 'all' | 'free' | 'plus' | 'pro' | 'beta';
+export type ListId = 'all' | 'free' | 'plus' | 'pro' | 'beta' | 'newsletter';
 export type EmailStatus = 'draft' | 'needs-ok' | 'approved' | 'sent';
 export interface EmailDraft {
   id: string; name: string; subject: string; preview: string; list: ListId; sendAt: string; // yyyy-mm-ddThh:mm Eastern
@@ -22,6 +22,8 @@ export interface EmailDraft {
 export const LISTS: { id: ListId; label: string; who: string }[] = [
   { id: 'all', label: 'Everyone who signed up', who: 'Every adult with a Gamify account or beta application who agreed to emails' },
   { id: 'free', label: 'Free teachers', who: 'Teachers on the free plan' },
+  // Blog readers who said yes on the blog sign-up (owner, 2026-12-06; migration 0024).
+  { id: 'newsletter', label: 'Newsletter', who: 'Newsletter sign-ups from the blog' },
   { id: 'plus', label: 'Plus', who: 'Plus subscribers (from Stripe)' },
   { id: 'pro', label: 'Pro', who: 'Pro subscribers (from Stripe)' },
   { id: 'beta', label: 'Beta testers', who: 'Approved beta testers' },
@@ -29,7 +31,7 @@ export const LISTS: { id: ListId; label: string; who: string }[] = [
 
 // The Brand Kit, in colors every email app shows (no web fonts: email apps
 // drop them, so the body falls back to a plain sans-serif).
-export const EMAIL_COLORS = { ground: '#b4c4fb', panel: '#fffdf6', ink: '#1d1a33', accent: '#fff1b8', coral: '#f4a6a6', muted: '#5b5870' };
+export const EMAIL_COLORS = { ground: '#ddd6ff', panel: '#fffdf6', ink: '#1d1a33', accent: '#fff1b8', coral: '#f4a6a6', muted: '#5b5870' };
 export const SITE = '{site}'; // the domain once it is live (learngamify.com)
 
 let n = 0;
@@ -51,6 +53,15 @@ export const TEMPLATES: { id: string; name: string; make: () => Pick<EmailDraft,
     b('heading', { text: 'Join the Gamify beta' }), b('text', { text: 'We are looking for teachers to play Gamify with their classes and tell us what works. Beta testers get Pro free while they test.' }),
     b('button', { text: 'Apply for the beta', href: `${SITE}/beta` }), b('text', { text: 'Any grade K-12, any subject.' })] }) },
 ];
+
+// A blog post as an email (owner, 2026-12-06: "blog posts sent as emails"):
+// its title, summary and a button to read it, to the Newsletter list. The team
+// drafts; she approves each before it sends.
+export function postEmail(p: { slug: string; title: string; summary: string }): Pick<EmailDraft, 'name' | 'subject' | 'preview' | 'blocks' | 'list'> {
+  return { name: `Blog: ${p.title}`, subject: p.title, preview: p.summary.slice(0, 140), list: 'newsletter', blocks: [
+    b('heading', { text: p.title }), b('text', { text: p.summary }),
+    b('button', { text: 'Read the post', href: `${SITE}/blog/${p.slug}` }), b('divider'), b('text', { text: 'New posts come to your inbox. Made by a teacher, for every learner.' })] };
+}
 
 // The launch-week emails, from the posting rhythm (rhythm.ts: 4 emails, day 1,
 // 3, 6 and 7). The team drafts; she approves each.

@@ -103,6 +103,7 @@ const PrivacyPage = lazyPage(() => import('./public/LegalPages').then((m) => ({ 
 const TermsPage = lazyPage(() => import('./public/LegalPages').then((m) => ({ default: m.TermsPage })));
 const AccessibilityPage = lazyPage(() => import('./public/LegalPages').then((m) => ({ default: m.AccessibilityPage })));
 const CreditsPage = lazyPage(() => import('./public/LegalPages').then((m) => ({ default: m.CreditsPage })));
+const UnsubscribePage = lazyPage(() => import('./public/UnsubscribePage'));
 const WaysList = lazyPage(() => import('./public/WaysPage').then((m) => ({ default: m.WaysList })));
 const WaysPost = lazyPage(() => import('./public/WaysPage').then((m) => ({ default: m.WaysPost })));
 const HowToPlayPage = lazyPage(() => import('./public/HowToPlayPage'));
@@ -182,6 +183,7 @@ function AnimatedRoutes() {
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/accessibility" element={<AccessibilityPage />} />
           <Route path="/credits" element={<CreditsPage />} />
+          <Route path="/unsubscribe" element={<UnsubscribePage />} />
           <Route path="/blog" element={<WaysList />} />
           <Route path="/blog/:slug" element={<WaysPost />} />
           <Route path="/blog/themes/:gameId" element={<ThemeGuidePage />} />

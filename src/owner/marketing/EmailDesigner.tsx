@@ -5,7 +5,8 @@ import { useAsync } from '../../data/hooks';
 import { t } from '../../i18n';
 import type { StringKey } from '../../i18n/en';
 import { Button, fieldClasses } from '../../ui/kit';
-import { LISTS, TEMPLATES, blockId, emailCheck, launchEmails, renderEmailHtml, type BlockKind, type EmailBlock, type EmailDraft } from './email';
+import { LISTS, TEMPLATES, blockId, postEmail, emailCheck, launchEmails, renderEmailHtml, type BlockKind, type EmailBlock, type EmailDraft } from './email';
+import { POSTS } from '../../public/posts';
 
 // The email designer and the launch-week email campaign (queue 302 and 328).
 // Emails are built from blocks in the Brand Kit look: drag a block (or use
@@ -40,6 +41,7 @@ export default function EmailDesigner() {
   const moveBlock = (from: number, to: number) => { if (to < 0 || to >= email.blocks.length || from === to) return; const bl = email.blocks.slice(); const [x] = bl.splice(from, 1); bl.splice(to, 0, x); setBlocks(bl); };
   const drop = (e: DragEvent, to: number) => { e.preventDefault(); if (drag !== null) moveBlock(drag, to); setDrag(null); };
   const checks = emailCheck(email);
+  const fromPost = (slug: string) => { const p = POSTS.find((x) => x.slug === slug); if (!p) return; const d: EmailDraft = { id: `e-${blockId()}`, sendAt: `${nextTuesday()}T06:30`, status: 'draft', by: 'owner', template: 'post', ...postEmail(p) }; save([...list, d]); setAt(list.length); };
   const fromTemplate = (id: string) => { const tp = TEMPLATES.find((x) => x.id === id); if (!tp) return; const d: EmailDraft = { id: `e-${blockId()}`, name: tp.name, list: 'all', sendAt: `${nextTuesday()}T06:30`, status: 'draft', by: 'owner', template: id, ...tp.make() }; save([...list, d]); setAt(list.length); };
 
   return (
@@ -64,6 +66,12 @@ export default function EmailDesigner() {
             <select value="" onChange={(e) => fromTemplate(e.target.value)} className={fieldClasses('sm')}>
               <option value="">{t('email.pickTemplate')}</option>
               {TEMPLATES.map((tp) => <option key={tp.id} value={tp.id}>{tp.name}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm font-bold">{t('email.fromPost')}
+            <select value="" onChange={(e) => fromPost(e.target.value)} className={fieldClasses('sm')}>
+              <option value="">{t('email.pickPost')}</option>
+              {POSTS.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
             </select>
           </label>
         </nav>
