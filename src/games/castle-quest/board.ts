@@ -256,6 +256,10 @@ export function startSpot(L: Layout, count: number, slot: number): { x: number; 
   const size = n === 1 ? 0.6 : n === 2 ? 0.42 : Math.min(0.4, 0.84 / Math.max(per, lines));
   const step = n === 1 ? 0 : size * 1.08;
   // Across the nook's direction the row spreads; along it the lines stack.
-  const across = ((slot % per) - (per - 1) / 2) * step, along = (Math.floor(slot / per) - (lines - 1) / 2) * step;
+  // The last, short row is centered on its own count (Art Director, 2026-12-06:
+  // with 3 teams the third piece sat alone in a corner).
+  const row = Math.floor(slot / per);
+  const inRow = row === lines - 1 ? n - per * (lines - 1) : per;
+  const across = ((slot % per) - (inRow - 1) / 2) * step, along = (Math.floor(slot / per) - (lines - 1) / 2) * step;
   return dx !== 0 ? { x: dx + along * dx, y: across, size } : { x: across, y: dy + along * dy, size };
 }

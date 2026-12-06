@@ -100,4 +100,17 @@ describe('startSpot', () => {
       }
     }
   });
+  it('centers every row of waiting pieces, the short last row too (3, 5, 7 teams)', () => {
+    const L = layout(30, 1440, 900);
+    const { dx } = startNook(L);
+    for (const count of [2, 3, 4, 5, 7, 9]) {
+      const spots = Array.from({ length: count }, (_, s) => startSpot(L, count, s));
+      const rows = new Map<number, number[]>();
+      for (const p of spots) {
+        const along = Math.round((dx !== 0 ? p.x : p.y) * 1000), across = dx !== 0 ? p.y : p.x;
+        rows.set(along, [...(rows.get(along) ?? []), across]);
+      }
+      for (const xs of rows.values()) expect(Math.abs(xs.reduce((a, b) => a + b, 0) / xs.length), `count ${count}`).toBeLessThan(1e-9);
+    }
+  });
 });

@@ -111,8 +111,25 @@ test('Match Three: each special piece is made and goes off in play', async ({ pa
       const sp = specials.find((s) => s.kind === kind);
       if (sp) {
         await page.screenshot({ path: `test-results/m3-special-${kind}-made.png` });
+        // Watch the blast itself: it must really show (Art Director, 2026-12-06:
+        // a blast born at opacity 0 passed a screenshot-only test).
+        await page.evaluate(() => {
+          const w = window as unknown as { blastPeak: Record<string, number> };
+          w.blastPeak = {};
+          const look = () => document.querySelectorAll<HTMLElement>('[data-blast]').forEach((el) => {
+            const k = el.dataset.blast!, o = parseFloat(getComputedStyle(el).opacity), r = el.getBoundingClientRect();
+            if (r.width > 4 && r.height > 4) w.blastPeak[k] = Math.max(w.blastPeak[k] ?? 0, o);
+          });
+          const t0 = performance.now();
+          const tick = () => { look(); if (performance.now() - t0 < 2500) requestAnimationFrame(tick); };
+          requestAnimationFrame(tick);
+        });
         await cell(sp.r, sp.c).click();
         for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/m3-special-${kind}-${f}.png` }); await page.waitForTimeout(110); }
+        await page.waitForTimeout(1500);
+        const peak = await page.evaluate(() => (window as unknown as { blastPeak: Record<string, number> }).blastPeak);
+        const shown = kind === 'line' ? Math.max(peak.row ?? 0, peak.col ?? 0) : kind === 'burst' ? Math.max(peak.burst ?? 0, peak.burst2 ?? 0) : peak.rainbow ?? 0;
+        expect(shown, `the ${kind} blast shows on screen (${JSON.stringify(peak)})`).toBeGreaterThan(0.5);
         seen.push(kind);
         break;
       }
