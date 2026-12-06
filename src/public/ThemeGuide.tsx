@@ -161,7 +161,7 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         {items && items.classic.some(allowedItem) && (
           <>
             <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.powersTitle')}</h3>
-            <p className="text-lg">{t('guide.powersSub', { w: powerD, h: powerD })} {t('builder.powerSeeThrough')}</p>
+            <p className="text-lg">{t('guide.powersSub', { w: powerD, h: powerD, see: t('builder.powerSeeThrough') })}</p>
             <ul className="grid sm:grid-cols-2 gap-3 list-none p-0 m-0">
               {items.classic.filter(allowedItem).map((it) => {
                 const ability = items.abilities.find((a) => a.id === it.ability);

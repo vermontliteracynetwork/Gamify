@@ -77,14 +77,14 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       // stage, the dark purple board back with the scoreboard-style bulbs,
       // and her pale yellow striped card backs with lifted Grow Year numbers.
       return (
-        <div className={base} style={{ background: `${CLASSIC_BOARD_BACK} url(/classic/game-show/stage.webp) center / cover` }} aria-hidden="true">
+        <div className={base} style={{ containerType: 'inline-size', background: `${CLASSIC_BOARD_BACK} url(/classic/game-show/stage.webp) center / cover` }} aria-hidden="true">
           <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] p-[5%] grid grid-cols-3 grid-rows-2 gap-[4%] shadow-[0_0.25rem_0_#1d1a33]`} style={{ background: CLASSIC_BOARD_BACK }}>
             <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 80" preserveAspectRatio="none">
               {Array.from({ length: 13 }, (_, i) => <circle key={i} cx={8 + i * 7} cy="2.6" r="1.1" fill={i % 2 ? '#fffaf0' : '#fabe37'} />)}
               {Array.from({ length: 13 }, (_, i) => <circle key={`b${i}`} cx={8 + i * 7} cy="77.4" r="1.1" fill={i % 2 ? '#fabe37' : '#fffaf0'} />)}
             </svg>
             {[100, 100, 100, 200, 200, 200].map((n, i) => (
-              <span key={i} className="relative grid place-items-center rounded-[14%] border-[0.18rem] border-[#1d1a33] shadow-[0_0.18rem_0_#1d1a33] text-[clamp(0.7rem,2.6cqw,1.6rem)] tabular-nums leading-none"
+              <span key={i} className="relative grid place-items-center rounded-[14%] border-[0.18rem] border-[#1d1a33] shadow-[0_0.18rem_0_#1d1a33] text-[clamp(0.3rem,4.2cqw,1.6rem)] tabular-nums leading-none"
                 style={{ background: '#fff1b8 url(/classic/game-show/card-back.webp) center / cover', fontFamily: "'Grow Year', var(--font-display)", color: '#1d1a33', textShadow: '0 2px 0 rgba(255,250,240,0.95), 0 3px 4px rgba(29,26,51,0.28)' }}>{n}</span>
             ))}
           </div>
