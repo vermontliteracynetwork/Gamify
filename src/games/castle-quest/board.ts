@@ -229,15 +229,33 @@ export function tornadoSpots(pos: number[], lifted: boolean[], finish: number, r
 
 // Where pieces wait at Start (reviewer P237, 2026-12-05: pieces covered the
 // Start arrow): the first empty side of the Start square inside the board,
-// above it first, so the arrow always shows. Returns the step from the Start
+// left first, then above, below, right (Classic Art Director, 2026-12-06),
+// so the arrow always shows. Returns the step from the Start
 // square's center, in squares.
 export function startNook(L: Layout): { dx: number; dy: number } {
   const s = L.cells[0];
   if (!s) return { dx: 0, dy: 0 };
   const taken = new Set(L.cells.map((c) => `${c.x},${c.y}`));
-  for (const [dx, dy] of [[0, -1], [-1, 0], [0, 1], [1, 0]]) {
+  for (const [dx, dy] of [[-1, 0], [0, -1], [0, 1], [1, 0]]) {
     const x = s.x + dx, y = s.y + dy;
     if (x >= 0 && y >= 0 && x < L.cols && y < L.rows && !taken.has(`${x},${y}`)) return { dx, dy };
   }
   return { dx: 0, dy: -1 };
+}
+
+// The pieces waiting at Start sit inside the empty square beside it (its
+// center one square away), sized so the group fits in that square with room
+// to spare: never over the Start square or the squares around (Classic Art
+// Director, 2026-12-06). Returns each piece's center offset from the Start
+// square's center and its size, in squares.
+export function startSpot(L: Layout, count: number, slot: number): { x: number; y: number; size: number } {
+  const { dx, dy } = startNook(L);
+  const n = Math.max(1, count);
+  const per = n === 1 ? 1 : n === 2 ? 2 : Math.ceil(Math.sqrt(n));
+  const lines = Math.ceil(n / per);
+  const size = n === 1 ? 0.6 : n === 2 ? 0.42 : Math.min(0.4, 0.84 / Math.max(per, lines));
+  const step = n === 1 ? 0 : size * 1.08;
+  // Across the nook's direction the row spreads; along it the lines stack.
+  const across = ((slot % per) - (per - 1) / 2) * step, along = (Math.floor(slot / per) - (lines - 1) / 2) * step;
+  return dx !== 0 ? { x: dx + along * dx, y: across, size } : { x: across, y: dy + along * dy, size };
 }

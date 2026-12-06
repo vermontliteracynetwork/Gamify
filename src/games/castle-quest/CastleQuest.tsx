@@ -47,7 +47,7 @@ import { useHostTeams, useSavedSetup } from '../useSavedSetup';
 import { castleQuestManifest } from './manifest';
 import { BoardArt, boardGround, C, CHICLE, Die2D, matPad, PARTY_COLORS, SQUARE_COLORS, WOBBLE } from './boardArt';
 import { ParkScene, PK } from './park';
-import { canDeal, layout, placePowers, RIGHT_XP, roll, spaceKinds, startNook, tornadoSpots, TRAIL_SPACES, trailOf, TRAILS, type Layout, type Power, type SpaceKind } from './board';
+import { canDeal, layout, placePowers, RIGHT_XP, roll, spaceKinds, startSpot, tornadoSpots, TRAIL_SPACES, trailOf, TRAILS, type Layout, type Power, type SpaceKind } from './board';
 import { themeItems } from '../../theme/items';
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'play' | 'end';
@@ -182,8 +182,7 @@ export default function CastleQuest() {
   const ox = (box.w - L.cols * L.size) / 2, oy = (box.h - L.rows * L.size) / 2;
   const at = (i: number) => { const c = L.cells[Math.max(0, Math.min(n - 1, i))]; return { x: ox + (c.x + 0.5) * L.size, y: oy + (c.y + 0.5) * L.size }; };
   // Pieces at Start wait just beside the Start square, so its arrow shows (P237).
-  const nook = startNook(L);
-  const restAt = (i: number) => { const p = at(i); return i <= 0 ? { x: p.x + nook.dx * L.size * 0.68, y: p.y + nook.dy * L.size * 0.68 } : p; };
+
   // A little wobble per square, the same all game (surprise and irregularity).
   const wobble = WOBBLE;
 
@@ -552,25 +551,28 @@ export default function CastleQuest() {
               const fan = same.length > 1 && same.length <= 4;
               const per = fan ? same.length : Math.ceil(Math.sqrt(same.length)), lines = fan ? 1 : Math.ceil(same.length / per);
               // Beside Start there is room, so waiting pieces spread out more.
-              const step = fan ? L.size * (here === 0 && same.length <= 3 ? 0.5 : 0.3) : (L.size * 0.84) / Math.max(per, lines);
+              const step = fan ? L.size * 0.3 : (L.size * 0.84) / Math.max(per, lines);
               const tok = fan ? L.size * 0.6 : same.length > 1 ? step * 1.02 : L.size * 0.72;
               // A round piece sits in the middle of its square (owner, 2026-12-04: every Classic piece is a circle, never a pawn).
               const lift = fan ? L.size * 0.04 : same.length > 1 ? 0 : L.size * 0.04;
               const off0 = same.length > 1 ? { x: ((slot % per) - (per - 1) / 2) * step, y: (Math.floor(slot / per) - (lines - 1) / 2) * step + (fan ? (slot % 2 ? -L.size * 0.06 : L.size * 0.06) : 0) } : { x: 0, y: 0 };
               // Waiting beside Start on its left or right: the pieces line up down that side, off the arrow.
-              const off = here === 0 && nook.dx !== 0 ? { x: off0.y, y: off0.x } : off0;
-              const sp = restAt(here);
+              // At Start the pieces wait in the empty square beside it (P237).
+              const wait = here === 0 ? startSpot(L, same.length, slot) : null;
+              const off = wait ? { x: 0, y: 0 } : off0;
+              const sp = wait ? { x: at(0).x + wait.x * L.size, y: at(0).y + wait.y * L.size } : at(here);
+              const pieceSize = wait ? wait.size * L.size : tok, rise = wait ? 0 : lift;
               const sw = swirl && swirl.lifted[i] ? swirl : null;
               const on = i === turns.turn && phase === 'play';
               const cx = box.w / 2, cy = box.h / 2, R = Math.min(box.w, box.h) * 0.22;
               const a0 = (i / turns.players.length) * Math.PI * 2;
-              const dest = sw ? restAt(sw.to[i]) : sp;
+              const dest = sw ? at(sw.to[i]) : sp;
               const ring = sw ? Array.from({ length: 9 }, (_, k) => ({ x: cx + Math.cos(a0 + k * 0.9) * R * (0.6 + k * 0.06), y: cy + Math.sin(a0 + k * 0.9) * R * 0.55 - R * 0.35 })) : [];
               return (
-                <motion.div key={p.id} className="absolute pointer-events-none" aria-label={t('cq.pieceAt', { name: p.name })} style={{ width: tok, height: tok, zIndex: sw ? 30 : on ? 15 : 10, translateX: '-50%', translateY: '-50%' }}
+                <motion.div key={p.id} className="absolute pointer-events-none" aria-label={t('cq.pieceAt', { name: p.name })} style={{ width: pieceSize, height: pieceSize, zIndex: sw ? 30 : on ? 15 : 10, translateX: '-50%', translateY: '-50%' }}
                   animate={sw && !still
                     ? { left: [sp.x, ...ring.map((q) => q.x), dest.x], top: [sp.y, ...ring.map((q) => q.y), dest.y], rotate: [0, 720], scale: [1, 1.3, 1.3, 1] }
-                    : { left: sp.x + off.x, top: sp.y + off.y - lift, rotate: 0, scale: 1 }}
+                    : { left: sp.x + off.x, top: sp.y + off.y - rise, rotate: 0, scale: 1 }}
                   transition={sw && !still ? { duration: 2.9, ease: 'easeInOut' } : { duration: still ? 0.01 : (hop.who === i ? hop.ms : 450) / 1000, ease: 'easeOut' }}>
                   <Token player={p} on={on} shield={shield[i] ? itemFor('shield') : undefined} frozen={!!frozen[i]} still={still} hopKey={hop.who === i ? hop.k : 0} hopMs={hop.ms} />
                 </motion.div>

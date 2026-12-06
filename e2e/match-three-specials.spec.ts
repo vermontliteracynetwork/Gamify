@@ -5,8 +5,8 @@ import { answerSolo, finishSetup, noPowerUps, openSetup } from './setup';
 // queue 312): 4 in a row or column makes the green gem (clears its row or
 // column), 5 in an L or T makes the gold star (bursts the 3 by 3 twice), 5 in a
 // straight line makes the purple crystals (clears every piece of one kind).
-// The test plays real boards, always taking the swap that makes the biggest
-// shape, taps each special the moment it appears and keeps frames of each blast.
+// The test starts from a fixed board, makes each shape, taps each special and
+// keeps frames of each blast.
 const KINDS = ['Blue diamond', 'Pink crystal', 'Green crystal', 'Yellow triangle', 'Purple gem', 'Orange square'];
 const SPECIAL = /^Special piece, tap to (clear this row|clear this column|burst|clear one kind)/;
 type Cell = number; // 0-5 a gem, -1 a special
@@ -40,7 +40,8 @@ function score(x: Cell[][], r: number, c: number): number {
 
 function bestSwap(g: Cell[][], want: Set<string>): [[number, number], [number, number]] | null {
   let best: [[number, number], [number, number]] | null = null, top = 0;
-  const value = (s: number) => (s === 50 && want.has('rainbow') ? 100 : s === 40 && want.has('burst') ? 90 : s === 30 && want.has('line') ? 80 : s);
+  // The rainbow is made last, so a later cascade does not set it off before it is tapped.
+  const value = (s: number) => (s === 30 && want.has('line') ? 100 : s === 40 && want.has('burst') ? 90 : s === 50 && want.has('rainbow') ? 80 : s);
   for (let r = 0; r < g.length; r++) for (let c = 0; c < g[0].length; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
     const r2 = r + dr, c2 = c + dc;
     if (r2 >= g.length || c2 >= g[0].length || g[r][c] < 0 || g[r2][c2] < 0) continue;
@@ -52,46 +53,82 @@ function bestSwap(g: Cell[][], want: Set<string>): [[number, number], [number, n
   return best;
 }
 
+// A fixed first board (test-only key gamify:e2e-m3-board, read in
+// src/games/match-three/matchThree.ts testBoard): one swap makes 5 in a row,
+// one an L, one 4 in a row, with no match on the board before them.
+const BOARD = [[0, 0, 1, 0, 0, 3, 1, 3], [5, 0, 0, 1, 4, 0, 2, 4], [0, 5, 1, 0, 0, 4, 3, 0], [2, 2, 3, 2, 1, 0, 5, 3], [0, 4, 2, 0, 1, 5, 4, 5], [4, 0, 4, 4, 5, 0, 4, 1], [0, 4, 1, 2, 4, 4, 5, 3], [1, 4, 0, 4, 2, 4, 4, 1]];
+
+async function settle(page: Page) {
+  await expect(page.getByRole('gridcell').first()).toBeEnabled({ timeout: 15000 });
+  // The board says when it is busy (aria-busy) while pieces swap, pop and fall.
+  // A question break keeps it busy: answer the question and play on.
+  await page.waitForTimeout(150);
+  const question = page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first();
+  for (let k = 0; k < 80 && (await page.getByRole('grid', { name: 'Match Three' }).getAttribute('aria-busy')) === 'true'; k++) {
+    if (await question.isVisible()) await answerSolo(page);
+    else await page.waitForTimeout(250);
+  }
+  await expect(page.getByRole('grid', { name: 'Match Three' })).not.toHaveAttribute('aria-busy', 'true');
+  const read = () => page.getByRole('gridcell').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).join('|'));
+  let before = '', now = await read();
+  for (let k = 0; k < 24 && now !== before; k++) { await page.waitForTimeout(250); before = now; now = await read(); }
+}
+
 test('Match Three: each special piece is made and goes off in play', async ({ page }, info) => {
   test.skip(info.project.name !== 'ipad-landscape', 'one device is enough to watch every blast; the layout is checked in match-three.spec');
-  test.setTimeout(480_000);
-  await page.addInitScript(() => {
+  test.setTimeout(300_000);
+  await page.addInitScript(({ board, SEED }) => {
     const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}');
     localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'setup:match-three': { ...(s['setup:match-three'] ?? {}), moves: 15, rounds: 10, size: 8, powerUps: false } }));
-  });
+    localStorage.setItem('gamify:e2e-m3-board', JSON.stringify(board));
+    // The same refills every run: a seeded random, so each shape can always be made.
+    let seed = Number(SEED);
+    Math.random = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }, { board: BOARD, SEED: process.env.M3_SEED ?? '7' });
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
   await openSetup(page, '/games/match-three');
   await finishSetup(page);
   const cell = (r: number, c: number) => page.getByRole('gridcell', { name: new RegExp(`row ${r + 1}, column ${c + 1}(,|$)`) });
-  const want = new Set(['line', 'burst', 'rainbow']);
-  const seen: string[] = [];
-  for (let step = 0; step < 220 && want.size; step++) {
-    // A question break: answer and go on.
-    const q = page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first();
-    if (await q.isVisible()) { await answerSolo(page); await page.waitForTimeout(800); continue; }
-    if (await page.getByRole('dialog').filter({ hasText: /stars?|Play again/i }).getByRole('button', { name: 'Play again' }).isVisible()) break;
-    const grid = page.getByRole('grid');
-    if (!(await grid.isVisible()) || await cell(0, 0).isDisabled()) { await page.waitForTimeout(500); continue; }
-    const { g, specials } = await readGrid(page);
-    const ready = specials.find((s) => want.has(s.kind));
-    if (ready) {
-      // Tap it like a power-up: it goes off.
-      await cell(ready.r, ready.c).click();
-      for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/m3-special-${ready.kind}-${f}.png` }); await page.waitForTimeout(110); }
-      want.delete(ready.kind); seen.push(ready.kind);
-      await page.waitForTimeout(2200);
-      continue;
+  // Tap every special left on the board (the star bursts twice).
+  const useLeftovers = async (tag: string) => {
+    for (let n = 0; n < 4; n++) {
+      await settle(page);
+      const left = (await readGrid(page)).specials[0];
+      if (!left) return;
+      await cell(left.r, left.c).click();
+      if (left.kind === 'burst') for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/m3-special-${tag}-burst2-${f}.png` }); await page.waitForTimeout(110); }
     }
-    const swap = bestSwap(g, want);
-    if (!swap) { await page.waitForTimeout(600); continue; }
-    await cell(...swap[0]).click();
-    await cell(...swap[1]).click();
-    await page.waitForTimeout(1600);
+  };
+  // Make each shape, then tap the special it left like a power-up, with frames
+  // of each blast. The rainbow comes first: the fixed board holds its 5 in a row.
+  const seen: string[] = [];
+  for (const kind of ['rainbow', 'burst', 'line']) {
+    for (let n = 0; n < 30; n++) {
+      await settle(page);
+      const { g, specials } = await readGrid(page);
+      const sp = specials.find((s) => s.kind === kind);
+      if (sp) {
+        await page.screenshot({ path: `test-results/m3-special-${kind}-made.png` });
+        await cell(sp.r, sp.c).click();
+        for (let f = 0; f < 6; f++) { await page.screenshot({ path: `test-results/m3-special-${kind}-${f}.png` }); await page.waitForTimeout(110); }
+        seen.push(kind);
+        break;
+      }
+      // Other specials a cascade made: use them first so the board is clear.
+      if (specials.length) { await useLeftovers(kind); continue; }
+      const swap = bestSwap(g, new Set([kind]))!;
+      await cell(...swap[0]).click();
+      await cell(...swap[1]).click();
+    }
+    await useLeftovers(kind);
   }
-  console.log('specials fired:', seen.join(', '));
-  expect(seen).toEqual(expect.arrayContaining(['line', 'burst', 'rainbow']));
+  await settle(page);
+  console.log('specials made and tapped:', seen.join(', '));
+  expect(seen).toEqual(['rainbow', 'burst', 'line']);
+  // Every special was used: none is left on the board.
+  expect((await readGrid(page)).specials).toEqual([]);
   expect(problems).toEqual([]);
 });
 

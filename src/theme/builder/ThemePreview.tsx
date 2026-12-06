@@ -14,7 +14,7 @@ import { PIN_OUTLINE } from './shapes';
 import { GAMES } from '../../games/registry';
 import { BoardArt, boardGround, Die2D, matPad, WOBBLE } from '../../games/castle-quest/boardArt';
 import { ParkScene, PK } from '../../games/castle-quest/park';
-import { layout, spaceKinds, startNook, TRAIL_SPACES } from '../../games/castle-quest/board';
+import { layout, spaceKinds, startSpot, TRAIL_SPACES } from '../../games/castle-quest/board';
 import { PIN_XY, toView } from '../../games/bowling/lane';
 import { alley, AlleyDefs, C, CARPET, ClassicPin, FlatBall, INK, PinDeck, ZONES } from '../../games/bowling/alley';
 import { themeItems } from '../items';
@@ -222,7 +222,7 @@ function BoardGamePreview({ theme, squares: PREVIEW_SQUARES }: { theme: GameThem
             <BoardArt L={L} ox={ox} oy={oy} n={PREVIEW_SQUARES} kinds={PREVIEW_KINDS} theme={theme} wobble={WOBBLE} still here={null} color="#fff" />
             {[0, 6].map((sq, k) => (
               // A piece at Start waits beside it, as in play (P237), so the arrow shows.
-              <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: at(sq).x + (sq === 0 ? startNook(L).dx * L.size * 0.68 : 0), top: at(sq).y - L.size * 0.04 + (sq === 0 ? startNook(L).dy * L.size * 0.68 : 0) }}><TeamBadge colorIndex={k} size={L.size * 0.72} /></span>
+              <span key={k} className="absolute -translate-x-1/2 -translate-y-1/2" style={sq === 0 ? { left: at(0).x + startSpot(L, 1, 0).x * L.size, top: at(0).y + startSpot(L, 1, 0).y * L.size } : { left: at(sq).x, top: at(sq).y - L.size * 0.04 }}><TeamBadge colorIndex={k} size={L.size * (sq === 0 ? startSpot(L, 1, 0).size : 0.72)} /></span>
             ))}
           </div>
           <ol className="absolute list-none m-0 p-0 grid gap-[6px]" style={{ left: 963, top: 50, width: 225 }}>

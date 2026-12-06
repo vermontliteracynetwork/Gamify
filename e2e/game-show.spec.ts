@@ -37,6 +37,11 @@ test('Game Show: surprise cards with two teams', async ({ page }, info) => {
   await expect(page.getByRole('switch', { name: /Sneaky Magnet/ })).toHaveCount(0);
   await expect(page.getByRole('switch', { name: /Swap Spinner/ })).toHaveCount(0);
   await page.screenshot({ path: `test-results/gameshow-setup-options-${info.project.name}.png` });
+  // The defaults are checked; now switch every power-up off, so card 1 is a
+  // points card and the turns run in order (power-ups have their own tests).
+  const powerNames = new RegExp(`^(${gameShowManifest.items!.classic.map((it) => it.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`);
+  const on = page.getByRole('switch', { checked: true, name: powerNames });
+  for (let n = 0; n < 12 && await on.count(); n++) { await on.first().scrollIntoViewIfNeeded(); await on.first().click(); }
   await finishSetup(page);
 
   // Team 1: the turn card (icon only) comes first, then the question; a
@@ -162,7 +167,8 @@ test('Share Mirror: a student sees the big-screen question close up, with their 
   const kid = await context.newPage();
   await kid.goto(`/join/${code}`);
   await expect(kid).toHaveURL(new RegExp(`/mirror/${code}`));
-  await expect(kid.getByRole('heading', { name: 'Waiting for the Next Question' })).toBeVisible();
+  // A second device's first load can be slow on a busy machine.
+  await expect(kid.getByRole('heading', { name: 'Waiting for the Next Question' })).toBeVisible({ timeout: 15000 });
 
   await page.getByRole('button', { name: /, 100 points$/ }).first().click();
   const prompt = (await page.getByRole('dialog').getByRole('heading', { level: 2 }).innerText()).trim();

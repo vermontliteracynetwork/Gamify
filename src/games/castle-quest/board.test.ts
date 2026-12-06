@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canDeal, layout, PATTERNS, placePowers, POWERS, startNook, spaceKinds, tornadoSpots, TRAIL_SPACES, type DealCtx, type PatternId } from './board';
+import { canDeal, layout, PATTERNS, placePowers, POWERS, startNook, startSpot, spaceKinds, tornadoSpots, TRAIL_SPACES, type DealCtx, type PatternId } from './board';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
@@ -82,6 +82,22 @@ describe('startNook', () => {
       const x = L.cells[0].x + dx, y = L.cells[0].y + dy;
       expect(Math.abs(dx) + Math.abs(dy)).toBe(1);
       if (x >= 0 && y >= 0 && x < L.cols && y < L.rows) expect(L.cells.some((c) => c.x === x && c.y === y)).toBe(false);
+    }
+  });
+});
+
+describe('startSpot', () => {
+  it('keeps every waiting piece off the Start square, inside the empty square beside it', () => {
+    for (const [w, h] of [[1440, 900], [820, 1180], [1180, 820]] as const) for (const n of [20, 30, 40]) for (const count of [1, 2, 3, 4, 6, 10]) {
+      const L = layout(n, w, h);
+      for (let slot = 0; slot < count; slot++) {
+        const p = startSpot(L, count, slot);
+        const half = p.size / 2;
+        // Clear of the Start square (half a square each way) by a gutter.
+        expect(Math.max(Math.abs(p.x), Math.abs(p.y)) - half).toBeGreaterThanOrEqual(0.5 + 0.04);
+        // Inside the neighbour square (centered one square away).
+        expect(Math.max(Math.abs(p.x), Math.abs(p.y)) + half).toBeLessThanOrEqual(1.5);
+      }
     }
   });
 });
