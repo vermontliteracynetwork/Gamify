@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImageSquare } from '@phosphor-icons/react';
 import { useSettings } from '../settings/SettingsContext';
 
 // Every GIF on Gamify goes through this (teacher, 2026-11-23): it plays, or
@@ -7,6 +6,9 @@ import { useSettings } from '../settings/SettingsContext';
 // mode) says still. \`still\` can be a separate still image when the source
 // has one (GIF services give a still version); otherwise the first frame is
 // drawn from the GIF itself.
+// A soft dashed box with a small picture drawn in it, in the platform colors.
+const MISSING = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120"><rect x="3" y="3" width="154" height="114" rx="14" fill="#f1edff" stroke="#d6cff0" stroke-width="4" stroke-dasharray="10 8"/><g fill="none" stroke="#7d7696" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="56" y="40" width="48" height="40" rx="6"/><path d="M58 76l14-14 10 10 6-6 14 14"/></g><circle cx="92" cy="51" r="4" fill="#7d7696"/></svg>')}`;
+
 export default function Gif({ src, still, alt, className = '' }: { src: string; still?: string; alt: string; className?: string }) {
   const { settings } = useSettings();
   // Only animated pictures (GIFs) pause; photos and drawings show as they are.
@@ -45,12 +47,8 @@ export default function Gif({ src, still, alt, className = '' }: { src: string; 
     el.addEventListener('error', check);
     return () => el.removeEventListener('error', check);
   }, [shown]);
-  if (failed === shown) return (
-    <span role="img" aria-label={alt || 'Picture'} data-picture-missing
-      className={`inline-grid place-items-center min-w-16 min-h-16 aspect-[4/3] rounded-input border-std border-dashed border-border-soft bg-surface-2 text-faint ${className}`}>
-      <ImageSquare weight="duotone" className="w-1/3 h-1/3 min-w-8 min-h-8" aria-hidden="true" />
-    </span>
-  );
+  // The box is a picture itself, so it sizes exactly where the real one would.
+  if (failed === shown) return <img src={MISSING} alt={alt || 'Picture'} data-picture-missing className={className} />;
   if (paused && (still || frame)) return <img ref={imgRef} src={shown} alt={alt} className={className} onError={() => setFailed(shown)} />;
   // Still wanted but no still picture yet: show nothing moving, just a soft box.
   if (paused) return <span role="img" aria-label={alt} className={`inline-block bg-surface-2 ${className}`} />;

@@ -66,7 +66,8 @@ test('play: a blocked question picture shows a tidy picture box and the question
   const dialog = page.getByRole('dialog');
   const box = dialog.locator('[data-picture-missing]');
   await expect(box).toBeVisible();
-  await expect(box).toHaveAttribute('aria-label', 'A blue sky');
+  await expect(box).toHaveAttribute('alt', 'A blue sky');
+  await page.waitForTimeout(800);
   await expect(dialog.getByRole('heading', { level: 2 })).toContainText('Which one is the cat?');
   await page.screenshot({ path: `test-results/pictures-blocked-${info.project.name}.png` });
 });
