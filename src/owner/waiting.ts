@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'gameshow-upright', kind: 'decide', added: '2026-12-06', title: 'Game Show on an upright iPad: your whole stage, or zoomed curtains?',
+    why: 'The Art Director found that on an upright iPad the Game Show stage is zoomed so the side curtains are gone and the spotlight beams fill both sides. Your 216 rule says the whole picture sits at the top with the floor color below; queue 221 said the curtains fill the screen on purpose. Recommendation: your 216 rule (whole stage at the top).',
+    how: 'Say "whole stage" or "keep the zoom".' },
   { id: 'migration-0023', kind: 'setup', added: '2026-12-06', title: 'Run the Question Tracker rename in Supabase (0023)',
     why: 'You asked (2026-12-06) that Question Tracker is never stored as "star quiz". The app now saves it as question-tracker and reads any old saved rows the new way, and this device\'s saved data is renamed on its own. The cloud copies (question log, game codes, saved settings) keep the old name until this runs.',
     how: 'Supabase, SQL Editor: run supabase/migrations/0023_question_tracker_id.sql (safe to run twice).' },

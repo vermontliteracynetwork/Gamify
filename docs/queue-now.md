@@ -31,7 +31,11 @@ the items in section P of queue.md. Main is at 2426f04 (pull request #6, merged
 - 133-136, 138, 139, 143, 144, 146, 147 Googler live screens, developer menu, setup, This device, set preview, Reports, Games buttons (on main)
 - 50, 52-54, 56-60, 62-67, 69-73, 75-77, 79-84, 86, 87, 89, 92-94 Public pages, portal and teacher pages from 2026-11-27 (on main)
 
+- 180 A blocked question picture shows a tidy dashed picture box and the words stay readable, in every game that shows question pictures (e2e: pictures.spec.ts)
+- Art Director fixes (2026-12-06): Board Game cover with even gaps, direction marks and bigger player icons; one ink outline on the Match Three cover; Question Tracker cover star inside the frame; Four in a Row and Bowling covers use your player icons; theme guide Classic examples show your real art; Game Show scoreboard lights inside the purple band; Board Game preview scoreboard back; Match Three specials on a Lemon disc so they stand out (guess, to confirm)
+
 ## Waiting on you
+- Game Show on an upright iPad: your whole stage at the top (your 216 rule), or the zoomed curtains? (Art Director)
 - 301 (b) The GitHub setting that makes main require the green check. Part (a) is built: the tests were steadied and main was green on 2426f04; 10 runs in a row on a slow machine is not proven yet.
 - P212, P215 Your look at the Game Show card numbers and card back
 - P238 Did you mean a different power-up card? (the one checked already fills about three quarters of an upright iPad)
@@ -50,9 +54,10 @@ the items in section P of queue.md. Main is at 2426f04 (pull request #6, merged
 - 169, 173 Welcome animation and guided tour
 - 176 Live games when the WebSocket is blocked
 - 178 Device check tests the school network
-- 180 Tidy placeholder when a question picture is blocked
 
 ## Partly built, still open
+- 220 Question Tracker on an upright iPad: earned items are small and crowd a thin strip at the top (Art Director FAIL); needs the question card shortened on portrait
+- Older start-screen screenshots in the Game Show, Board Game and Match Three how-to guides still show the old boards
 - 227 One picture, one action: done in the chart games; Pinball, Lunch Rush and Farm Grow keep their own
 - 239 One name per Classic power-up: Pinball's Mystery Bottle and Cast and Catch's Message in a Bottle still use the mystery action
 - 232 The chart page itself (not code; not re-checked)

@@ -829,7 +829,7 @@ Public pages (owner 2026-12-04):
     AudioContext stays suspended or `play()` fails with NotAllowedError
     (autoplay policy), show a small speaker icon to tap instead of silence.
     Must stay icon-first for K-3 and respect the no-UI-sounds rule (167).
-180. [ ] **Tidy placeholder when a question picture is blocked** (from 170).
+180. [ ] **Tidy placeholder when a question picture is blocked** (from 170). (built 2026-12-06 on the branch, review pending: the shared Gif picture shows a dashed picture box with the description as its name, in the question card, results, flashcards, set picker, mirror, Bingo and Balloon Pop; e2e pictures.spec.ts at all three sizes)
     If a GIF or photo host is blocked the image fails; confirm `Gif` and
     question images show a neat themed placeholder (not a broken-image
     icon) and keep the question words readable. Check, then fix if needed.
