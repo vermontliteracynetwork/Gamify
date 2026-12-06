@@ -526,9 +526,10 @@ export default function CastleQuest() {
               tools' row at the top right. */}
           <div className="relative z-20 row-start-2 lg:col-start-2 lg:row-start-1 min-w-0 min-h-0 flex items-center justify-center gap-3 px-3 pb-3 lg:flex-col lg:items-stretch lg:justify-start lg:gap-3 lg:pt-[max(4rem,var(--cq-board-top))] lg:pb-3 lg:pl-0 lg:pr-4"
             style={{ ['--cq-board-top' as string]: `${Math.round((boardRef.current?.offsetTop ?? 20) + oy + L.size * 0.05)}px` }}>
-            {/* THE shared scoreboard rows (owner, 2026-12-04) with each player's XP. */}
+            {/* THE shared scoreboard rows (owner, 2026-12-04) with each player's XP,
+                laid out by ScoreRows alone: no game-only grid (reviewer, 2026-12-06). */}
             <ScoreRows players={turns.players} now={phase === 'play' ? turns.players[turns.turn]?.id ?? null : null} compact={turns.players.length > 4}
-              className={`min-w-0 shrink lg:shrink-0 max-lg:w-fit max-lg:max-w-[30rem] ${turns.players.length > 4 ? '[&>ol]:!grid [&>ol]:!grid-cols-2 [&_.font-score]:!text-xl [&_.font-score]:!min-w-0' : ''} ${turns.players.length > 6 ? 'lg:[&>ol]:!grid-cols-2' : turns.players.length > 4 ? 'lg:[&>ol]:!grid-cols-1' : ''}`}
+              className="min-w-0 shrink lg:shrink-0"
               piece={(p, i) => <RowPiece player={p} shield={shield[i] ? itemFor('shield') : undefined} frozen={frozen[i] ? itemFor('freeze') : undefined} />}
               detail={(p) => { const i = turns.players.indexOf(p); return shield[i] || frozen[i] ? <span className="sr-only">{shield[i] && <span role="img" aria-label={t('cq.shielded')} />}{frozen[i] && <span role="img" aria-label={t('cq.frozen')} />}</span> : null; }} />
             {/* Held power-ups wait here until they are tapped (teacher, 2026-11-24); always the top layer. */}

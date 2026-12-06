@@ -414,12 +414,25 @@ export default function MatchThree() {
             {/* Beams, bursts, sparks and the points, over the board. Each value has its
                 own transition (Art Director, 2026-12-06: one 3-point timing on a
                 2-point scale left every blast invisible). */}
+            {/* The rainbow sweeps the whole board inside its frame: a chunky band of
+                Pink, Lemon, Kelly and Sky between ink edges, grown to the farthest
+                corner (Art Director, 2026-12-06: a thin ring spilling past the
+                board read as a glitch). */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[1rem]" aria-hidden="true">
+              {fx.filter((f) => f.special === 'rainbow').map((f) => {
+                const far = Math.max(...[[0, 0], [COLS, 0], [0, ROWS], [COLS, ROWS]].map(([x, y]) => Math.hypot(x - (f.col + 0.5), y - (f.row + 0.5))));
+                return <motion.span key={f.id} data-blast="rainbow" className="absolute rounded-full" style={{ left: `${((f.col + 0.5) / COLS) * 100}%`, top: `${((f.row + 0.5) / ROWS) * 100}%`, width: `${((far * 2) / COLS) * 100 + 4}%`, aspectRatio: '1', x: '-50%', y: '-50%', border: '3px solid #1d1a33', background: 'transparent', boxShadow: 'inset 0 0 0 3.5px #f055a5, inset 0 0 0 7px #fabe37, inset 0 0 0 10.5px #22b04a, inset 0 0 0 14px #4ba3e8, inset 0 0 0 17px #1d1a33' }} initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: [1, 1, 0] }} transition={{ scale: { duration: 0.45, ease: 'easeOut' }, opacity: { duration: 0.8, times: [0, 0.65, 1] } }} />;
+              })}
+            </div>
             <div data-m3-fx className="absolute inset-0 pointer-events-none overflow-visible" aria-hidden="true">
               {fx.map((f) => {
                 const cell = { left: `${(f.col / COLS) * 100}%`, top: `${(f.row / ROWS) * 100}%`, width: `${100 / COLS}%`, height: `${100 / ROWS}%` };
                 if (f.special === 'row') return <motion.span key={f.id} data-blast={f.special} className="absolute left-0 right-0 rounded-pill border-[3px] border-border" style={{ top: cell.top, height: cell.height, background: '#fabe37' }} initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: [1, 1, 0] }} transition={{ scaleX: { duration: 0.25, ease: 'easeOut' }, opacity: { duration: 0.6, times: [0, 0.7, 1] } }} />;
                 if (f.special === 'col') return <motion.span key={f.id} data-blast={f.special} className="absolute top-0 bottom-0 rounded-pill border-[3px] border-border" style={{ left: cell.left, width: cell.width, background: '#fabe37' }} initial={{ scaleY: 0, opacity: 1 }} animate={{ scaleY: 1, opacity: [1, 1, 0] }} transition={{ scaleY: { duration: 0.25, ease: 'easeOut' }, opacity: { duration: 0.6, times: [0, 0.7, 1] } }} />;
-                return <motion.span key={f.id} data-blast={f.special} className="absolute rounded-full" style={{ left: `calc(${cell.left} + ${50 / COLS}%)`, top: `calc(${cell.top} + ${50 / ROWS}%)`, width: f.special === 'rainbow' ? '160%' : `${300 / COLS}%`, aspectRatio: '1', x: '-50%', y: '-50%', border: '6px solid #fabe37', background: f.special === 'rainbow' ? 'transparent' : '#fff1b8', borderColor: f.special === 'rainbow' ? '#6a45f0' : '#fabe37' }} initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: [1, 1, 0] }} transition={{ scale: { duration: 0.45, ease: 'easeOut' }, opacity: { duration: 0.6, times: [0, 0.6, 1] } }} />;
+                // The burst: a Butter disc with a Lemon band and an ink edge, 3 cells
+                // wide, held a moment at full size (Art Director, 2026-12-06).
+                if (f.special !== 'rainbow') return <motion.span key={f.id} data-blast={f.special} className="absolute rounded-full" style={{ left: `calc(${cell.left} + ${50 / COLS}%)`, top: `calc(${cell.top} + ${50 / ROWS}%)`, width: `${300 / COLS}%`, aspectRatio: '1', x: '-50%', y: '-50%', border: '4px solid #1d1a33', background: '#fff1b8', boxShadow: 'inset 0 0 0 6px #fabe37' }} initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: [1, 1, 0] }} transition={{ scale: { duration: 0.45, ease: 'easeOut' }, opacity: { duration: 0.8, times: [0, 0.65, 1] } }} />;
+                return null;
               })}
               {/* Doodle confetti from each popped piece: sparkles, stars and dots in its color. */}
               {sparks.flatMap((sp) => [0, 1, 2, 3].map((k) => {

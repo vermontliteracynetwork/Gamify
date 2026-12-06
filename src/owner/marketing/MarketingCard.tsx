@@ -206,7 +206,8 @@ function PostDetail({ post, decision, onDecide, onEdit, state, edited, compact =
         {row('mkt.f.principle', post.principle)}
         {!compact && row('mkt.f.onScreen', post.onScreen?.join('\n'))}
         {!compact && row('mkt.f.canva', post.canva)}
-        {!compact && row('mkt.f.sound', post.sound)}
+        {/* The whole sound line, its music license note too, before her OK (reviewer, 2026-12-06). */}
+        {row('mkt.f.sound', post.sound)}
         {!compact && row('mkt.f.alt', post.alt)}
         {!compact && row('mkt.f.who', `${t(`mkt.buyer.${post.buyer}` as StringKey)} · ${t(`mkt.funnel.${post.funnel}` as StringKey)} · ${t(`mkt.pillar.${post.pillar}` as StringKey)}`)}
         {!compact && row('mkt.f.lesson', post.lesson)}

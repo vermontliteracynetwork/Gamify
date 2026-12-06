@@ -47,13 +47,17 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
   const nowP = players.find((p) => p.id === now);
   // Many teams (7 to 10) in the side column: denser rows, so ten fit beside
   // the board on a short laptop (reviewer, 2026-12-05: 1190 x 540).
-  const dense = compact || players.length > 6;
+  // From 5 teams (reviewer, 2026-12-06: six full rows pushed Pinball past a
+  // 1190 x 540 window).
+  const dense = compact || players.length > 4;
   // 4 to 10 teams as a row (upright iPads, queue 242; reviewer 2026-12-06):
-  // two even rows (2 and 2, 3 and 3, 4 and 3, 5 and 5), as wide as the board,
-  // the shorter row centered, never a ragged wrap like 3 and 1.
+  // 4 to 6 in one even row, 7 to 10 in two even rows (4 and 3, 5 and 5) with
+  // the shorter row centered, never a ragged wrap like 3 and 1. The XP sits
+  // under the name, so one row of six stays as short as the old row and the
+  // board keeps its room (Road Hop and Pinball never scroll).
   const strip = players.length > 3;
-  const stripCols = Math.ceil(players.length / 2);
-  const stackScore = players.length > 6 && layout !== 'column';
+  const stripCols = players.length <= 6 ? players.length : Math.ceil(players.length / 2);
+  const stackScore = strip && layout !== 'column';
   const rowList = 'flex flex-wrap justify-center gap-1.5 p-2';
   const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? rowList
     : `flex flex-wrap justify-center lg:grid lg:grid-cols-1 gap-1.5 ${dense ? 'lg:gap-1 lg:p-2' : 'lg:gap-2 lg:p-3'}`;

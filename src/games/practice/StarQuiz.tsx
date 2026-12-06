@@ -45,7 +45,12 @@ function useTopStrip(live = false, phase = '') {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const H = Math.max(1, window.innerHeight), W = Math.max(1, window.innerWidth);
     const lift = live ? 4.5 * rem : Math.max(rem, H * 0.03);
-    const half = Math.min(32, ((12 * rem) / W) * 100);
+    // The cheer pill is up to about 32rem wide: keep 17rem each side of center
+    // clear, or the real pill's half and a gutter when it is showing
+    // (reviewer, 2026-12-06: the old 12rem let stars sit half behind it).
+    const pill = document.querySelector<HTMLElement>('p[role=status] > *')?.getBoundingClientRect();
+    const halfPx = Math.max(17 * rem, pill?.width ? pill.width / 2 + 0.6 * rem : 0);
+    const half = Math.min(45, (halfPx / W) * 100);
     // The top keep-outs are measured from the real logo and buttons (reviewer,
     // 2026-12-06: on an upright iPad two stars sat under Full screen and
     // Report), so the open sky between them still holds stars.
