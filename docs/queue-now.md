@@ -68,7 +68,7 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 - [x] 327 The adaptive marketing engine: organic and paid data from every platform, read by the team, reported daily and weekly
 
 ## 6. AI theme review
-- [ ] 330 Automatic pass/fail: design quality, inappropriate imagery or language, contrast and colors, art fills the space with no white space
+- [x] 330 Automatic pass/fail: design quality, inappropriate imagery or language, contrast and colors, art fills the space with no white space
 
 ## 7. Reviewer notes and Classic redesign still open
 - P235 Question Tracker message covers a star

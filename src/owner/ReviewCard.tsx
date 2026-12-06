@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CheckCircle, Prohibit, Stack, WarningCircle } from '@phosphor-icons/react';
 import SubTabs from './SubTabs';
 import DashEmpty from './DashEmpty';
 import { useMadeThemes } from '../theme/made';
-import { autoReview } from '../theme/autoReview';
+import { autoReview, autoReviewFull, type AutoReview } from '../theme/autoReview';
 import { setAutoReview, type SetLane } from '../data/setReview';
 import { useMySets } from '../data/hooks';
 import { GAMES } from '../games/registry';
@@ -33,7 +33,15 @@ function AutoChecks() {
   const { themes } = useMadeThemes();
   const shared = themes.filter((th) => th.gallery);
   const order: Record<SetLane, number> = { strike: 0, hold: 1, approve: 2 };
-  const rows = shared.map((th) => ({ th, r: autoReview(th) })).sort((a, b) => order[a.r.lane] - order[b.r.lane]);
+  // Words and colors at once; each theme's pictures are read after (queue 330).
+  const [full, setFull] = useState<Record<string, AutoReview>>({});
+  const key = shared.map((th) => th.id).join();
+  useEffect(() => {
+    let live = true;
+    void (async () => { for (const th of shared) { const r = await autoReviewFull(th); if (!live) return; setFull((f) => ({ ...f, [th.id]: r })); } })();
+    return () => { live = false; };
+  }, [key]);
+  const rows = shared.map((th) => ({ th, r: full[th.id] ?? autoReview(th) })).sort((a, b) => order[a.r.lane] - order[b.r.lane]);
   if (!rows.length) return <DashEmpty text={t('review.autoNone')} icon={CheckCircle} />;
   return (
     <ul className="grid gap-2 list-none p-0 m-0">

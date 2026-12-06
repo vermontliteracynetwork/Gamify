@@ -1062,7 +1062,7 @@ Her message: "This is a long post so make sure to evaluate everything clearly an
 - [x] 329 "Add a design tab to the developer portal that will show all the mockups for every Frame, view, etc. for every game and universal component. I want the new /brand brand kit patterns, colors, sounds, default power ups, default players pictures, team icons, etc. everything to be show in the design tab for my review in one quick easy place"
 
 ### AI-approved themes
-- [ ] 330 "Within criteria for ai pass/fail themes automatically we will need to have standards like quality of design, inappropriate imagery or language, contrast and color selections (making sure filling in full space and not leaving white space)." (src/theme/autoReview.ts and docs/community-theme-guidelines.md)
+- [x] 330 "Within criteria for ai pass/fail themes automatically we will need to have standards like quality of design, inappropriate imagery or language, contrast and color selections (making sure filling in full space and not leaving white space)." (src/theme/autoReview.ts and docs/community-theme-guidelines.md)
 
 ### Added later the same night
 - [x] 331 Compare chart, Live class lobby row (her screenshot): "fix the wording on this. its confusing. what does this even mean?" The Free cell "Codes: each student plays at their own pace" is replaced with plain words.

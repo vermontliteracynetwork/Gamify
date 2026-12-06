@@ -37,6 +37,21 @@ strike). The attorney writes the exact wording.
    Power-ups are only renamed and retextured: what each one does is always
    the game's own (owner, 2026-12-05).
 
+## The automatic check (owner, 2026-12-06: "standards like quality of design, inappropriate imagery or language, contrast and color selections (making sure filling in full space and not leaving white space)")
+
+Every theme sent to the public library gets these checks before a person
+looks (`src/theme/autoReview.ts`, `src/theme/artReview.ts`). A theme that
+passes all of them is published at once; anything else is held for the owner.
+Only a clearly broken word rule strikes.
+
+| Standard | What the check does | If it misses |
+| --- | --- | --- |
+| Language | Reads every word a player could see: the name, tags, power-up and piece names, picture descriptions and the designer credit; a student credit must be a first name or nickname | Slurs or sexual words strike; brands, characters, politics, weapons, scary, drugs, gambling and costume words hold |
+| Contrast and colors | Text on the background, on panels and on buttons keeps WCAG 2.1 AA (4.5 to 1) | Held: "Text is hard to read on its color" |
+| Fills the space | Pieces that fill their shape (backgrounds, boards, spaces, cards, the cover) may be no more than a third blank, white or see-through; power-ups and game pieces may keep a see-through background | Held: "Leaves white space" with the pieces named |
+| Quality of design | Every picture has real light and dark (not washed out) and is drawn at least 40% of the size it shows at (not blurry); every piece and power-up has its own picture | Held, with the pieces named |
+| Imagery | Photos are always held so a person checks that no child, name or school shows; an image AI check for violence, sexual content, hate symbols, brands and characters runs on the server once it is set up (Waiting on you: theme-image-ai) | Held, or a strike for a clear match once the image check runs |
+
 ## What gets a theme removed
 - A student's full name, face, photo, voice, school ID, or any contact details.
 - Characters, logos, brands, or the look of another game, show or company.

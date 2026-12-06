@@ -1,5 +1,7 @@
 import type { GameTheme } from './types';
 import { missingArt } from './complete';
+import { contrastRatio } from './contrast';
+import { artWhy, reviewArt } from './artReview';
 
 // The automatic first look at a shared theme (owner, 2026-11-26: "theme
 // reviewer should have standard for auto strikes, the rest should be pushed
@@ -28,14 +30,35 @@ const HOLD_WORDS = [
 ];
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
 
+// Every word a player could read: the name, tags, power-up and piece names,
+// picture descriptions and the designer credit (queue 330: language).
+function allText(th: GameTheme): string {
+  return [th.name, ...(th.tags ?? []), ...(th.items ?? []).map((it) => it.name), ...(th.discs ?? []).map((d) => d.name),
+    ...Object.values(th.pieces ?? {}).map((p) => p.alt ?? ''), th.backdrop.kind === 'image' ? th.backdrop.alt : '', th.designedBy ?? '', th.studentDesigner ?? ''].join(' ');
+}
+
+// Text on the theme's colors keeps WCAG 2.1 AA contrast (4.5:1; queue 330:
+// "contrast and color selections").
+const PAIRS: [keyof GameTheme['colors'], keyof GameTheme['colors']][] = [['text', 'surface'], ['backgroundText', 'background'], ['accentText', 'accent']];
+export function lowContrast(th: GameTheme): string | null {
+  for (const [fg, bg] of PAIRS) {
+    try { if (contrastRatio(th.colors[fg], th.colors[bg]) < 4.5) return `${fg} on ${bg}`; } catch { /* not a hex color: the builder only saves hex */ }
+  }
+  return null;
+}
+
 export function autoReview(th: GameTheme): AutoReview {
-  const text = [th.name, ...(th.tags ?? [])].join(' ');
+  const text = allText(th);
   const w = words(text);
   const joined = ` ${w.join(' ')} `;
   if (STRIKE.some((x) => w.includes(x))) return { lane: 'strike', why: 'A word in the name or tags breaks the community rules.' };
   const flagged = HOLD_WORDS.find((x) => joined.includes(` ${x} `));
   if (flagged) return { lane: 'hold', why: `Check for "${flagged}" (brands, politics, costumes or scary content need a person).` };
   if (!th.name.trim() || th.name.trim().length < 3) return { lane: 'hold', why: 'The theme needs a real name.' };
+  // A student credit is a first name or nickname only, never a full name (guidelines).
+  if ((th.studentDesigner ?? '').trim().split(/\s+/).length > 1) return { lane: 'hold', why: 'The student credit looks like a full name: first name or nickname only.' };
+  const dim = lowContrast(th);
+  if (dim) return { lane: 'hold', why: `Text is hard to read on its color (${dim} is below 4.5 to 1).` };
   // Every piece rethemed, power-ups too (owner, 2026-12-05); the Theme Builder
   // already blocks sending an incomplete theme, so this only catches old ones.
   if (missingArt(th).length) return { lane: 'hold', why: 'Not every piece has its own picture yet.' };
@@ -45,4 +68,13 @@ export function autoReview(th: GameTheme): AutoReview {
   const art = pieces.filter((p) => p.image || p.color).length;
   if (art < 2) return { lane: 'hold', why: 'Very few pieces changed from Classic.' };
   return { lane: 'approve', why: 'Passed the automatic check.' };
+}
+
+// The full automatic check: the words and colors above, then every picture's
+// pixels (artReview.ts). A picture problem holds the theme for a person.
+export async function autoReviewFull(th: GameTheme): Promise<AutoReview> {
+  const first = autoReview(th);
+  if (first.lane !== 'approve') return first;
+  const flags = typeof document === 'undefined' ? [] : await reviewArt(th);
+  return flags.length ? { lane: 'hold', why: artWhy(flags) } : first;
 }
