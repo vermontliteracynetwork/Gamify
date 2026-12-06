@@ -40,6 +40,11 @@ test('Blog theme guides: one per game, every piece with its size, blank download
   await expect(page.getByText(`${peg.themePieces.find((x) => !x.colorOnly)!.width} x ${peg.themePieces.find((x) => !x.colorOnly)!.height} px`).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Power-ups' }).first()).toBeVisible();
   await expect(page.getByText('transparent', { exact: false }).first()).toBeVisible();
+  // Advice to make each power-up clearly different (queue 303), never a block.
+  const distinct = page.getByText(/We recommend making every power-up look clearly different/);
+  await distinct.scrollIntoViewIfNeeded();
+  await expect(distinct).toBeVisible();
+  await page.screenshot({ path: `test-results/guide-distinct-${info.project.name}.png` });
   await page.screenshot({ path: `test-results/guide-peg-${info.project.name}.png`, fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 

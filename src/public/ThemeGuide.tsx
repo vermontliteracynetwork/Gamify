@@ -177,6 +177,8 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
                 );
               })}
             </ul>
+            {/* Advice only, never a block on publishing (owner, 2026-12-05, queue 303). */}
+            <p className="font-bold m-0 rounded-input bg-butter border-std border-border px-3 py-2">{t('guide.tip.powerDistinct')}</p>
             <ul className="grid gap-1 pl-5 m-0 list-disc font-semibold">
               <li>{t('guide.tip.transparent')}</li>
               <li>{t('guide.tip.powerName')}</li>

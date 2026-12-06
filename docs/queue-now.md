@@ -32,7 +32,7 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 
 ## 2. Then
 - [x] 302 + 328 Email marketing designer and email campaigns in the Developer Portal
-- [ ] 303 Theme guides recommend power-ups that look clearly different (advice only)
+- [x] 303 Theme guides recommend power-ups that look clearly different (advice only)
 - [ ] 304 Automatic template border on custom-theme art; power-ups transparent or a black-bordered circle
 - [ ] 305 Power-up template spaces become circles, with the transparent-background note
 - [ ] 299 Confirm the Grow Year font license

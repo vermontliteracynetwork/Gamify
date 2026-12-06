@@ -4355,6 +4355,7 @@ export const en = {
   'guide.tip.wide': 'Design it wide, like a TV screen: games look best on a widescreen view. On a tablet held upright, the whole picture shows at the top and its main color fills the space below, so nothing is cut off.',
   'guide.tip.contrast': 'Contrast: things on top must stand out. Light pieces need a darker surface, and dark pieces a lighter one.',
   'guide.tip.color': 'No picture? You can pick just a color for this piece in the Theme Builder.',
+  'guide.tip.powerDistinct': 'We recommend making every power-up look clearly different from the others: give each one its own main color and its own shape, so players know which one they got at a glance. A tip, not a rule: your theme can be shared either way.',
   'guide.tip.powerName': 'Rename any power-up if you like. What it does always stays the same.',
   'guide.tip.powerSmall': 'Power-ups pop up big, then shrink: make them easy to tell apart by shape and color, not just by small details.',
   'guide.powersTitle': 'Power-ups to design',
