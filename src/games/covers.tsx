@@ -316,14 +316,14 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       const src = (i: number) => (i === 0 ? '/classic/castle-quest/squares/start.webp' : i === trail.length - 1 ? '/classic/castle-quest/squares/finish.webp' : SQ[(i - 1) % 4]);
       return (
         <div className={base} style={{ background: `${PK.mint} url(/classic/castle-quest/meadow.webp) center / cover` }} aria-hidden="true">
-          <div className={`${BOARD_BOX} grid gap-[4%] p-[2%]`} style={{ gridTemplateColumns: '0.5fr repeat(4, 1fr)', gridTemplateRows: 'repeat(3, 1fr)' }}>
+          <div className={`${BOARD_BOX} grid gap-[4%] p-[2%]`} style={{ gridTemplateColumns: '0.45fr repeat(4, 1fr)', gridTemplateRows: 'repeat(3, minmax(0, 1fr))' }}>
             <span className="flex flex-col items-center justify-center gap-[8%]" style={{ gridColumn: 1, gridRow: 1 }}>
               {[0, 1].map((k) => (
                 <img key={k} src={CLASSIC_TEAM_ART[k]} alt="" draggable="false" className="w-full aspect-square rounded-full border-[0.14rem] border-[#1d1a33] bg-[#fffaf0]" style={{ boxShadow: '0 0.12rem 0 #1d1a33' }} />
               ))}
             </span>
             {trail.map(([c, r], i) => (
-              <span key={i} className="rounded-[22%] border-[0.18rem] border-[#1d1a33] overflow-hidden" data-cover-square
+              <span key={i} className="h-full aspect-square justify-self-center rounded-[22%] border-[0.18rem] border-[#1d1a33] overflow-hidden" data-cover-square
                 style={{ gridColumn: c + 2, gridRow: r + 1, background: `#fffaf0 center / cover url("${src(i)}")`, boxShadow: '0 0.18rem 0 #1d1a33', transform: `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }} />
             ))}
           </div>
