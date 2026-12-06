@@ -129,7 +129,9 @@ export async function tapAway(page: Page, card: Locator) {
   for (let n = 0; n < 6 && await card.isVisible(); n++) {
     await page.waitForTimeout(550);
     await page.mouse.click(6, page.viewportSize()!.height - 6);
-    await page.waitForTimeout(300);
+    // Let a closing card finish leaving before tapping again: on a slow
+    // machine a second tap during its exit lands on the next card (a turn card).
+    await card.waitFor({ state: 'hidden', timeout: 1500 }).catch(() => {});
   }
   await expect(card).toBeHidden({ timeout: 4000 });
 }

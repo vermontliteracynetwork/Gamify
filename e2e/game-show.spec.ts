@@ -47,16 +47,24 @@ test('Game Show: surprise cards with two teams', async ({ page }, info) => {
   await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible();
   await page.screenshot({ path: `test-results/gameshow-question-${info.project.name}.png` });
   await answerShare(page, true);
-  await page.getByRole('button', { name: /^Card 1(,|$)/ }).click();
+  // Pick by focus and Enter: on a slow machine the wiggling cards and the
+  // settling board can move between Playwright's aim and its tap, so a tap
+  // could land on the card beside it.
+  const card1 = page.getByRole('button', { name: /^Card 1(,|$)/ });
+  await expect(card1).toBeEnabled({ timeout: 10000 });
+  await card1.focus();
+  await page.keyboard.press('Enter');
   // Frame check: the card turns over in 3D, then the prize box opens.
   if (info.project.name === 'ipad-landscape') for (let f = 0; f < 7; f++) { await page.screenshot({ path: `test-results/gameshow-flip-${f}.png` }); await page.waitForTimeout(150); }
   const reveal = page.getByRole('dialog');
   await expect(reveal).toBeVisible();
   await page.screenshot({ path: `test-results/gameshow-reveal-${info.project.name}.png` });
   // The prize card closes with a tap anywhere, no X or Continue (teacher, 2026-12-04).
-  await page.waitForTimeout(700);
-  await page.mouse.click(20, 20);
-  await expect(page.getByRole('button', { name: 'Tap to start' })).toBeVisible();
+  // On a slow machine the first tap can land inside the card's opening moment
+  // (when taps are ignored so the show is seen): tapAway taps until it closes.
+  const prizeName = (await reveal.first().getAttribute('aria-label')) ?? '';
+  await tapAway(page, page.getByRole('dialog', { name: prizeName, exact: true }));
+  await expect(page.getByRole('dialog', { name: /it's your turn/ })).toBeVisible();
   await page.screenshot({ path: `test-results/gameshow-board-${info.project.name}.png`, fullPage: true });
 
   // A turned card leaves the board, the background showing in its spot (teacher, 2026-12-04).
