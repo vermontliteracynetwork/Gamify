@@ -396,7 +396,8 @@ function M3Board({ s, bare }: { s: number; bare?: boolean }) {
     </div>
   );
 }
-const M3_HELD: { id: PowerId; name: string }[] = [{ id: 'extra-time', name: 'Pocket Watch' }, { id: 'tornado', name: 'Tornado' }];
+// No Pocket Watch, ever: no time-based power-ups (owner, queue 231).
+const M3_HELD: { id: PowerId; name: string }[] = [{ id: 'double-points', name: 'Double Star' }, { id: 'tornado', name: 'Tornado' }];
 export function MatchThreeLaptop({ back }: { back?: ReactNode }) {
   return (
     <PatternStage id="cutpaper-pastel" back={back}>

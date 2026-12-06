@@ -54,7 +54,6 @@ the items in section P of queue.md. Main is at 2426f04 (pull request #6, merged
 
 ## Partly built, still open
 - 227 One picture, one action: done in the chart games; Pinball, Lunch Rush and Farm Grow keep their own
-- 231 Pocket Watch gone from every game; the /brand Match Three mockup still shows one
 - 239 One name per Classic power-up: Pinball's Mystery Bottle and Cast and Catch's Message in a Bottle still use the mystery action
 - 232 The chart page itself (not code; not re-checked)
 - 152 Classes optional (not checked)

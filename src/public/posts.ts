@@ -325,7 +325,7 @@ export const POSTS: Post[] = [
     ],
     tryIt: [
       'Open Question sets and type your standard code in the filter.',
-      'Pick a set, then tap Play or share.',
+      'Pick a set, then tap Play.',
       'Share it with a game code or link.',
       'Check Reports by set at the end of the week.',
     ],
