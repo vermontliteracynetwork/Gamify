@@ -52,10 +52,10 @@ export const guideGames = (): GameManifest[] => GAMES;
 
 // A look at the Classic piece: drawn on screen, small, marked Example.
 function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string }) {
-  // The die's six sides show as a 3 x 2 block, big enough to read, the badge
-  // clear of them (Art Director, 2026-12-06).
+  // The die's six sides in one row, its real shape (a strip, 1 to 6 left to
+  // right), big enough to read, the badge clear of them (Art Director, 2026-12-06).
   if (gameId === 'castle-quest' && piece.id === 'dice') return (
-    <span className="relative inline-grid grid-cols-3 gap-1 pt-4 select-none" aria-hidden="true">
+    <span className="relative inline-grid grid-cols-6 gap-1 pt-4 select-none" aria-hidden="true">
       {[1, 2, 3, 4, 5, 6].map((v) => <span key={v} className="w-10 h-10"><CrayonDieFace value={v} size="100%" /></span>)}
       <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
     </span>
@@ -155,7 +155,7 @@ export function ThemeGuideSection({ game }: { game: GameManifest }) {
         <h3 className="font-heading font-bold text-2xl mt-2">{t('guide.piecesTitle')}</h3>
         <ol className="grid lg:grid-cols-2 gap-3 list-none p-0 m-0">
           {game.themePieces.filter((p) => !p.colorOnly).map((p, i) => (
-            <li key={p.id} id={`piece-${p.id}`} className="scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid sm:grid-cols-[170px_1fr] gap-4 items-start" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+            <li key={p.id} id={`piece-${p.id}`} className={`scroll-mt-24 bg-surface border-bold border-border rounded-panel p-4 grid ${p.width / p.height > 3 ? '' : 'sm:grid-cols-[170px_1fr]'} gap-4 items-start`} style={{ boxShadow: 'var(--shadow-sticker)' }}>
               <span className="flex items-center justify-center min-h-[150px] bg-surface-2 rounded-input border-std border-border-soft p-2"><ClassicLook piece={p} gameId={game.id} /></span>
               <div className="grid gap-1.5">
                 <h4 className="font-display text-2xl">{i + 1}. {p.label}</h4>

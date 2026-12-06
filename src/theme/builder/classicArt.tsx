@@ -101,7 +101,7 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
     const fill = gameId === 'match-three' ? '#fffaf0' : piece.color ?? (gameId === 'four-in-a-row' ? '#a8d8f0' : '#ffffff');
     const cols = gameId === 'four-in-a-row' ? 7 : gameId === 'match-three' ? 5 : 0;
     const rows = gameId === 'four-in-a-row' ? 6 : 5;
-    const pad = m * 0.05, cw = (w - pad * 2) / (cols || 1), ch = (h - pad * 2) / rows;
+    const pad = (gameId === 'match-three' ? line : 0) + m * 0.05, cw = (w - pad * 2) / (cols || 1), ch = (h - pad * 2) / rows;
     return (
       <g>
         <rect x={line / 2} y={line / 2} width={w - line} height={h - line} rx={m * 0.05} fill={fill} stroke={INK} strokeWidth={line} />
