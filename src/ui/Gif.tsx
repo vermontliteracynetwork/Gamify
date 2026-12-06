@@ -48,7 +48,7 @@ export default function Gif({ src, still, alt, className = '' }: { src: string; 
     return () => el.removeEventListener('error', check);
   }, [shown]);
   // The box is a picture itself, so it sizes exactly where the real one would.
-  if (failed === shown) return <img src={MISSING} alt={alt || 'Picture'} data-picture-missing className={className} />;
+  if (failed === shown) return <img src={MISSING} alt={alt || 'Picture'} data-picture-missing className={`${className} !object-fill`} />;
   if (paused && (still || frame)) return <img ref={imgRef} src={shown} alt={alt} className={className} onError={() => setFailed(shown)} />;
   // Still wanted but no still picture yet: show nothing moving, just a soft box.
   if (paused) return <span role="img" aria-label={alt} className={`inline-block bg-surface-2 ${className}`} />;

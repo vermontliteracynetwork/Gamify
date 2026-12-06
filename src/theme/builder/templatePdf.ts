@@ -40,10 +40,18 @@ function pageStream(p: ThemePieceSpec, n: number): string {
   ops.push(...zonesPdf(p, w, h));
   // The piece's name and size, then what it is for (a power-up's power),
   // wrapped to the page so nothing runs off a small page.
-  const size = Math.max(5, Math.min(12, m * 0.045));
-  const max = Math.max(12, Math.floor((w - inset * 6) / (size * 0.52)));
-  const wrapText = (text: string) => { const out: string[] = []; let cur = ''; for (const wd of clean(text).split(' ')) { if ((cur + ' ' + wd).trim().length > max && cur) { out.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); } if (cur) out.push(cur); return out; };
-  const lines = [...wrapText(`${n}. ${p.label}, ${p.width} x ${p.height} px`), ...(p.hint ? wrapText(p.hint) : []), ...(isPower(p) ? wrapText(t('builder.powerSeeThrough')) : [])].slice(0, Math.max(2, Math.floor((h * 0.45) / (size * 1.3))));
+  // The text shrinks until every line fits: a sentence is never cut (Quality
+  // Reviewer, 2026-12-06: a long power-up lost its last words).
+  let size = Math.max(5, Math.min(12, m * 0.045));
+  const layout = (sz: number) => {
+    const max = Math.max(12, Math.floor((w - inset * 6) / (sz * 0.52)));
+    const wrapText = (text: string) => { const out: string[] = []; let cur = ''; for (const wd of clean(text).split(' ')) { if ((cur + ' ' + wd).trim().length > max && cur) { out.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); } if (cur) out.push(cur); return out; };
+    return [...wrapText(`${n}. ${p.label}, ${p.width} x ${p.height} px`), ...(p.hint ? wrapText(p.hint) : []), ...(isPower(p) ? wrapText(t('builder.powerSeeThrough')) : [])];
+  };
+  const fits = (sz: number) => Math.max(2, Math.floor((h * 0.45) / (sz * 1.3)));
+  let lines = layout(size);
+  while (lines.length > fits(size) && size > 3) { size *= 0.9; lines = layout(size); }
+  lines = lines.slice(0, fits(size));
   lines.forEach((ln, i) => ops.push('BT', '0.6 0.6 0.6 rg', `/F1 ${size.toFixed(1)} Tf`, `1 0 0 1 ${(inset * 3).toFixed(2)} ${(h - inset * 3 - size - i * size * 1.3).toFixed(2)} Tm`, `(${ln}) Tj`, 'ET'));
   return ops.join('\n');
 }
