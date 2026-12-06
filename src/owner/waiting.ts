@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'migration-0023', kind: 'setup', added: '2026-12-06', title: 'Run the Question Tracker rename in Supabase (0023)',
+    why: 'You asked (2026-12-06) that Question Tracker is never stored as "star quiz". The app now saves it as question-tracker and reads any old saved rows the new way, and this device\'s saved data is renamed on its own. The cloud copies (question log, game codes, saved settings) keep the old name until this runs.',
+    how: 'Supabase, SQL Editor: run supabase/migrations/0023_question_tracker_id.sql (safe to run twice).' },
   { id: 'email-resend', kind: 'setup', added: '2026-12-06', title: 'Set up email sending (Resend) for the marketing emails',
     why: 'The email designer and the four launch-week emails are on /owner, Marketing, Email. To send them (and a test to you), the server needs a Resend account sending from a side address on the Gamify domain, plus a business mailing address for the footer (the law, CAN-SPAM, requires one; a PO box works).',
     how: 'After the domain is bought: make a free Resend account, add a side address such as hello@news.learngamify.com and the DNS records it shows, then tell Claude; the Resend key is asked through the secure form, never in chat. Also send the mailing address to use.' },
