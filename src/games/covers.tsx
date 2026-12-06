@@ -131,9 +131,15 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
         <div className={base} style={{ backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) }} aria-hidden="true">
           <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] bg-[#fffaf0] p-[2.5%] grid grid-cols-5 grid-rows-4 shadow-[0_0.25rem_0_#1d1a33]`}>
             {[[4, 3, 0, 1, 2], [5, 1, 1, 1, 3], [2, 0, 4, 5, 1], [3, 2, 5, 0, 4]].map((row, r) => row.map((k, c) => {
+              // One of each special piece, spread over the board on the cream and
+              // gold ground play gives them (owner, 2026-12-06: "show one of each of
+              // the special pieces evenly distributed on the game board itself").
+              const sp = ({ '0-3': 'row', '2-0': 'burst', '3-4': 'rainbow' } as Record<string, string>)[`${r}-${c}`];
+              const art = sp ? (theme && pieceImage(theme, `special-${sp}`)) || `/classic/match-three/special-${sp}.webp` : tiles[k];
               return (
-                <span key={`${r}-${c}`} className="grid place-items-center" style={{ background: (r + c) % 2 ? '#bfdff3' : '#ddd6ff' }}>
-                  {tiles[k] ? <img src={tiles[k]} alt="" className="w-[78%] h-[78%] object-contain" draggable="false" /> : <ClassicPiece kind={k} className="w-[78%] h-[78%]" />}
+                <span key={`${r}-${c}`} className="relative grid place-items-center" style={{ background: (r + c) % 2 ? '#bfdff3' : '#ddd6ff' }}>
+                  {sp && <span className="absolute inset-[6%] rounded-full" style={{ background: '#FFFAF0', border: '0.12rem solid #1d1a33', boxShadow: 'inset 0 0 0 0.2rem #FABE37' }} />}
+                  {art ? <img src={art} alt="" className="relative w-[78%] h-[78%] object-contain" draggable="false" /> : <ClassicPiece kind={k} className="w-[78%] h-[78%]" />}
                 </span>
               );
             }))}
@@ -342,8 +348,8 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
       // should be 4x3 cards") winding from her arrow Start to her flag Finish,
       // every square with the automatic black border it wears in play (owner,
       // 2026-12-06: "Board game places tiles should always have an auto boarder
-      // around them"). Two of her round player icons wait beside Start, never
-      // on its arrow (P237), and the die rests on the grass.
+      // around them"). Her round player icons once waited beside Start (P237); since 2026-12-06 three sit on the board (below), and the
+      // die rests on the grass.
       const SQ = [1, 2, 3, 4].map((n) => `/classic/castle-quest/squares/square-${n}.webp`);
       const trail: [number, number][] = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2], [3, 2]];
       const src = (i: number) => (i === 0 ? '/classic/castle-quest/squares/start.webp' : i === trail.length - 1 ? '/classic/castle-quest/squares/finish.webp' : SQ[(i - 1) % 4]);
@@ -356,10 +362,10 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
       const X = (c: number) => c * 26, Y = (r: number) => r * 26, S = 22;
       return (
         <div className={base} style={{ background: `${PK.mint} url(/classic/castle-quest/meadow.webp) center / cover` }} aria-hidden="true">
-          <svg className="absolute" style={{ left: '3%', top: '9%', width: '88%', height: '82%' }} viewBox="-22 -3 130 80" preserveAspectRatio="xMidYMid meet">
+          <svg className="absolute" style={{ left: '3%', top: '9%', width: '88%', height: '82%' }} viewBox="-8 -3 116 87" preserveAspectRatio="xMidYMid meet">
             <defs>
               <clipPath id={`cq-square-${uid}`}><rect width={S} height={S} rx="4.8" /></clipPath>
-              <clipPath id={`cq-icon-${uid}`}><circle cx="8.25" cy="8.25" r="8.25" /></clipPath>
+              <clipPath id={`cq-icon-${uid}`}><circle cx="6.5" cy="6.5" r="6.5" /></clipPath>
             </defs>
             <g fill="none" stroke="#1d1a33" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
               {[0, 1, 2].map((r) => [0, 1, 2].map((c) => {
@@ -377,15 +383,21 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
                 <rect width={S} height={S} rx="4.8" fill="none" stroke="#1d1a33" strokeWidth="0.9" />
               </g>
             ))}
-            {/* Two of her player icons wait beside Start, three quarters of a square each. */}
-            {[0, 1].map((k) => (
-              <g key={k} transform={`translate(-19.5 ${-5.5 + k * 18})`}>
-                <circle cx="8.25" cy="8.95" r="8.25" fill="#1d1a33" />
-                <circle cx="8.25" cy="8.25" r="8.25" fill="#fffaf0" />
-                <image href={CLASSIC_TEAM_ART[k]} width="16.5" height="16.5" preserveAspectRatio="xMidYMid meet" clipPath={`url(#cq-icon-${uid})`} />
-                <circle cx="8.25" cy="8.25" r="8.25" fill="none" stroke="#1d1a33" strokeWidth="0.7" />
-              </g>
-            ))}
+            {/* Three of her player icons on the board (owner, 2026-12-06: "one piece on
+                start, one piece on the 3 tile and one piece on the 10th"), counted the way
+                play counts moves: Start is 0. The one on Start sits low and right so its
+                arrow still shows. */}
+            {([[0, 4, 4.5], [3, 0, 0], [10, 0, 0]] as const).map(([at, dx, dy], k) => {
+              const [c, r] = trail[at];
+              return (
+                <g key={k} data-cover-piece transform={`translate(${X(c) + S / 2 - 6.5 + dx} ${Y(r) + S / 2 - 6.5 + dy})`}>
+                  <circle cx="6.5" cy="7.2" r="6.5" fill="#1d1a33" />
+                  <circle cx="6.5" cy="6.5" r="6.5" fill="#fffaf0" />
+                  <image href={CLASSIC_TEAM_ART[k]} width="13" height="13" preserveAspectRatio="xMidYMid meet" clipPath={`url(#cq-icon-${uid})`} />
+                  <circle cx="6.5" cy="6.5" r="6.5" fill="none" stroke="#1d1a33" strokeWidth="0.7" />
+                </g>
+              );
+            })}
           </svg>
           {/* The die rests on the grass beside the board, clear of the finish square (owner, 2026-11-26). */}
           <span className="absolute right-[1.5%] bottom-[5%] w-[9.5%] rotate-6"><CrayonDieFace value={3} size="100%" /></span>

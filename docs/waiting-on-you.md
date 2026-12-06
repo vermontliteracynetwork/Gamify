@@ -76,7 +76,7 @@ Things only Kayden can do (money, accounts, legal, going live). The same list sh
 - (2026-12-05, later) The Double Star slam animation: "no slam yet. just add to my do to for the future". Parked; say "turn on the slam" and which games.
 - **Buy your email at Google Workspace, after the domain (2026-12-05, your choice).** you@learngamify.com in the Gamify LLC's name; verify the domain with Google's DNS record. Marketing emails are designed and sent from the Developer Portal (queue 302), not from this inbox.
 - [done 2026-12-06, run by the owner] (2026-12-06, setup) Run supabase/migrations/0022_homework_plan.sql so homework links carry the start date and the teacher's settings to students' devices (safe to run twice).
-- (2026-12-06, setup) Run supabase/migrations/0023_question_tracker_id.sql so the cloud copies of Question Tracker data are saved under question-tracker, never the old "star quiz" id (safe to run twice; the app already reads the old rows the new way).
+- DONE 2026-12-06 (she ran 0023 and 0024): Run supabase/migrations/0023_question_tracker_id.sql so the cloud copies of Question Tracker data are saved under question-tracker, never the old "star quiz" id (safe to run twice; the app already reads the old rows the new way).
 - (2026-12-06, decision) Game Show on an upright iPad: your whole stage at the top with the floor color below (your 216 rule, recommended), or the zoomed curtains it shows now?
 
 ## Update 2026-12-06 (your order and your social accounts)

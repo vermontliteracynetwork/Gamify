@@ -268,9 +268,10 @@ test.describe('features page', () => {
     await games.getByRole('button', { name: 'Game Show', exact: true }).click({ force: true });
     const pictures = games.getByRole('group', { name: 'Game Show in every theme' });
     await pictures.getByRole('button', { name: 'Next theme' }).click();
-    // A sample theme: curtains, stage and the bulb marquee round card backs, no numbered grid.
+    // A sample theme wears the one cover (owner, 2026-12-06: every cover the same
+    // format): the 4 x 3 board of the theme's cards, never a numbered 1-4 grid.
     const pic = pictures.getByRole('img', { name: /^Game Show in the .+ theme$/ });
-    await expect(pic.locator('[data-studio]')).toBeVisible();
+    await expect(pic).toBeVisible();
     await expect(pic.getByText(/^[1-4]$/)).toHaveCount(0);
   });
 });

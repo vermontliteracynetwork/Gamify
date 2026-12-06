@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTeacher } from '../auth/session';
+import { greeting, nextVisit } from './greeting';
 import { ArrowRight, CalendarCheck, ChartBar, Check, GameController, PaintBrush, Play, Plus, Sticker, Stack, Target, UserCircle, UsersThree, Warning } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
@@ -34,6 +37,8 @@ export default function TeacherHome() {
   const insights = TIERS[tierNow].questionReports;
   const pro = tierNow === 'pro';
   const animate = useChartAnimate();
+  const teacher = useTeacher();
+  const [visit] = useState(nextVisit);
   const { value: mineSets = [] } = useMySets();
   const { value: facts } = useAsync(async () => {
     const [classes, log] = await Promise.all([data.listClassrooms(), data.listQuestionLog()]);
@@ -70,7 +75,8 @@ export default function TeacherHome() {
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-24">
       <TeacherNav startOpen={false} />
-      <PageHeader title={t(unfinished ? 'teacherHome.title' : 'teacherHome.titleBack')} />
+      {/* The very first visit says Welcome to Gamify; after that the greeting cycles (owner, 2026-12-06). */}
+      <PageHeader title={visit === 0 && unfinished ? t('teacherHome.title') : greeting(teacher?.name, tierNow !== 'free', visit)} />
       <div className="grid gap-5">
         {/* Row 1: start something. */}
         <div className={`grid gap-5 items-start ${unfinished ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}>
@@ -171,19 +177,30 @@ export default function TeacherHome() {
         {/* Both cards the same height now the blog cover is 4:3 (Quality Reviewer, 2026-12-06). */}
         <div className="grid gap-5 items-stretch lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <BlogCycler />
-        <section aria-labelledby="th-places" className={`${card} grid gap-3 content-center`}>
+        {/* Shorter (owner, 2026-12-06: "make the everything in your portal section shorter and add under it a section that suggests they make a new theme"). */}
+        <div className="grid gap-5 content-stretch grid-rows-[auto_1fr] min-w-0">
+        <section aria-labelledby="th-places" className={`${card} grid gap-2 !py-4`}>
           <h2 id="th-places" className="font-heading font-bold text-lg m-0">{t('teacherHome.places')}</h2>
-          <ul className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 2xl:grid-cols-6 gap-3 list-none p-0 m-0">
+          <ul className="grid grid-cols-3 sm:grid-cols-6 gap-1 list-none p-0 m-0">
             {places.map(({ icon: I, label, to, bg }) => (
               <li key={label}>
-                <Link to={to} className="hover-pop grid justify-items-center gap-2 rounded-input p-3 no-underline text-text hover:bg-surface-2 text-center">
-                  <span className="w-12 h-12 rounded-[0.9rem] grid place-items-center border-std border-border" style={{ background: bg }}><I weight="bold" size={24} aria-hidden="true" /></span>
-                  <span className="text-sm font-bold leading-tight">{t(label)}</span>
+                <Link to={to} className="hover-pop grid justify-items-center gap-1.5 rounded-input p-2 no-underline text-text hover:bg-surface-2 text-center">
+                  <span className="w-10 h-10 rounded-[0.8rem] grid place-items-center border-std border-border" style={{ background: bg }}><I weight="bold" size={20} aria-hidden="true" /></span>
+                  <span className="text-xs font-bold leading-tight">{t(label)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
+        <section aria-labelledby="th-newtheme" className={`${card} flex flex-wrap items-center gap-4`} style={{ background: 'var(--mint)' }}>
+          <span className="w-16 h-16 shrink-0 rounded-[1rem] grid place-items-center border-std border-border bg-surface rotate-[-4deg]"><PaintBrush weight="bold" size={34} aria-hidden="true" /></span>
+          <div className="grid gap-1 flex-1 min-w-[12rem]">
+            <h2 id="th-newtheme" className="font-heading font-bold text-lg m-0">{t('teacherHome.newTheme')}</h2>
+            <p className="m-0 font-semibold">{t('teacherHome.newThemeWhy')}</p>
+          </div>
+          <Link to="/teacher/themes" className={buttonClasses('primary', '', 'sm')}>{t('teacherHome.newThemeGo')}<ArrowRight weight="bold" size={14} /></Link>
+        </section>
+        </div>
         </div>
 
         {/* Free and Plus: what Pro adds, locked but visible, one tap to upgrade. */}

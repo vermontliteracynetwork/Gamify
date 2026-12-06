@@ -329,6 +329,8 @@ const pctX = (px: number) => `${(px / 1200) * 100}%`, pctY = (px: number) => `${
 // Match Three as play draws it (measured at 1200 x 900, 2026-12-04): the
 // cut-paper ground, the XP bar on top and the paper board with its checker,
 // at the chosen board size.
+// Where the three special pieces sit on an n x n preview board: spread out, one each.
+const SPECIAL_AT = (n: number): Record<number, string> => ({ [1 * n + (n - 2)]: 'row', [Math.floor(n / 2) * n + 1]: 'burst', [(n - 2) * n + Math.floor(n / 2) + 1]: 'rainbow' });
 function MatchThreeReal({ theme, size }: { theme: GameTheme; size?: number }) {
   const n = size ?? 7;
   const classicBoard = !theme.pieces.board;
@@ -342,8 +344,10 @@ function MatchThreeReal({ theme, size }: { theme: GameTheme; size?: number }) {
         <div className="grid w-full h-full rounded-[0.4rem]" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${n}, minmax(0, 1fr))`, ...(classicBoard ? { ...checker, backgroundSize: `${200 / n}% ${200 / n}%` } : {}) }}>
           {Array.from({ length: n * n }, (_, i) => {
             const k = (i * 7 + Math.floor(i / n) * 3) % 6;
-            const own = pieceImage(theme, `tile-${k}`);
-            return <span key={i} className="p-[12%] min-w-0 min-h-0">{own ? <img src={own} alt="" className="w-full h-full object-contain" /> : <ClassicPiece kind={k} className="w-full h-full" />}</span>;
+            // One of each special piece spread over the board, on the cream and gold ground play gives them (owner, 2026-12-06).
+            const sp = SPECIAL_AT(n)[i];
+            const own = sp ? pieceImage(theme, `special-${sp}`) ?? `/classic/match-three/special-${sp}.webp` : pieceImage(theme, `tile-${k}`);
+            return <span key={i} className="relative p-[12%] min-w-0 min-h-0">{sp && <span aria-hidden="true" className="absolute inset-[3%] rounded-full" style={{ background: '#FFFAF0', border: '2px solid #1d1a33', boxShadow: 'inset 0 0 0 4px #FABE37' }} />}{own ? <img src={own} alt="" className="relative w-full h-full object-contain" /> : <ClassicPiece kind={k} className="w-full h-full" />}</span>;
           })}
         </div>
       </div>

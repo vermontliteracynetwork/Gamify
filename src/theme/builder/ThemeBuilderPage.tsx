@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { lazyPage } from '../../lib/lazyPage';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, DownloadSimple, Eyedropper, FloppyDisk, Info, LockSimple, PaintBrush, Play, Printer, Trash, UploadSimple, WarningCircle } from '@phosphor-icons/react';
+import { ArrowLeft, BookOpen, CaretLeft, CaretRight, CheckCircle, DownloadSimple, FloppyDisk, Info, LockSimple, PaintBrush, Play, Printer, Trash, UploadSimple, WarningCircle } from '@phosphor-icons/react';
 import { THEME_TRIAL_GAME, TIERS } from '../../config';
 import { newId } from '../../data';
 import { useTier } from '../../data/hooks';
@@ -24,7 +24,6 @@ import { missingSettings, needsSetting } from '../pieceSetting';
 import { cutPhotoForPiece } from './scan';
 import { loadDraft, loadOriginal, saveDraft, saveOriginal } from './draftStore';
 import { isRound, isSolid, itemPages } from './template';
-import { colorAt } from './pickColor';
 import { ZonesOverlay } from './BoardZones';
 import ThemePreview, { previewViews, type PreviewView } from './ThemePreview';
 import TagPicker from './TagPicker';
@@ -306,11 +305,7 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
   // Every piece is an upload card, the question background too (owner,
   // 2026-12-04: "shown like every other upload"); it is in every game's pieces.
   const shownPieces = game.themePieces;
-  // The eyedropper under the preview (owner, 2026-12-05): tap it, tap a color in
-  // the game, and it goes to a color piece (asked which one when there are two).
-  const colorSpecs = game.themePieces.filter((p) => p.colorOnly);
-  const [dropper, setDropper] = useState(false);
-  const [dropped, setDropped] = useState<string | null>(null);
+  // Color pieces are set in the left menu only (owner, 2026-12-06: "remove the pick a color button from by the game. i just want whats in the left menu").
   // The row under the preview can wrap on a phone; the preview leaves room for its real height (reviewer, 2026-12-05).
   const menuRow = useRef<HTMLDivElement>(null);
   const [menuH, setMenuH] = useState(0);
@@ -322,24 +317,6 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  // The first choice takes focus when the "which piece" box opens.
-  const firstChoice = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (dropped) firstChoice.current?.focus(); }, [dropped]);
-  // Read on click, the last event of a tap, so the same finger never also
-  // answers the box that opens (reviewer, 2026-12-05: touch on iPads).
-  function sample(e: React.MouseEvent<HTMLDivElement>) {
-    const box = previewBox.current, cover = e.currentTarget;
-    if (!box) return;
-    cover.style.display = 'none';
-    box.classList.add('picking');
-    const c = colorAt(e.clientX, e.clientY, box);
-    box.classList.remove('picking');
-    cover.style.display = '';
-    if (!c) return;
-    setDropper(false);
-    if (colorSpecs.length === 1) setPieceColor(colorSpecs[0].id, c);
-    else setDropped(c);
-  }
   // Every default power-up is a piece of its own (owner, 2026-12-05: "all
   // default power ups are required to be on the theme builder"), the same
   // card as every other piece plus its name, keyed like its template page.
@@ -448,34 +425,14 @@ function Builder({ gameId, owner, base }: { gameId: string; owner: boolean; base
             no Game / Power-ups buttons, no count line). */}
         <div className="min-h-0 flex items-center justify-center gap-2 [container-type:size] lg:order-2">
           {views.length > 1 && <PageTurn dir="prev" label={t('builder.prevView')} onClick={() => setView(views[(views.findIndex((v) => v.id === view) - 1 + views.length) % views.length].id)} />}
-          <div className="flex-1 min-w-0 grid justify-items-center" style={views.length > 1 || colorSpecs.length > 0 ? { paddingBottom: Math.max(menuH + 8, 0) } : undefined}>
+          <div className="flex-1 min-w-0 grid justify-items-center" style={views.length > 1 ? { paddingBottom: Math.max(menuH + 8, 0) } : undefined}>
             {/* The dots hang under the preview, so the preview itself sits in
                 the middle and the panel beside it can match its height. */}
-            <div ref={previewBox} className="relative w-full" style={{ maxWidth: `calc((100cqh - ${views.length > 1 || colorSpecs.length > 0 ? `${menuH + 8}px` : '0rem'}) * 4 / 3)` }}><ThemePreview theme={draft} gameName={game.name} view={view} />
-            {dropper && (
-              <div className="absolute inset-0 z-10 cursor-crosshair rounded-panel grid place-items-start justify-center" onClick={sample} role="button" aria-label={t('builder.dropperTap')}>
-                <span className="mt-3 px-3 py-1.5 rounded-pill border-std border-border bg-butter text-sm font-bold shadow-[0_3px_0_var(--color-border)] pointer-events-none flex items-center gap-1.5"><Eyedropper size={18} weight="bold" aria-hidden="true" />{t('builder.dropperTap')}</span>
-              </div>
-            )}
-            {dropped && (
-              <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-[rgba(29,26,51,0.35)]" role="dialog" aria-modal="true" aria-label={t('builder.dropperUse')} onKeyDown={(e) => { if (e.key === 'Escape') setDropped(null); }}>
-                <div className="bg-surface border-bold border-border rounded-panel p-4 grid gap-2 shadow-[0_4px_0_var(--color-border)] max-w-[90%]">
-                  <p className="font-bold flex items-center gap-2"><span className="w-8 h-8 rounded-full border-std border-border shrink-0" style={{ background: dropped }} aria-hidden="true" />{t('builder.dropperUse')}</p>
-                  {colorSpecs.map((p, k) => <button type="button" ref={k === 0 ? firstChoice : undefined} key={p.id} className={buttonClasses('secondary', '', 'sm')} onClick={() => { setPieceColor(p.id, dropped); setDropped(null); }}>{p.label}</button>)}
-                  <Button variant="ghost" size="sm" onClick={() => setDropped(null)}>{t('builder.dropperCancel')}</Button>
-                </div>
-              </div>
-            )}
-            {(views.length > 1 || colorSpecs.length > 0) && (
+            <div ref={previewBox} className="relative w-full" style={{ maxWidth: `calc((100cqh - ${views.length > 1 ? `${menuH + 8}px` : '0rem'}) * 4 / 3)` }}><ThemePreview theme={draft} gameName={game.name} view={view} />
+            {(views.length > 1) && (
               // Named screens under the preview, tap one to jump to it (owner, 2026-11-27:
               // "easier to navigate. specifically the previews"); replaces the tiny dots.
               <div ref={menuRow} className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-max max-w-[100cqw] flex flex-wrap justify-center gap-1.5 max-sm:gap-1" role="group" aria-label={t('builder.views')}>
-                {colorSpecs.length > 0 && (
-                  <button type="button" aria-pressed={dropper} onClick={() => { setDropped(null); setDropper((d) => !d); }} data-tip={t('builder.dropper')}
-                    className={`min-h-8 px-3 rounded-pill border-std text-xs font-bold whitespace-nowrap hover-pop flex items-center gap-1 ${dropper ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>
-                    <Eyedropper size={16} weight="bold" aria-hidden="true" /><span className="max-sm:sr-only">{t('builder.dropper')}</span>
-                  </button>
-                )}
                 {views.map((v) => (
                   <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => setView(v.id)}
                     className={`min-h-8 px-3 max-sm:px-2 rounded-pill border-std text-xs max-sm:text-[0.68rem] font-bold whitespace-nowrap hover-pop ${v.id === view ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>{v.label}</button>
@@ -676,8 +633,7 @@ function PieceCard({ piece, image, needs = false, clear, onClearBg, onFile, onDr
 
 // A color piece (owner, 2026-12-05): parts that change size with the board or
 // the players get a color, never an upload or the paintbrush. One color
-// picker, any color ("it should always just be a random color selector"); the
-// eyedropper under the preview takes a color from the game itself.
+// picker, any color ("it should always just be a random color selector").
 function ColorPieceCard({ piece, color, onColor }: { piece: ThemePieceSpec; color: string; onColor: (c: string) => void }) {
   return (
     <div className="rounded-input border-std border-border-soft bg-surface p-2 grid gap-1.5 content-start" data-tip={piece.hint}>

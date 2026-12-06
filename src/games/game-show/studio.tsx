@@ -131,7 +131,11 @@ function studioLookBase(theme: GameTheme, stage?: string, { plain = false, calm 
   // A blank draft still on Classic's Grape and accent is Classic: start from
   // the approved studio and layer only the theme's own ground, picture and card dash.
   if (!stage && same(back, STUDIO.grape) && !ownAccent) {
-    return { ...CLASSIC_STUDIO, beams: !image, ground, picture, dash: clears(STUDIO.orange, [card]) ? STUDIO.orange : STUDIO.ink };
+    // Her Classic stage picture where the draft leaves the background empty
+    // (owner, 2026-12-06: "theme builder needs to have REAL UPDATED new classic
+    // theme designs"; the Theme Builder preview fills empty pieces with Classic).
+    const stagePic = !image && !ground ? pieceImage(theme, 'background') : undefined;
+    return { ...CLASSIC_STUDIO, beams: !image, ground, picture, full: stagePic, dash: clears(STUDIO.orange, [card]) ? STUDIO.orange : STUDIO.ink };
   }
   const [bright, soft] = pairOf(back);
   const light = isPastel(back);
