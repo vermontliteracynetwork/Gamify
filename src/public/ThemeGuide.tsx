@@ -51,17 +51,20 @@ export const guideGames = (): GameManifest[] => GAMES;
 
 // A look at the Classic piece: drawn on screen, small, marked Example.
 function ClassicLook({ piece, gameId }: { piece: ThemePieceSpec; gameId: string }) {
-  const max = 150;
-  const k = Math.min(max / piece.width, max / piece.height);
+  // A wide strip (the die's six sides) gets more width and its badge above
+  // it, never over the picture (Art Director, 2026-12-06).
+  const wide = piece.width / piece.height > 2;
+  const max = wide ? 300 : 150;
+  const k = Math.min(max / piece.width, (wide ? 60 : max) / piece.height);
   return (
-    <span className="relative inline-block select-none" style={{ width: piece.width * k, height: piece.height * k }} aria-hidden="true" onContextMenu={(e) => e.preventDefault()}>
+    <span className={`relative inline-block select-none ${wide ? 'mt-6' : ''}`} style={{ width: piece.width * k, height: piece.height * k }} aria-hidden="true" onContextMenu={(e) => e.preventDefault()}>
       <svg width={piece.width * k} height={piece.height * k} viewBox={`0 0 ${piece.width} ${piece.height}`} className="pointer-events-none" style={isRound(piece) ? { clipPath: 'circle(50%)' } : undefined}>
         <ClassicPiece piece={piece} gameId={gameId} />
       </svg>
       {/* Where the game board goes on a background (teacher, 2026-12-04),
           exactly as the template shows it: solid black, nothing else. */}
       <ZonesOverlay piece={piece} labels={false} />
-      <span className="absolute -top-2 -left-2 px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide">{t('guide.example')}</span>
+      <span className={`absolute ${wide ? '-top-6 left-0' : '-top-2 -left-2'} px-1.5 rounded-pill bg-surface border-std border-border text-[10px] max-sm:text-[13px] font-bold tracking-wide`}>{t('guide.example')}</span>
     </span>
   );
 }

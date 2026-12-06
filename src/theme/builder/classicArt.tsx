@@ -69,7 +69,8 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
   }
   // Classic backgrounds and boards drawn the way play draws them (Art Director, 2026-12-06).
   if (id === 'background' && (gameId === 'match-three' || gameId === 'four-in-a-row')) {
-    const style = gameId === 'match-three' ? { backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) } : backdropStyle(classicTheme(gameId), false);
+    // Four in a Row's squiggle at the size the cover and stage show it (45% of the width).
+    const style = gameId === 'match-three' ? { backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) } : { ...backdropStyle(classicTheme(gameId), false), backgroundSize: `${w * 0.45}px auto`, backgroundPosition: 'center' };
     return <foreignObject width={w} height={h}><div style={{ width: w, height: h, ...style }} /></foreignObject>;
   }
   if (id === 'background' && gameId === 'bowling') {
@@ -98,7 +99,7 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
     );
   }
   if (id === 'board') {
-    const fill = piece.color ?? (gameId === 'four-in-a-row' ? '#a8d8f0' : gameId === 'match-three' ? '#fffaf0' : '#ffffff');
+    const fill = gameId === 'match-three' ? '#fffaf0' : piece.color ?? (gameId === 'four-in-a-row' ? '#a8d8f0' : '#ffffff');
     const cols = gameId === 'four-in-a-row' ? 7 : gameId === 'match-three' ? 5 : 0;
     const rows = gameId === 'four-in-a-row' ? 6 : 5;
     const pad = m * 0.05, cw = (w - pad * 2) / (cols || 1), ch = (h - pad * 2) / rows;
