@@ -750,6 +750,20 @@ function Kit() {
   );
 }
 
+// The scrapbook kit alone, kept as reference (owner, 2026-12-06: "keep the
+// scrapbook stuff as reference for future, we dont need to keep the page
+// mockups becuase i approve the current pages"). The A/B/C page mockups below
+// stay in this file only; the Design tab and /brand show the kit.
+export function ScrapbookKitView() {
+  return (
+    <section className="grid gap-3">
+      <h2 className="font-heading text-2xl">Scrapbook kit</h2>
+      <p className="text-sm font-semibold max-w-prose">The pieces the public pages wear today, kept as reference for future pages. Home wears strength B; the other public pages wear A.</p>
+      <Kit />
+    </section>
+  );
+}
+
 export default function ScrapbookDirection() {
   const [mode, setMode] = useState<Mode>(() => { const m = new URLSearchParams(window.location.search).get('sb'); return m === 'A' || m === 'B' || m === 'C' ? m : 'all'; });
   return (

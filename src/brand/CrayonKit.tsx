@@ -424,7 +424,7 @@ export const KIT_PASTEL: Record<PowerId, string> = {
   'extra-time': '#ffd9b3', 'slow-mo': '#ddd6ff', 'one-more': '#c8f0dc', hint: '#bfdff3', 'second-chance': '#ffd3e6',
   tornado: '#ddd6ff', lightning: '#fff1b8', 'mystery-box': '#ffd3e6', 'treasure-chest': '#ffd9b3', 'spin-wheel': '#fff1b8',
   potion: '#c8f0dc', swap: '#ffd3e6', 'pop-out': '#ddd6ff', key: '#fff1b8',
-  'gem-pouch': '#b4c4fb', 'rainbow-fish': '#bfdff3', boot: '#c8f0dc',
+  'gem-pouch': '#ddd6ff', 'rainbow-fish': '#bfdff3', boot: '#c8f0dc',
 };
 const PASTEL = KIT_PASTEL;
 const BLOBS = [

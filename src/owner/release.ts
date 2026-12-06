@@ -8,11 +8,11 @@ export interface ReleaseStage { id: string; title: string; items: ReleaseItem[] 
 
 export const RELEASE: ReleaseStage[] = [
   { id: 'accounts', title: 'Business', items: [
-    { id: 'llc', text: 'Gamify assigned to the LLC, trade name filed', state: 'you' },
     { id: 'trademark', text: 'Trademark search, then buy the domain', state: 'you' },
+    { id: 'llc', text: 'Gamify assigned to the LLC, trade name filed', state: 'you' },
     { id: 'insurance', text: 'Insurance: liability and cyber', state: 'you' },
     { id: 'attorney', text: 'Attorney review of Terms, Privacy, agreements', state: 'you' },
-    { id: 'grow-year', text: 'Grow Year font license for the web', state: 'you' },
+    { id: 'grow-year', text: 'Grow Year font license for the web', state: 'done', note: 'Free for commercial use; confirmed 2026-12-06' },
   ] },
   { id: 'cloud', title: 'Cloud setup', items: [
     { id: 'supabase', text: 'Supabase project', state: 'done' },

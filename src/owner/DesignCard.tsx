@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { ArrowSquareOut } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
-import { CLASSIC_ITEM_ART, ClassicItemSvg } from '../theme/classicItems';
+import { CrayonPowerUp, UNIVERSAL_POWERS } from '../brand/CrayonKit';
 import { PLAYER_ICONS } from '../engine/TeamBadge';
 import Loading from '../ui/Loading';
 import { t } from '../i18n';
@@ -17,6 +17,9 @@ const BrandPage = lazy(() => import('../brand/BrandPage'));
 // pictures and team icons, every default power-up); under it, the whole Brand Kit with every
 // mockup, view, game, sound and pattern, in its own tabs.
 const nice = (file: string) => file.split('/').pop()!.replace('.webp', '').replace(/-/g, ' ');
+
+// Rainbow Fish and Old Boot are Cast and Catch catches, not on her chart (2026-12-05).
+const CATCHES = new Set(['rainbow-fish', 'boot']);
 
 function Strip({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -37,9 +40,19 @@ export default function DesignCard() {
         </ul>
       </Strip>
       <Strip id="design-powers" title={t('design.powers')}>
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3 list-none p-0 m-0">
-          {Object.keys(CLASSIC_ITEM_ART).map((art) => (
-            <li key={art} className="grid justify-items-center gap-1 text-xs font-semibold text-center capitalize"><ClassicItemSvg art={art} size={64} />{art.replace(/-/g, ' ')}</li>
+        {/* Only her approved set (owner, 2026-12-06: "these are NOT my approved
+            power ups. why are they on my developer portal?!"): the crayon kit
+            power-ups on her power-up chart, with their one Classic name, what
+            they do and the games they are in. The old black-line drawings in
+            src/theme/classicItems.tsx are never shown here. */}
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4 list-none p-0 m-0">
+          {UNIVERSAL_POWERS.filter((p) => !CATCHES.has(p.id)).map((p) => (
+            <li key={p.id} className="grid justify-items-center content-start gap-1 text-center">
+              <CrayonPowerUp id={p.id} size={72} />
+              <span className="text-sm font-bold">{p.name}</span>
+              <span className="text-xs text-muted leading-snug">{p.job}</span>
+              <span className="text-[0.7rem] font-semibold text-muted leading-snug">{p.games}</span>
+            </li>
           ))}
         </ul>
       </Strip>
