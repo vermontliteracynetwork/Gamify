@@ -397,9 +397,9 @@ export default function MatchThree() {
                     className={`relative aspect-square rounded-full flex items-center justify-center ${isSel ? 'z-10' : ''}`}
                   >
                     {/* A special stands out from the regular pieces (Art Director, 2026-12-06:
-                        three specials share a color with a gem): a Lemon disc with an ink ring
+                        three specials share a color with a gem): a Paper disc with a Lemon ring and an ink edge
                         behind it, pulsing slowly, still in calm mode. Her art is untouched. */}
-                    {sp && <span aria-hidden="true" data-special-ground className={`absolute inset-[3%] rounded-full pointer-events-none ${loop ? 'm3-pulse' : ''}`} style={{ background: '#FABE37', border: '2px solid var(--color-border)' }} />}
+                    {sp && <span aria-hidden="true" data-special-ground className={`absolute inset-[3%] rounded-full pointer-events-none ${loop ? 'm3-pulse' : ''}`} style={{ background: '#FFFAF0', border: '2px solid var(--color-border)', boxShadow: 'inset 0 0 0 4px #FABE37' }} />}
                     {/* Picked: a Lemon ring around the piece. Popping: a Butter glow behind it. */}
                     {isSel && <span aria-hidden="true" className="absolute inset-[4%] rounded-full border-[3px] pointer-events-none" style={{ borderColor: 'var(--color-border)', boxShadow: '0 0 0 3px var(--lemon)' }} />}
                     {(() => {

@@ -267,7 +267,8 @@ export function BulbRing({ children, chase, className = '' }: { children: ReactN
       ))}
       {box.w > 0 && (['left', 'right'] as const).map((s) => (
         <span key={s} className="absolute inset-y-[1.25rem] flex flex-col justify-evenly pointer-events-none" style={{ [s]: edge }} aria-hidden="true">
-          {Array.from({ length: Math.max(0, down - 2) }, (_, i) => bulb(s === 'left' ? i + 1 : across + i + 1, `${s}${i}`))}
+          {/* At least one light on each short end, so they go all the way round (Art Director, 2026-12-06). */}
+          {Array.from({ length: Math.max(1, down - 2) }, (_, i) => bulb(s === 'left' ? i + 1 : across + i + 1, `${s}${i}`))}
         </span>
       ))}
     </div>

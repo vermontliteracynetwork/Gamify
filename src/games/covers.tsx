@@ -217,7 +217,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
         <div className={base} style={{ background: '#ddd6ff' }} aria-hidden="true">
           <svg className="absolute inset-0 w-full h-full" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">
             <rect x="0" y="0" width="160" height="30" fill="#f6f0e4" />
-            {[[12, 8, '#1fb5a8'], [34, 18, '#f055a5'], [58, 7, '#ccd537'], [98, 10, '#6a45f0'], [122, 20, '#4ba3e8'], [146, 8, '#f055a5'], [80, 20, '#ff9b28']].map(([x, y, c], i) => (
+            {[[12, 12, '#1fb5a8'], [34, 20, '#f055a5'], [58, 11, '#ccd537'], [98, 13, '#6a45f0'], [122, 21, '#4ba3e8'], [146, 12, '#f055a5'], [80, 21, '#ff9b28']].map(([x, y, c], i) => (
               i % 2 ? <path key={i} d={`M${x as number - 3} ${y as number - 3} l6 6 M${x as number + 3} ${y as number - 3} l-6 6`} stroke={c as string} strokeWidth="2.6" strokeLinecap="round" />
                 : <circle key={i} cx={x as number} cy={y as number} r="3" fill={c as string} />
             ))}
@@ -230,7 +230,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
             ))}
             <path d="M80 82 Q84 64 80 48" stroke="#1d1a33" strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" fill="none" />
             {/* Classic rolls her player icon as the ball, as in play (Art Director, 2026-12-06). */}
-            <image href={CLASSIC_TEAM_ART[0]} x="70.5" y="78.5" width="19" height="19" preserveAspectRatio="xMidYMid meet" />
+            <image href={CLASSIC_TEAM_ART[0]} x="70.5" y="71" width="19" height="19" preserveAspectRatio="xMidYMid meet" />
           </svg>
         </div>
       );
