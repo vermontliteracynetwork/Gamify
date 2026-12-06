@@ -16,12 +16,16 @@ async function check(page: Page, what: string) {
     const under = !!box && tops.some((b) => b.left < box.right && b.right > box.left && b.top < box.bottom && b.bottom > box.top);
     const cut = [...(aside?.querySelectorAll('li') ?? [])].some((li) => li.scrollWidth > li.clientWidth + 2);
     const scroll = document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0);
-    return { found: !!aside, under, cut, scroll };
+    // Every score row and the round box sit inside the screen, top to bottom.
+    const out = [...(aside?.querySelectorAll('li') ?? []), ...document.querySelectorAll('.score-card')].some((el) => { const b = el.getBoundingClientRect(); return b.height > 0 && (b.top < -0.5 || b.bottom > window.innerHeight + 0.5); });
+    return { found: !!aside, under, cut, scroll, out };
   });
   expect(r.found, `${what}: scores shown`).toBe(true);
   expect(r.under, `${what}: scores clear of the top buttons`).toBe(false);
   expect(r.cut, `${what}: every row whole`).toBe(false);
-  expect(r.scroll, `${what}: no page scroll`).toBeLessThanOrEqual(1);
+  expect(r.out, `${what}: every row inside the screen`).toBe(false);
+  // Not even 1px (reviewer, 2026-12-06: a 1px allowance hid a real overflow).
+  expect(r.scroll, `${what}: no page scroll`).toBeLessThanOrEqual(0);
 }
 
 for (const game of GAMES) test(`score rows fit with many teams: ${game}`, async ({ page }, info) => {

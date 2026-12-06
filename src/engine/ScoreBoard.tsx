@@ -18,9 +18,9 @@ export function RoundMeter({ round, label, className = '' }: { round: string; la
   return (
     <div className={`score-card overflow-hidden text-center ${className}`}>
       {/* No dark title bar (teacher, 2026-11-16): the word sits small under the number. */}
-      <motion.p key={round} initial={still ? false : { scale: 1.3 }} animate={{ scale: 1 }} className={`font-display font-bold tabular-nums leading-none px-4 pt-3 ${round.length <= 7 ? 'text-5xl' : 'text-xl'}`}>{round}</motion.p>
+      <motion.p key={round} initial={still ? false : { scale: 1.3 }} animate={{ scale: 1 }} className={`font-display font-bold tabular-nums leading-none px-4 pt-3 [@media(max-height:600px)]:pt-1.5 ${round.length <= 7 ? 'text-5xl' : 'text-xl'}`}>{round}</motion.p>
       {label && <p className="text-xs font-bold uppercase tracking-wider text-muted mt-1">{label}</p>}
-      {part !== null && <div className="mx-4 mt-2 mb-3 flex"><Meter segments={total <= 20 ? total : 1} done={total <= 20 ? Math.min(n, total) - 1 : 0} part={total <= 20 ? 0.5 : part} label={round} /></div>}
+      {part !== null && <div className="mx-4 mt-2 mb-3 [@media(max-height:600px)]:mt-1 [@media(max-height:600px)]:mb-1.5 flex"><Meter segments={total <= 20 ? total : 1} done={total <= 20 ? Math.min(n, total) - 1 : 0} part={total <= 20 ? 0.5 : part} label={round} /></div>}
     </div>
   );
 }
@@ -122,7 +122,9 @@ export default function ScoreBoard({ turns, playing, round, roundLabel }: { turn
   return (
     // On big screens the round or progress sits big and centered under the
     // scores, level with the bottom of the board (teacher, 2026-11-06).
-    <div className="order-first lg:order-none min-w-0 lg:h-full lg:flex lg:flex-col lg:gap-3">
+    // Short laptop windows (1190 x 540) get tighter gaps, so ten teams and the
+    // round still fit (reviewer, 2026-12-06).
+    <div className="order-first lg:order-none min-w-0 lg:h-full lg:flex lg:flex-col lg:gap-3 lg:[@media(max-height:600px)]:gap-1.5">
     <ScoreRows players={turns.players} now={now?.id ?? null}>
       {/* Small screens: the round sits at the end of the one row, so the board keeps its room. */}
       {round && <li className="lg:hidden shrink-0 self-center px-2 text-xs font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--score-back-ink, inherit)' }}>{round}</li>}
