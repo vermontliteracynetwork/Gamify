@@ -105,6 +105,8 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
                 </span>
               );
             }))}
+            {/* One outline around the whole match, as in play (owner, 2026-12-04). */}
+            <span className="absolute rounded-[0.6rem] border-[0.22rem] border-[#1d1a33] pointer-events-none" style={{ left: '21.5%', top: '26.56%', width: '57%', height: '23.44%' }} />
           </div>
         </div>
       );
@@ -319,7 +321,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       const X = (c: number) => c * 26, Y = (r: number) => r * 26;
       return (
         <div className={base} style={{ background: `${PK.mint} url(/classic/castle-quest/meadow.webp) center / cover` }} aria-hidden="true">
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[72%] max-w-[78%] aspect-[100/74]">
+          <div className="absolute left-[54%] top-1/2 -translate-x-1/2 -translate-y-1/2 h-[72%] max-w-[78%] aspect-[100/74]">
             <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox="0 0 100 74">
               <g fill="none" stroke="#1d1a33" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
                 {[0, 1, 2].map((r) => [0, 1, 2].map((c) => {
