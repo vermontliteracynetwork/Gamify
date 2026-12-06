@@ -16,6 +16,10 @@ test('Board Game: a right answer earns a roll, the die tumbles, the round piece 
   await finishSetup(page);
   const board = page.getByRole('img', { name: 'A game board of 40 squares from Start to Finish' });
   await expect(board).toBeVisible();
+  // Every square is 1:1 with its border, and its art is never stretched or cropped (owner, 2026-12-06).
+  const squares = await board.locator('[data-kind]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { w: r.width, h: r.height, border: parseFloat(cs.borderTopWidth), size: cs.backgroundSize }; }));
+  expect(squares.length).toBe(40);
+  for (const q of squares) { expect(Math.abs(q.w - q.h)).toBeLessThanOrEqual(1); expect(q.border).toBeGreaterThanOrEqual(2); expect(q.size).toBe('contain'); }
   await page.screenshot({ path: `test-results/castle-quest-board-${info.project.name}.png` });
   await answerShare(page, true);
   const rollBtn = page.getByRole('button', { name: /^Roll/ }).first();
