@@ -30,5 +30,15 @@ test('Lunch Rush: a right answer earns 2 serves; serving a wanted food scores', 
   expect(problems).toEqual([]);
 });
 
+// A miss never freezes the game (reviewer, 2026-12-06): the next team's card
+// opens fresh, with nothing picked, and plays on to Continue.
+test('Lunch Rush: after a miss the next team gets a fresh question', async ({ page }) => {
+  test.setTimeout(60_000);
+  await openSetup(page, '/games/lunch-rush');
+  await finishSetup(page);
+  await answerShare(page, false);
+  await answerShare(page, true);
+});
+
 // Last, so a test's own settings (like the plan) are written first.
 test.beforeEach(async ({ page }) => { await noPowerUps(page, 'lunch-rush'); });

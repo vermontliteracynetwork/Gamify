@@ -31,3 +31,13 @@ test('Road Hop: a right answer earns 3 hops; the hopper hops and the cars move',
   await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 6000 });
   expect(problems).toEqual([]);
 });
+
+// A miss never freezes the game (reviewer, 2026-12-06): the next team's card
+// opens fresh, with nothing picked, and plays on to Continue.
+test('Road Hop: after a miss the next team gets a fresh question', async ({ page }) => {
+  test.setTimeout(60_000);
+  await openSetup(page, '/games/road-hop');
+  await finishSetup(page);
+  await answerShare(page, false);
+  await answerShare(page, true);
+});

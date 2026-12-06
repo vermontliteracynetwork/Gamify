@@ -22,7 +22,7 @@ const ANSWERED = new Map<string, number>();
 // Dashboard; teacher, 2026-10-24) and it checks itself: one tap a turn, and
 // a miss shows the right answer. On the computer's turn it "answers" by its
 // level; it never answers for students.
-export default function ShareQuestion({ question, player, cpuLevel, onResult, chance, magnet, avatar, piece, sounds, turnCard = true }: {
+type ShareQuestionProps = {
   question: MultipleChoiceQuestion; player: TurnPlayer; cpuLevel: CpuLevel; onResult: (right: boolean) => void;
   // Which try this is, when a game gives more than one (Game Show: 3).
   chance?: { n: number; total: number };
@@ -37,7 +37,20 @@ export default function ShareQuestion({ question, player, cpuLevel, onResult, ch
   sounds?: { right: string; wrong: string };
   // False when the game already showed the turn card before the move (Game Show).
   turnCard?: boolean;
-}) {
+};
+
+// Every answer starts a fresh card (reviewer, 2026-12-06: after a miss in Lunch
+// Rush and Road Hop the next team's card opened already answered, with no
+// Continue, because the same card was reused). A new team, question, try or
+// answered turn always gets a clean card, in every Share game.
+export default function ShareQuestion(props: ShareQuestionProps) {
+  const [turn, setTurn] = useState(0);
+  const onResult = (right: boolean) => { setTurn((n) => n + 1); props.onResult(right); };
+  const key = `${props.player.id}|${props.question.id}|${props.chance?.n ?? 0}|${turn}`;
+  return <ShareQuestionCard key={key} {...props} onResult={onResult} />;
+}
+
+function ShareQuestionCard({ question, player, cpuLevel, onResult, chance, magnet, avatar, piece, sounds, turnCard = true }: ShareQuestionProps) {
   const answerSound = (right: boolean) => { const set = sounds ?? ANSWER_SOUNDS; playClip(right ? set.right : set.wrong, settings); };
   const { settings } = useSettings();
   const q = useMemo(() => shuffleChoices(question), [question]);
