@@ -12,7 +12,7 @@ import { IconButton } from './kit';
 // heading font, an optional line under it and a round close button. Keyboard
 // care comes with it (focus moves in, Tab stays inside, Escape closes).
 // Game screens keep their own themed overlays (power-up pops, results).
-const WIDTH = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl' } as const;
+const WIDTH = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-5xl' } as const;
 
 export default function Dialog({ title, sub, onClose, closeLabel, size = 'md', center = false, zIndex = 50, children }: {
   title: string; sub?: string; onClose?: () => void; closeLabel?: string; size?: keyof typeof WIDTH; center?: boolean; zIndex?: number; children: ReactNode;

@@ -2,6 +2,8 @@
 
 Things only Kayden can do (money, accounts, legal, going live). The same list shows first on the owner desktop (`/owner`) every time it opens, with a box to tick each one. Source of truth: `src/owner/waiting.ts`; Claudia adds to it in the same change that finds the need.
 
+- **Launch week goal (2026-12-06, decide).** Is launch-week success beta sign-ups or paid sales? And a "sale" or an early founding-member price? It sets which day gets the heaviest posting and which email is resent. How: answer in chat; the rhythm is on /owner, Marketing, Posting rhythm.
+
 - **Upgrade strategy: 5 calls (2026-11-26).** Reverse trial yes or no (suggested Plus, 30 days from the first hosted game, no card, then Free); beta filters (host-one-game gate, months 2 and 3 earned by activity); keep or raise the 3-set Free cap; one welcome screen with the beta strip under the plans, and whether "Best fit" leaves the upgrade box; counting paywall views on teacher pages. How: read docs/upgrade-strategy.md section 4 and answer in chat. Campaign c-upgrade on /owner, Marketing.
 
 

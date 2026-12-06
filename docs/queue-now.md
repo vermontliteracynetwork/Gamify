@@ -62,10 +62,10 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 - [x] 329 New "Design" tab: every mockup for every game and shared part, plus the whole Brand Kit
 
 ## 5. Marketing tab
-- [ ] 324 Calendar shows each post's real shape; double-click opens it to edit fully, save and send back
-- [ ] 325 Mockups in each platform's real frame; a much simpler, roomier look, run like a hired agency
-- [ ] 326 Default post times and frequency (TikTok at least one video a day) for the one-week launch, beta and early-sale campaign
-- [ ] 327 The adaptive marketing engine: organic and paid data from every platform, read by the team, reported daily and weekly
+- [x] 324 Calendar shows each post's real shape; double-click opens it to edit fully, save and send back
+- [x] 325 Mockups in each platform's real frame; a much simpler, roomier look, run like a hired agency
+- [x] 326 Default post times and frequency (TikTok at least one video a day) for the one-week launch, beta and early-sale campaign
+- [x] 327 The adaptive marketing engine: organic and paid data from every platform, read by the team, reported daily and weekly
 
 ## 6. AI theme review
 - [ ] 330 Automatic pass/fail: design quality, inappropriate imagery or language, contrast and colors, art fills the space with no white space

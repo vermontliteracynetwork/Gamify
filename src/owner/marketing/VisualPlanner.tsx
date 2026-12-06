@@ -1,10 +1,11 @@
-import { useMemo, useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent } from 'react';
 import { ArrowSquareOut, CaretLeft, CaretRight, CheckCircle, Clock, LinkBreak, PaintBrush, PaperPlaneTilt, Prohibit, Hand } from '@phosphor-icons/react';
 import { t } from '../../i18n';
 import type { StringKey } from '../../i18n/en';
 import { Button } from '../../ui/kit';
-import { AUTO_PLATFORMS, CONNECTIONS, aspectFor, publishState, withMoves, type Moves, type PublishState } from './autopost';
-import { PLATFORMS, POSTS, type Decision, type Post } from './plan';
+import { AUTO_PLATFORMS, CONNECTIONS, aspectFor, publishState, type PublishState } from './autopost';
+import { PLATFORMS, type Decision, type Post } from './plan';
+import { Picture } from './PlatformFrame';
 
 // The visual content planner (owner, 2026-11-24: "add a visual content
 // planner that will be hooked up to auto post and such. we can use canva").
@@ -25,23 +26,9 @@ export function StateTag({ state }: { state: PublishState }) {
   return <span className={`dash-tag inline-flex items-center gap-1 ${state === 'queued' || state === 'posted' ? 'dash-tag-good' : ''}`}><Ic size={13} weight="bold" aria-hidden="true" />{t(`mkt.pub.${state}` as StringKey)}</span>;
 }
 
-function Preview({ post }: { post: Post }) {
-  const pf = platform(post.platform);
-  if (post.design?.thumb) return <img src={post.design.thumb} alt={post.alt ?? ''} className="w-full h-full object-cover" draggable="false" />;
-  // A brand preview until the Canva design exists: the hook on the platform's color.
-  return (
-    <span className="w-full h-full grid content-between p-2" style={{ background: pf.color }}>
-      <span className="text-[0.6rem] font-bold uppercase tracking-wide opacity-70">{t(`mkt.format.${post.format}` as StringKey)}</span>
-      <span className="font-bold leading-tight text-[0.72rem] line-clamp-5">{post.hook}</span>
-      <span className="text-[0.6rem] font-bold opacity-70">{post.design ? t('mkt.plan.canvaReady') : t('mkt.plan.canvaToMake')}</span>
-    </span>
-  );
-}
-
-export default function VisualPlanner({ decisions, moves, onMove, onOpen, connected }: {
-  decisions: Record<string, Decision>; moves: Moves; onMove: (id: string, date: string) => void; onOpen: (p: Post) => void; connected: Partial<Record<string, boolean>>;
+export default function VisualPlanner({ posts, decisions, onMove, onOpen, onEdit, connected }: {
+  posts: Post[]; decisions: Record<string, Decision>; onMove: (id: string, date: string) => void; onOpen: (p: Post) => void; onEdit: (p: Post) => void; connected: Partial<Record<string, boolean>>;
 }) {
-  const posts = useMemo(() => withMoves(POSTS, moves), [moves]);
   const [start, setStart] = useState(() => {
     const first = posts.map((p) => p.date).sort().find((d) => d >= ymd(new Date())) ?? ymd(new Date());
     const d = new Date(`${first}T12:00:00`); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; // the Monday of that week
@@ -53,6 +40,14 @@ export default function VisualPlanner({ decisions, moves, onMove, onOpen, connec
   const drop = (e: DragEvent, date: string) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData('text/plain'); if (id) onMove(id, date); };
   const weekdays = days.slice(0, 7).map((d) => d.toLocaleDateString(undefined, { weekday: 'short' }));
   const end = days[27];
+  // Tap opens the post; a double tap or double click opens it to edit (queue
+  // 324: "Double click to see it in its own view, full edit everything").
+  const tap = useRef<{ id: string; timer: number } | null>(null);
+  const press = (p: Post) => {
+    if (tap.current?.id === p.id) { window.clearTimeout(tap.current.timer); tap.current = null; onEdit(p); return; }
+    if (tap.current) window.clearTimeout(tap.current.timer);
+    tap.current = { id: p.id, timer: window.setTimeout(() => { tap.current = null; onOpen(p); }, 280) };
+  };
 
   return (
     <div className="grid gap-3">
@@ -60,7 +55,7 @@ export default function VisualPlanner({ decisions, moves, onMove, onOpen, connec
         <Button size="sm" onClick={() => shift(-4)} aria-label={t('mkt.plan.prev')}><CaretLeft size={16} aria-hidden="true" /></Button>
         <p className="font-bold min-w-52 text-center">{start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} to {end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>
         <Button size="sm" onClick={() => shift(4)} aria-label={t('mkt.plan.next')}><CaretRight size={16} aria-hidden="true" /></Button>
-        <p className="text-sm font-semibold text-muted ml-auto">{t('mkt.plan.drag')}</p>
+        <p className="text-sm font-semibold text-muted ml-auto">{t('mkt.plan.dragEdit')}</p>
       </div>
       <div className="overflow-x-auto">
         <div className="min-w-[52rem] grid gap-1.5">
@@ -76,10 +71,10 @@ export default function VisualPlanner({ decisions, moves, onMove, onOpen, connec
                   {dayPosts.map((p) => {
                     const state = publishState(p, decisions, connected);
                     return (
-                      <button key={p.id} type="button" draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; }} onClick={() => onOpen(p)}
+                      <button key={p.id} type="button" draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; }} onClick={() => press(p)}
                         aria-label={`${platform(p.platform).label}, ${p.time}, ${p.hook}. ${t(`mkt.pub.${state}` as StringKey)}`}
                         className="text-left rounded-input border border-border bg-surface overflow-hidden grid cursor-grab active:cursor-grabbing hover:border-[var(--dash-purple)]">
-                        <span className="block w-full overflow-hidden border-b border-border-soft" style={{ aspectRatio: aspectFor(p), maxHeight: '9rem' }}><Preview post={p} /></span>
+                        <span className="block w-full overflow-hidden border-b border-border-soft" style={{ aspectRatio: aspectFor(p) }}><Picture post={p} /></span>
                         <span className="p-1.5 grid gap-1">
                           <span className="flex items-center gap-1 text-[0.68rem] font-bold"><span className="w-2.5 h-2.5 rounded-full border border-border shrink-0" style={{ background: platform(p.platform).color }} aria-hidden="true" />{platform(p.platform).label}<span className="ml-auto text-muted">{p.time}</span></span>
                           <StateTag state={state} />
@@ -99,8 +94,8 @@ export default function VisualPlanner({ decisions, moves, onMove, onOpen, connec
 
 // Publishing: the accounts the publisher posts through, and the queue of
 // approved posts with exactly what each one still waits for.
-export function Publishing({ decisions, moves, connected, onOpen }: { decisions: Record<string, Decision>; moves: Moves; connected: Partial<Record<string, boolean>>; onOpen: (p: Post) => void }) {
-  const posts = withMoves(POSTS, moves).slice().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+export function Publishing({ posts: all, decisions, connected, onOpen }: { posts: Post[]; decisions: Record<string, Decision>; connected: Partial<Record<string, boolean>>; onOpen: (p: Post) => void }) {
+  const posts = all.slice().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
   return (
     <div className="grid gap-5">
       <p className="text-sm font-semibold">{t('mkt.pub.rule')}</p>

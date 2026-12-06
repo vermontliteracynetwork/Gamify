@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'mkt-launch-goal', kind: 'decide', added: '2026-12-06', title: 'Launch week: is success beta sign-ups or paid sales?',
+    why: 'The default launch-week posting rhythm is on /owner, Marketing, Posting rhythm (TikTok at least one video a day). Which number counts as success changes which day gets the heaviest posting and which email gets the resend. The team also flags a trade-off: a "sale" to a new audience can teach teachers to wait for discounts; an early founding-member price is a stronger frame for a brand schools trust (judgment, to confirm).',
+    how: 'Say "beta sign-ups" or "paid sales" (or both, with which comes first), and "sale" or "founding-member price".' },
   { id: 'double-star-slam', kind: 'decide', added: '2026-12-05', title: 'Later: the Double Star slam animation',
     why: 'You described it (2026-12-05): your XP shows, a copy appears beside it, they slam together, flash to the total, then tick up. You said "no slam yet. just add to my do to for the future". It is built and parked (DoubleSlam in src/engine/PowerShows.tsx), not used in any game.',
     how: 'When you want it, say "turn on the slam" and which games get it (Game Show only, or every game with a Double Star).' },
