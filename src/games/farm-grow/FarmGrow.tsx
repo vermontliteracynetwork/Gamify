@@ -39,7 +39,7 @@ export default function FarmGrow() {
   const { theme, themes, playable, choose } = useGameTheme('farm-grow');
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
-  const [setup, change] = useSavedSetup('farm-grow', { setId: LIBRARY[0].id, days: 6, perBreak: 2, powerUps: true , powerOff: [] as string[]});
+  const [setup, change] = useSavedSetup('farm-grow', { setId: LIBRARY[0].id, days: 6, perBreak: 1, powerUps: true , powerOff: [] as string[]});
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const chosen = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
   const game = useGamePool(chosen);

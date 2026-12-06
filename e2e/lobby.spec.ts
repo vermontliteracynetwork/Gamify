@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-// The live lobby (teacher, 2026-10-26): how the class plays, groups with
-// their own game, and each student's own question set. Two tabs on one
+// The live lobby (teacher, 2026-10-26): how the class plays, and every student
+// on the class's one question set (no sets per student, owner 2026-12-05). Two tabs on one
 // device here; the same messages cross devices through the cloud.
-test('lobby: play together toward a goal, a second group with its own game, a set for each student', async ({ page, context }, info) => {
+test('lobby: play together toward a goal, every student on the class question set', async ({ page, context }, info) => {
   test.setTimeout(90_000);
   await page.addInitScript(() => { if (!localStorage.getItem('gamify:settings')) localStorage.setItem('gamify:settings', JSON.stringify({ tier: 'plus' })); });
   const problems: string[] = [];
@@ -26,17 +26,14 @@ test('lobby: play together toward a goal, a second group with its own game, a se
   await page.getByRole('button', { name: 'Game settings' }).click();
   await page.getByRole('radio', { name: /^Cooperative/ }).click();
   await page.getByLabel('Class goal (right answers together)').fill('25');
-  // No lobby groups (owner, 2026-11-30): a set for each student only.
+  // No lobby groups (owner, 2026-11-30) and no set for each student (owner, 2026-12-05).
   await expect(page.getByRole('button', { name: 'Add a group' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Done' }).click();
-  const name = (await page.getByLabel(/^Question set for /).getAttribute('aria-label'))!.replace('Question set for ', '');
-  const sets = page.getByLabel(`Question set for ${name}`);
-  const other = (await sets.locator('option').nth(2).getAttribute('value'))!;
-  await sets.selectOption(other);
+  await expect(page.getByLabel(/^Question set for /)).toHaveCount(0);
   await page.screenshot({ path: `test-results/lobby-${info.project.name}.png`, fullPage: true });
   await page.getByRole('button', { name: /Start the game/ }).click();
-  // The student lands in the game with their own set.
-  await expect(kid).toHaveURL(new RegExp(`/games/star-quiz\\?set=${other}`));
+  // The student lands in the game with the class's set.
+  await expect(kid).toHaveURL(/\/games\/star-quiz\?set=/);
   await expect(page.getByText('Class goal: 0 of 25 right answers')).toBeVisible();
   expect(problems).toEqual([]);
 });

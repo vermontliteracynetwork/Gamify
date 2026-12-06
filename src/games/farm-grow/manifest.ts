@@ -34,7 +34,7 @@ export const farmGrowManifest: GameManifest = {
     ],
   },
   rounds: { label: 'Days', min: 4, max: 10, default: 6 },
-  questionsPerBreak: { label: 'Questions each morning', min: 1, max: 4, default: 2 },
+  questionsPerBreak: { label: 'Questions each morning', min: 1, max: 4, default: 1 },
   hasCpu: false,
   borrowedFrom: 'Dashboard Farm Grow (logic only; art drawn in code)',
 };

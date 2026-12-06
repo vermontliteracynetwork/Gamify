@@ -2,7 +2,7 @@ import { photoGround } from '../../theme/photoFill';
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { TEAM_COLORS } from '../../engine/turns';
 import ItemArt from '../../theme/ItemArt';
-import { backdropStyle, pieceColor } from '../../theme/library';
+import { backdropStyle, pieceColor, pieceImage } from '../../theme/library';
 import { CLASSIC_BOARD_BACK } from '../../theme/colorPieces';
 import type { GameTheme } from '../../theme/types';
 import type { CardKind } from './cards';
@@ -35,6 +35,9 @@ export interface StudioLook {
   rim: string; rimShadow: string; inner: string; bulbA: string; bulbB: string;
   // The dashed inset on a closed card, in a color that shows on the card.
   dash: string;
+  // Classic's own drawn stage (owner's Game Show zip, 2026-12-05, queue 310):
+  // her crayon curtains picture fills the screen in place of the drawn studio.
+  full?: string;
   // The theme's own pattern behind the studio, when it has one.
   ground?: CSSProperties;
   // The theme's own picture, shown whole in the open stage between the curtains.
@@ -110,7 +113,8 @@ function studioLookBase(theme: GameTheme, stage?: string, { plain = false, calm 
   // teacher picks replaces the Grape backdrop and nothing else; the spotlights
   // and lit panel step to Paper only if Lavender would vanish into her color.
   if (theme.id.endsWith(':classic')) {
-    if (!stage) return CLASSIC_STUDIO;
+    const own = pieceImage(theme, 'background');
+    if (!stage) return own && !plain ? { ...CLASSIC_STUDIO, full: own } : CLASSIC_STUDIO;
     const lit = clears(STUDIO.lavender, [stage]) ? STUDIO.lavender : STUDIO.paper;
     return { ...CLASSIC_STUDIO, back: stage, beam: lit, inner: lit };
   }
@@ -185,6 +189,10 @@ export function useBoxSize<T extends HTMLElement>() {
 export function StudioBack({ w, h, rem, back, look = CLASSIC_STUDIO }: { w: number; h: number; rem: number; back?: string; look?: StudioLook }) {
   const L = back ? { ...look, back, ground: undefined, picture: undefined, beams: true } : look;
   if (w < 10 || h < 10) return null;
+  // Her picture fills the stage edge to edge on every screen, as in her
+  // approved mockups (2026-12-05: upright iPads show the middle of the stage,
+  // the valance, back curtain and spotlights), never a flat band under it.
+  if (L.full) return <div className="absolute inset-0 pointer-events-none" style={{ background: `${STUDIO.grape} url("${L.full}") center top / cover no-repeat` }} aria-hidden="true" data-studio="picture" />;
   // Curtains: about 8.5% of the width each side, never thinner than 2.6rem.
   const c = Math.max(w * 0.085, rem * 2.6);
   const band = rem * 1.5;

@@ -1,8 +1,8 @@
 import DashEmpty from './DashEmpty';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ProductionLine from './ProductionLine';
-import { Link, useSearchParams } from 'react-router-dom';
-import { CheckSquare, FileText, Newspaper, ListChecks, ChartLineUp, ChatCircleDots, CreditCard, Crown, CurrencyDollar, Eye, Handshake, Megaphone, MoonStars, Notebook, PaintBrush, SquaresFour, Robot, Star, Ticket, UsersThree } from '@phosphor-icons/react';
+import { useSearchParams } from 'react-router-dom';
+import { CheckSquare, FolderOpen, ListChecks, ChartLineUp, ChatCircleDots, CurrencyDollar, Handshake, Megaphone, PaintBrush, ShieldCheck, SquaresFour, Robot, Star, UsersThree } from '@phosphor-icons/react';
 import { data } from '../data';
 import { useAsync } from '../data/hooks';
 import type { FeedbackReport } from '../data/types';
@@ -27,7 +27,7 @@ import HomeCards from './HomeCards';
 import { HOME } from './homeCopy';
 
 import OwnerGate from './OwnerGate';
-import { DoLinks, DraftsCard, UrgentPopup } from './FocusCards';
+import { DoLinks, UrgentPopup } from './FocusCards';
 import TeamCard from './TeamCard';
 import { PathStrip } from './PathCard';
 import TodoCard from './TodoCard';
@@ -35,13 +35,15 @@ import { GrowthChartCard } from './GrowthChart';
 import { supabase } from '../data/supabase';
 import { quoteDetails, quotePdf, type QuoteRequest } from '../lib/quotePdf';
 import MarketingCard from './marketing/MarketingCard';
-import CeoCard from './CeoCard';
-import AstroCard from './AstroCard';
 import AffiliatesCard from './AffiliatesCard';
 import BetaSpec from './BetaSpec';
 import BooksCard from './books/BooksCard';
-import BriefCard from './BriefCard';
-import { AccessCard, PlanPreviewCard, SubsCard, useOwnerStats } from './DevCards';
+import DailyBrief from './DailyBrief';
+import FormsCard from './FormsCard';
+import ReviewCard from './ReviewCard';
+import FinanceCard from './FinanceCard';
+import DesignCard from './DesignCard';
+import { AccessCard, SubsCard, useOwnerStats } from './DevCards';
 
 export const OWNER_PIN_KEY = 'owner-pin-hash';
 
@@ -66,31 +68,35 @@ export default function OwnerPage(_props: { view?: 'line' } = {}) {
   return inner;
 }
 
-type SectionId = 'brief' | 'todo' | 'path' | 'focus' | 'checklists' | 'drafts' | 'overview' | 'ceo' | 'team' | 'release' | 'forecast' | 'stripe' | 'waiting' | 'feedback' | 'subs' | 'growth' | 'usage' | 'income' | 'books' | 'access' | 'preview' | 'gallery' | 'beta' | 'marketing' | 'astro' | 'affiliates';
+type SectionId = 'todo' | 'path' | 'focus' | 'checklists' | 'forms' | 'overview' | 'team' | 'release' | 'waiting' | 'growth' | 'usage' | 'income' | 'finance' | 'review' | 'beta' | 'marketing' | 'affiliates' | 'design';
+// The portal menu (owner, 2026-12-05, queue 313-323): the Daily Brief is the
+// top of the dashboard (no tab); no CEO Agent, Plan preview, Astrology or
+// Theme Builder tabs (her stars live in the Daily Brief; the CEO answers in
+// the Agents message box); Affiliates under Money and growth; one Finances
+// and Subscriptions section; Review holds themes, automatic checks, public
+// question sets and Tell Gamify reports; Access codes and beta plans sit in
+// Beta test; Drafts is Forms and paperwork.
 const SECTIONS: { id: SectionId; label: StringKey; icon: typeof Star; group: NavGroup }[] = [
   { id: 'overview', label: 'owner.dashboard', icon: SquaresFour, group: 'home' },
   // One To do for everything only she can do (owner, 2026-11-30); the old
   // ids (path, focus, checklists, waiting, release) open its tabs.
-  // The Morning Brief (owner, 2026-12-04), first under Now.
-  { id: 'brief', label: 'owner.brief', icon: Newspaper, group: 'today' },
   { id: 'todo', label: 'owner.todo', icon: ListChecks, group: 'today' },
-  { id: 'feedback', label: 'owner.feedback', icon: ChatCircleDots, group: 'today' },
-  { id: 'subs', label: 'owner.subs', icon: CreditCard, group: 'money' },
-  { id: 'forecast', label: 'owner.forecast', icon: CurrencyDollar, group: 'money' },
-  { id: 'stripe', label: 'owner.stripe', icon: CreditCard, group: 'money' },
+  { id: 'review', label: 'owner.review', icon: ShieldCheck, group: 'today' },
+  { id: 'finance', label: 'owner.finance', icon: CurrencyDollar, group: 'money' },
   { id: 'growth', label: 'owner.chart', icon: ChartLineUp, group: 'money' },
-  { id: 'books', label: 'owner.books', icon: Notebook, group: 'money' },
-  { id: 'ceo', label: 'owner.ceo', icon: Crown, group: 'team' },
+  { id: 'affiliates', label: 'owner.affiliates', icon: Handshake, group: 'money' },
   { id: 'team', label: 'owner.directory', icon: Robot, group: 'team' },
   { id: 'marketing', label: 'owner.marketing', icon: Megaphone, group: 'team' },
-  { id: 'affiliates', label: 'owner.affiliates', icon: Handshake, group: 'team' },
-  { id: 'gallery', label: 'owner.gallery', icon: PaintBrush, group: 'team' },
   { id: 'beta', label: 'owner.beta', icon: UsersThree, group: 'team' },
-  { id: 'access', label: 'owner.access', icon: Ticket, group: 'tools' },
-  { id: 'preview', label: 'owner.preview', icon: Eye, group: 'tools' },
-  { id: 'drafts', label: 'owner.drafts', icon: FileText, group: 'tools' },
-  { id: 'astro', label: 'owner.astro', icon: MoonStars, group: 'tools' },
+  { id: 'design', label: 'owner.design', icon: PaintBrush, group: 'tools' },
+  { id: 'forms', label: 'owner.drafts', icon: FolderOpen, group: 'tools' },
 ];
+// Old links (bookmarks, the To do and Waiting lists) open their new home.
+const MOVED: Record<string, { s: SectionId; tab?: string }> = {
+  brief: { s: 'overview' }, astro: { s: 'overview' }, preview: { s: 'overview' }, ceo: { s: 'team' },
+  subs: { s: 'finance', tab: 'subs' }, forecast: { s: 'finance', tab: 'forecast' }, stripe: { s: 'finance', tab: 'stripe' }, books: { s: 'finance', tab: 'books' },
+  gallery: { s: 'review', tab: 'themes' }, feedback: { s: 'review', tab: 'reports' }, access: { s: 'beta' }, drafts: { s: 'forms' },
+};
 // The side menu in the same four groups as the home cards (chunking: a
 // short labelled list is found faster than one long one).
 type NavGroup = 'home' | 'today' | 'money' | 'team' | 'tools';
@@ -107,40 +113,45 @@ function Desktop() {
   // Old links to the to-do views land on their To do tab.
   const OLD: Record<string, string> = { path: 'path', release: 'path', focus: 'now', checklists: 'checks', waiting: 'all' };
   const asked = params.get('s') ?? '';
-  const section = (OLD[asked] ? 'todo' : asked === 'usage' ? 'growth' : SECTIONS.find((x) => x.id === asked)?.id ?? 'overview') as SectionId;
-  const go = (id: SectionId) => setParams(id === 'overview' ? {} : OLD[id] ? { s: 'todo', tab: OLD[id] } : { s: id }, { replace: true });
+  useEffect(() => {
+    const m = MOVED[asked];
+    if (!m) return;
+    const next = new URLSearchParams(params);
+    if (m.s === 'overview') next.delete('s'); else next.set('s', m.s);
+    if (m.tab) next.set('tab', m.tab);
+    setParams(next, { replace: true });
+  }, [asked]); // eslint-disable-line react-hooks/exhaustive-deps
+  const section = (OLD[asked] ? 'todo' : asked === 'usage' ? 'growth' : MOVED[asked]?.s ?? SECTIONS.find((x) => x.id === asked)?.id ?? 'overview') as SectionId;
+  const go = (id: SectionId) => {
+    const m = MOVED[id];
+    if (m) { setParams(m.s === 'overview' ? {} : { s: m.s, ...(m.tab ? { tab: m.tab } : {}) }, { replace: true }); return; }
+    setParams(id === 'overview' ? {} : OLD[id] ? { s: 'todo', tab: OLD[id] } : { s: id }, { replace: true });
+  };
   const owner = useOwnerStats();
   const current = SECTIONS.find((x) => x.id === section)!;
   const body: Record<SectionId, ReactNode> = {
-    brief: <BriefCard />,
     todo: <TodoCard start={(OLD[asked] ?? 'now') as 'now'} everything={<WaitingCard />} />,
     path: null,
     focus: null,
     checklists: null,
-    drafts: <DraftsCard />,
-    overview: <div className="grid gap-8"><PathStrip open={() => go('path')} /><HomeCards owner={owner} go={(x) => go(x as SectionId)} /></div>,
-    ceo: <CeoCard />,
+    forms: <FormsCard />,
+    // The Daily Brief first, like a newspaper's front page (owner, 2026-12-05).
+    overview: <div className="grid gap-8"><DailyBrief /><PathStrip open={() => go('path')} /><HomeCards owner={owner} go={(x) => go(x as SectionId)} /></div>,
     team: <TeamCard />,
     release: null,
-    forecast: <ProductionLine section="forecast" />,
-    stripe: <ProductionLine section="stripe" />,
     waiting: null,
-    feedback: <FeedbackCard />,
-    subs: <SubsCard {...owner} />,
     // Growth and usage on one tab (owner, 2026-11-30).
     growth: <div className="grid gap-10"><GrowthChartCard {...owner} /><section aria-labelledby="usage-h" className="grid gap-3"><h2 id="usage-h" className="font-bold text-lg">{t('owner.usage')}</h2><UsageCard /></section><section aria-labelledby="tips-h" className="grid gap-3"><h2 id="tips-h" className="font-bold text-lg">{t('owner.growthTips')}</h2><GrowthCard /></section></div>,
     usage: null,
     income: <IncomeCard />,
-    books: <BooksCard />,
-    access: <AccessCard />,
-    preview: <PlanPreviewCard />,
-    gallery: <GalleryCard />,
-    beta: <div className="grid gap-6"><BetaSpec /><BetaCard /></div>,
+    finance: <FinanceCard subs={<SubsCard {...owner} />} forecast={<ProductionLine section="forecast" />} books={<BooksCard />} stripe={<ProductionLine section="stripe" />} />,
+    review: <ReviewCard themes={<GalleryCard />} reports={<FeedbackCard />} />,
+    beta: <div className="grid gap-6"><BetaSpec /><BetaCard /><section aria-labelledby="access-h" className="grid gap-3"><h2 id="access-h" className="font-bold text-lg">{t('owner.access')}</h2><AccessCard /></section></div>,
     marketing: <MarketingCard />,
-    astro: <AstroCard />,
     affiliates: <AffiliatesCard />,
+    // Every mockup and the whole Brand Kit in one place (owner, 2026-12-05).
+    design: <DesignCard />,
   };
-  const linkCls = 'dash-nav-item no-underline';
   return (
     <main className="dev-dash">
       <UrgentPopup onOpen={() => go('focus')} />
@@ -157,7 +168,6 @@ function Desktop() {
                   </button>
                 </li>
               ))}
-              {g.id === 'tools' && <li><Link to="/owner/themes" className={linkCls}><PaintBrush size={18} aria-hidden="true" /><span>{t('owner.themes')}</span></Link></li>}
             </ul>
           </div>
         ))}
@@ -167,7 +177,7 @@ function Desktop() {
           <h1 id="dash-title" className="dash-title">{t(current.label)}</h1>
           <p className="dash-sub">{section === 'overview' ? t('owner.subtitle') : new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
         </header>
-        <div className={section === 'overview' || section === 'brief' || section === 'forecast' || section === 'stripe' || section === 'todo' ? 'dash-body' : 'dash-body dash-panel'}>{body[section]}</div>
+        <div className={section === 'overview' || section === 'finance' || section === 'todo' ? 'dash-body' : 'dash-body dash-panel'}>{body[section]}</div>
       </section>
     </main>
   );

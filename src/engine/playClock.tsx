@@ -39,12 +39,15 @@ export function usePlayClock({ playing, score, onTimeUp }: { playing: boolean; s
     if (playing && goal && score >= goal && !ended) { setEnded(true); done.current(); }
   }, [playing, goal, score, ended]);
 
-  // After the results have had their moment, students go to the teacher screen.
+  // After the results have had their moment, students go to the teacher screen;
+  // homework goes to its done screen instead, never "look at your teacher"
+  // (owner, 2026-12-05).
+  const homework = !!session?.homework;
   useEffect(() => {
     if (!ended) return;
-    const id = window.setTimeout(() => navigate('/look-up'), 20000);
+    const id = window.setTimeout(() => (homework ? navigate('/homework-done', { state: { fromGame: true } }) : navigate('/look-up')), homework ? 3000 : 20000);
     return () => window.clearTimeout(id);
-  }, [ended, navigate]);
+  }, [ended, navigate, homework]);
 
   const element = (
     <AnimatePresence>

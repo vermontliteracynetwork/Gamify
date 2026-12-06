@@ -1,4 +1,5 @@
 import { fromActivity } from './fromActivity';
+import { getSession } from '../student/session';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockSimple, X } from '@phosphor-icons/react';
 import { t } from '../i18n';
@@ -14,13 +15,17 @@ import DialogFocus from '../ui/DialogFocus';
 // Set when the theme step skipped forward, so Back from the setup skips back.
 export const themeSkip = { back: false };
 
-export default function ThemeScreen({ gameName, current, themes, playable, onChoose, onBack, onNext }: {
+export default function ThemeScreen({ gameName, current, themes: all, playable, onChoose, onBack, onNext }: {
   gameName: string; current: GameTheme; themes: GameTheme[]; playable: (th: GameTheme) => boolean;
   onChoose: (id: string) => void; onBack: () => void; onNext: () => void;
 }) {
+  // Homework shows Pick a Theme only when the teacher gave theme choices
+  // (owner, 2026-12-05), and then only those themes.
+  const offered = getSession()?.homework ? getSession()?.themeIds ?? [] : [];
+  const themes = offered.length > 1 ? all.filter((th) => offered.includes(th.id)) : all;
   // The theme picked in Create an Activity (?theme=) is already decided, so
   // this step is skipped (owner, 2026-11-30: "theme if given option").
-  const given = (() => { try { const q = new URLSearchParams(window.location.search).get('theme'); return !!q && themes.some((th) => th.id === q); } catch { return false; } })();
+  const given = (!!getSession()?.homework && offered.length <= 1) || (() => { try { const q = new URLSearchParams(window.location.search).get('theme'); return !!q && themes.some((th) => th.id === q); } catch { return false; } })();
   // Coming back from the setup steps goes on back to the start screen.
   // From an activity the theme is decided: straight on, every time.
   useLayoutEffect(() => { if (fromActivity()) { onNext(); return; } if (!given) return; if (themeSkip.back) { themeSkip.back = false; onBack(); } else { themeSkip.back = true; onNext(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps

@@ -33,6 +33,10 @@ export interface GameManifest {
   questionsPerBreak?: RoundSetting;
   // Versus and Share games that can play against a computer player.
   hasCpu: boolean;
+  // Where the game plays well (owner, 2026-12-05, queue 241: Game Show is
+  // "ipad and computer only, no phones"). Unset means every device; the
+  // device check tells teachers on a phone which games need a bigger screen.
+  devices?: ('phone' | 'tablet' | 'computer')[];
   // Dashboard file the logic is borrowed from (development plan Part 4A).
   borrowedFrom?: string;
 }

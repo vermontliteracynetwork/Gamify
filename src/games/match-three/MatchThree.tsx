@@ -41,7 +41,7 @@ import { pieceFill, pieceImage } from '../../theme/library';
 import { ThemedPage, useGameTheme } from '../../theme/useGameTheme';
 import ThemeScreen from '../ThemeScreen';
 
-import { clearAndRefill, createGrid, findMatches, armedBlast, armSecond, hasAnyValidMove, isAdjacent, mixGrid, pickCorner, pointsFor, touchedCorners, specialSwap, tapSpecial, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
+import { clearAndRefill, createGrid, testBoard, findMatches, armedBlast, armSecond, hasAnyValidMove, isAdjacent, mixGrid, pickCorner, pointsFor, touchedCorners, specialSwap, tapSpecial, resolveMatches, swapTiles, wouldMatch, type Clear, type Grid, type Pos, type Special } from './matchThree';
 
 
 // Classic look (approved mockup, teacher 2026-11-24): six bold shapes in six
@@ -67,7 +67,7 @@ export default function MatchThree() {
   const still = settings.motion === 'still';
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
-  const [setup, change] = useSavedSetup('match-three', { setId: LIBRARY[0].id, rounds: 3, perBreak: 2, moves: 3, size: 7, powerUps: true , powerOff: [] as string[]});
+  const [setup, change] = useSavedSetup('match-three', { setId: LIBRARY[0].id, rounds: 3, perBreak: 1, moves: 3, size: 7, powerUps: true , powerOff: [] as string[]});
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const chosen = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
   const game = useGamePool(chosen);
@@ -75,7 +75,7 @@ export default function MatchThree() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('welcome');
   useGameMusic(phase === 'play', GAME_SONGS['match-three'].piano, settings); // her hip hop piano (owner, 2026-12-05)
-  const plan = useRef({ rounds: 3, perBreak: 2, moves: 3, size: 7 });
+  const plan = useRef({ rounds: 3, perBreak: 1, moves: 3, size: 7 });
   const ROWS = plan.current.size;
   const COLS = plan.current.size;
   const MOVES_PER_ROUND = plan.current.moves;
@@ -129,7 +129,7 @@ export default function MatchThree() {
   function start() {
     plan.current = { rounds: setup.rounds, perBreak: setup.perBreak, moves: setup.moves, size: setup.size };
     const ROWS = setup.size, COLS = setup.size, MOVES_PER_ROUND = setup.moves;
-    setGrid(createGrid(ROWS, COLS));
+    setGrid(testBoard(ROWS, COLS) ?? createGrid(ROWS, COLS));
     setScore(0); setRound(1); setMoves(MOVES_PER_ROUND); setNote(''); setSelected(null);
     doubleNext.current = false;
     setBadges([]); setBursts([]);
@@ -199,7 +199,8 @@ export default function MatchThree() {
       playEffect(res.fired.length || cascade >= 3 ? 'win' : 'right', settings, undefined, 1 + Math.min(cascade - 1, 6) * 0.09);
       if (cascade >= 3) impact(settings, cascade >= 4);
       buzz(res.fired.length ? 40 : 20, settings);
-      await wait(res.fired.length ? 420 : 380);
+      // A special's blast stays long enough to be seen (Classic Art Director, 2026-12-06).
+      await wait(res.fired.length ? 600 : 380);
       gained += pts;
       addScore(pts);
       g = clearAndRefill(g, res.cleared, Math.random, res.made);
@@ -362,7 +363,7 @@ export default function MatchThree() {
             {note && <p className="absolute left-1/2 -top-4 -translate-x-1/2 z-10 max-w-[90%] text-center rounded-pill border-std border-border bg-surface px-3 py-0.5 text-sm font-bold" role="status">{note}</p>}
             <div className="relative w-full h-full">
             {/* The checker under the pieces: one square per cell (pattern rule). */}
-            <div role="grid" aria-label={t('bm.title')} className="grid w-full h-full select-none touch-none rounded-[1rem]" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))`, ...(classicBoard ? { ...pattern('checker', settings.calm), backgroundSize: `${200 / COLS}% ${200 / ROWS}%` } : {}) }}>
+            <div role="grid" aria-label={t('bm.title')} aria-busy={busy || undefined} className="grid w-full h-full select-none touch-none rounded-[1rem]" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))`, ...(classicBoard ? { ...pattern('checker', settings.calm), backgroundSize: `${200 / COLS}% ${200 / ROWS}%` } : {}) }}>
               {grid.map((row, r) => <div key={r} role="row" className="contents">{row.map((tileItem, c) => {
                 const key = `${r},${c}`;
                 const isSel = selected?.row === r && selected?.col === c;
@@ -410,13 +411,28 @@ export default function MatchThree() {
                 );
               })}</div>)}
             </div>
-            {/* Beams, bursts, sparks and the points, over the board. */}
-            <div className="absolute inset-0 pointer-events-none overflow-visible" aria-hidden="true">
+            {/* Beams, bursts, sparks and the points, over the board. Each value has its
+                own transition (Art Director, 2026-12-06: one 3-point timing on a
+                2-point scale left every blast invisible). */}
+            {/* The rainbow sweeps the whole board inside its frame: a chunky band of
+                Pink, Lemon, Kelly and Sky between ink edges, grown to the farthest
+                corner (Art Director, 2026-12-06: a thin ring spilling past the
+                board read as a glitch). */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[1rem]" aria-hidden="true">
+              {fx.filter((f) => f.special === 'rainbow').map((f) => {
+                const far = Math.max(...[[0, 0], [COLS, 0], [0, ROWS], [COLS, ROWS]].map(([x, y]) => Math.hypot(x - (f.col + 0.5), y - (f.row + 0.5))));
+                return <motion.span key={f.id} data-blast="rainbow" className="absolute rounded-full" style={{ left: `${((f.col + 0.5) / COLS) * 100}%`, top: `${((f.row + 0.5) / ROWS) * 100}%`, width: `${((far * 2) / COLS) * 100 + 4}%`, aspectRatio: '1', x: '-50%', y: '-50%', border: '3px solid #1d1a33', background: 'transparent', boxShadow: 'inset 0 0 0 3.5px #f055a5, inset 0 0 0 7px #fabe37, inset 0 0 0 10.5px #22b04a, inset 0 0 0 14px #4ba3e8, inset 0 0 0 17px #1d1a33' }} initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: [1, 1, 0] }} transition={{ scale: { duration: 0.45, ease: 'easeOut' }, opacity: { duration: 0.8, times: [0, 0.65, 1] } }} />;
+              })}
+            </div>
+            <div data-m3-fx className="absolute inset-0 pointer-events-none overflow-visible" aria-hidden="true">
               {fx.map((f) => {
                 const cell = { left: `${(f.col / COLS) * 100}%`, top: `${(f.row / ROWS) * 100}%`, width: `${100 / COLS}%`, height: `${100 / ROWS}%` };
-                if (f.special === 'row') return <motion.span key={f.id} className="absolute left-0 right-0 rounded-pill border-[3px] border-border" style={{ top: cell.top, height: cell.height, background: 'linear-gradient(90deg, #fff1b8, #fabe37 50%, #fff1b8)' }} initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: [1, 1, 0] }} transition={{ duration: 0.42 }} />;
-                if (f.special === 'col') return <motion.span key={f.id} className="absolute top-0 bottom-0 rounded-pill border-[3px] border-border" style={{ left: cell.left, width: cell.width, background: 'linear-gradient(180deg, #fff1b8, #fabe37 50%, #fff1b8)' }} initial={{ scaleY: 0, opacity: 1 }} animate={{ scaleY: 1, opacity: [1, 1, 0] }} transition={{ duration: 0.42 }} />;
-                return <motion.span key={f.id} className="absolute rounded-full" style={{ left: `calc(${cell.left} + ${50 / COLS}%)`, top: `calc(${cell.top} + ${50 / ROWS}%)`, width: f.special === 'rainbow' ? '160%' : `${300 / COLS}%`, aspectRatio: '1', x: '-50%', y: '-50%', border: '6px solid #fabe37', background: f.special === 'rainbow' ? 'radial-gradient(circle, transparent 55%, rgba(255,255,255,0.6) 60%, transparent 70%)' : 'radial-gradient(circle, #fffaf0, #fff1b8 60%, transparent 70%)', borderColor: f.special === 'rainbow' ? '#6a45f0' : '#fabe37' }} initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }} />;
+                if (f.special === 'row') return <motion.span key={f.id} data-blast={f.special} className="absolute left-0 right-0 rounded-pill border-[3px] border-border" style={{ top: cell.top, height: cell.height, background: '#fabe37' }} initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: [1, 1, 0] }} transition={{ scaleX: { duration: 0.25, ease: 'easeOut' }, opacity: { duration: 0.6, times: [0, 0.7, 1] } }} />;
+                if (f.special === 'col') return <motion.span key={f.id} data-blast={f.special} className="absolute top-0 bottom-0 rounded-pill border-[3px] border-border" style={{ left: cell.left, width: cell.width, background: '#fabe37' }} initial={{ scaleY: 0, opacity: 1 }} animate={{ scaleY: 1, opacity: [1, 1, 0] }} transition={{ scaleY: { duration: 0.25, ease: 'easeOut' }, opacity: { duration: 0.6, times: [0, 0.7, 1] } }} />;
+                // The burst: a Butter disc with a Lemon band and an ink edge, 3 cells
+                // wide, held a moment at full size (Art Director, 2026-12-06).
+                if (f.special !== 'rainbow') return <motion.span key={f.id} data-blast={f.special} className="absolute rounded-full" style={{ left: `calc(${cell.left} + ${50 / COLS}%)`, top: `calc(${cell.top} + ${50 / ROWS}%)`, width: `${300 / COLS}%`, aspectRatio: '1', x: '-50%', y: '-50%', border: '4px solid #1d1a33', background: '#fff1b8', boxShadow: 'inset 0 0 0 6px #fabe37' }} initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: [1, 1, 0] }} transition={{ scale: { duration: 0.45, ease: 'easeOut' }, opacity: { duration: 0.8, times: [0, 0.65, 1] } }} />;
+                return null;
               })}
               {/* Doodle confetti from each popped piece: sparkles, stars and dots in its color. */}
               {sparks.flatMap((sp) => [0, 1, 2, 3].map((k) => {

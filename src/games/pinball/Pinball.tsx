@@ -68,7 +68,7 @@ export default function Pinball() {
   const { value: mine = [] } = useMySets();
   const sets = useMemo(() => [...mine, ...LIBRARY], [mine]);
   const hostTeams = useHostTeams();
-  const [setup, change] = useSavedSetup('pinball', { setId: LIBRARY[0].id, rounds: 10, questions: 2, who: 'solo' as 'teams' | 'solo' | 'versus', powerUps: true , powerOff: [] as string[]}, hostTeams ? { who: 'teams' as const } : undefined);
+  const [setup, change] = useSavedSetup('pinball', { setId: LIBRARY[0].id, rounds: 10, questions: 1, who: 'solo' as 'teams' | 'solo' | 'versus', powerUps: true , powerOff: [] as string[]}, hostTeams ? { who: 'teams' as const } : undefined);
   const setId = sets.some((s) => s.id === setup.setId) ? setup.setId : LIBRARY[0].id;
   const picked = useMemo(() => sets.filter((s) => s.id === setId).map((set) => ({ set, starred: false })), [sets, setId]);
   const game = useGamePool(picked);
@@ -122,7 +122,7 @@ export default function Pinball() {
   const player = turns ? current(turns) : null;
   const players = turns?.players.length ?? 1;
   const total = players * setup.rounds;
-  const need = Math.max(1, Math.min(5, setup.questions ?? 2));
+  const need = Math.max(1, Math.min(5, setup.questions ?? 1));
   const round = Math.min(setup.rounds, Math.floor(shots / players) + 1);
   const human = player?.kind !== 'cpu';
   const best = values.length ? Math.max(...values) : 0;
@@ -512,7 +512,8 @@ export default function Pinball() {
                 </AnimatePresence>
               </div>
             </section>
-            <div className="order-first lg:order-none lg:w-[260px] lg:shrink-0 min-w-0 grid gap-3">
+            {/* Starts under the top buttons (reviewer, 2026-12-06: on iPad landscape the Hint button sat on Team 1). */}
+            <div className="order-first lg:order-none lg:w-[260px] lg:shrink-0 min-w-0 grid gap-3 [@media(max-height:600px)]:gap-1.5 content-start lg:[@media(min-height:700px)]:pt-[4rem]">
               <ScoreBoard turns={turns} playing={phase === 'play'} round={`${round}/${setup.rounds}`} roundLabel={t('pb.roundWord')} />
               {/* Held power-ups, right under the scores (teacher, 2026-10-31). */}
               {/* One tray on every screen size, so a power-up card never opens twice. */}

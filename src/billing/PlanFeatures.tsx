@@ -5,7 +5,7 @@ import type { StringKey } from '../i18n/en';
 // Every highlight of a paid plan (teacher, 2026-10-31: "make sure that all
 // highlight features in plans are listed for the paid plans on the public
 // facing pages"): the four headline lines, then everything else it includes.
-const MORE = { plus: 8, pro: 6 } as const;
+const MORE = { plus: 4, pro: 6 } as const;
 
 export default function PlanFeatures({ plan }: { plan: 'plus' | 'pro' }) {
   const item = (key: string, strong = false) => (

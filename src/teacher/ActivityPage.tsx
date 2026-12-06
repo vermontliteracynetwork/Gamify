@@ -1,10 +1,13 @@
 import ClassModeIcon from '../live/ClassModeIcon';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Broadcast, CalendarCheck, CaretDown, Check, Clock, Desktop, GameController, Lightbulb, LockSimple, PaintBrush, Play, QrCode, SquaresFour, Stack, Target, Television, User, UsersThree } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Broadcast, CalendarCheck, CaretDown, Check, CircleNotch, Clock, Desktop, FlagCheckered, GameController, GearSix, Lightbulb, LockSimple, PaintBrush, Play, QrCode, Robot, SquaresFour, Stack, Television, User, UsersThree } from '@phosphor-icons/react';
 import { canPlayGame, TIERS } from '../config';
 import { data, newId } from '../data';
-import { makeGameCode, makeLobbyCode, type GameCode, type LobbyPick } from '../data/gameCodes';
+import { ACCURACY_MIN, makeGameCode, makeLobbyCode, type GameCode, type HomeworkEnd, type HomeworkPlan } from '../data/gameCodes';
+import { ACTIVITY_SETTINGS, HOMEWORK_FIXED, settingDefaults } from '../games/activitySettings';
+import { getGame } from '../games/registry';
+import { XP_GAMES } from '../engine/homework';
 import type { AssignmentKind, SetAssignment } from '../data/types';
 import { useAsync, useMySets, useTier } from '../data/hooks';
 import { LIBRARY } from '../data/library';
@@ -12,6 +15,7 @@ import { GameCover } from '../games/covers';
 import { GameScene } from '../games/scenes';
 import { MODE_BRIGHT, ModeDot, shownModes } from '../games/ModeBadge';
 import { GAMES } from '../games/registry';
+import { Toggle } from '../ui/fields';
 import SetPicker from '../games/SetPicker';
 import { t } from '../i18n';
 import type { StringKey } from '../i18n/en';
@@ -28,25 +32,27 @@ import { gameSlug } from '../games/slug';
 // Create an Activity (owner, 2026-11-30; the procedure is written down in
 // docs/create-activity.md). One question at a time, and only the choices that
 // can actually happen:
-//   1 When  - right now in class, or homework by a date
+//   1 When  - right now in class, or homework between a start and an end date
 //   2 Game  - one game, or (Pro, with a class) a choice board of several;
 //             skipped when the teacher came from a game card (?game=)
 //   3 Theme - the look; homework on Pro can offer students a few themes,
 //             a choice board picks one theme for each game
 //   4 Questions
-//   5 Who   - anyone with the code, or one of their classes
+//   5 Who   - anyone with the code, or one of their classes (homework: a class only)
 //   6 How   - only the ways this game plays, and only the ways that work
 //             without a class when no class was picked; locked plan ways show a lock
 //   7 Start - a list of everything picked, then the button or the code
 type When = 'now' | 'homework';
-type How = 'screen' | 'here' | 'lobby' | 'code' | 'each';
+// No "a set for each student" way (owner, 2026-12-05: "remove the sets assigned
+// per student's logic entirely"); a choice board is the only way students get
+// different games.
+type How = 'screen' | 'here' | 'lobby' | 'code';
 const HOWS: { id: How; icon: typeof Play; mode: 'share' | 'live' | 'solo' }[] = [
   { id: 'screen', icon: Television, mode: 'share' },
   // Solo right here, on the device the activity is made on (owner, 2026-11-30).
   { id: 'here', icon: User, mode: 'solo' },
   { id: 'lobby', icon: Broadcast, mode: 'live' },
   { id: 'code', icon: User, mode: 'solo' },
-  { id: 'each', icon: UsersThree, mode: 'solo' },
 ];
 type Step = 'when' | 'game' | 'theme' | 'set' | 'who' | 'how' | 'go';
 const MAX_THEMES = 10;
@@ -63,9 +69,13 @@ export default function ActivityPage() {
   const { value: mine = [] } = useMySets();
   const { themes: made } = useMadeThemes();
   const sets = [...mine, ...LIBRARY];
-  const [at, setAt] = useState(0);
+  // Choices already made where she came from (Play or share, a class page)
+  // show as done, and she starts at the first step not made yet (2026-12-06).
+  const given = new Set<Step>([...(query.get('when') === 'homework' ? ['when' as const] : []), ...(query.get('set') ? ['set' as const] : []), ...(query.get('class') ? ['who' as const] : [])]);
+  const [at, setAt] = useState(() => { const i = steps.findIndex((s) => s !== 'game' && !given.has(s)); return given.has('when') && i > 0 ? i : 0; });
   const step = steps[at];
-  const [when, setWhen] = useState<When | ''>('');
+  // Homework from Play or share opens here with ?when=homework (owner, 2026-12-05).
+  const [when, setWhen] = useState<When | ''>(() => (query.get('when') === 'homework' ? 'homework' : ''));
   const [classId, setClassId] = useState(() => query.get('class') ?? '');
   // Right here (owner, 2026-11-30: "easy to set up a game for immediate play on the device you are set up on"): no code, no class.
   const [here, setHere] = useState(false);
@@ -80,15 +90,26 @@ export default function ActivityPage() {
   const [setId, setSetId] = useState<string[]>(() => (query.get('set') ? [query.get('set')!] : []));
   const [minutes, setMinutes] = useState(0);
   const [goal, setGoal] = useState(0);
-  const [plan, setPlan] = useState<Record<string, LobbyPick>>({});
-  const [picked, setPicked] = useState<string[]>([]);
-  const { value: students = [] } = useAsync(() => (classId ? data.listStudents(classId) : Promise.resolve([])), [classId]);
   const [code, setCode] = useState<GameCode | null>(null);
+  // The link is made once (owner, 2026-12-05: pressing twice made 2 codes);
+  // a small loading animation shows while it is made.
+  const [making, setMaking] = useState(false);
+  const makingRef = useRef(false);
   const [status, setStatus] = useState('');
   const today = new Date().toLocaleDateString('en-CA');
   const days = lim.homeworkDaysAhead;
   const lastDue = Number.isFinite(days) ? new Date(Date.now() + days * 86400000).toLocaleDateString('en-CA') : undefined;
+  // Homework has a start date and an end date (owner, 2026-12-05: "don't say due").
+  const [starts, setStarts] = useState(today);
   const [due, setDue] = useState(() => new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-CA'));
+  // How homework ends, picked in a drop-down (owner, 2026-12-05).
+  const [endBy, setEndBy] = useState<HomeworkEnd>('questions');
+  const [endN, setEndN] = useState<Partial<Record<HomeworkEnd, number>>>({});
+  // Additional settings (owner, 2026-12-05): defaults first, the rest behind a button.
+  const [more, setMore] = useState(false);
+  const [cpuLevel, setCpuLevel] = useState<'easy' | 'medium' | 'hard'>('medium');
+  const [powerOff, setPowerOff] = useState<Record<string, string[]>>({});
+  const [gameSettings, setGameSettings] = useState<Record<string, Record<string, unknown>>>({});
 
   const game = GAMES.find((g) => g.id === gameId);
   const set = sets.find((s) => s.id === setId[0]);
@@ -101,12 +122,21 @@ export default function ActivityPage() {
   const boardAllowed = pro && hasClasses;
   const isBoard = boardOn && boardAllowed;
   const gameIds = isBoard ? board : game ? [game.id] : [];
-  const needsClassNow = isBoard || (homework && (themeFor[gameId]?.length ?? 0) > 1);
+  // Homework is always for a class (owner, 2026-12-05: "homework must have class; that cant be anyone with link").
+  const needsClassNow = isBoard || homework;
   // How: only the ways this game plays, and never a class-only way without a class.
-  const planFor = (id: How): string | null => (id === 'lobby' && !lim.liveMode ? 'Plus' : id === 'each' && !lim.setPerStudent ? 'Plus' : null);
-  const hows = HOWS.filter((h) => !!game && (h.id === 'each' || h.id === 'here' ? ownDevice(game) : game.modes.includes(h.mode)) && (h.id !== 'each' || !!classId) && (!here || h.id === 'screen' || h.id === 'here'));
+  const planFor = (id: How): string | null => (id === 'lobby' && !lim.liveMode ? 'Plus' : null);
+  const hows = HOWS.filter((h) => !!game && (h.id === 'here' ? ownDevice(game) : game.modes.includes(h.mode)) && (!here || h.id === 'screen' || h.id === 'here'));
   const themeIdsFor = (id: string) => themeFor[id] ?? [];
   const themeName = (id: string) => themesFor(id, made).find((th) => th.id === themeIdsFor(id)[0])?.name ?? 'Classic';
+  // How homework ends: the choices this activity can use ("reach a game XP"
+  // only in games that count XP), and each choice's number.
+  const endChoices: HomeworkEnd[] = ['questions', 'accuracy', 'time', ...(gameIds.length && gameIds.every((id) => XP_GAMES.includes(id)) ? ['xp' as const] : [])];
+  const endDefault: Record<HomeworkEnd, number> = { questions: set?.questions.length ?? 10, accuracy: 80, time: 15, xp: 500 };
+  const endValue = endN[endBy] ?? endDefault[endBy];
+  const hasCpu = gameIds.some((id) => GAMES.find((g) => g.id === id)?.modes.includes('versus'));
+  const itemsOf = (id: string) => getGame(id)?.items?.classic ?? [];
+  const settingsFor = (id: string) => ({ ...settingDefaults(id), ...gameSettings[id] });
 
   const ready: Record<Step, boolean> = {
     when: !!when && (when !== 'homework' || lim.homework),
@@ -119,14 +149,30 @@ export default function ActivityPage() {
   };
 
   async function finish() {
+    // One press, one code: a second press while it is made does nothing.
+    if (!set || !gameIds.length || code || makingRef.current) return;
+    makingRef.current = true;
+    setMaking(true);
+    try { await make(); } finally { makingRef.current = false; setMaking(false); }
+  }
+  async function make() {
     if (!set || !gameIds.length) return;
-    const shared = how === 'each' || isBoard;
-    const limits = { ...(minutes ? (shared ? { endAt: Date.now() + minutes * 60000 } : { minutes }) : {}), ...(goal ? { goal } : {}) };
+    const shared = isBoard;
+    // Every game setting, the computer level and the power-ups go with the
+    // activity (owner, 2026-12-05), so students never set them.
+    const powerOffFor = (id: string) => powerOff[id] ?? [];
+    const hwPlan: HomeworkPlan | undefined = homework ? {
+      endBy, n: endValue, cpuLevel, ...(gameIds.length === 1 && powerOffFor(gameIds[0]).length ? { powerOff: powerOffFor(gameIds[0]) } : {}),
+      settings: Object.fromEntries(gameIds.map((id) => [id, { ...settingsFor(id), ...HOMEWORK_FIXED[id], ...(powerOffFor(id).length ? { powerOff: powerOffFor(id), ...(powerOffFor(id).length >= itemsOf(id).length ? { powerUps: false } : {}) } : {}) }])),
+    } : undefined;
+    const limits = homework
+      ? { homework: hwPlan, starts, rosterClass: classId }
+      : { ...(minutes ? (shared ? { endAt: Date.now() + minutes * 60000 } : { minutes }) : {}), ...(goal ? { goal } : {}) };
     const themes = Object.fromEntries(gameIds.map((id) => [id, themeIdsFor(id)[0]]).filter(([, v]) => v)) as Record<string, string>;
-    // Everything a class plays later is kept in the class's Assignments tab
+    // Everything a class plays later is kept in the class's Homework tab
     // (owner, 2026-11-30), with its code, so the link always has a home.
     const keep = (kind: AssignmentKind, made: GameCode, extra: Partial<SetAssignment> = {}) => classId
-      ? data.saveAssignment({ id: newId('asg'), classroomId: classId, setId: set.id, starred: false, kind, code: made.code, createdAt: new Date().toISOString(), ...(homework ? { endsOn: due } : {}), ...extra })
+      ? data.saveAssignment({ id: newId('asg'), classroomId: classId, setId: set.id, starred: false, kind, code: made.code, createdAt: new Date().toISOString(), ...(homework ? { startsOn: starts, endsOn: due } : {}), ...extra })
       : Promise.resolve();
     if (isBoard) {
       const made = await makeLobbyCode({ classId, plan: {}, board: { gameIds: board, setId: set.id, ...(Object.keys(themes).length ? { themes } : {}) } }, { ...limits, ...(homework ? { due } : {}) });
@@ -138,14 +184,23 @@ export default function ActivityPage() {
     const themeId = themes[game.id];
     if (homework) {
       const offered = themeIdsFor(game.id);
-      const made2 = await makeGameCode(game.id, set.id, 'play', due, { ...limits, ...(offered.length === 1 ? { themeId } : {}) });
+      const made2 = await makeGameCode(game.id, set.id, 'play', due, { ...limits, ...(offered.length === 1 ? { themeId } : {}), ...(offered.length > 1 ? { themeIds: offered } : {}) });
       await keep('homework', made2, { gameId: game.id, ...(offered.length ? { themeIds: offered } : {}) });
       setCode(made2);
       return;
     }
+    // On this device the game reads the teacher's Additional settings from
+    // its saved setup, the same place its own setup pages save them.
+    if (how === 'here' || how === 'screen') {
+      const touched = gameSettings[game.id] || powerOff[game.id];
+      if (touched) {
+        const saved = (await data.getSetting<Record<string, unknown>>(`setup:${game.id}`)) ?? {};
+        const off = powerOff[game.id] ?? [];
+        await data.setSetting(`setup:${game.id}`, { ...saved, ...gameSettings[game.id], ...(powerOff[game.id] ? { powerOff: off, powerUps: off.length < itemsOf(game.id).length } : {}) });
+      }
+    }
     if (how === 'here') { navigate(`/games/${gameSlug(game.id)}?from=activity&set=${set.id}&way=${game.modes.includes('solo') ? 'solo' : 'versus'}${themeId ? `&theme=${themeId}` : ''}`); return; }
     if (how === 'screen') { navigate(`/games/${gameSlug(game.id)}?from=activity&set=${set.id}&teams=${teams}${themeId ? `&theme=${themeId}` : ''}`); return; }
-    if (how === 'each') { const made = await makeLobbyCode({ classId, all: { gameId: game.id, setId: set.id }, plan }, limits); await keep('each', made, { gameId: game.id, ...(themeId ? { themeIds: [themeId] } : {}) }); setCode(made); return; }
     if (how === 'lobby') { navigate(`/teacher/live/${(await makeGameCode(game.id, set.id, 'live', undefined, themeId ? { themeId } : {})).code}?mode=${together}${themeId ? `&theme=${themeId}` : ''}`); return; }
     const made = await makeGameCode(game.id, set.id, 'play', undefined, { ...limits, ...(themeId ? { themeId } : {}) });
     await keep('code', made, { gameId: game.id, ...(themeId ? { themeIds: [themeId] } : {}) });
@@ -167,7 +222,11 @@ export default function ActivityPage() {
   const goTo = (i: number) => { setAt(i); setCode(null); };
   const GoIcon = homework ? CalendarCheck : how === 'screen' || how === 'here' ? Play : how === 'lobby' ? Broadcast : QrCode;
   const goKey = homework ? 'homework' : isBoard ? 'board' : how || 'code';
-  const showTimer = homework || isBoard || how === 'code' || how === 'each';
+  const showTimer = !homework && (isBoard || how === 'code');
+  // Game settings and power-ups reach the game on homework (with the code) and on this device (its saved setup).
+  const canSet = homework || (!isBoard && (how === 'here' || how === 'screen'));
+  const dateLong = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const endText = endBy === 'questions' ? t('hw.end.questionsN', { count: endValue }) : endBy === 'accuracy' ? t('hw.end.accuracyN', { n: endValue }) : endBy === 'time' ? t('activity.minutes', { count: endValue }) : t('hw.end.xpN', { n: endValue });
 
   // The preview list on Start (owner, 2026-11-30): every setting, with its icon.
   const preview: { icon: typeof Play; label: string; value: string }[] = [
@@ -179,10 +238,10 @@ export default function ActivityPage() {
     { icon: homework ? CalendarCheck : Television, label: t('activity.step.how'), value: howLabel },
     ...(how === 'screen' && !homework ? [{ icon: UsersThree, label: t('host.teams'), value: t(`host.teams.${teams}`) }] : []),
     ...(how === 'lobby' && !homework ? [{ icon: Broadcast, label: t('live.howPlay'), value: t(`live.mode.${together}`) }] : []),
-    ...(homework ? [{ icon: CalendarCheck, label: t('host.due'), value: new Date(`${due}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) }] : []),
-    ...(showTimer ? [{ icon: Clock, label: t(how === 'each' || isBoard ? 'activity.endsIn' : 'activity.playFor'), value: minutes ? t('activity.minutes', { count: minutes }) : t('activity.noLimit') }] : []),
-    ...(goal ? [{ icon: Target, label: t('activity.goal'), value: t('activity.opt.goal', { n: goal }) }] : []),
-    ...(how === 'each' && Object.keys(plan).length ? [{ icon: UsersThree, label: t('activity.how.each'), value: t('activity.opt.own', { count: Object.keys(plan).length }) }] : []),
+    ...(homework ? [{ icon: CalendarCheck, label: t('hw.starts'), value: dateLong(starts) }, { icon: CalendarCheck, label: t('hw.ends'), value: dateLong(due) }, { icon: FlagCheckered, label: t('hw.endBy'), value: endText }] : []),
+    ...(showTimer ? [{ icon: Clock, label: t(isBoard ? 'activity.endsIn' : 'activity.playFor'), value: minutes ? t('activity.minutes', { count: minutes }) : t('activity.noLimit') }] : []),
+    ...(goal && !homework ? [{ icon: FlagCheckered, label: t('activity.goal'), value: t('activity.opt.goal', { n: goal }) }] : []),
+    ...(hasCpu && homework ? [{ icon: Robot, label: t('teams.level'), value: t(`opt.${cpuLevel}`) }] : []),
   ].filter((r) => r.value);
   const tips = [
     ...(!homework && (how === 'lobby' || how === 'screen') ? [t('activity.tip.extend')] : []),
@@ -199,7 +258,7 @@ export default function ActivityPage() {
           <h2 className="font-heading font-bold text-base m-0">{t('activity.choices')}</h2>
           <ol className="list-none m-0 p-0 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
             {steps.slice(0, -1).map((s, i) => {
-              const done = i < at && !!summary[s];
+              const done = (i < at || (given.has(s) && i !== at)) && !!summary[s];
               return (
                 <li key={s} className={`rounded-input p-3 grid gap-0.5 ${done ? 'bg-surface-2' : 'bg-surface-2/50'}`}>
                   <span className="flex items-center gap-2 text-sm font-bold text-muted">
@@ -218,7 +277,7 @@ export default function ActivityPage() {
         <div className="grid gap-3 min-w-0">
           <ol className="flex flex-wrap gap-2 list-none p-0 m-0" aria-label={t('activity.steps')}>
             {steps.map((s, i) => {
-              const done = i < at;
+              const done = i < at || (given.has(s) && i !== at && !!summary[s]);
               const inner = <>{done ? <span className="w-6 h-6 rounded-full grid place-items-center bg-kelly text-text border-thin border-border shrink-0"><Check weight="bold" size={14} aria-label={t('start.done')} /></span>
                 : <span className={`w-6 h-6 rounded-full grid place-items-center text-xs tabular-nums shrink-0 border-std ${i === at ? 'border-border bg-surface' : 'border-border-soft'}`}>{i + 1}</span>}
                 <span className="min-w-0">{t(`activity.step.${s}` as StringKey)}</span></>;
@@ -293,7 +352,7 @@ export default function ActivityPage() {
             {step === 'who' && (
               <div role="radiogroup" aria-label={t('activity.q.who')} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {!needsClassNow && (
-                  <button type="button" role="radio" aria-checked={!here && classId === ''} onClick={() => { setHere(false); setClassId(''); if (how === 'each') setHow(''); }} className={`${card(!here && classId === '')} p-4 grid gap-1`}>
+                  <button type="button" role="radio" aria-checked={!here && classId === ''} onClick={() => { setHere(false); setClassId(''); }} className={`${card(!here && classId === '')} p-4 grid gap-1`}>
                     <span className="font-bold text-lg flex items-center gap-2"><QrCode weight="bold" size={20} />{t('activity.anyone')}</span><span className="text-sm font-semibold text-muted">{t('activity.anyoneHint')}</span>
                   </button>
                 )}
@@ -332,18 +391,86 @@ export default function ActivityPage() {
                 )}
                 {(homework || isBoard) && <p className="font-semibold m-0">{t(homework ? 'activity.howHomework' : 'activity.howBoard')}</p>}
                 {how === 'lobby' && !lim.liveMode && <div className="flex flex-wrap items-center gap-2"><p className="font-bold">{t('activity.liveOnly')}</p><UpgradeButton suggest="plus" className="min-h-10 px-3 text-sm" /></div>}
-                {how === 'each' && !lim.setPerStudent && <div className="flex flex-wrap items-center gap-2"><p className="font-bold">{t('activity.eachPlus')}</p><UpgradeButton suggest="plus" className="min-h-10 px-3 text-sm" /></div>}
                 {!homework && how === 'screen' && <Choices label={t('host.teams')} value={teams} onChange={setTeams} options={(['teacher', 'random', 'class'] as const).filter((k) => k !== 'class' || !!classId).map((k) => ({ id: k, title: t(`host.teams.${k}`), hint: t(`host.teams.${k}Hint`) }))} />}
                 {!homework && how === 'lobby' && <Choices label={t('live.howPlay')} value={together} onChange={setTogether} options={(['together', 'compete'] as const).map((k) => ({ id: k, title: t(`live.mode.${k}`), hint: t(`live.mode.${k}Hint`), art: <ClassModeIcon mode={k} /> }))} />}
                 {homework && (
-                  <label className="flex flex-wrap items-center gap-2 font-bold">{t('host.due')}
-                    <input type="date" value={due} min={today} max={lastDue} onChange={(e) => setDue(e.target.value)} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface" />
-                    {lastDue && <span className="text-sm font-semibold text-muted">{t('host.dueLimit', { days })}</span>}
-                  </label>
+                  <div className="grid sm:grid-cols-2 gap-x-4 gap-y-4 items-start max-w-3xl">
+                    <label className="grid gap-1 font-bold">{t('hw.starts')}
+                      <input type="date" value={starts} min={today} max={due} onChange={(e) => setStarts(e.target.value || today)} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface" />
+                    </label>
+                    <label className="grid gap-1 font-bold">{t('hw.ends')}
+                      <input type="date" value={due} min={starts} max={lastDue} onChange={(e) => setDue(e.target.value || due)} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface" />
+                      {lastDue && <span className="text-sm font-semibold text-muted">{t('hw.endLimit', { days })}</span>}
+                    </label>
+                    <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 sm:col-span-2 items-start">
+                      <label className="grid gap-1 font-bold">{t('hw.endBy')}
+                        <select value={endBy} onChange={(e) => setEndBy(e.target.value as HomeworkEnd)} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface">
+                          {endChoices.map((k) => <option key={k} value={k}>{t(`hw.end.${k}`)}</option>)}
+                        </select>
+                      </label>
+                      <label className="grid gap-1 font-bold">
+                        <span>{t(`hw.end.${endBy}Field`)}</span>
+                        <span className="flex items-center gap-2 whitespace-nowrap">
+                          <input type="number" min={1} max={endBy === 'accuracy' ? 100 : endBy === 'xp' ? 10000 : endBy === 'time' ? 120 : 200} step={endBy === 'xp' ? 50 : endBy === 'accuracy' ? 5 : 1} value={endValue}
+                            onChange={(e) => setEndN({ ...endN, [endBy]: Math.max(1, Math.min(endBy === 'accuracy' ? 100 : 10000, Number(e.target.value) || 1)) })}
+                            className="w-28 min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface" />
+                          <span className="font-bold">{t(`hw.end.${endBy}Unit`)}</span>
+                        </span>
+                        <span className="text-sm font-semibold text-muted">{endBy === 'questions' ? t('hw.end.questionsHint', { count: set?.questions.length ?? 0 }) : endBy === 'accuracy' ? t('hw.end.accuracyHint', { n: ACCURACY_MIN }) : t(`hw.end.${endBy}Hint`)}</span>
+                      </label>
+                    </div>
+                  </div>
                 )}
-                {showTimer && (
+                {/* Defaults first; everything else behind one button (owner, 2026-12-05). */}
+                {gameIds.length > 0 && (canSet || showTimer) && (
+                  <div className="grid gap-3">
+                    <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="justify-self-start min-h-11 px-4 rounded-pill border-std border-border bg-surface font-bold inline-flex items-center gap-2 hover-pop">
+                      <GearSix weight="bold" size={18} aria-hidden="true" />{t('activity.more')}<CaretDown weight="bold" size={14} className={`motion-safe:transition-transform ${more ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    </button>
+                    {more && (
+                      <div className="grid gap-4 rounded-input bg-surface-2 p-4">
+                        {hasCpu && homework && (
+                          <label className="grid gap-1 font-bold max-w-xs">{t('teams.level')}
+                            <select value={cpuLevel} onChange={(e) => setCpuLevel(e.target.value as typeof cpuLevel)} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface">
+                              {(['easy', 'medium', 'hard'] as const).map((lv) => <option key={lv} value={lv}>{t(`opt.${lv}`)}</option>)}
+                            </select>
+                            <span className="text-sm font-semibold text-muted">{t('activity.levelHint')}</span>
+                          </label>
+                        )}
+                        {canSet && gameIds.map((id) => {
+                          const list = ACTIVITY_SETTINGS[id] ?? [];
+                          const items = itemsOf(id);
+                          const cur = settingsFor(id);
+                          const setOne = (key: string, v: unknown) => setGameSettings({ ...gameSettings, [id]: { ...gameSettings[id], [key]: v } });
+                          if (!list.length && !items.length) return null;
+                          return (
+                            <section key={id} className="grid gap-3" aria-label={GAMES.find((g) => g.id === id)?.name}>
+                              {gameIds.length > 1 && <h3 className="m-0 font-heading font-bold text-lg">{GAMES.find((g) => g.id === id)?.name}</h3>}
+                              <div className="grid sm:grid-cols-2 gap-3">
+                                {list.map((st) => st.kind === 'toggle'
+                                  ? <Toggle key={st.key} label={t(st.label)} value={!!cur[st.key]} onChange={(v) => setOne(st.key, v)} />
+                                  : st.kind === 'number'
+                                    ? <label key={st.key} className="grid gap-1 font-bold">{t(st.label)}<input type="number" min={st.min} max={st.max} value={Number(cur[st.key])} onChange={(e) => setOne(st.key, Math.max(st.min, Math.min(st.max, Number(e.target.value) || st.min)))} className="w-28 min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface" /></label>
+                                    : <label key={st.key} className="grid gap-1 font-bold">{t(st.label)}<select value={String(cur[st.key])} onChange={(e) => setOne(st.key, st.number ? Number(e.target.value) : e.target.value)} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface">{st.options.map((o) => <option key={o.value} value={o.value}>{o.label === st.label ? o.value : t(o.label)}</option>)}</select></label>)}
+                              </div>
+                              {items.length > 0 && (
+                                <fieldset className="grid gap-2 m-0 p-0 border-0">
+                                  <legend className="font-bold mb-2">{t('activity.powerUps')}</legend>
+                                  <div className="flex flex-wrap gap-2">
+                                    {items.map((it) => {
+                                      const on = !(powerOff[id] ?? []).includes(it.id);
+                                      return <button key={it.id} type="button" role="checkbox" aria-checked={on} onClick={() => setPowerOff({ ...powerOff, [id]: on ? [...(powerOff[id] ?? []), it.id] : (powerOff[id] ?? []).filter((x) => x !== it.id) })}
+                                        className={`min-h-10 px-3 rounded-pill border-std font-bold inline-flex items-center gap-1.5 ${on ? 'bg-mint border-border' : 'bg-surface border-border-soft text-muted'}`}>{on && <Check weight="bold" size={14} aria-hidden="true" />}{it.name}</button>;
+                                    })}
+                                  </div>
+                                </fieldset>
+                              )}
+                            </section>
+                          );
+                        })}
+                        {showTimer && (
                   <div className="grid sm:grid-cols-2 gap-3">
-                    <label className="grid gap-1 font-bold">{t(how === 'each' || isBoard ? 'activity.endsIn' : 'activity.playFor')}
+                    <label className="grid gap-1 font-bold">{t(isBoard ? 'activity.endsIn' : 'activity.playFor')}
                       <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface">
                         {[0, 5, 10, 15, 20, 25, 30, 45, 60].map((m) => <option key={m} value={m}>{m ? t('activity.minutes', { count: m }) : t('activity.noLimit')}</option>)}
                       </select>
@@ -353,6 +480,10 @@ export default function ActivityPage() {
                       <input type="number" min={0} step={10} value={goal || ''} placeholder={t('activity.goalNone')} onChange={(e) => setGoal(Math.max(0, Number(e.target.value) || 0))} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface" />
                       <span className="text-sm font-semibold text-muted">{t('activity.goalHint')}</span>
                     </label>
+                  </div>
+                )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -369,44 +500,9 @@ export default function ActivityPage() {
                     </li>
                   ))}
                 </ul>
-                {how === 'each' && game && !code && !homework && (
-                  <div className="grid gap-2">
-                    <p className="font-bold">{t('activity.eachPlan')}</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <select aria-label={t('activity.groupGame')} id="group-game" disabled={!lim.gamePerStudent} className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface disabled:opacity-50" defaultValue={game.id}>
-                        {GAMES.filter((g) => ownDevice(g) && canPlayGame(tier, g.id)).map((g) => <option key={g.id} value={g.id}>{g.name}{g.modes.includes('solo') ? '' : ` (${t('activity.vsComputer')})`}</option>)}
-                      </select>
-                      <select aria-label={t('activity.groupSet')} id="group-set" className="min-h-11 px-3 rounded-input border-std border-border font-bold bg-surface max-w-64" defaultValue={set.id}>
-                        {sets.map((x) => <option key={x.id} value={x.id}>{x.name || t('sets.untitled')}</option>)}
-                      </select>
-                      <Button disabled={picked.length === 0} onClick={() => {
-                        const g = (document.getElementById('group-game') as HTMLSelectElement).value;
-                        const st = (document.getElementById('group-set') as HTMLSelectElement).value;
-                        setPlan({ ...plan, ...Object.fromEntries(picked.map((id) => [id, { gameId: g, setId: st }])) });
-                        setPicked([]);
-                      }}>{t('activity.applyPicked', { count: picked.length })}</Button>
-                    </div>
-                    {!lim.gamePerStudent && <p className="text-sm font-bold m-0">{t('activity.eachGamePro')}</p>}
-                    <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 list-none p-0 m-0">
-                      {students.map((st) => {
-                        const mine2 = plan[st.id];
-                        const on = picked.includes(st.id);
-                        return (
-                          <li key={st.id}>
-                            <button type="button" role="checkbox" aria-checked={on} onClick={() => setPicked(on ? picked.filter((x) => x !== st.id) : [...picked, st.id])}
-                              className={`w-full min-h-14 px-3 py-2 rounded-input border-std text-left grid ${on ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`}>
-                              <span className="font-bold">{st.name}</span>
-                              <span className="text-sm font-semibold text-muted">{mine2 ? `${GAMES.find((g) => g.id === mine2.gameId)?.name} · ${sets.find((x) => x.id === mine2.setId)?.name ?? ''}` : t('activity.classPick', { game: game.name })}</span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
                 <div className="rounded-panel p-5 grid justify-items-start gap-3 bg-gamify border-std border-border">
                   {code ? <CodeBox big code={code} setName={set.name} onCopied={() => setStatus(t('host.copied'))} />
-                    : <Button variant={!homework && (how === 'screen' || how === 'here' || how === 'lobby') ? 'go' : 'main'} size="lg" onClick={() => void finish()}><GoIcon weight={how === 'screen' || how === 'here' ? 'fill' : 'bold'} size={20} />{t(`activity.go.${goKey}` as StringKey)}</Button>}
+                    : <Button variant={!homework && (how === 'screen' || how === 'here' || how === 'lobby') ? 'go' : 'main'} size="lg" disabled={making} aria-busy={making} onClick={() => void finish()}>{making ? <CircleNotch weight="bold" size={20} className="motion-safe:animate-spin" aria-hidden="true" /> : <GoIcon weight={how === 'screen' || how === 'here' ? 'fill' : 'bold'} size={20} />}{making ? t('activity.making') : t(`activity.go.${goKey}` as StringKey)}</Button>}
                 </div>
                 <Tips items={tips} />
                 <p role="status" aria-live="polite" className="font-bold min-h-6 m-0">{status}</p>

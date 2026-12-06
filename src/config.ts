@@ -20,7 +20,6 @@ export interface TierLimits {
   classrooms: number;
   studentsPerClassroom: number;
   savedQuestionSets: number;
-  assignedSetsPerStudent: number;
   allGames: boolean;
   themesPlayable: boolean;
   // Free: try the builder on one game the developer picks. Plus: one
@@ -39,8 +38,8 @@ export interface TierLimits {
   customLockMessage: boolean;
   homework: boolean;
   themeChoices: boolean;
-  setPerStudent: boolean;
-  gamePerStudent: boolean;
+  // A game for each student lives only inside choice boards (owner, 2026-12-05);
+  // sets assigned per student were removed for good (owner, 2026-12-05).
   questionReports: boolean;
   reportsByStudent: boolean;
   reportHistoryDays: number;
@@ -52,7 +51,7 @@ const UNLIMITED = Number.POSITIVE_INFINITY;
 
 export const TIERS: Record<Tier, TierLimits> = {
   free: {
-    hasClasses: false, classrooms: 0, studentsPerClassroom: 0, savedQuestionSets: 3, assignedSetsPerStudent: 0,
+    hasClasses: false, classrooms: 0, studentsPerClassroom: 0, savedQuestionSets: 3,
     // Free plays every theme already made (owner, 2026-11-24: "free plan should
     // have access to use all themes created, just can only create a theme for
     // game show").
@@ -60,33 +59,32 @@ export const TIERS: Record<Tier, TierLimits> = {
     // Nothing is saved on Free (owner, 2026-11-26): today's scores only.
     reportHistoryDays: 1, homeworkDaysAhead: 0,
     studentList: false, customPictures: false, customLockMessage: false, homework: false, themeChoices: false,
-    setPerStudent: false, gamePerStudent: false, questionReports: false, reportsByStudent: false,
+    questionReports: false, reportsByStudent: false,
   },
   plus: {
-    hasClasses: true, classrooms: 3, studentsPerClassroom: 30, savedQuestionSets: 25, assignedSetsPerStudent: 1,
+    hasClasses: true, classrooms: 3, studentsPerClassroom: 30, savedQuestionSets: 25,
     allGames: true, themesPlayable: true, themeBuilder: 'one-per-game', liveMonitorAndLock: true, liveMode: true,
     reportHistoryDays: UNLIMITED, homeworkDaysAhead: 0,
     studentList: true, customPictures: false, customLockMessage: false, homework: false, themeChoices: false,
-    setPerStudent: true, gamePerStudent: false, questionReports: true, reportsByStudent: true,
+    questionReports: true, reportsByStudent: true,
   },
   pro: {
-    hasClasses: true, classrooms: UNLIMITED, studentsPerClassroom: 60, savedQuestionSets: UNLIMITED, assignedSetsPerStudent: 5,
+    hasClasses: true, classrooms: UNLIMITED, studentsPerClassroom: 60, savedQuestionSets: UNLIMITED,
     allGames: true, themesPlayable: true, themeBuilder: 'unlimited', liveMonitorAndLock: true, liveMode: true,
     reportHistoryDays: UNLIMITED, homeworkDaysAhead: UNLIMITED,
     studentList: true, customPictures: true, customLockMessage: true, homework: true, themeChoices: true,
-    setPerStudent: true, gamePerStudent: true, questionReports: true, reportsByStudent: true,
+    questionReports: true, reportsByStudent: true,
   },
   // Homeschool (teacher, 2026-10-26): every game (no early access), 3 theme
-  // designs per game, library themes, up to 10 students, 5 sets assigned at
-  // a time, homework up to 14 days ahead, all-time reports. Live monitor
+  // designs per game, library themes, up to 10 students, homework up to 14 days ahead, all-time reports. Live monitor
   // and Lock predicted on (guess, noted in the development plan).
   homeschool: {
-    hasClasses: false, classrooms: 1, studentsPerClassroom: 10, savedQuestionSets: UNLIMITED, assignedSetsPerStudent: 1,
+    hasClasses: false, classrooms: 1, studentsPerClassroom: 10, savedQuestionSets: UNLIMITED,
     // No live monitor and Lock on Homeschool (owner, 2026-11-26).
     allGames: true, themesPlayable: true, themeBuilder: 'three-per-game', liveMonitorAndLock: false, liveMode: true,
     reportHistoryDays: UNLIMITED, homeworkDaysAhead: 0,
     studentList: true, customPictures: false, customLockMessage: false, homework: false, themeChoices: false,
-    setPerStudent: true, gamePerStudent: false, questionReports: true, reportsByStudent: true,
+    questionReports: true, reportsByStudent: true,
   },
 };
 

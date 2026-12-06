@@ -202,7 +202,7 @@ export const HOW_TO_PLAY: HowToPlay[] = [
       { name: 'Pieces', what: 'Each player picks their own piece before play, in its own color and icon.' },
     ],
     rules: ['Two players: on one device, on two devices, or a student against the computer.', 'A full board with no four in a row is a draw.'],
-    settings: ['Way to play: Share (same device or a join code) or Solo against the computer, and its level.', 'Players and their pieces.', 'Question set.', 'Who goes first: player 1, player 2 or a surprise.', 'Questions each turn (1 to 3).'],
+    settings: ['Way to play: Share (same device or a join code) or Solo against the computer, and its level.', 'Players and their pieces.', 'Question set.', 'Questions each turn (1 to 3).'],
     tips: ['Pair students at a similar level, or play the computer on Easy for confidence.', 'Ask players to say why they picked a column before they drop.'],
   },
   {

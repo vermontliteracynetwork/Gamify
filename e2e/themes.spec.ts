@@ -300,21 +300,22 @@ test('Free plan: the Theme Builder works on Game Show only', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Save theme' })).toHaveCount(0);
 });
 
-test('developer view opens with the owner PIN and links to the Theme Builder', async ({ page }) => {
+test('developer view opens with the owner PIN, the Daily Brief on top', async ({ page }) => {
   await page.goto('/owner');
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
   await expect(page.getByText('Type the same PIN again', { exact: false })).toBeVisible();
   await page.locator('input[autocomplete="one-time-code"]').last().fill('2468');
   await expect(page.getByRole('region', { name: 'Dashboard' })).toBeVisible();
+  // The Daily Brief is the top of the dashboard, a newspaper view (owner, 2026-12-05).
+  await expect(page.getByRole('region', { name: 'Daily Brief' })).toBeVisible();
   await page.screenshot({ path: `test-results/owner-${test.info().project.name}.png` });
   // One screen: the page itself never scrolls.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1);
-  // The urgent pop-up opens first (owner, 2026-11-27); close it for now.
-  const urgent = page.getByRole('dialog', { name: 'Do these first' });
-  if (await urgent.isVisible()) await urgent.getByRole('button', { name: 'Close for now' }).click();
-  await page.getByRole('link', { name: 'Theme Builder' }).click();
-  // The owner sees the same Theme Builder as teachers (owner, 2026-11-27).
-  await expect(page.getByRole('heading', { name: 'Theme Builder' })).toBeVisible();
+  // No Theme Builder link, CEO Agent, Plan preview or Astrology tab (owner, 2026-12-05).
+  const nav = page.getByRole('navigation', { name: 'Dashboard sections' });
+  await expect(page.getByRole('link', { name: 'Theme Builder' })).toHaveCount(0);
+  for (const gone of ['CEO Agent', 'Plan preview', 'Astrology', 'Morning Brief', 'Drafts']) await expect(nav.getByRole('button', { name: gone })).toHaveCount(0);
+  for (const here of ['Agents', 'Review', 'Finances and Subscriptions', 'Design', 'Forms and paperwork']) await expect(nav.getByRole('button', { name: here })).toBeVisible();
 });
 
 test('Theme Builder fits the screen: tabs and pages, no scrolling', async ({ page }, info) => {

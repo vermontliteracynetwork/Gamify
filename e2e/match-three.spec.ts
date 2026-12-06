@@ -68,9 +68,9 @@ test('Match Three: swaps make matches, a round ends in a question break', async 
   // The meter pill shows the score as XP and a star for each move made (owner, 2026-12-04).
   expect(Number((await page.getByLabel(/^\d+ points$/).first().getAttribute('aria-label'))!.split(' ')[0])).toBeGreaterThan(0);
   await expect(page.getByRole('meter', { name: '3 of 3 moves made before the next question' })).toHaveAttribute('aria-valuenow', '3');
-  // Two questions a break (the default); each answer's message plays, then
-  // Continue, and the board comes back with new moves.
-  for (let k = 0; k < 2; k++) await answerSolo(page);
+  // One question a break (the default, owner 2026-12-05); its message plays,
+  // then Continue, and the board comes back with new moves.
+  await answerSolo(page);
   await expect(page.getByLabel('Moves left this round: 3')).toBeVisible({ timeout: 8000 });
   await expect(page.getByRole('meter', { name: '0 of 3 moves made before the next question' })).toBeVisible();
   await expect(page.getByText(/moves? left$/)).toHaveCount(0);
@@ -96,6 +96,26 @@ function findSwapTouching(g: number[][], squares: Set<string>): [[number, number
     }
   }
   return null;
+}
+
+// One move, steady on slow machines: the grid is read only once the board has
+// settled (falling pieces read mid-fall give a stale grid, so the swap made no
+// match and the move never counted); a swap that does not count is read again.
+async function makeMove(page: Page, cell: (r: number, c: number) => ReturnType<Page['getByRole']>, left: number, pick: (g: number[][]) => [[number, number], [number, number]] | null) {
+  await expect(page.getByLabel(`Moves left this round: ${left}`)).toBeVisible({ timeout: 15000 });
+  for (let tryNo = 0; tryNo < 4; tryNo++) {
+    await expect(cell(0, 0)).toBeEnabled({ timeout: 15000 });
+    let before = '', now = await page.getByRole('gridcell').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).join('|'));
+    for (let k = 0; k < 20 && now !== before; k++) { await page.waitForTimeout(250); before = now; now = await page.getByRole('gridcell').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).join('|')); }
+    const swap = pick(await readGrid(page));
+    if (!swap) throw new Error('no swap on the board');
+    await cell(...swap[0]).click();
+    await cell(...swap[1]).click();
+    const counted = await page.getByLabel(left > 1 ? `Moves left this round: ${left - 1}` : /Moves left this round: 0|^[A-D] /).first()
+      .waitFor({ timeout: 6000 }).then(() => true, () => false);
+    if (counted || await page.getByRole('dialog').isVisible()) return;
+  }
+  throw new Error(`move with ${left} left never counted`);
 }
 
 // The power-up chart (owner, 2026-12-05): Match Three has exactly Double Star
@@ -130,16 +150,11 @@ for (const pw of [
     await expect(page.getByRole('switch', { name: new RegExp(`^${pw.off}:`) })).toHaveAttribute('aria-checked', 'false');
     await finishSetup(page);
     const cell = (r: number, c: number) => page.getByRole('gridcell', { name: new RegExp(`row ${r + 1}, column ${c + 1}(,|$)`) });
-    for (let move = 0; move < 6; move++) {
-      await expect(page.getByLabel(`Moves left this round: ${6 - move}`)).toBeVisible({ timeout: 15000 });
-      const swap = findSwap(await readGrid(page))!;
-      await cell(...swap[0]).click();
-      await cell(...swap[1]).click();
-    }
+    for (let move = 0; move < 6; move++) await makeMove(page, cell, 6 - move, (g) => findSwap(g));
     // Low luck only once the question is up (a board refill with it would never end).
     await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 15000 });
     await page.evaluate(() => { (window as unknown as { lowLuck?: boolean }).lowLuck = true; });
-    for (let k = 0; k < 2; k++) await answerSolo(page);
+    await answerSolo(page); // one question a break (owner, 2026-12-05)
     // The card says it is on the board; a tap anywhere closes it.
     const card = page.getByRole('dialog').filter({ hasText: `${pw.name} is on the board` });
     await expect(card).toBeVisible({ timeout: 8000 });
@@ -162,12 +177,8 @@ for (const pw of [
     // Match beside it (or, with no such swap, any match until a chain reaches it).
     let engaged = false, noted = false;
     for (let move = 0; move < 6 && !engaged; move++) {
-      await expect(page.getByLabel(`Moves left this round: ${6 - move}`)).toBeVisible({ timeout: 15000 });
-      const grid = await readGrid(page);
-      const touching = findSwapTouching(grid, squares);
-      const swap = touching ?? findSwap(grid)!;
-      await cell(...swap[0]).click();
-      await cell(...swap[1]).click();
+      let touching: ReturnType<typeof findSwapTouching> = null;
+      await makeMove(page, cell, 6 - move, (grid) => { touching = findSwapTouching(grid, squares); return touching ?? findSwap(grid); });
       if (touching) {
         // Frames of the engage moment: the burst, the badge leaving, then the power.
         for (let f = 0; f < 8; f++) { await page.screenshot({ path: `test-results/m3-engage-${pw.name.replace(' ', '')}-${info.project.name}-${f}.png` }); await page.waitForTimeout(140); }

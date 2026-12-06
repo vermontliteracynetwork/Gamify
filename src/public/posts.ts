@@ -104,15 +104,15 @@ export const POSTS: Post[] = [
     tags: ['homeschool'],
     body: [
       'Teaching several ages at once is the everyday puzzle of homeschooling. Game night is a good place to solve it, because everyone wants to play anyway.',
-      'Give each child their own set: letter sounds for the younger one, multiplication for the older one. Each child signs in with their own name and picture, so the game asks each of them their own questions.',
+      'Start each child\'s game with the question set that fits them: letter sounds for the younger one, multiplication for the older one. Each child plays their own Solo game, so each of them gets their own questions.',
       'Supports are free and set per child: read-aloud, more tries per question, and calm mode. A younger sibling can play right alongside an older one without anyone waiting or feeling rushed.',
       'For a whole-family round, put Game Show on one device with one shared set and play as a team against the computer.',
     ],
     tryIt: [
       'Add each child on the Students page.',
-      'Make or pick one set for each child.',
+      'Make or pick a question set that fits each child.',
       'Tap the gear beside a child to set their supports.',
-      'Start a game, and let each child sign in with their name and picture.',
+      'Start a Solo game with that child\'s question set, one child at a time.',
       'End with one Game Show round together, family against the computer.',
     ],
   },
@@ -342,7 +342,7 @@ export const POSTS: Post[] = [
       'Gamify games play three main ways: Live, Share and Solo. The game and the question set stay the same; what changes is who holds the device and who sees the screen.',
       'Live is the whole group at once. Every student plays on their own device in one lobby, and one screen everyone can see shows the lobby, the class goal and the leaderboard. That shared screen can be a TV, an interactive whiteboard, or a computer or iPad turned so the class can see it. You watch progress live and can lock every screen in one tap.',
       'Share is many students on one screen. It fits an interactive whiteboard, one classroom computer or a single iPad. Players take turns in teams, pairs or small groups, and can play the computer or you. Because one device runs the game, Share also works on a video call: share your screen and students either take control or call out their moves.',
-      'Solo is each student on their own, at their own pace, with their own supports turned on. On paid plans each student can get their own question set, so a whole class can play Solo at the same time while every student works on what they need.',
+      'Solo is each student on their own, at their own pace, with their own supports turned on. A homework link sends the same game to a whole class, and each student plays it at their own pace.',
     ],
     lists: [
       { heading: 'Live is great for', items: ['Whole-class practice and review', 'Co-op and homeschool group game days', 'Class celebrations and reward days', 'Get-to-know-you questions at the start of the school year', 'Morning meeting warm-ups'] },
@@ -367,12 +367,12 @@ export const POSTS: Post[] = [
     tags: ['ways-to-play'],
     body: [
       'Anyone who teaches with questions can teach with Gamify. You bring the questions, a student or a small group brings the energy, and the game keeps them practicing.',
-      'Specialists often see one student or a small group for a short session. Share mode fits that well: one screen, turn taking, and a game that is over in minutes. Solo fits the student who needs extra practice between sessions, with their own set and their own supports.',
+      'Specialists often see one student or a small group for a short session. Share mode fits that well: one screen, turn taking, and a game that is over in minutes. Solo fits the student who needs extra practice between sessions, with their own supports turned on.',
     ],
     lists: [
       { heading: 'Who uses it, and how', items: [
         'Classroom teachers: whole-class review in Live, centers in Share, homework in Solo',
-        'Reading and math interventionists: a short Share game with the group\'s target skill, then Solo practice on that student\'s own set',
+        'Reading and math interventionists: a short Share game with the group\'s target skill, then Solo practice with the same question set',
         'Speech-language pathologists: articulation words, vocabulary or WH questions as a question set, played in Share with the student calling out turns',
         'Special educators: read-aloud, extra tries, calm mode and bigger text turned on for each student, never an upgrade',
         'English learner teachers: picture questions and read-aloud for new vocabulary',

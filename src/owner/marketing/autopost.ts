@@ -63,3 +63,17 @@ export function aspectFor(post: Post): string {
     default: return '1 / 1';
   }
 }
+
+// The owner's own edits to a post (queue 324: "full edit everything to save
+// and push to calendar again"). They save with her settings, show on the
+// calendar at once, and go to the team in the hand-off.
+export type EditableField = 'format' | 'hook' | 'caption' | 'onScreen' | 'tags' | 'alt' | 'canva' | 'sound';
+export type Edits = Record<string, Partial<Pick<Post, EditableField>> & { at?: string }>;
+export function withEdits(posts: Post[], edits: Edits): Post[] {
+  return posts.map((p) => {
+    const e = edits[p.id];
+    if (!e) return p;
+    const { at: _at, ...fields } = e;
+    return { ...p, ...fields };
+  });
+}

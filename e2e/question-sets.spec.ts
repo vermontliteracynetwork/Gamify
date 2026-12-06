@@ -165,7 +165,16 @@ test('set editor: true or false and a sound clip for the question, then play the
   await page.screenshot({ path: `test-results/editor-tf-voice-${info.project.name}.png`, fullPage: true });
 
   await openSetup(page, '/games/game-show');
-  for (let k = 0; k < 6 && !(await page.getByRole('radio', { name: /^Fact or fiction/ }).isVisible()); k++) await page.getByRole('button', { name: 'Next', exact: true }).click();
+  // Step by step to the question set page, waiting for each page to change
+  // (sets load a moment after the page; a fast Next would skip past them).
+  const stepHead = page.getByRole('heading', { name: /^Step \d+ of \d+:/ });
+  await expect(stepHead).not.toHaveText(/How will you play/i);
+  for (let k = 0; k < 6 && !/Question set/i.test(await stepHead.innerText()); k++) {
+    const was = await stepHead.innerText();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(stepHead).not.toHaveText(was);
+  }
+  await expect(stepHead).toHaveText(/Question set/i);
   await page.getByRole('radio', { name: /^Fact or fiction/ }).click();
   for (let k = 0; k < 8 && await page.getByRole('button', { name: 'Next', exact: true }).isVisible(); k++) await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();

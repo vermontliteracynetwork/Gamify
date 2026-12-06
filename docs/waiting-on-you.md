@@ -2,6 +2,12 @@
 
 Things only Kayden can do (money, accounts, legal, going live). The same list shows first on the owner desktop (`/owner`) every time it opens, with a box to tick each one. Source of truth: `src/owner/waiting.ts`; Claudia adds to it in the same change that finds the need.
 
+- **Email sending: Resend and a mailing address (2026-12-06, setup).** The email designer and four launch-week emails are on /owner, Marketing, Email. Sending needs a Resend account on a side address of the Gamify domain and a business mailing address for the footer (CAN-SPAM). How: after the domain, set up Resend, then give Claude the key through the secure form and the address in chat.
+
+- **Image AI check for public themes (2026-12-06, money).** Spotting inappropriate imagery in shared themes needs an image AI on the server (a small cost per picture). How: say yes and which key (OpenRouter or Anthropic); it is asked through the secure form.
+
+- **Launch week goal (2026-12-06, decide).** Is launch-week success beta sign-ups or paid sales? And a "sale" or an early founding-member price? It sets which day gets the heaviest posting and which email is resent. How: answer in chat; the rhythm is on /owner, Marketing, Posting rhythm.
+
 - **Upgrade strategy: 5 calls (2026-11-26).** Reverse trial yes or no (suggested Plus, 30 days from the first hosted game, no card, then Free); beta filters (host-one-game gate, months 2 and 3 earned by activity); keep or raise the 3-set Free cap; one welcome screen with the beta strip under the plans, and whether "Best fit" leaves the upgrade box; counting paywall views on teacher pages. How: read docs/upgrade-strategy.md section 4 and answer in chat. Campaign c-upgrade on /owner, Marketing.
 
 
@@ -69,3 +75,4 @@ Things only Kayden can do (money, accounts, legal, going live). The same list sh
 - Still open: affiliate "something else" who,  publish the theme guidelines; send docs/challenge-rules-draft.md to the attorney; beta application criteria and launch numbers.
 - (2026-12-05, later) The Double Star slam animation: "no slam yet. just add to my do to for the future". Parked; say "turn on the slam" and which games.
 - **Buy your email at Google Workspace, after the domain (2026-12-05, your choice).** you@learngamify.com in the Gamify LLC's name; verify the domain with Google's DNS record. Marketing emails are designed and sent from the Developer Portal (queue 302), not from this inbox.
+- [done 2026-12-06, run by the owner] (2026-12-06, setup) Run supabase/migrations/0022_homework_plan.sql so homework links carry the start date and the teacher's settings to students' devices (safe to run twice).

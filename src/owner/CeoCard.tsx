@@ -40,7 +40,7 @@ function loadTurns(): Turn[] {
 // give me a full update all the time"): built from the portal's own numbers,
 // so it shows even before the AI key is in. The Ask button sends it to the
 // CEO Agent for a written briefing.
-function useBrief(): string[] {
+export function useBrief(): string[] {
   const path = usePathState();
   const { stats, accounts } = useOwnerStats();
   const { value: done = [] } = useAsync(() => data.getSetting<string[]>('owner-waiting-done').then((v) => v ?? []));
@@ -56,7 +56,7 @@ function useBrief(): string[] {
   const asks = TEAM.reduce((n, a) => n + a.needsYou.length, 0);
   const tests = accounts?.filter((a) => a.test).length ?? 0;
   return [
-    `To do: ${open.length} open${urgent.length ? `, ${urgent.length} urgent (${urgent.map((w) => w.title).join('; ')})` : ', nothing urgent'}.`,
+    `To do: ${open.length} open${urgent.length ? `, ${urgent.length} urgent: ${urgent.map((w) => w.title).join('; ')}` : ', nothing urgent'}.`,
     `Development path: ${path.done} of ${path.total} done${path.next ? `. Next: ${path.next.label}` : ''}.`,
     stats ? `Teachers: ${stats.teachers} signed up, ${paid} on a paid plan${tests ? ` (not counting ${tests} test ${tests === 1 ? 'account' : 'accounts'})` : ''}. Students: ${stats.students}. Answers: ${stats.answers.toLocaleString()}.` : 'Teachers: the cloud numbers show once you are signed in on the live site.',
     `Tell Gamify: ${fresh} new ${fresh === 1 ? 'report' : 'reports'}. Marketing: ${posts} ${posts === 1 ? 'post waits' : 'posts wait'} for your OK.`,
@@ -64,21 +64,13 @@ function useBrief(): string[] {
   ];
 }
 
-function Brief({ lines, onAsk }: { lines: string[]; onAsk?: () => void }) {
-  return (
-    <section className="dash-card" aria-labelledby="ceo-brief">
-      <div className="dash-card-head">
-        <h2 id="ceo-brief" className="font-bold text-lg m-0 flex items-center gap-2"><Crown weight="fill" size={20} aria-hidden="true" />Full update</h2>
-        <span className="dash-tag">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
-      </div>
-      <ul className="grid gap-2 list-none p-0 m-0">{lines.map((l) => <li key={l} className="flex gap-2 text-sm font-medium leading-snug"><span className="dash-dot mt-2" aria-hidden="true" />{l}</li>)}</ul>
-      {onAsk && <Button variant="primary" size="sm" className="justify-self-start" onClick={onAsk}>Ask the CEO what to do next</Button>}
-    </section>
-  );
-}
-
+// The one message box to every agent (owner, 2026-12-05: "add a section at
+// the top where I can message all agents, without needing to enter a Claude
+// chat. Agents relevant will respond as needed. Think of it like me talking
+// to an operator/secretary"). It sits at the top of Agents; the CEO Agent
+// reads each message and the agents it concerns answer (an @name sends it
+// straight to one).
 export default function CeoCard() {
-  const brief = useBrief();
   const [view, setView] = useState<View>({ k: 'loading' });
   const [turns, setTurns] = useState<Turn[]>(loadTurns);
   const [params] = useSearchParams();
@@ -87,6 +79,9 @@ export default function CeoCard() {
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
+  // An agent's Ask button below sends ?ask=<agent>: the box gets @agent and focus.
+  const asked = params.get('ask');
+  useEffect(() => { if (asked) { setDraft((d) => `@${asked} ${d.replace(/^@\S+\s*/, '')}`); box.current?.focus(); box.current?.scrollIntoView({ block: 'center' }); } }, [asked]);
 
   useEffect(() => {
     void (async () => {
@@ -138,40 +133,31 @@ export default function CeoCard() {
 
   if (view.k !== 'ready') {
     const msg: Record<string, StringKey> = { loading: 'owner.loading', offline: 'ceo.offline', owner: 'ceo.ownerOnly' };
-    return <div className="grid gap-6"><Brief lines={brief} /><section className="dash-card"><DashEmpty text={t(msg[view.k])} icon={Crown} /></section></div>;
+    return <Operator note={<DashEmpty text={t(msg[view.k])} icon={Crown} />} />;
   }
   const s = view.s;
-  if (!s.configured) return <div className="grid gap-6"><Brief lines={brief} /><section className="dash-card"><DashEmpty text={t('ceo.notConfigured')} icon={Crown} /></section></div>;
+  if (!s.configured) return <Operator note={<DashEmpty text={t('ceo.notConfigured')} icon={Crown} />} />;
   const live = new Set((s.departments ?? []).map((d) => d.department));
   const count = (s.departments ?? []).reduce((n, d) => n + d.agents.length, 0);
 
   return (
-    <div className="grid gap-6">
-      <Brief lines={brief} onAsk={() => { setDraft(`@ceo_agent Here is today's update:\n${brief.join('\n')}\nWhat are the three most important things I should do next, and why?`); box.current?.focus(); }} />
-      <section className="dash-card" aria-labelledby="ceo-team">
-        <div className="dash-card-head">
-          <h2 id="ceo-team" className="font-bold text-lg flex items-center gap-2 m-0"><Crown weight="fill" size={22} aria-hidden="true" />{s.agentName}</h2>
-          <span className="dash-tag">{s.paidKey ? t('ceo.paid', { mode: s.costMode ?? '' }) : t('ceo.free')}</span>
-        </div>
-        <p className="dash-sub m-0">{t('ceo.team', { count })}</p>
-        {!s.paidKey && <p className="text-sm font-semibold m-0">{t('ceo.addKey')}</p>}
-        <ul className="flex flex-wrap gap-2 list-none p-0 m-0" aria-label={t('ceo.askDept')}>
-          {DEPTS.filter((d) => live.has(d)).map((d) => (
-            <li key={d}><Button size="sm" onClick={() => ask(d === 'executive' ? 'ceo_agent' : d)}>{t(`ceo.dept.${d}` as StringKey)}</Button></li>
-          ))}
-          <li><Button size="sm" onClick={() => ask('vermont_business_advisor')}>{t('ceo.vermontAsk')}</Button></li>
-          <li><Button size="sm" onClick={() => ask('astrology_advisor')}>{t('ceo.astroAsk')}</Button></li>
-          <li><Button size="sm" onClick={() => ask('affiliate_advisor')}>{t('ceo.affAsk')}</Button></li>
-        </ul>
-      </section>
-
-      <section className="dash-card" aria-labelledby="ceo-chat">
-        <div className="dash-card-head">
-          <h2 id="ceo-chat" className="font-bold text-lg m-0">{t('ceo.chat')}</h2>
-          {turns.length > 0 && <button type="button" className="dash-link" onClick={() => setTurns([])}>{t('ceo.clear')}</button>}
-        </div>
+    <section className="dash-card" aria-labelledby="ceo-chat">
+      <div className="dash-card-head">
+        <h2 id="ceo-chat" className="font-bold text-lg m-0 flex items-center gap-2"><Crown weight="fill" size={20} aria-hidden="true" />{t('agents.all')}</h2>
+        <span className="dash-tag">{s.paidKey ? t('ceo.paid', { mode: s.costMode ?? '' }) : t('ceo.free')}</span>
+      </div>
+      <p className="dash-sub m-0">{t('agents.allNote', { count })}</p>
+      {!s.paidKey && <p className="text-sm font-semibold m-0">{t('ceo.addKey')}</p>}
+      <ul className="flex flex-wrap gap-2 list-none p-0 m-0" aria-label={t('ceo.askDept')}>
+        {DEPTS.filter((d) => live.has(d)).map((d) => (
+          <li key={d}><Button size="sm" onClick={() => ask(d === 'executive' ? 'ceo_agent' : d)}>{t(`ceo.dept.${d}` as StringKey)}</Button></li>
+        ))}
+        <li><Button size="sm" onClick={() => ask('vermont_business_advisor')}>{t('ceo.vermontAsk')}</Button></li>
+        <li><Button size="sm" onClick={() => ask('astrology_advisor')}>{t('ceo.astroAsk')}</Button></li>
+        <li><Button size="sm" onClick={() => ask('affiliate_advisor')}>{t('ceo.affAsk')}</Button></li>
+      </ul>
+      {turns.length > 0 && (
         <div className="grid gap-3 max-h-[50vh] overflow-y-auto" aria-live="polite">
-          {turns.length === 0 && <p className="dash-empty m-0">{t('ceo.empty')}</p>}
           {turns.map((m, i) => (
             <div key={i} className={`rounded-input border-std p-3 ${m.role === 'user' ? 'bg-surface border-border-soft justify-self-end max-w-[85%]' : 'border-border max-w-[95%]'}`}>
               {m.role === 'assistant' && <p className="dash-tag m-0 mb-1">{m.who}</p>}
@@ -181,15 +167,33 @@ export default function CeoCard() {
           {busy && <p className="dash-empty m-0">{t('ceo.thinking')}</p>}
           <div ref={end} />
         </div>
-        <form className="flex gap-2 items-end" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-          <textarea ref={box} value={draft} rows={2} maxLength={8000} aria-label={t('ceo.message')} placeholder={t('ceo.placeholder')}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
-            className={fieldClasses('md', 'flex-1 resize-none')} />
-          <Button variant="primary" type="submit" disabled={busy || !draft.trim()} aria-label={t('ceo.send')}><PaperPlaneRight size={20} aria-hidden="true" /></Button>
-        </form>
-      </section>
+      )}
+      <form className="flex gap-2 items-end" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <textarea ref={box} value={draft} rows={2} maxLength={8000} aria-label={t('agents.message')} placeholder={t('agents.placeholder')}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
+          className={fieldClasses('md', 'flex-1 resize-none')} />
+        <Button variant="primary" type="submit" disabled={busy || !draft.trim()} aria-label={t('ceo.send')}><PaperPlaneRight size={20} aria-hidden="true" /></Button>
+      </form>
+      {turns.length > 0 && <button type="button" className="dash-link justify-self-start" onClick={() => setTurns([])}>{t('ceo.clear')}</button>}
+    </section>
+  );
+}
 
+// The box before the agents can answer (no key yet, or signed out): the
+// title and why, so the top of Agents never looks broken.
+function Operator({ note }: { note: React.ReactNode }) {
+  return (
+    <section className="dash-card" aria-labelledby="ceo-chat">
+      <h2 id="ceo-chat" className="font-bold text-lg m-0 flex items-center gap-2"><Crown weight="fill" size={20} aria-hidden="true" />{t('agents.all')}</h2>
+      {note}
+    </section>
+  );
+}
+
+// Vermont filing reminders (the Vermont Business Advisor), kept in Forms and paperwork.
+export function VermontCard() {
+  return (
       <section className="dash-card" aria-labelledby="ceo-vt">
         <div className="dash-card-head">
           <h2 id="ceo-vt" className="font-bold text-lg m-0">{t('ceo.vermont')}</h2>
@@ -208,6 +212,5 @@ export default function CeoCard() {
           ))}
         </ul>
       </section>
-    </div>
   );
 }

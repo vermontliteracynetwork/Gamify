@@ -12,6 +12,7 @@ import type { TurnPlayer } from './turns';
 import Title from '../ui/Title';
 import DialogFocus from '../ui/DialogFocus';
 import { liveAnswered, liveAsked } from '../live/session';
+import { homeworkAnswered } from './homework';
 
 // `turn`: the player whose turn it is on a shared device; their icon-only
 // turn card comes first (teacher, 2026-11-01), then the question.
@@ -89,6 +90,7 @@ export function useAsk({ gameId, mode, pool, classroomId, studentId }: {
     // The first answer tapped, so the teacher sees who picked what.
     liveAnswered(r.right, { q: active.question.id, pick: r.tries[0] ?? r.tapped });
     history.current.push({ at: Date.now(), ms: r.ms, right: r.right });
+    homeworkAnswered(r.right);
     setStats((s) => ({ asked: s.asked + 1, right: s.right + (r.right ? 1 : 0), firstTry: s.firstTry + (r.right && !missedThis.current ? 1 : 0) }));
 
     if (r.right) {

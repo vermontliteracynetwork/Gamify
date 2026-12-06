@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AppWindow, CheckCircle, CornersOut, FloppyDisk, HandPointing, Info, MusicNotes, Play, SpeakerHigh, WarningCircle, WifiHigh, XCircle, type Icon } from '@phosphor-icons/react';
+import { GameController, AppWindow, CheckCircle, CornersOut, FloppyDisk, HandPointing, Info, MusicNotes, Play, SpeakerHigh, WarningCircle, WifiHigh, XCircle, type Icon } from '@phosphor-icons/react';
 import IconBadge from '../ui/IconBadge';
 import { playEffect, speak } from '../engine/feedback';
 import { t } from '../i18n';
@@ -9,11 +9,12 @@ import { useSettings } from '../settings/SettingsContext';
 import { Button, buttonClasses } from '../ui/kit';
 import Title from '../ui/Title';
 import PublicFooter from './PublicFooter';
+import { GAMES } from '../games/registry';
 
 // "Will Gamify work here?" (Stage 8 device check, for teachers and school
 // IT): checks this browser on the spot, nothing is sent anywhere.
 type Result = 'ok' | 'warn' | 'fail';
-const ICONS: Record<string, Icon> = { browser: AppWindow, screen: CornersOut, storage: FloppyDisk, network: WifiHigh, voice: SpeakerHigh, sound: MusicNotes, touch: HandPointing };
+const ICONS: Record<string, Icon> = { games: GameController, browser: AppWindow, screen: CornersOut, storage: FloppyDisk, network: WifiHigh, voice: SpeakerHigh, sound: MusicNotes, touch: HandPointing };
 interface Check { id: string; result: Result; detail?: string }
 
 async function runChecks(): Promise<Check[]> {
@@ -21,7 +22,15 @@ async function runChecks(): Promise<Check[]> {
   const modern = typeof window.structuredClone === 'function' && CSS.supports('display', 'grid') && CSS.supports('aspect-ratio', '1');
   out.push({ id: 'browser', result: modern ? 'ok' : 'fail' });
   const w = window.innerWidth, h = window.innerHeight;
-  out.push({ id: 'screen', result: Math.min(w, h) >= 600 ? 'ok' : 'warn', detail: `${w} x ${h}` });
+  // A phone by its screen, not the window (reviewer, 2026-12-06): a short
+  // laptop window (1190 x 540) is still a computer. Phones are under 600 on
+  // the short side and under 1000 on the long side.
+  const sw = window.screen?.width || w, sh = window.screen?.height || h;
+  const phone = Math.min(sw, sh) < 600 && Math.max(sw, sh) < 1000;
+  out.push({ id: 'screen', result: phone ? 'warn' : 'ok', detail: `${w} x ${h}` });
+  // Games that need an iPad or a computer (queue 241).
+  const big = GAMES.filter((g) => g.devices && !g.devices.includes('phone')).map((g) => g.name);
+  if (phone && big.length) out.push({ id: 'games', result: 'warn', detail: big.join(', ') });
   let storage: Result = 'ok';
   try { localStorage.setItem('gamify:check', '1'); localStorage.removeItem('gamify:check'); } catch { storage = 'fail'; }
   out.push({ id: 'storage', result: storage });

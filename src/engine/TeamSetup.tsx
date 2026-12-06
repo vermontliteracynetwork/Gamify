@@ -47,7 +47,11 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
   // plays as themself against the computer (teacher, 2026-10-31).
   const session = useSession();
   const { teacher } = useSignedIn();
-  const alone = mode === 'versus' && !!session && !teacher;
+  const alone = mode === 'versus' && !!session && (!teacher || !!session.homework);
+  // Homework (owner, 2026-12-05): the student's name is filled in as Player 1,
+  // the computer has a silly name and the level the teacher set; students
+  // never see the level.
+  const hwLevel = session?.homework ? session.homework.cpuLevel ?? 'medium' : undefined;
   // The computer's fun name for this game (teacher, 2026-11-24), a new one each game.
   const [cpuName] = useState(nextCpuName);
   const { settings } = useSettings();
@@ -62,7 +66,7 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
   // Solo plays the computer; Share players are people (owner, 2026-11-27: "remove the person/computer entirely").
   const opponent = 'cpu' as const;
   const [members, setMembers] = useState<string[][]>([]);
-  const [level, setLevel] = useState<CpuLevel>('medium');
+  const [level, setLevel] = useState<CpuLevel>(hwLevel ?? 'medium');
   const [picking, setPicking] = useState<number | null>(null);
   const iconOf = (i: number) => slots[i]?.icon ?? i;
   // Each player starts with a different character, picked at random; tap it to choose another.
@@ -210,7 +214,11 @@ export default function TeamSetup({ mode, min, max, onStart, onChange, embedded 
               </div>
             )}
             <div className="grid gap-2 w-full">
-            {s.kind === 'cpu' ? (
+            {s.kind === 'cpu' && hwLevel ? (
+              <span className={`w-full min-w-0 ${dense ? 'min-h-10 text-base' : 'min-h-12 text-lg'} px-4 rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] flex items-center justify-center text-center`}>{cpuName}</span>
+            ) : alone && hwLevel && i === 0 ? (
+              <span className={`w-full min-w-0 ${dense ? 'min-h-10 text-base' : 'min-h-12 text-lg'} px-4 rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] flex items-center justify-center text-center`}>{s.name}</span>
+            ) : s.kind === 'cpu' ? (
               // The computer's level sits where its name would be (teacher, 2026-11-06).
               <select value={level} onChange={(e) => setLevel(e.target.value as CpuLevel)} aria-label={t('teams.level')}
                 className={`w-full min-w-0 ${dense ? 'min-h-10 text-base' : 'min-h-12 text-lg'} px-4 rounded-pill border-[3px] border-border bg-white text-ink font-bold shadow-[0_4px_0_var(--ink)] text-center`}>

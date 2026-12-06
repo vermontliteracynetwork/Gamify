@@ -7,6 +7,7 @@ import Title from '../ui/Title';
 import { PowerUpCards } from '../engine/PowerUpSwitches';
 import { themeSkip } from './ThemeScreen';
 import { fromActivity } from './fromActivity';
+import { getSession } from '../student/session';
 
 // Card-choice steps start unpicked (teacher, 2026-11-24: "dont select either
 // card option for game type at first. the user must click, then the setting on
@@ -62,7 +63,11 @@ export function decidedPages(search: string): string[] {
 export default function SetupWizard(props: { pages: SetupPage[]; onBack: () => void; onPlay: () => void; playLabel?: string; share?: { gameId: string; setId?: string } }) {
   const search = useLocation().search;
   const decided = decidedPages(search);
-  const pages = fromActivity(search) ? [] : props.pages.filter((p) => !decided.includes(p.id));
+  // Homework (owner, 2026-12-05): the teacher set everything in Create an
+  // Activity, so a student sees only their player card (their name as Player
+  // 1 and a picture to pick); every other page stays mounted out of sight.
+  const homework = !!getSession()?.homework;
+  const pages = fromActivity(search) ? [] : homework ? props.pages.filter((p) => p.id === 'players' || p.id === 'teams') : props.pages.filter((p) => !decided.includes(p.id));
   // Playing ends the skip: the next start screen opens the steps afresh.
   const latest = useRef(props.onPlay);
   latest.current = props.onPlay;
@@ -76,7 +81,7 @@ export default function SetupWizard(props: { pages: SetupPage[]; onBack: () => v
   // the way step stays mounted out of sight, and its cards pick that way.
   // From an activity every page stays mounted out of sight, so each setting
   // still reports its default (teams, board, rounds) without being shown.
-  const hiddenWay = fromActivity(search) ? props.pages : new URLSearchParams(window.location.search).has('way') ? props.pages.filter((p) => p.id === 'way') : [];
+  const hiddenWay = fromActivity(search) ? props.pages : homework ? props.pages.filter((p) => !pages.includes(p)) : new URLSearchParams(window.location.search).has('way') ? props.pages.filter((p) => p.id === 'way') : [];
   const hidden = hiddenWay.length ? <div hidden aria-hidden="true">{hiddenWay.map((p) => <div key={p.id}>{p.content}</div>)}</div> : null;
   if (!pages.length) return hidden;
   return <>{hidden}<Wizard {...props} pages={pages} onPlay={onPlay} /></>;

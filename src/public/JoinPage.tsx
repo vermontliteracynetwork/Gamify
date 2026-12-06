@@ -11,7 +11,10 @@ import { useReducedMotion } from '../ui/useReducedMotion';
 import { speak } from '../engine/feedback';
 import { useSettings } from '../settings/SettingsContext';
 import { data, newId } from '../data';
-import { findGameCode, playCloudCode, type GameCode } from '../data/gameCodes';
+import { findGameCode, notOpenYet, playCloudCode, type GameCode } from '../data/gameCodes';
+import { GAMES } from '../games/registry';
+import { resetHomeworkTally } from '../engine/homework';
+import Loading from '../ui/Loading';
 import { rollName } from '../engine/nameDice';
 import { setSession } from '../student/session';
 import StudentPicker from '../student/StudentPicker';
@@ -67,8 +70,14 @@ export default function JoinPage() {
   }
   useEffect(() => { setReady(null); if (code.length === 5) void check(code); }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [opensOn, setOpensOn] = useState('');
   async function openGame(g: GameCode) {
     if (g.mirror) { navigate(`/mirror/${g.code}`); return; }
+    // Homework that has not started yet says when it opens (owner, 2026-12-05: a start date).
+    const opens = notOpenYet(g);
+    if (opens) { setOpensOn(opens); return; }
+    // Homework is always for one class (owner, 2026-12-05): only that class's names.
+    if (g.due && g.rosterClass) { setRosters([{ id: g.rosterClass, name: '', ownerId: '', createdAt: '' }]); setRoster(g.rosterClass); setGame(g); return; }
     const classes = await data.listClassrooms();
     const withStudents = (await Promise.all(classes.map(async (c) => ((await data.listStudents(c.id)).length ? c : null)))).filter((c): c is Classroom => !!c);
     // On a student's own device: the teacher's list from the cloud code.
@@ -86,7 +95,16 @@ export default function JoinPage() {
     const studentId = student?.id ?? newId('guest');
     const who = student?.name ?? name;
     // The teacher's clock and score goal travel with the student (2026-10-31).
-    const limits = { ...(game.endAt ? { endAt: game.endAt } : game.minutes ? { endAt: Date.now() + game.minutes * 60000 } : {}), ...(game.goal ? { goal: game.goal } : {}) };
+    const hw = game.homework;
+    // Homework ends the way the teacher picked (owner, 2026-12-05): a time
+    // starts now; an XP goal is the game's score goal.
+    const limits = hw
+      ? { homework: hw, ...(hw.endBy === 'time' ? { endAt: Date.now() + hw.n * 60000 } : {}), ...(hw.endBy === 'xp' ? { goal: hw.n } : {}), ...(game.themeIds?.length ? { themeIds: game.themeIds } : {}) }
+      : { ...(game.endAt ? { endAt: game.endAt } : game.minutes ? { endAt: Date.now() + game.minutes * 60000 } : {}), ...(game.goal ? { goal: game.goal } : {}) };
+    if (hw) resetHomeworkTally();
+    // Homework is always one player (owner, 2026-12-05: "always Solo: one
+    // player, or the student against the computer for 2-player games").
+    const wayFor = (id: string) => (hw ? `&way=${GAMES.find((x) => x.id === id)?.modes.includes('solo') ? 'solo' : 'versus'}` : '');
     // A class lobby sends each student to their own game or choice board.
     if (game.lobby) {
       const pick = lobbyPickFor(game.lobby, studentId);
@@ -96,7 +114,7 @@ export default function JoinPage() {
       }
       if (pick && pick !== 'board') {
         setSession({ classroomId: student?.classroomId ?? '', studentId, name: who, gameId: pick.gameId, ...limits });
-        navigate(`/games/${gameSlug(pick.gameId)}?set=${pick.setId}`); return;
+        navigate(`/games/${gameSlug(pick.gameId)}?set=${pick.setId}${wayFor(pick.gameId)}`); return;
       }
     }
     setSession({ classroomId: student?.classroomId ?? '', studentId, name: who, gameId: game.design ? 'design' : game.gameId, ...limits, ...(game.plan && { plan: game.plan }) });
@@ -105,7 +123,19 @@ export default function JoinPage() {
     if (game.live) { setLive({ code: game.code, pid: studentId, name: who }); navigate(`/live/${game.code}`); return; }
     const look = game.themeId ? `&theme=${game.themeId}` : '';
     if (game.versus) { navigate(`/games/${gameSlug(game.gameId)}?set=${game.setId}&versus=${game.code}${look}`); return; }
-    navigate(`/games/${gameSlug(game.gameId)}?set=${game.setId}${look}`);
+    navigate(`/games/${gameSlug(game.gameId)}?set=${game.setId}${look}${wayFor(game.gameId)}`);
+  }
+
+  // Homework that opens later (owner, 2026-12-05: start and end dates).
+  if (opensOn) {
+    return (
+      <ScrapbookPage strength="A" footer={false} pattern="checker">
+        <main className="min-h-[calc(100dvh-3.5rem)] grid content-center justify-items-center gap-4 px-4 text-center">
+          <h1 className="title-bubble text-[clamp(2.25rem,7vw,4rem)] leading-tight m-0"><Title text={t('hw.notYet')} /></h1>
+          <p className="font-bold text-xl m-0">{t('hw.opensOn', { date: new Date(`${opensOn}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) })}</p>
+        </main>
+      </ScrapbookPage>
+    );
   }
 
   if (game && rosters.length > 0 && !guest) {
@@ -118,7 +148,7 @@ export default function JoinPage() {
             {rosters.map((c) => <button key={c.id} type="button" onClick={() => setRoster(c.id)} className="min-h-16 rounded-panel border-bold border-border bg-surface font-display text-2xl font-bold active:scale-95" style={{ boxShadow: 'var(--shadow-sticker)' }}>{c.name}</button>)}
           </div>
         )}
-        <button type="button" onClick={() => setGuest(true)} className="justify-self-center min-h-12 px-5 rounded-pill border-std border-border bg-white font-bold inline-flex items-center gap-2"><UserCircle weight="bold" size={20} />{t('join.notOnList')}</button>
+        {!game.due && <button type="button" onClick={() => setGuest(true)} className="justify-self-center min-h-12 px-5 rounded-pill border-std border-border bg-white font-bold inline-flex items-center gap-2"><UserCircle weight="bold" size={20} />{t('join.notOnList')}</button>}
       </main>
       </ScrapbookPage>
     );
@@ -158,6 +188,17 @@ export default function JoinPage() {
   // never taped or tilted, no stickers. A student page: the bar shows
   // the logo only and there is no footer, so there is nowhere to wander.
   const go = ready && ready.code === code ? ready : null;
+  // A link joins by itself (owner, 2026-12-05: "serious note"): a loading
+  // screen, then Who's Playing; the code boxes show only if the code fails.
+  if (fromLink.length === 5 && !wrong && !unreachable && !waiting && code === fromLink.toUpperCase()) {
+    return (
+      <ScrapbookPage strength="A" footer={false} pattern="checker">
+        <main className="min-h-[calc(100dvh-3.5rem)] grid content-center justify-items-center px-4">
+          <Loading />
+        </main>
+      </ScrapbookPage>
+    );
+  }
   const round = 'w-10 h-10 rounded-full border-std border-border bg-white flex items-center justify-center active:scale-95 motion-safe:transition';
   return (
     <ScrapbookPage strength="A" footer={false} pattern="checker">

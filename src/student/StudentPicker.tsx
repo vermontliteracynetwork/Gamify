@@ -24,14 +24,16 @@ export default function StudentPicker({ classroomId, onSignIn }: { classroomId: 
   const look = undefined; // sign-in picture designs removed (owner, 2026-11-25)
   // No PIN sign-in at all (owner, 2026-11-26): tap your name and picture.
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 wide:grid-cols-4 gap-2 sm:gap-3 w-full max-w-5xl mx-auto">
+    // Names sit in the middle of the screen, never left aligned (owner,
+    // 2026-12-05): centered rows, each name centered on its card.
+    <div className="flex flex-wrap justify-center gap-2 sm:gap-3 w-full max-w-5xl mx-auto">
       {students.map((s) => (
-        <button key={s.id} type="button" onClick={() => onSignIn(s)} className="min-h-16 min-w-0 rounded-panel border-bold border-border bg-surface flex items-center gap-2 sm:gap-3 p-2 sm:p-3 text-left active:scale-95" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+        <button key={s.id} type="button" onClick={() => onSignIn(s)} className="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.75rem)] wide:w-[calc(25%-0.75rem)] min-h-16 min-w-0 rounded-panel border-bold border-border bg-surface flex items-center justify-center gap-2 sm:gap-3 p-2 sm:p-3 text-center active:scale-95" style={{ boxShadow: 'var(--shadow-sticker)' }}>
           <Avatar avatar={avatarOf(s)} theme={look} size={48} />
           <span className="font-display text-lg sm:text-xl font-bold min-w-0 leading-tight">{s.name}</span>
         </button>
       ))}
-      {students.length === 0 && <p className="font-bold col-span-full text-center">{t('arcade.noStudents')}</p>}
+      {students.length === 0 && <p className="font-bold w-full text-center">{t('arcade.noStudents')}</p>}
     </div>
   );
 }

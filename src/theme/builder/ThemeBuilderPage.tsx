@@ -35,7 +35,7 @@ import { listThemeRequests, removeThemeRequest } from '../requests';
 import { data as store } from '../../data';
 import { useAsync } from '../../data/hooks';
 import { LimitNote, UpgradeButton } from '../../billing/Upgrade';
-import { autoReview } from '../autoReview';
+import { autoReviewFull } from '../autoReview';
 import { gameIdFromSlug, gameSlug, guidePath } from '../../games/slug';
 
 const DrawStudio = lazyPage(() => import('./DrawStudio'));
@@ -705,7 +705,8 @@ function ShareTab({ theme, mine, tier, saved, problems, defaultCredit, canSave, 
   const ready = saved && !problems && missing.length === 0;
   const tags = theme.tags ?? [];
   const opt = (on: boolean) => `min-h-12 px-4 rounded-input border-std font-bold text-left ${on ? 'bg-butter border-border' : 'bg-surface border-border-soft'}`;
-  const publish = () => { const r = autoReview(theme); onChange({ ...theme, gallery: { status: r.lane === 'approve' ? 'approved' : r.lane === 'strike' ? 'declined' : 'pending', at: new Date().toISOString(), by: r.lane === 'hold' ? undefined : 'ai', note: r.lane === 'hold' ? undefined : r.why, reason: r.lane === 'strike' ? 'other' : undefined }, challenge: r.lane !== 'strike' && !!theme.challenge }); };
+  // The full automatic check, pictures included (queue 330), before it goes public.
+  const publish = async () => { const r = await autoReviewFull(theme); onChange({ ...theme, gallery: { status: r.lane === 'approve' ? 'approved' : r.lane === 'strike' ? 'declined' : 'pending', at: new Date().toISOString(), by: r.lane === 'hold' ? undefined : 'ai', note: r.lane === 'hold' ? undefined : r.why, reason: r.lane === 'strike' ? 'other' : undefined }, challenge: r.lane !== 'strike' && !!theme.challenge }); };
   const special = new Set(SPECIAL_DAYS.map((d) => d.tag));
   return (
     <div className="grid gap-5">

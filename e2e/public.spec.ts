@@ -264,7 +264,8 @@ test.describe('features page', () => {
   test('Game Show wears its studio in every theme', async ({ page }) => {
     await page.goto('/features');
     const games = page.locator('#games');
-    await games.getByRole('button', { name: 'Game Show', exact: true }).click();
+    // The picked card bobs (it really moves on a fresh load since 2026-12-06): tap it as it moves.
+    await games.getByRole('button', { name: 'Game Show', exact: true }).click({ force: true });
     const pictures = games.getByRole('group', { name: 'Game Show in every theme' });
     await pictures.getByRole('button', { name: 'Next theme' }).click();
     // A sample theme: curtains, stage and the bulb marquee round card backs, no numbered grid.

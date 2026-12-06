@@ -34,7 +34,7 @@ export default function NavBar() {
   // pages"): the join page, the name pick, choice boards and live lobbies show
   // just the logo, with no site links and nowhere to wander.
   // Every screen a student can reach, Eyes up here and the design studio too (2026-11-24).
-  const studentPage = /^\/(join|choose|live|mirror|look-up|arcade)(\/|$)/.test(path);
+  const studentPage = /^\/(join|choose|live|mirror|look-up|homework-done|arcade)(\/|$)/.test(path);
   // Students (and anyone inside a game without a teacher signed in) get the
   // student form; teachers and site visitors get the adult one with Help.
   const role = student || studentPage || (inGame && !teacher) ? 'student' : 'teacher';

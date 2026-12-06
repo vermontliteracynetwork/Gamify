@@ -10,8 +10,10 @@ const PALETTE = new Set([...PAIRS.flat(), '#1d1a33', '#f6f0e4', '#fffaf0', '#4b2
 const added = (l: StudioLook) => [l.beam, l.boards, l.rim, l.rimShadow, l.inner, l.bulbA, l.bulbB, l.dash, l.tie];
 
 describe('Game Show studio look', () => {
-  it('Classic wears the approved studio colors', () => {
-    expect(studioLook(classicTheme('game-show'))).toEqual(CLASSIC_STUDIO);
+  it('Classic wears the approved studio colors and her stage picture (queue 310)', () => {
+    expect(studioLook(classicTheme('game-show'))).toEqual({ ...CLASSIC_STUDIO, full: '/classic/game-show/stage.webp' });
+    // Plain backgrounds: the drawn studio, no picture.
+    expect(studioLook(classicTheme('game-show'), undefined, { plain: true })).toEqual(CLASSIC_STUDIO);
   });
   it('Classic stays Classic with a teacher stage color: only the backdrop changes', () => {
     const navy = studioLook(classicTheme('game-show'), '#22336e');

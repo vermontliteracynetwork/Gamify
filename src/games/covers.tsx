@@ -60,7 +60,10 @@ export function GameCover({ gameId, className = '', theme }: { gameId: string; c
   return cloneElement(el, { style: { containerType: own.containerType, ...backdropStyle(theme, false) } });
 }
 
-const tileArt = (theme?: GameTheme) => theme ? [0, 1, 2, 3, 4, 5].map((k) => theme.pieces[`tile-${k}`]?.image) : [];
+// With no theme the cover wears Classic: the owner's crayon gems (P236,
+// 2026-12-05: the play cards still showed the old drawn shapes).
+const CLASSIC_GEMS = [0, 1, 2, 3, 4, 5].map((k) => `/classic/match-three/gem-${k}.webp`);
+const tileArt = (theme?: GameTheme) => theme ? [0, 1, 2, 3, 4, 5].map((k) => theme.pieces[`tile-${k}`]?.image) : CLASSIC_GEMS;
 
 function coverArt(gameId: string, base: string, theme?: GameTheme) {
   const tiles = tileArt(theme);

@@ -32,8 +32,8 @@ impossible is never shown.
      class list (only with a class).
    - Open a class lobby (Live games; Plus and Pro): compete or play together.
    - A code to play on their own (Solo games): play-for minutes, score goal.
-   - A game for each student (needs a class; Plus and Pro): ends-in minutes,
-     score goal, then per-student games on Start (games per student are Pro).
+   - (Removed 2026-12-05: "A game for each student" as its own way and sets
+     per student. A game for each student lives only inside choice boards.)
    - Homework and choice boards have no way to pick: Homework sets the due
      date, play-for minutes and score goal; a choice board sets ends-in
      minutes and score goal.

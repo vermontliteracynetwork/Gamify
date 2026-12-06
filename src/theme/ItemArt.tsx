@@ -3,6 +3,7 @@ import type { ThemeItem } from './types';
 import { ClassicItemSvg } from './classicItems';
 import { CrayonPowerUp, type PowerId } from '../brand/CrayonKit';
 import { ALL_GAMES } from '../games/registry';
+import FramedArt from './FramedArt';
 
 // Classic power-ups wear the one crayon kit (Classic Art Director, 2026-11-25:
 // the old black-line art and the 3D webp pictures were off the Classic style).
@@ -55,7 +56,7 @@ export default function ItemArt({ item, size, still = false }: { item: ThemeItem
       {kitFor(item) && !item.image?.startsWith('data:')
         ? <CrayonPowerUp id={kitFor(item)!} size={size} />
         : item.image
-        ? <img src={item.image} alt="" className="w-full h-full object-contain" />
+        ? <FramedArt src={item.image} size={size} />
         : item.art ? <ClassicItemSvg art={item.art} size={size} />
         : <span className="w-full h-full rounded-full border-bold border-border flex items-center justify-center font-display" style={{ background: item.color ?? '#fdfd94', fontSize: size * 0.4 }}>{item.name.slice(0, 1).toUpperCase()}</span>}
     </motion.span>

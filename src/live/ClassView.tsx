@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle, Clock, Eye, EyeSlash, Info, Lightbulb, LockSimple, LockSimpleOpen, Pause, Play, Stop, Warning, X } from '@phosphor-icons/react';
 import type { MultipleChoiceQuestion, QuestionSet } from '../data/types';
 import { t } from '../i18n';
@@ -31,7 +31,7 @@ export interface ClassViewProps {
   state: LiveState; gameName: string; setName: string; sets: QuestionSet[]; log: AnswerLog; seenAt: Record<string, number>; now: number;
   canMonitor: boolean; customMessage?: boolean; paid: boolean; message: string; setMessage: (m: string) => void; templates: readonly string[];
   lock: (pid: string, on: boolean) => void; onPause: () => void; onEnd: () => void; onClose: () => void;
-  setSelect: (p: LivePlayer) => ReactNode; timeLeft: string | null; screenNow: string; goal: number; classRight: number;
+  timeLeft: string | null; screenNow: string; goal: number; classRight: number;
   reveal: string | null; setReveal: (q: string | null) => void;
 }
 
@@ -192,7 +192,6 @@ export default function ClassView(p: ClassViewProps) {
                     onClick={() => p.lock(chosen.pid, state.locks[chosen.pid] === undefined)}>
                     {state.locks[chosen.pid] !== undefined ? <LockSimpleOpen weight="bold" size={16} /> : <LockSimple weight="fill" size={16} />}{t(state.locks[chosen.pid] !== undefined ? 'live.cv.unlockOneShort' : 'live.cv.lockOneShort')}
                   </Button>
-                  {p.paid && p.setSelect(chosen)}
                 </> : <p className="m-0 text-sm font-semibold text-muted">{t('live.cv.pickStudent')}</p>}
               </section>
             </div>

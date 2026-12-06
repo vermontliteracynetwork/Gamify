@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowSquareOut, CheckCircle, Circle, DownloadSimple, Siren, Trash, X } from '@phosphor-icons/react';
+import { ArrowRight, ArrowSquareOut, CheckCircle, Circle, Siren, Trash, X } from '@phosphor-icons/react';
 import { data } from '../data';
 import { Link } from 'react-router-dom';
 import { WAITING, doLinks, type WaitingItem } from './waiting';
 import { FOCUS_KEY, FOCUS_LISTS, type FocusItem } from './focus';
-import photoRelease from '../../docs/photo-release.md?raw';
 
 // Executive functioning support on the developer portal (owner, 2026-11-27):
 // the Chief of Staff's urgent three as a pop-up when the portal opens, the
@@ -151,25 +150,6 @@ export function ChecklistsCard({ compact = false }: { compact?: boolean }) {
         })}
       </div>
     </section>
-  );
-}
-
-export function DraftsCard() {
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([photoRelease], { type: 'text/markdown' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'gamify-photo-release-draft.md'; a.click(); URL.revokeObjectURL(url);
-  };
-  return (
-    <div className="grid gap-4">
-      <details open className="rounded-[1.25rem] border-[3px] border-[#1d1a33] bg-white p-5" style={{ boxShadow: '0 4px 0 #1d1a33' }}>
-        <summary className="cursor-pointer font-bold text-lg">Photo and video release (draft for the attorney)</summary>
-        <div className="flex flex-wrap gap-2 my-3">
-          <button type="button" onClick={download} className="min-h-11 px-4 rounded-full border-2 border-[#1d1a33] font-bold inline-flex items-center gap-2"><DownloadSimple weight="bold" size={18} />Download</button>
-          <button type="button" onClick={() => void navigator.clipboard.writeText(photoRelease)} className="min-h-11 px-4 rounded-full border-2 border-[#1d1a33] font-bold">Copy text</button>
-        </div>
-        <pre className="whitespace-pre-wrap font-[inherit] text-sm leading-relaxed m-0 max-h-[60vh] overflow-auto">{photoRelease}</pre>
-      </details>
-    </div>
   );
 }
 

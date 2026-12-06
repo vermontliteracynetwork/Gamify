@@ -103,8 +103,8 @@ mode: they are games that plug into these same four modes.
    `<domain>.com/join` or tap the direct link (details below).
 2. **The student's Arcade page** (paid classrooms): the student signs in
    to their own Arcade, picks any game, and gets **randomized questions
-   from every question set currently assigned to them**: sets assigned to
-   the whole class plus sets assigned to them personally. The focus star
+   from every question set currently assigned to their class**. (Sets
+   assigned to one student were removed for good, owner 2026-12-05.) The focus star
    still works (starred sets first, `docs/question-engine.md`).
    - Students in **free** classrooms see the Arcade with **every game**,
      but games their class doesn't have show a **lock on the cover** and
@@ -115,17 +115,14 @@ mode: they are games that plug into these same four modes.
      words, nothing that asks a child or family to pay. The paying is
      always the teacher's or school's decision.
 
-**Assigning question sets (to the class and/or each student):**
-- Assign a set to the **whole class**, to **chosen students**, or both, so
-  one student can work on extra or different sets (an IEP goal, an
-  intervention group, an extension) while the class works on the shared
-  set. Shown as a simple grid: students down the side, sets across the top.
-- Each assigned set can have a start and end date, so the Arcade always
-  draws from what the student is working on now.
-- **Free:** **one** assigned set at a time per student. **Plus:** up to
-  5 at a time per student. **Pro:** unlimited. (Decided 2026-10-24.)
-- Changing an assignment changes the Arcade's question mix immediately;
-  reports show which set each question came from.
+**Question sets for a class (owner, 2026-12-05: "remove the sets assigned
+per student's logic entirely ... There's never going to be sets assigned per
+student that aren't in a homework assignment"):**
+- No set is ever assigned to one student. Sets reach students only through
+  an activity: a game code, a homework link for a whole class (with a start
+  and end date), a live lobby, or a choice board (a choice of games and
+  themes; a game for each student lives only inside choice boards).
+- Reports show which set each question came from.
 
 **Assigned Solo games** (direct from you, 2026-10-24):
 1. Teacher picks a question set and a game (or "any game"), sets the
@@ -683,7 +680,6 @@ Competitor cross-comparison and the reasoning behind each line:
 | Themes | Classic only; others preview only; **one Game Show theme only** (owner, 2026-11-24; not unlimited) | Full theme library + one Theme Builder design per game | Full library + unlimited Theme Builder designs | + school brand theme |
 | **Live monitor + Lock button** (4E) | **No** | Yes | Yes | Yes |
 | Assignments (code, link, Google Classroom) | Yes, free games only | Yes | Yes | Yes + LMS sync later |
-| Question sets assigned at a time, per student (class and/or individual) | **1** | **5** | Unlimited | Unlimited |
 | **Student Arcade page** (play any game, questions from all assigned sets) | Free games playable; **paid games shown locked** (lock on cover, can't tap) | Yes | Yes | Yes |
 | Versus on two devices | No | Yes | Yes | Yes |
 | Reports | Report for every game played (all views, CSV, print), 30 days of history | Full history | Full history, trends, PDF/Sheets export | + school and admin views |
@@ -968,7 +964,7 @@ game only decides *when to ask* and *what a right answer does*.
 11. ~~Free students' Arcade~~ DECIDED 2026-10-24: every game shown;
     games the class doesn't have get a lock on the cover and can't be
     tapped. Kept kid-safe: lock icon only, no prices or "buy" words.
-12. ~~Plus limit for assigned sets per student~~ DECIDED 2026-10-24: 5.
+12. ~~Plus limit for assigned sets per student~~ DECIDED 2026-10-24: 5. Removed 2026-12-05: no sets are assigned per student.
 
 ## 11. Not yet considered: pre-build checklist (2026-10-24)
 

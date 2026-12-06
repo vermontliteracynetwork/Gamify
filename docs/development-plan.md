@@ -220,7 +220,7 @@ usable free beta for pilot classrooms.
       view), with start/end dates and tier limits (1 / 5 / unlimited).
 - [ ] Student sign-in (name + 2-picture password) and the **student
       Arcade**: games, free games playable, paid games with a lock on the
-      cover (lock icon only), questions from the student's assigned sets.
+      cover (lock icon only), questions from the class's activity set.
 - [ ] Reports (product plan 4C): session, by student, by question, by set,
       by day, by game, by team; filters, sort, search, totals bar, CSV,
       print.

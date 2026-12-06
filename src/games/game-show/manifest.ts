@@ -29,5 +29,6 @@ export const gameShowManifest: GameManifest = {
     tornado: 'Closed cards swap spots.',
   }),
   hasCpu: true,
+  devices: ['tablet', 'computer'],
   borrowedFrom: 'Dashboard team games (Plinko turns) and Baamboozle-style rules, rebuilt',
 };

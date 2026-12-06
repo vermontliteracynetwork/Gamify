@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 // Play or share: how will you play? Big screen (teams), own devices
-// (compete or together), or homework with a due date.
-test('Play or share: big screen teams, own devices, homework with a due date', async ({ page }, info) => {
+// (compete or together), or homework set up in Create an Activity.
+test('Play or share: big screen teams, own devices, homework set up in Create an Activity', async ({ page }, info) => {
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   // Homework codes are Pro (owner, 2026-11-26).
@@ -20,11 +20,9 @@ test('Play or share: big screen teams, own devices, homework with a due date', a
   await dialog.getByRole('radio', { name: /^Cooperative/ }).click();
   await page.screenshot({ path: `test-results/host-devices-${info.project.name}.png` });
 
+  // Homework is set up in Create an Activity (owner, 2026-12-05): a class, start and end dates.
   await dialog.getByRole('radio', { name: /As homework/ }).click();
-  const date = dialog.getByLabel('Due');
-  await expect(date).toBeVisible(); // Pro: any date ahead.
-  await dialog.getByRole('button', { name: 'Make the homework link' }).click();
-  await expect(dialog.getByText(/^Works through /)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Set it up in Create an Activity' })).toBeVisible();
   await page.screenshot({ path: `test-results/host-homework-${info.project.name}.png` });
 
   // Big screen, whole class: one team plus the computer.

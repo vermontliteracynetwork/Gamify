@@ -295,7 +295,7 @@ const JOBS: Job[] = [
 ];
 const MORE_GROUPS: [string, string[]][] = [
   ['Question sets', ['Write sets in a simple table, or import a CSV', 'Every set has a subject, grades, tags and Common Core standards', 'Filter by subject, grade, tag or standard in every game', 'Pictures in questions, with descriptions for screen readers']],
-  ['Classes and students', ['Paste a student list; each student gets a picture and a 4-digit PIN', 'Assign sets to everyone or to chosen students, with dates', 'Choose which ways to play your students see']],
+  ['Classes and students', ['Paste a student list; each student gets a picture and a 4-digit PIN', 'Send homework links to a class, with start and end dates', 'Choose which ways to play your students see']],
   ['Supports', ['Read-aloud with natural voices', 'A read-first pause from 0 to 10 seconds', 'Per-student settings behind your 4-digit teacher PIN']],
   ['Safety and privacy', ['No ads, no trackers, ever', 'No student email accounts', 'No prices or buying on student screens', 'Deleting a class deletes its data']],
 ];

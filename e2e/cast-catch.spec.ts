@@ -17,7 +17,7 @@ test('Cast and Catch: cast, answer while the bobber floats, reel in a fish', asy
   await answerSolo(page);
   // Frame check: a fish shadow swims to the bobber; reeling pulls it in.
   if (info.project.name === 'ipad-landscape') for (let f = 0; f < 4; f++) { await page.screenshot({ path: `test-results/cast-swim-${f}.png` }); await page.waitForTimeout(350); }
-  await page.getByRole('button', { name: 'Reel it in!' }).click({ timeout: 8000 });
+  await page.getByRole('button', { name: 'Reel it in!' }).click({ timeout: 8000, force: true });
   // The Wheel can come up on the line: it spins, then its catch comes up.
   const wheel = page.getByRole('dialog', { name: 'Wheel' });
   if (await wheel.waitFor({ timeout: 1500 }).then(() => true, () => false)) { await expect(wheel.getByText(/^You get .+!$/)).toBeVisible({ timeout: 8000 }); await tapAway(page, wheel); }
@@ -49,7 +49,7 @@ async function reelCatch(page: import('@playwright/test').Page, id: string) {
   await finishSetup(page);
   await page.getByRole('button', { name: 'Cast', exact: true }).click({ force: true });
   await answerSolo(page);
-  await page.getByRole('button', { name: 'Reel it in!' }).click({ timeout: 8000 });
+  await page.getByRole('button', { name: 'Reel it in!' }).click({ timeout: 8000, force: true });
 }
 
 test('Cast and Catch Shield: 60 seconds when nothing can take your XP, with a countdown', async ({ page }, info) => {

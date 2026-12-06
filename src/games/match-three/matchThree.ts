@@ -19,6 +19,18 @@ export type Grid = Tile[][];
 
 let nextId = 1;
 const tile = (kind: number): Tile => ({ id: nextId++, kind });
+
+// Test-only (like gamify:e2e-pace, src/engine/pace.ts): a fixed first board,
+// so the browser test can make and set off every special piece the same way
+// each run. The app never writes this key.
+export function testBoard(rows: number, cols: number): Grid | null {
+  try {
+    const raw = localStorage.getItem('gamify:e2e-m3-board');
+    const kinds = raw ? (JSON.parse(raw) as number[][]) : null;
+    if (!kinds || kinds.length !== rows || kinds.some((r) => r.length !== cols)) return null;
+    return kinds.map((r) => r.map((k) => tile(k)));
+  } catch { return null; }
+}
 export const newTile = tile;
 const randomKind = (rand: () => number) => Math.floor(rand() * TILE_KINDS);
 

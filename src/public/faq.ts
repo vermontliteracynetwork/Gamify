@@ -48,9 +48,9 @@ export const FAQS: Record<FaqGroup, Faq[]> = {
     { q: 'Can I change or cancel my plan at any time?', a: 'Yes. Teachers can change plans at any time; an account that leaves a paid plan moves to Free and keeps everything it made.' },
   ],
   homeschool: [
-    { q: 'Can I use Gamify for homeschooling?', a: 'Yes. Your family is your class: add each child, assign their own question sets, and play together on one screen or one at a time.' },
+    { q: 'Can I use Gamify for homeschooling?', a: 'Yes. Your family is your class: add each child with their own picture and supports, and play together on one screen or one at a time.' },
     { q: 'Which plan should my family use?', a: 'Start on Free: one class (your family, up to 30), your own questions in any subject, and every accessibility feature, forever. Plus adds every game and a theme your children design for each one, for $8 a month, or $6.40 a month on a yearly plan.' },
-    { q: 'I teach several ages at once. Does that work?', a: 'Yes. Give each child their own sets, so a six-year-old practices letters while a twelve-year-old reviews fractions. For family game time, play a Share game together as one team against the computer.' },
+    { q: 'I teach several ages at once. Does that work?', a: 'Yes. Start each child\'s Solo game with the question set that fits them, so a six-year-old practices letters while a twelve-year-old reviews fractions. For family game time, play a Share game together as one team against the computer.' },
     { q: 'Will it fit my curriculum?', a: 'Yes, because you write or import the questions. Any subject, any approach, any faith or none. The ready-made library is there when you want a quick start.' },
     { q: 'Can it help with my state\'s record keeping?', a: 'Reports show what each child practiced and how they did, by subject, set and day, ready to print or download for a portfolio.' },
     { q: 'Do I need a school email?', a: 'No. Any email works for the parent account, and your children never need one.' },

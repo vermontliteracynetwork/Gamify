@@ -75,6 +75,10 @@ export function classicTheme(gameId: string): GameTheme {
       // Classic Game Show's card back is the owner's pale yellow crayon stripes
       // (owner, 2026-12-05: "replace the card backs with this"). Seen in play only.
       'card-back': { image: '/classic/game-show/card-back.webp' },
+      // Her crayon stage curtains behind the board and her radial burst behind
+      // every question (owner's Game Show zip, 2026-12-05, queue 310).
+      background: { image: '/classic/game-show/stage.webp' },
+      'question-background': { image: '/classic/game-show/question-background.webp' },
     } : {},
     // Every power-up the game can do, in its Classic look (teacher, 2026-10-26).
     ...(getGame(gameId)?.items && { items: getGame(gameId)!.items!.classic.map((it) => ({ ...it })) }),

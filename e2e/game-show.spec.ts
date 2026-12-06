@@ -37,6 +37,11 @@ test('Game Show: surprise cards with two teams', async ({ page }, info) => {
   await expect(page.getByRole('switch', { name: /Sneaky Magnet/ })).toHaveCount(0);
   await expect(page.getByRole('switch', { name: /Swap Spinner/ })).toHaveCount(0);
   await page.screenshot({ path: `test-results/gameshow-setup-options-${info.project.name}.png` });
+  // The defaults are checked; now switch every power-up off, so card 1 is a
+  // points card and the turns run in order (power-ups have their own tests).
+  const powerNames = new RegExp(`^(${gameShowManifest.items!.classic.map((it) => it.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`);
+  const on = page.getByRole('switch', { checked: true, name: powerNames });
+  for (let n = 0; n < 12 && await on.count(); n++) { await on.first().scrollIntoViewIfNeeded(); await on.first().click(); }
   await finishSetup(page);
 
   // Team 1: the turn card (icon only) comes first, then the question; a
@@ -47,16 +52,24 @@ test('Game Show: surprise cards with two teams', async ({ page }, info) => {
   await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible();
   await page.screenshot({ path: `test-results/gameshow-question-${info.project.name}.png` });
   await answerShare(page, true);
-  await page.getByRole('button', { name: /^Card 1(,|$)/ }).click();
+  // Pick by focus and Enter: on a slow machine the wiggling cards and the
+  // settling board can move between Playwright's aim and its tap, so a tap
+  // could land on the card beside it.
+  const card1 = page.getByRole('button', { name: /^Card 1(,|$)/ });
+  await expect(card1).toBeEnabled({ timeout: 10000 });
+  await card1.focus();
+  await page.keyboard.press('Enter');
   // Frame check: the card turns over in 3D, then the prize box opens.
   if (info.project.name === 'ipad-landscape') for (let f = 0; f < 7; f++) { await page.screenshot({ path: `test-results/gameshow-flip-${f}.png` }); await page.waitForTimeout(150); }
   const reveal = page.getByRole('dialog');
   await expect(reveal).toBeVisible();
   await page.screenshot({ path: `test-results/gameshow-reveal-${info.project.name}.png` });
   // The prize card closes with a tap anywhere, no X or Continue (teacher, 2026-12-04).
-  await page.waitForTimeout(700);
-  await page.mouse.click(20, 20);
-  await expect(page.getByRole('button', { name: 'Tap to start' })).toBeVisible();
+  // On a slow machine the first tap can land inside the card's opening moment
+  // (when taps are ignored so the show is seen): tapAway taps until it closes.
+  const prizeName = (await reveal.first().getAttribute('aria-label')) ?? '';
+  await tapAway(page, page.getByRole('dialog', { name: prizeName, exact: true }));
+  await expect(page.getByRole('dialog', { name: /it's your turn/ })).toBeVisible();
   await page.screenshot({ path: `test-results/gameshow-board-${info.project.name}.png`, fullPage: true });
 
   // A turned card leaves the board, the background showing in its spot (teacher, 2026-12-04).
@@ -154,7 +167,8 @@ test('Share Mirror: a student sees the big-screen question close up, with their 
   const kid = await context.newPage();
   await kid.goto(`/join/${code}`);
   await expect(kid).toHaveURL(new RegExp(`/mirror/${code}`));
-  await expect(kid.getByRole('heading', { name: 'Waiting for the Next Question' })).toBeVisible();
+  // A second device's first load can be slow on a busy machine.
+  await expect(kid.getByRole('heading', { name: 'Waiting for the Next Question' })).toBeVisible({ timeout: 15000 });
 
   await page.getByRole('button', { name: /, 100 points$/ }).first().click();
   const prompt = (await page.getByRole('dialog').getByRole('heading', { level: 2 }).innerText()).trim();

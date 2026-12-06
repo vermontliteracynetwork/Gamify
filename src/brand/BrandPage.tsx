@@ -49,17 +49,19 @@ const PATTERNS: [string, string][] = [
   ['Checker', 'conic-gradient(rgba(36,28,61,0.08) 25%, transparent 0 50%, rgba(36,28,61,0.08) 0 75%, transparent 0)'],
 ];
 
-export default function BrandPage() {
+// embedded: inside the Developer Portal's Design tab (owner, 2026-12-05), with
+// no page title or full-height ground of its own.
+export default function BrandPage({ embedded = false }: { embedded?: boolean } = {}) {
   // ?tab= opens a tab directly; the Approval list jumps to a tab and its view.
   const [tab, setTab] = useState<BrandTab>(() => (new URLSearchParams(window.location.search).get('tab') as BrandTab | null) ?? 'style');
   const go = (t: BrandTab, anchor?: string) => { setTab(t); window.setTimeout(() => { const el = anchor ? document.getElementById(anchor) : null; if (el) el.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); }, 60); };
   return (
-    <div className="brand-menu min-h-[calc(100dvh-4rem)]">
-      <main className="max-w-[84rem] mx-auto px-4 sm:px-8 pt-6 pb-16 grid gap-6">
-        <header className="grid gap-1">
+    <div className={`brand-menu ${embedded ? 'rounded-[14px] border border-[var(--dash-line)]' : 'min-h-[calc(100dvh-4rem)]'}`}>
+      <main className={embedded ? 'px-4 sm:px-6 py-5 grid gap-6' : 'max-w-[84rem] mx-auto px-4 sm:px-8 pt-6 pb-16 grid gap-6'}>
+        {!embedded && <header className="grid gap-1">
           <h1 className="title-bubble text-4xl" style={{ color: 'var(--text)' }}><Title text="Brand Kit" /></h1>
           <p className="font-semibold text-muted">The Gamify look, motion and sound. Approved and live on the site.</p>
-        </header>
+        </header>}
         <div><Tabs label="Brand kit" value={tab} onChange={setTab} className="mb-0" options={[{ id: 'style', label: 'Style sheet' }, { id: 'sounds', label: 'Sound board' }, { id: 'direction', label: 'New direction' }, { id: 'scrapbook', label: 'Scrapbook' }, { id: 'views', label: 'Universal views' }, { id: 'components', label: 'Game components' }, { id: 'games', label: 'Game mockups' }, { id: 'stickers', label: 'Stickers' }, { id: 'icons', label: 'Icons' }, { id: 'teacher', label: 'Teacher portal' }, { id: 'public', label: 'Public pages' }, { id: 'more', label: 'More screens' }, { id: 'approval', label: 'Approval' }, { id: 'audit', label: 'Reference audit' }]} /></div>
         {tab === 'style' ? <StyleSheet /> : tab === 'sounds' ? <SoundBoard /> : tab === 'views' ? <UniversalViews /> : tab === 'components' ? <GameComponents /> : tab === 'games' ? <GameMockups /> : tab === 'stickers' ? <Stickers /> : tab === 'icons' ? <IconSet /> : tab === 'teacher' ? <TeacherPortal /> : tab === 'public' ? <PublicPages /> : tab === 'more' ? <MoreScreens /> : tab === 'approval' ? <Coverage onGo={go} /> : tab === 'scrapbook' ? <ScrapbookDirection /> : tab === 'audit' ? <ReferenceAudit /> : <NewDirection />}
       </main>

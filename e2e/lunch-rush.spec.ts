@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerShare, finishSetup, openSetup, noPowerUps, startTurn } from './setup';
+import { answerShare, finishSetup, openSetup, noPowerUps, showSetting, startTurn } from './setup';
 
 
 test.beforeEach(async ({ page }) => {
@@ -28,6 +28,32 @@ test('Lunch Rush: a right answer earns 2 serves; serving a wanted food scores', 
   await startTurn(page);
   await expect(page.getByRole('dialog').getByRole('button', { name: /^[A-D] / }).first()).toBeVisible({ timeout: 6000 });
   expect(problems).toEqual([]);
+});
+
+// A miss never freezes the game (reviewer, 2026-12-06): the next team's card
+// opens fresh, with nothing picked, and plays on to Continue.
+test('Lunch Rush: after a miss the next team gets a fresh question', async ({ page }) => {
+  test.setTimeout(60_000);
+  await openSetup(page, '/games/lunch-rush');
+  await finishSetup(page);
+  await answerShare(page, false);
+  await answerShare(page, true);
+});
+
+// A tie shows every tied team in even rows (queue 304; reviewer 2026-12-06:
+// seen in a real game). Six teams that all miss tie at 0: three and three.
+test('Lunch Rush: six tied teams show in even rows in the results box', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('gamify:settings') ?? '{}'); localStorage.setItem('gamify:settings', JSON.stringify({ ...s, 'setup:lunch-rush': { ...(s['setup:lunch-rush'] ?? {}), rounds: 2 } })); });
+  await openSetup(page, '/games/lunch-rush');
+  await showSetting(page, page.getByRole('button', { name: 'Add team' }));
+  for (let i = 2; i < 6; i++) await page.getByRole('button', { name: 'Add team' }).click();
+  await finishSetup(page);
+  const again = page.getByRole('button', { name: /Play again/ });
+  for (let k = 0; k < 40 && !(await again.count()); k++) await answerShare(page, false).catch(() => {});
+  await expect(again).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText(/tie!/i)).toBeVisible();
+  await page.screenshot({ path: `test-results/lunch-rush-tie-${info.project.name}.png` });
 });
 
 // Last, so a test's own settings (like the plan) are written first.

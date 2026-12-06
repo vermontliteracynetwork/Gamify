@@ -17,14 +17,20 @@ export default function ChoosePage() {
   if (!session?.board) return <Navigate to="/join" replace />;
   const { gameIds, setId, themes = {} } = session.board;
   const games = GAMES.filter((g) => gameIds.includes(g.id));
+  // Even rows (owner, 2026-12-05: "4 games = 2 and 2, never 3 and 1"): as
+  // many rows as needed at up to 3 across, the games shared out evenly.
+  const rows = Math.ceil(games.length / 3);
+  const across = Math.ceil(games.length / rows);
+  // Homework is one player against the computer when the game needs two.
+  const way = (id: string) => (session.homework ? `&way=${GAMES.find((x) => x.id === id)?.modes.includes('solo') ? 'solo' : 'versus'}` : '');
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 min-h-[calc(100dvh-4rem)] grid gap-8 content-center">
       <h1 className="title-bubble text-4xl sm:text-5xl text-center"><Title text={t('choose.title', { name: session.name })} /></h1>
-      <ul className="flex flex-wrap justify-center gap-5 list-none p-0 m-0">
+      <ul className="flex flex-wrap justify-center gap-5 list-none p-0 m-0 w-full">
         {games.map((g, i) => (
-          <motion.li key={g.id} className={games.length <= 2 ? 'w-[min(100%,24rem)]' : 'w-[min(100%,18rem)]'} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : i * 0.07 }}
+          <motion.li key={g.id} className="min-w-0" style={{ width: `min(${games.length <= 2 ? 24 : 18}rem, calc((100% - ${(across - 1) * 1.25}rem) / ${across}))` }} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : i * 0.07 }}
             whileHover={reduce ? undefined : { y: -6 }} whileTap={{ scale: 0.97 }}>
-            <Link to={`/games/${gameSlug(g.id)}?set=${setId}${themes[g.id] ? `&theme=${themes[g.id]}` : ''}`} className="block rounded-panel border-bold border-border bg-surface overflow-hidden no-underline text-text" style={{ boxShadow: 'var(--shadow-sticker)' }}>
+            <Link to={`/games/${gameSlug(g.id)}?set=${setId}${themes[g.id] ? `&theme=${themes[g.id]}` : ''}${way(g.id)}`} className="block rounded-panel border-bold border-border bg-surface overflow-hidden no-underline text-text" style={{ boxShadow: 'var(--shadow-sticker)' }}>
               <GameCover gameId={g.id} className="aspect-[16/10] border-b-[2.5px] border-border" />
               <span className="block p-3 font-display text-2xl text-center uppercase"><Title text={g.name} /></span>
             </Link>

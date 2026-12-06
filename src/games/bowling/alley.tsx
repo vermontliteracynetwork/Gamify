@@ -119,13 +119,16 @@ export function BowlCards({ players, now, sheet, frames, frame, compact, row, pl
         if (!on) return null;
         const marks = sheet[p.id] ?? [];
         return (
+          // Short laptop windows (1190 x 540) with 8 to 10 teams: one row of the five
+          // frames around this one, full size, so every team fits and every mark
+          // reads (reviewer, 2026-12-06); taller screens show all ten.
           <span className="grid grid-cols-5 gap-1 justify-items-center" role="img" aria-label={t('sb.sheet', { name: p.name, marks: marks.map((m) => m.mark).join(', ') || '-' })}>
             {/* Up to 30 frames: the sheet shows the ten around the frame being played, so it never grows past two rows. */}
             {Array.from({ length: Math.min(10, frames - Math.floor(Math.min(frame, frames - 1) / 10) * 10) }, (_, k) => {
               const fi = Math.floor(Math.min(frame, frames - 1) / 10) * 10 + k;
               const mark = marks[fi]?.mark ?? '';
               return (
-                <span key={fi} className="w-[1.9rem] h-[1.9rem] grid place-items-center rounded-[0.5rem] font-display tabular-nums leading-none"
+                <span key={fi} className={`w-[1.9rem] h-[1.9rem] grid place-items-center rounded-[0.5rem] font-display tabular-nums leading-none ${players.length > 7 && Math.floor(fi / 5) !== Math.floor(Math.min(frame, frames - 1) / 5) ? '[@media(max-height:600px)]:hidden' : ''}`} data-frame-box
                   style={{ fontSize: mark.length > 2 ? '0.7rem' : mark.length > 1 ? '0.85rem' : '1.05rem', background: fi === frame ? 'var(--lemon)' : 'var(--paper)', border: `2px solid ${INK}` }}>{mark}</span>
               );
             })}
