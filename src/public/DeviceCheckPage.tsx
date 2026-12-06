@@ -22,7 +22,11 @@ async function runChecks(): Promise<Check[]> {
   const modern = typeof window.structuredClone === 'function' && CSS.supports('display', 'grid') && CSS.supports('aspect-ratio', '1');
   out.push({ id: 'browser', result: modern ? 'ok' : 'fail' });
   const w = window.innerWidth, h = window.innerHeight;
-  const phone = Math.min(w, h) < 600;
+  // A phone by its screen, not the window (reviewer, 2026-12-06): a short
+  // laptop window (1190 x 540) is still a computer. Phones are under 600 on
+  // the short side and under 1000 on the long side.
+  const sw = window.screen?.width || w, sh = window.screen?.height || h;
+  const phone = Math.min(sw, sh) < 600 && Math.max(sw, sh) < 1000;
   out.push({ id: 'screen', result: phone ? 'warn' : 'ok', detail: `${w} x ${h}` });
   // Games that need an iPad or a computer (queue 241).
   const big = GAMES.filter((g) => g.devices && !g.devices.includes('phone')).map((g) => g.name);

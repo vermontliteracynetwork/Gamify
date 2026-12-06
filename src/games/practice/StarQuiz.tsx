@@ -38,7 +38,7 @@ import { getLive } from '../../live/session';
 
 const SKY_GROUND = { style: {} };
 
-function useTopStrip(live = false) {
+function useTopStrip(live = false, phase = '') {
   // The top buttons, and the cheer pill's spot at the bottom (reviewer P235,
   // 2026-12-05: the message covered a star), so no star sits under either.
   const read = () => {
@@ -46,17 +46,29 @@ function useTopStrip(live = false) {
     const H = Math.max(1, window.innerHeight), W = Math.max(1, window.innerWidth);
     const lift = live ? 4.5 * rem : Math.max(rem, H * 0.03);
     const half = Math.min(32, ((12 * rem) / W) * 100);
+    // The top keep-outs are measured from the real logo and buttons (reviewer,
+    // 2026-12-06: on an upright iPad two stars sat under Full screen and
+    // Report), so the open sky between them still holds stars.
+    const pad = 0.6 * rem;
+    const boxes: { l: number; t: number; r: number; b: number }[] = [];
+    document.querySelectorAll('a, button').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.top > 3 * rem || r.bottom > H * 0.25) return;
+      boxes.push({ l: ((r.left - pad) / W) * 100, t: 0, r: ((r.right + pad) / W) * 100, b: ((r.bottom + pad) / H) * 100 });
+    });
     return [
-      { l: 0, t: 0, r: 100, b: Math.min(20, ((4.25 * rem) / H) * 100) },
+      ...(boxes.length ? boxes : [{ l: 0, t: 0, r: 100, b: Math.min(20, ((4.25 * rem) / H) * 100) }]),
       { l: 50 - half, t: Math.max(55, 100 - ((lift + 4.75 * rem) / H) * 100), r: 50 + half, b: 100 },
     ];
   };
   const [strip, setStrip] = useState(read);
   useEffect(() => {
-    const on = () => setStrip((was) => { const now = read(); return Math.abs(now[0].b - was[0].b) > 0.5 || Math.abs(now[1].t - was[1].t) > 0.5 || Math.abs(now[1].l - was[1].l) > 0.5 ? now : was; });
+    const on = () => setStrip((was) => { const now = read(); return JSON.stringify(now.map((k) => [k.l, k.t, k.r, k.b].map(Math.round))) !== JSON.stringify(was.map((k) => [k.l, k.t, k.r, k.b].map(Math.round))) ? now : was; });
     window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
+    // Once the buttons are drawn, measure them.
+    const id = window.setTimeout(on, 400);
+    return () => { window.removeEventListener('resize', on); window.clearTimeout(id); };
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   return strip;
 }
 
@@ -137,7 +149,7 @@ export default function StarQuiz() {
   }
 
   // Items never sit under the logo or the top buttons (the strip is about 4rem).
-  const topStrip = useTopStrip(myLive);
+  const topStrip = useTopStrip(myLive, phase);
   return (
     <ThemedPage theme={theme} menu={phase !== 'play' && phase !== 'end'}>
     <main className={phase === 'play' || phase === 'end' ? '!p-0' : 'w-full px-4 sm:px-6 pt-6 pb-6'}>

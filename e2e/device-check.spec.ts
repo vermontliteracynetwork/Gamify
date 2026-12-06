@@ -11,4 +11,9 @@ test('device check: on a phone it names the games that need a bigger screen', as
   await page.goto('/check');
   await expect(page.getByText('Screen size', { exact: false })).toBeVisible();
   await expect(page.getByText('Games for bigger screens', { exact: false })).toHaveCount(0);
+  // A short laptop window is still a computer (reviewer, 2026-12-06).
+  await page.setViewportSize({ width: 1190, height: 540 });
+  await page.goto('/check');
+  await expect(page.getByText('Screen size', { exact: false })).toBeVisible();
+  await expect(page.getByText('Games for bigger screens', { exact: false })).toHaveCount(0);
 });

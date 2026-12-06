@@ -48,16 +48,18 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
   // Many teams (7 to 10) in the side column: denser rows, so ten fit beside
   // the board on a short laptop (reviewer, 2026-12-05: 1190 x 540).
   const dense = compact || players.length > 6;
-  // 7 to 10 teams as a row (upright iPads, queue 242): a strip under the board
-  // in two even rows (4 and 4, 5 and 5), as wide as the board, never a ragged
-  // wrap with an empty column.
-  const strip = players.length > 6;
+  // 4 to 10 teams as a row (upright iPads, queue 242; reviewer 2026-12-06):
+  // two even rows (2 and 2, 3 and 3, 4 and 3, 5 and 5), as wide as the board,
+  // the shorter row centered, never a ragged wrap like 3 and 1.
+  const strip = players.length > 3;
   const stripCols = Math.ceil(players.length / 2);
-  const stackScore = strip && layout !== 'column';
-  const rowList = strip ? 'grid gap-1.5 p-2 [grid-template-columns:repeat(var(--strip-cols),minmax(0,1fr))]' : 'flex flex-wrap justify-center gap-1.5 p-2';
+  const stackScore = players.length > 6 && layout !== 'column';
+  const rowList = 'flex flex-wrap justify-center gap-1.5 p-2';
   const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? rowList
-    : strip ? `grid gap-1.5 p-2 max-lg:[grid-template-columns:repeat(var(--strip-cols),minmax(0,1fr))] lg:grid-cols-1 ${dense ? 'lg:gap-1 lg:p-2' : 'lg:gap-2 lg:p-3'}`
     : `flex flex-wrap justify-center lg:grid lg:grid-cols-1 gap-1.5 ${dense ? 'lg:gap-1 lg:p-2' : 'lg:gap-2 lg:p-3'}`;
+  const liStrip = !strip || layout === 'column' ? '' : layout === 'row'
+    ? '[flex-basis:calc((100%-(var(--strip-cols)-1)*0.375rem)/var(--strip-cols))]'
+    : 'max-lg:[flex-basis:calc((100%-(var(--strip-cols)-1)*0.375rem)/var(--strip-cols))]';
   const size = dense ? 28 : 44;
   // One rule for every game when the scores are a row (portrait, tall and
   // small screens; reviewer, 2026-12-04): the card is only as wide as its
@@ -77,7 +79,7 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
             // Scoreboard row (Brand Kit, teacher 2026-11-24): Butter shading for whose
             // turn it is is the only turn signal: no glow and no crown.
             <motion.li key={p.id} aria-current={on ? 'true' : undefined}
-              className={`${layout === 'column' ? '' : layout === 'row' ? 'shrink-0' : 'shrink-0 lg:shrink'} grid gap-1.5 rounded-input border-std border-border ${dense ? 'px-1 py-0.5' : 'p-1.5 lg:p-2'}`}
+              className={`${layout === 'column' ? '' : layout === 'row' ? 'shrink-0' : 'shrink-0 lg:shrink'} ${liStrip} grid gap-1.5 rounded-input border-std border-border ${dense ? 'px-1 py-0.5' : 'p-1.5 lg:p-2'}`}
               style={{ background: on ? 'var(--butter)' : 'var(--paper)', boxShadow: '0 3px 0 var(--color-border)', order: layout === 'row' && on ? -1 : undefined }}>
               <span className={`flex items-center min-w-0 ${stackScore ? 'gap-1.5 lg:gap-2.5' : 'gap-2.5'}`}>
               {/* A player's picture is their game piece when they have one (teacher, 2026-11-06). */}

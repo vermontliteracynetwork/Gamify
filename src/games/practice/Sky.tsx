@@ -90,9 +90,13 @@ export function clearSpots(count: number, make: (n: number) => SkySpot[], keepOu
     return keepOut.some((k) => p.x + hx > k.l && p.x - hx < k.r && p.y + hy > k.t && p.y - hy < k.b);
   };
   const step = Math.max(1, Math.ceil(count * 0.05));
-  for (let n = count; n <= count * 3 + 6; n += step) {
-    const ok = make(n).filter((p) => !hits(p));
-    if (ok.length >= count) return ok.slice(0, count);
+  // Too little room (an upright iPad with the question card in the middle;
+  // reviewer 2026-12-06): smaller stars before any star sits under a button.
+  for (const scale of [1, 0.8, 0.65, 0.5]) {
+    for (let n = count; n <= count * 3 + 6; n += step) {
+      const ok = make(n).map((p) => ({ ...p, size: p.size * scale })).filter((p) => !hits(p));
+      if (ok.length >= count) return ok.slice(0, count);
+    }
   }
   return make(count);
 }
