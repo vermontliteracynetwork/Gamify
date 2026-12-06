@@ -871,3 +871,10 @@ line that fits, and add each new preference the same turn she says it.
 - **Classic Match Three board (owner, 2026-12-06):** "the orange, that should have replaced the purple and blue grid squares, and that should fill the whole space. It shouldn't be 2 backgrounds. It should just be like one with like the black border." No checker: her orange sparkle fills the whole board inside one black border, in play, the preview and the cover.
 - **Googler shapes and squares (owner, 2026-12-06):** "new shapes for googler should be 1 single, row/column of 2, row/column of 4, square with 4, rectangle 3x2 and L shape and tee shape. HOWEVER, the new rule that needs to be changed everywhere is that for googler, the user should create 5 different design/color/pattern 1:1 squares. it is now the googler game only that creates the shape/format of the sqauares. user just designs 1:1. we can have reccomendations that they do specific collors or patterns or something. moving forward. googler blocks must be perfect squares." Themes design Square 1 to Square 5 (1:1, each with a tip); the game builds every shape from one of them.
 - **Classic Googler squares (owner, 2026-12-06):** "use these as the five classic pieces for googler": her blue faces, yellow stars, orange hatching, green loops and pink hearts squares are Square 1 to 5, each unit with the ink outline.
+
+## 2026-12-06 (later)
+- Match Three special pieces never sit on a circle or disc: they are placed just like the regular pieces, in play, the builder preview and every cover.
+- Four in a Row's big board (the frame that holds the pieces) is a color piece, like the scoreboard back: teachers pick its color, it is not a picture. Classic stays sky blue.
+- Four in a Row's Classic background is "Hand-painted gingham, Mint" (in play, the builder and the cover).
+- Rainbow Fish and Old Boot are not main power-ups: they are Cast and Catch's own in-game catches, never on the shared power-up list.
+- The Googler cover uses the eye background, the same as the builder preview.

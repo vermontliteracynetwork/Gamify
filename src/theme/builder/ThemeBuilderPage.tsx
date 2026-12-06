@@ -6,7 +6,7 @@ import { THEME_TRIAL_GAME, TIERS } from '../../config';
 import { newId } from '../../data';
 import { useTier } from '../../data/hooks';
 import { GameCover } from '../../games/covers';
-import { GAMES } from '../../games/registry';
+import { GAMES, getGame } from '../../games/registry';
 
 import { t } from '../../i18n';
 import { Button, buttonClasses, IconButton, PageHeader, Panel, Tabs, fieldClasses } from '../../ui/kit';
@@ -180,7 +180,7 @@ function blankTheme(gameId: string, owner: boolean): GameTheme {
 function classicLook(th: GameTheme): GameTheme {
   const c = classicTheme(th.gameId);
   // Except the color pieces (owner, 2026-12-05): their one color is the whole design.
-  const pieces = Object.fromEntries(Object.entries(th.pieces).map(([k, v]) => { if (COLOR_PIECE_IDS.has(k)) return [k, v]; const { color: _c, ...rest } = v ?? {}; void _c; return [k, rest]; }));
+  const pieces = Object.fromEntries(Object.entries(th.pieces).map(([k, v]) => { if (COLOR_PIECE_IDS.has(k) || getGame(th.gameId)?.themePieces.some((p) => p.id === k && p.colorOnly)) return [k, v]; const { color: _c, ...rest } = v ?? {}; void _c; return [k, rest]; }));
   return { ...th, colors: c.colors, fonts: c.fonts, sounds: c.sounds, pieces };
 }
 // The power-ups are always the game's own (owner, 2026-11-28: "it should only

@@ -12,7 +12,7 @@ export const fourInARowManifest: GameManifest = {
   questionKinds: ['mc'],
   themePieces: [
     { id: 'background', label: 'Background', width: 1280, height: 960, hint: 'Behind the board' },
-    { id: 'board', label: 'Board', width: 1000, height: 860, hint: 'The frame with holes', color: '#4f8fe0' },
+    { id: 'board', label: 'Game board color', width: 1000, height: 860, hint: 'The color of the big board that holds the pieces, like the scoreboard back (owner, 2026-12-06)', color: '#4ba3e8', colorOnly: true },
     { id: 'piece-1', label: 'Player 1 piece', width: 128, height: 128, hint: 'The first player\'s round piece' },
     { id: 'piece-2', label: 'Player 2 piece', width: 128, height: 128, hint: 'The second player\'s round piece' },
     ...Array.from({ length: 10 }, (_, i) => ({ id: `team-${i + 1}`, label: `Team ${i + 1} icon`, width: 256, height: 256, hint: `The round badge for team ${i + 1}` })),

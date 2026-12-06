@@ -475,9 +475,10 @@ export const UNIVERSAL_POWERS: { id: PowerId; name: string; job: string; games: 
   { id: 'lightning', name: 'Lightning', job: 'Takes away some XP right away.', games: 'Game Show, Board Game, Bowling' },
   { id: 'potion', name: 'Potion', job: 'Super rare: two good power-ups at once.', games: 'Game Show, Board Game, Bowling' },
   { id: 'treasure-chest', name: 'Prize Chest', job: 'Opens to show 3 power-ups; you choose one.', games: 'Game Show, Board Game, Googler' },
-  { id: 'rainbow-fish', name: 'Rainbow Fish', job: 'A great catch: big points.', games: 'Cast and Catch' },
-  { id: 'boot', name: 'Old Boot', job: 'A silly catch: takes points away.', games: 'Cast and Catch' },
 ];
+// Rainbow Fish and Old Boot are Cast and Catch's own catches, not main power-ups
+// (owner, 2026-12-06: "they are not main power ups and instead are just in game
+// features for the cast and catch game"); their art stays for that game.
 
 // ---------- The roll demo ----------
 const DICE = '/sounds/board/dice.mp3';

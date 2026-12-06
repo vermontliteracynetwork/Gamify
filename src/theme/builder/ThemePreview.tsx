@@ -350,10 +350,10 @@ function MatchThreeReal({ theme, size }: { theme: GameTheme; size?: number }) {
         <div className="grid w-full h-full rounded-[0.4rem]" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${n}, minmax(0, 1fr))` }}>
           {Array.from({ length: n * n }, (_, i) => {
             const k = (i * 7 + Math.floor(i / n) * 3) % 6;
-            // One of each special piece spread over the board, on the cream and gold ground play gives them (owner, 2026-12-06).
+            // One of each special piece spread over the board, placed just like the regular pieces (owner, 2026-12-06).
             const sp = SPECIAL_AT(n)[i];
             const own = sp ? pieceImage(theme, `special-${sp}`) ?? `/classic/match-three/special-${sp}.webp` : pieceImage(theme, `tile-${k}`);
-            return <span key={i} className="relative p-[12%] min-w-0 min-h-0">{sp && <span aria-hidden="true" className="absolute inset-[3%] rounded-full" style={{ background: '#FFFAF0', border: '2px solid #1d1a33', boxShadow: 'inset 0 0 0 4px #FABE37' }} />}{own ? <img src={own} alt="" className="relative w-full h-full object-contain" /> : <ClassicPiece kind={k} className="w-full h-full" />}</span>;
+            return <span key={i} className="relative p-[12%] min-w-0 min-h-0">{own ? <img src={own} alt="" className="relative w-full h-full object-contain" /> : <ClassicPiece kind={k} className="w-full h-full" />}</span>;
           })}
         </div>
       </div>

@@ -7,7 +7,7 @@ import { houseFor } from '../theme/house';
 import type { GameTheme } from '../theme/types';
 import { CatArt, MouseArt, PoofArt, RoomArt } from './territory/art';
 import { ClassicPiece } from './match-three/pieces';
-import { SquareUnit, StillEye } from './googler/art';
+import { googlerGround, SquareUnit, StillEye } from './googler/art';
 import { DESIGNS } from './googler/googler';
 import { CrayonDieFace, PK } from './castle-quest/park';
 import { BUBBLE_COLORS } from './bubble-pop/manifest';
@@ -133,14 +133,12 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
         <div className={base} style={m3Ground()} aria-hidden="true">
           <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] p-[2.5%] grid grid-cols-5 grid-rows-4 shadow-[0_0.25rem_0_#1d1a33]`} style={m3Board('4rem')}>
             {[[4, 3, 0, 1, 2], [5, 1, 1, 1, 3], [2, 0, 4, 5, 1], [3, 2, 5, 0, 4]].map((row, r) => row.map((k, c) => {
-              // One of each special piece, spread over the board on the cream and
-              // gold ground play gives them (owner, 2026-12-06: "show one of each of
-              // the special pieces evenly distributed on the game board itself").
+              // One of each special piece, spread over the board and placed just like
+              // the regular pieces, no disc behind (owner, 2026-12-06).
               const sp = ({ '0-3': 'row', '2-0': 'burst', '3-4': 'rainbow' } as Record<string, string>)[`${r}-${c}`];
               const art = sp ? (theme && pieceImage(theme, `special-${sp}`)) || `/classic/match-three/special-${sp}.webp` : tiles[k];
               return (
                 <span key={`${r}-${c}`} className="relative grid place-items-center">
-                  {sp && <span className="absolute inset-[6%] rounded-full" style={{ background: '#FFFAF0', border: '0.12rem solid #1d1a33', boxShadow: 'inset 0 0 0 0.2rem #FABE37' }} />}
                   {art ? <img src={art} alt="" className="relative w-[78%] h-[78%] object-contain" draggable="false" /> : <ClassicPiece kind={k} className="w-[78%] h-[78%]" />}
                 </span>
               );
@@ -162,7 +160,9 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
       const stack = ['........', '........', '.  1....', '33.15...', '3e55.666', '22.44e66', '01e10.66'];
       const cw = 12.5, chh = 100 / 7;
       return (
-        <div className={base} style={{ backgroundColor: '#f6f0e4', ...kitPattern('cutpaper-pastel') }} aria-hidden="true">
+        // The googly-eye ground play wears, behind the board (owner, 2026-12-06:
+        // "just update the current eye background to the cover photos").
+        <div className={base} style={googlerGround('48% auto')} aria-hidden="true">
           <div className={`${BOARD_BOX} rounded-[8%] border-[0.25rem] border-[#1d1a33] bg-[#fffaf0] p-[2.5%] shadow-[0_0.25rem_0_#1d1a33] flex flex-col`}>
             <div className="relative flex-1 min-h-0" style={{ backgroundImage: 'linear-gradient(#ddd6ff 1px, transparent 1px), linear-gradient(90deg, #ddd6ff 1px, transparent 1px)', backgroundSize: `${cw}% ${chh}%` }}>
               {stack.flatMap((row, r) => row.split('').map((ch, c) => {
@@ -181,15 +181,15 @@ function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
     }
     case 'four-in-a-row': {
       // The approved rack (batch 7, 2026-11-24): a bright blue rack with cream
-      // holes on the cream squiggle stage, her beach ball and donut pieces, a
+      // holes on the mint hand-painted gingham (owner, 2026-12-06), her beach ball and donut pieces, a
       // gold line through the four, the next piece waiting beside the rack's top
       // (inside the cover now the rack stands as tall as Match Three's board).
       const grid = ['......', '......', '...g..', '..gp..', '.gpp..', 'gpgpp.'];
       return (
-        <div className={base} style={{ backgroundColor: '#f6f0e4', ...kitPattern('squiggle-pastel'), backgroundPosition: 'center', backgroundSize: '45% auto' }} aria-hidden="true">
+        <div className={base} style={{ backgroundColor: '#f6f0e4', ...kitPattern('gingham-painted-mint'), backgroundPosition: 'center', backgroundSize: '22% auto' }} aria-hidden="true">
           {/* The rack stands as tall as Match Three's board (owner, 2026-11-25). */}
           <div className={BOARD_BOX}><svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 80">
-            <rect x="1" y="1" width="98" height="78" rx="7" fill="#4ba3e8" stroke="#1d1a33" strokeWidth="1.8" />
+            <rect x="1" y="1" width="98" height="78" rx="7" fill={(theme && theme.pieces.board?.color) || '#4ba3e8'} stroke="#1d1a33" strokeWidth="1.8" />
             {grid.map((row, r) => row.split('').map((ch, c) => {
               const cx = 13 + c * 14.8, cy = 10.5 + r * 11.8;
               if ((ch === 'p' || ch === 'g') && discs.length) return <image key={`${r}-${c}`} href={discs[(ch === 'p' ? 0 : 1) % discs.length].image} x={cx - 5.2} y={cy - 5.2} width="10.4" height="10.4" />;

@@ -45,7 +45,7 @@ export function classicTheme(gameId: string): GameTheme {
     fonts: { display: 'Grow Year', body: 'Inclusive Sans' },
     // The Brand Kit's own patterns, as the /brand Game mockups show them
     // (owner, 2026-11-26: "the patterns ... not on the main site yet").
-    backdrop: doodle ? { kind: 'kit', pattern: 'doodle' } : four ? { kind: 'kit', pattern: 'squiggle-pastel' } : { kind: 'color' },
+    backdrop: doodle ? { kind: 'kit', pattern: 'doodle' } : four ? { kind: 'kit', pattern: 'gingham-painted-mint' } /* owner, 2026-12-06: "Hand-painted gingham, Mint" */ : { kind: 'color' },
     celebration: 'confetti',
     // Question Tracker's Classic art is the teacher's own (2026-10-31): a
     // painted night sky and six hand-drawn stars. Seen in the game and the
