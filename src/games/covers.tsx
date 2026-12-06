@@ -141,7 +141,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
     }
     case 'four-in-a-row': {
       // The approved rack (batch 7, 2026-11-24): a bright blue rack with cream
-      // holes on the cream squiggle stage, purple dot and gold star pieces, a
+      // holes on the cream squiggle stage, her beach ball and donut pieces, a
       // gold line through the four, the next piece waiting beside the rack's top
       // (inside the cover now the rack stands as tall as Match Three's board).
       const grid = ['......', '......', '...g..', '..gp..', '.gpp..', 'gpgpp.'];
@@ -153,8 +153,8 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
             {grid.map((row, r) => row.split('').map((ch, c) => {
               const cx = 13 + c * 14.8, cy = 10.5 + r * 11.8;
               if ((ch === 'p' || ch === 'g') && discs.length) return <image key={`${r}-${c}`} href={discs[(ch === 'p' ? 0 : 1) % discs.length].image} x={cx - 5.2} y={cy - 5.2} width="10.4" height="10.4" />;
-              if (ch === 'p') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4.8" fill="#6a45f0" stroke="#1d1a33" strokeWidth="1" /><circle cx={cx} cy={cy} r="1.4" fill="#fffaf0" /></g>;
-              if (ch === 'g') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4.8" fill="#fabe37" stroke="#1d1a33" strokeWidth="1" /><path d={`M${cx} ${cy - 2.6} l0.8 1.8 1.9 .2 -1.4 1.3 .4 1.9 -1.7 -1 -1.7 1 .4 -1.9 -1.4 -1.3 1.9 -.2 Z`} fill="#1d1a33" /></g>;
+              // Classic pieces are her round player icons, as in play (Art Director, 2026-12-06).
+              if (ch === 'p' || ch === 'g') return <g key={`${r}-${c}`}><circle cx={cx} cy={cy} r="4.8" fill="#fffaf0" stroke="#1d1a33" strokeWidth="1" /><image href={CLASSIC_TEAM_ART[ch === 'p' ? 0 : 1]} x={cx - 5} y={cy - 5} width="10" height="10" preserveAspectRatio="xMidYMid meet" /></g>;
               return <circle key={`${r}-${c}`} cx={cx} cy={cy} r="4.8" fill="#fffaf0" stroke="#1d1a33" strokeWidth="1" />;
             }))}
             <path d="M13 69.5 L57.4 34.1" stroke="#1d1a33" strokeWidth="3.8" strokeLinecap="round" /><path d="M13 69.5 L57.4 34.1" stroke="#fabe37" strokeWidth="2" strokeLinecap="round" />
@@ -229,8 +229,8 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
               <g key={i}><path d={`M${x} ${y - 4.5} c2 0 2 2.5 1.2 4.2 c1.6 2.4 1.8 5 0 6.6 h-2.4 c-1.8 -1.6 -1.6 -4.2 0 -6.6 c-.8 -1.7 -.8 -4.2 1.2 -4.2 Z`} fill="#fffaf0" stroke="#1d1a33" strokeWidth="0.6" /><path d={`M${x - 1.1} ${y - 0.6} h2.2`} stroke="#f055a5" strokeWidth="0.7" /></g>
             ))}
             <path d="M80 82 Q84 64 80 48" stroke="#1d1a33" strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" fill="none" />
-            <circle cx="80" cy="88" r="8" fill="#f055a5" stroke="#1d1a33" strokeWidth="1.3" />
-            <circle cx="78.5" cy="85" r="1.1" fill="#1d1a33" /><circle cx="81.5" cy="84.6" r="1.1" fill="#1d1a33" /><circle cx="80.4" cy="87.6" r="1.1" fill="#1d1a33" />
+            {/* Classic rolls her player icon as the ball, as in play (Art Director, 2026-12-06). */}
+            <image href={CLASSIC_TEAM_ART[0]} x="70.5" y="78.5" width="19" height="19" preserveAspectRatio="xMidYMid meet" />
           </svg>
         </div>
       );
