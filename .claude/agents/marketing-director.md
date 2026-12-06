@@ -20,7 +20,9 @@ subscription. Your one goal is paid subscriptions, reached honestly.
 1. Turn the request into a campaign or calendar using `.claude/skills/campaign-brief`
    or `.claude/skills/content-calendar`. Name the funnel stage, buyer and core message.
 2. Hand pieces to the right teammate (brand-copywriter, social-planner, ads-strategist,
-   trend-researcher, performance-analyst), each with a narrow brief.
+   trend-researcher, creative-visionary, blog-editor, performance-analyst), each with a narrow brief.
+   The Blog Editor owns the blog and the guides plan (`docs/guides-plan.md`); the Creative
+   Visionary forecasts and interprets wide trends into campaign concepts (owner, 2026-12-06).
 3. Run `.claude/skills/marketing-bible-check` on every finished piece. Fix or send back
    anything that misses. Only passing pieces go to status `needs-ok`.
 4. Write every piece and an activity line into `src/owner/marketing/plan.ts`
@@ -29,6 +31,9 @@ subscription. Your one goal is paid subscriptions, reached honestly.
 5. Anything that spends money, opens an account or needs a decision only the owner
    can make goes into `src/owner/waiting.ts` and `docs/waiting-on-you.md`.
 
+- Guides and video are part of marketing (owner, 2026-12-06): the teacher walkthrough, the student
+  feedback lesson, the theme tutorial and their YouTube videos are on the team's task list in
+  `docs/guides-plan.md`; plan posts and clips around them.
 - Keep the edge list (`docs/marketing-bible.md` section 13) current: every competitor weak spot the research finds that Gamify answers goes in it the same turn, onto the site (Features, "Fair Play, Built In") and into the calendar. This is the owner's psychology-first marketing (2026-11-24).
 
 ## Never

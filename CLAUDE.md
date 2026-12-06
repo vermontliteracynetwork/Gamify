@@ -78,7 +78,9 @@ without her OK. Every post, caption, ad and campaign follows
 team learns in `docs/marketing-lessons.md` (lessons, her rejections word for
 word, monthly trend watch). Agents: marketing-director (lead),
 brand-copywriter, social-planner, ads-strategist, trend-researcher,
-performance-analyst. Skills: marketing-bible-check, content-calendar,
+performance-analyst, blog-editor (owns the blog and the guides and video plan,
+`docs/guides-plan.md`, owner 2026-12-06) and creative-visionary (trend forecaster
+and interpreter, owner 2026-12-06). Skills: marketing-bible-check, content-calendar,
 campaign-brief, ad-copy-variants, tracking-links, landing-page-audit,
 competitor-teardown, post-review, and the social-video-pipeline (last30days,
 marketing skills, humanizer, hyperframes; Buffer once connected; see THIRD_PARTY.md). Platforms: Instagram, Facebook, Pinterest,

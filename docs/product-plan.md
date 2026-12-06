@@ -1242,6 +1242,8 @@ comes up (same standing rule as the marketing list). Each post should show
 real classroom photos (with releases), screenshots, and a step-by-step
 "try it tomorrow" box. No other company names in published posts.
 
+- Guides and tutorials as posts and YouTube videos (owner, 2026-12-06; plan in docs/guides-plan.md): the teacher guided walkthrough (sign-up to first game), the quick student feedback lesson, and the full theme tutorial from the templates, made physically or digitally.
+
 K-12 rule (owner, 2026-11-25): "its okay for the blogs to have different types
 of reccomendations for different grade bands". The Audience column is each idea's
 best-fit band, and a post may recommend its idea for that band. Gamify itself is

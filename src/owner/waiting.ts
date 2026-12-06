@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'feedback-narrow', kind: 'decide', added: '2026-12-06', title: 'Narrow the student feedback down to one thing (for the student lesson)',
+    why: 'You asked for a quick lesson that teaches students the feedback, rating and survey system, and said "we need to really narrow this down". Today there are four: the Report button and Tell Gamify form, the three-face rating after a game, the adult\'s after-game form, and the beta surveys. Fewer choices are easier for young students to learn and use the same way every time.',
+    how: 'My recommendation: students get only the three faces after a game (an optional comment, no names); the Report button stays for something broken; the after-game form and the surveys are for the adult only. Say yes, or tell me which ones students should have. Then the Blog Editor writes the lesson (docs/guides-plan.md).' },
   // Her order for the business setup (owner, 2026-12-06): "trademark search, domain, emails, then llc".
   { id: 'domain', kind: 'money', added: '2026-10-24', title: 'Trademark search, then buy the domain',
     why: 'Your decision (2026-11-26): launch as Gamify on learngamify.com, even if the trademark search comes back crowded. Your search (2026-12-06, docs/legal/trademark-search-2026-12-06.md): every plain GAMIFY mark is dead; the live ones nearest us are GAMIFY CATHOLIC SCHOOLS (school software), GAMIFYPRO (pending software) and GAMIFY YOUR GOALS TO WIN (online courses). Next: the attorney reads it, then buy the domain.',
