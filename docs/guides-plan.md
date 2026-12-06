@@ -26,7 +26,7 @@ Who each one is for: teachers, homeschool parents, club leaders, interventionist
 - One channel, one playlist per guide; each blog guide carries its script. Needs her YouTube account, and photo or video releases for any classroom footage (already on her list).
 
 ## Status
-- [ ] Her decision on the feedback narrowing (Waiting on you: feedback-narrow).
+- [x] Her decision on the feedback narrowing (owner, 2026-12-06: "3 face for feed back"): students get only the three faces after a game (optional comment, no names); the Report button stays for broken things; the after-game form and surveys are for the adult only.
 - [ ] Teacher walkthrough guide drafted (Blog Editor).
 - [ ] Theme tutorial drafted (Blog Editor).
 - [ ] Video scripts drafted for each.
