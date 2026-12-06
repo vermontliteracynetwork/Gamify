@@ -1076,6 +1076,7 @@ Items 313-323 built 2026-12-06 on the branch (not on main; update 2026-12-06: on
 ## R. Owner requests 2026-12-06
 
 - [ ] 332 "Make sure question tracker is never stored as star quiz." (built 2026-12-06 on the branch, review pending: commit 7db11d8, src/data/legacyIds.ts with its unit test)
-- [ ] 333 "Make sure you redo the classic art for the games that have the new art for the cover photos." (not started; the games with new cover art are Game Show, Board Game and Match Three)
-- [ ] 334 "Board game places tiles should always have an auto boarder around them." (in progress 2026-12-06)
-- [ ] 335 "Cover image for board game should be 4x3 cards" (in progress 2026-12-06)
+- [ ] 333 "Make sure you redo the classic art for the games that have the new art for the cover photos." (built 2026-12-06 on the branch, review pending: Game Show, Board Game and Match Three covers in her Classic art; Question Tracker already was)
+- [ ] 334 "Board game places tiles should always have an auto boarder around them." (built 2026-12-06 on the branch, review pending: every square in play and the preview already had the black border; the cover now has it too; e2e checks it)
+- [ ] 335 "Cover image for board game should be 4x3 cards" (built 2026-12-06 on the branch, review pending: 4 squares across, 3 rows, Start to Finish)
+- [ ] 336 "Board game tiles should always be 1:1 and should never be resized" Her answer, 2026-12-06: the art is never stretched, squashed or cropped. Every square keeps its 1:1 shape. (built 2026-12-06 on the branch, review pending)

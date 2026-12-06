@@ -18,6 +18,10 @@ the items in section P of queue.md. Main is at 2426f04 (pull request #6, merged
 
 ## Built, waiting on review
 - 332 Question Tracker is never stored as "star quiz" (on this branch, 7db11d8)
+- 333 Covers in her Classic art for Game Show, Board Game, Match Three
+- 334 Board Game squares always wear the automatic border
+- 335 Board Game cover as 4 x 3 squares
+- 336 Board Game tiles always 1:1, never resized: the art is never stretched, squashed or cropped (on this branch)
 - 305 Power-up template spaces are circles the size of the player icons, with the see-through note (on this branch, 7db11d8)
 - 299 Grow Year license: your "It's commercial use, all good." is recorded (on this branch, 7db11d8)
 - P203 Board Game cover in your art; Game Show and Match Three covers too (on this branch, 7db11d8)
@@ -38,12 +42,7 @@ the items in section P of queue.md. Main is at 2426f04 (pull request #6, merged
 - 181 The domain going live
 - Also: community theme guidelines; beta criteria; legal entity (LLC); domain, then Google Workspace, Stripe and the other accounts
 
-## In progress
-- 334 Board Game tiles always get an automatic border
-- 335 Board Game cover image as 4x3 cards
-
 ## Not started
-- 333 Redo the Classic art for the games with new cover art (Game Show, Board Game, Match Three)
 - P202 Classic assets for the other published games (Game Show, Board Game, Match Three are done from your zips)
 - 293 More power-ups on the Board Game (now about one square in four)
 - 85, 102 The Figma-guided portal pass
