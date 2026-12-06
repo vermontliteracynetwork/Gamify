@@ -36,7 +36,7 @@ export default function GameWelcome({ game, steps, onStart }: { game: GameManife
       // card and the start button fit under it.
       const cov = coverBox.current;
       if (cov && !window.matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)').matches) {
-        const max = Math.max(90, Math.min(window.innerHeight * 0.38, cov.offsetHeight + room - el.offsetHeight));
+        const max = Math.max(90, Math.min(window.innerHeight * 0.48, cov.offsetHeight + room - el.offsetHeight));
         el.style.setProperty('--cover-max', `${Math.floor(max)}px`);
       } else el.style.removeProperty('--cover-max');
       const off = Math.max(0, Math.floor((room - el.offsetHeight) / 2));
@@ -73,7 +73,7 @@ export default function GameWelcome({ game, steps, onStart }: { game: GameManife
         <div className="flex flex-wrap gap-2">{shownModes(game.modes).map((m) => <ModeBadge key={m} mode={m} />)}</div>
       </div>
       <div ref={coverBox} className="min-w-0 self-start wide:self-center">
-        <GameCover gameId={game.id} className="w-[min(100%,calc(var(--cover-max,38vh)*4/3))] wide:w-[min(100%,calc((100dvh-6.5rem)*4/3))] mx-auto rounded-panel border-bold border-border motion-safe:hover:scale-[1.01] motion-safe:transition-transform" />
+        <GameCover gameId={game.id} className="w-[min(100%,calc(var(--cover-max,48vh)*4/3))] wide:w-[min(100%,calc((100dvh-6.5rem)*4/3))] mx-auto rounded-panel border-bold border-border motion-safe:hover:scale-[1.01] motion-safe:transition-transform" />
       </div>
       {/* Three even groups, title, How to play, start (teacher, 2026-11-16:
           "more professionally spaced"), sized up to fill the column. */}

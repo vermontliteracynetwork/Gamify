@@ -4,7 +4,6 @@ import { CaretLeft, CaretRight, Pause, Play } from '@phosphor-icons/react';
 import { classicTheme } from '../theme/classic';
 import { houseFor } from '../theme/house';
 import { STARTER_THEMES } from '../theme/starters';
-import GameShowPreview from '../theme/builder/previews/game-show';
 import type { GameTheme } from '../theme/types';
 import { useSettings } from '../settings/SettingsContext';
 import { t } from '../i18n';
@@ -51,8 +50,7 @@ const isClassic = (th: GameTheme) => th.id === classicTheme(th.gameId).id || th.
 export function GameScene({ theme, className = '' }: { theme: GameTheme; className?: string }) {
   const box = `relative overflow-hidden aspect-[4/3] ${className}`;
   if (isClassic(theme)) return <div className={box}><GameCover gameId={theme.gameId} className="!absolute inset-0 w-full h-full" /></div>;
-  // Game Show keeps the Classic cover's board (3 x 2, no meter) in every theme's studio, so the board never jumps as the picture cycles.
-  if (theme.gameId === 'game-show') return <div className={`${box} [&>*]:!border-0 [&>*]:!rounded-none [&>*]:absolute [&>*]:inset-0`} aria-hidden="true"><GameShowPreview theme={theme} cover /></div>;
+  // Game Show too: the one cover (4 x 3 real-size cards), retextured, so the board never jumps as the picture cycles (Quality Reviewer, 2026-12-06).
   // A room (the Question Tracker's pet room) is a scene, not a board: it keeps its own room picture.
   if (theme.itemImages?.length) return <div className={box}><ThemeCover theme={theme} className="!absolute inset-0 w-full h-full" /></div>;
   // Every other theme: the one cover format, retextured (owner, 2026-11-30).

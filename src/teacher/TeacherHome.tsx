@@ -168,9 +168,10 @@ export default function TeacherHome() {
         <ThemeRow log={log} />
 
         {/* Row 5: an idea from the blog beside every place in the portal. */}
-        <div className="grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        {/* Both cards the same height now the blog cover is 4:3 (Quality Reviewer, 2026-12-06). */}
+        <div className="grid gap-5 items-stretch lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <BlogCycler />
-        <section aria-labelledby="th-places" className={`${card} grid gap-3`}>
+        <section aria-labelledby="th-places" className={`${card} grid gap-3 content-center`}>
           <h2 id="th-places" className="font-heading font-bold text-lg m-0">{t('teacherHome.places')}</h2>
           <ul className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 2xl:grid-cols-6 gap-3 list-none p-0 m-0">
             {places.map(({ icon: I, label, to, bg }) => (

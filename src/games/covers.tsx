@@ -1,5 +1,5 @@
-import { cloneElement, useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { backdropStyle } from '../theme/library';
+import { cloneElement, useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { backdropStyle, pieceColor, pieceImage } from '../theme/library';
 import { AnimatePresence, motion } from 'motion/react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { houseFor } from '../theme/house';
@@ -65,7 +65,9 @@ export function coverBox(className: string) {
   return /(^|\s)h-full(\s|$)/.test(own) ? own : `${COVER_ASPECT} ${own}`;
 }
 export function GameCover({ gameId, className = '', theme }: { gameId: string; className?: string; theme?: GameTheme }) {
-  const el = coverArt(gameId, `relative overflow-hidden ${coverBox(className)}`, theme) as ReactElement<{ style?: CSSProperties }>;
+  // Each cover's own SVG ids (Quality Reviewer, 2026-12-06: no duplicate ids on a page of covers).
+  const uid = useId().replace(/:/g, '');
+  const el = coverArt(gameId, `relative overflow-hidden ${coverBox(className)}`, theme, uid) as ReactElement<{ style?: CSSProperties }>;
   if (!theme) return el;
   const own = el.props.style ?? {};
   return cloneElement(el, { style: { containerType: own.containerType, ...backdropStyle(theme, false) } });
@@ -76,7 +78,7 @@ export function GameCover({ gameId, className = '', theme }: { gameId: string; c
 const CLASSIC_GEMS = [0, 1, 2, 3, 4, 5].map((k) => `/classic/match-three/gem-${k}.webp`);
 const tileArt = (theme?: GameTheme) => theme ? [0, 1, 2, 3, 4, 5].map((k) => theme.pieces[`tile-${k}`]?.image) : CLASSIC_GEMS;
 
-function coverArt(gameId: string, base: string, theme?: GameTheme) {
+function coverArt(gameId: string, base: string, theme?: GameTheme, uid = 'c') {
   const tiles = tileArt(theme);
   const discs = theme?.discs ?? [];
   switch (gameId) {
@@ -90,10 +92,14 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       // stretched whatever the cover's size.
       const CW = 15, CH = 11, G = 1.6, PX = 2.6, PY = 3.4;
       const BW = 4 * CW + 3 * G + 2 * PX, BH = 3 * CH + 2 * G + 2 * PY;
+      // A theme keeps this same board and swaps in its own card back (one Game
+      // Show cover in every theme: Quality Reviewer, 2026-12-06).
+      const backArt = theme ? pieceImage(theme, 'card-back') : '/classic/game-show/card-back.webp';
+      const backColor = theme ? pieceColor(theme, 'card-back', '#fff1b8') : '#fff1b8';
       return (
         <div className={base} style={{ background: `${CLASSIC_BOARD_BACK} url(/classic/game-show/stage.webp) center / cover` }} aria-hidden="true">
           <svg className="absolute inset-[7%]" style={{ width: '86%', height: '86%' }} viewBox={`-0.6 -0.6 ${BW + 1.2} ${BH + 1.6}`} preserveAspectRatio="xMidYMid meet">
-            <defs><clipPath id="gs-cover-card"><rect width={CW} height={CH} rx="1.9" /></clipPath></defs>
+            <defs><clipPath id={`gs-card-${uid}`}><rect width={CW} height={CH} rx="1.9" /></clipPath></defs>
             <rect x="0" y="0.8" width={BW} height={BH} rx="3.6" fill="#1d1a33" />
             <rect x="0" y="0" width={BW} height={BH} rx="3.6" fill={CLASSIC_BOARD_BACK} stroke="#1d1a33" strokeWidth="0.9" />
             {Array.from({ length: 15 }, (_, i) => {
@@ -105,8 +111,8 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
               return (
                 <g key={`${r}-${c}`} transform={`translate(${x} ${y})`}>
                   <rect y="0.7" width={CW} height={CH} rx="1.9" fill="#1d1a33" />
-                  <rect width={CW} height={CH} rx="1.9" fill="#fff1b8" />
-                  <image href="/classic/game-show/card-back.webp" width={CW} height={CH} preserveAspectRatio="xMidYMid slice" clipPath="url(#gs-cover-card)" />
+                  <rect width={CW} height={CH} rx="1.9" fill={backColor} />
+                  {backArt && <image href={backArt} width={CW} height={CH} preserveAspectRatio="xMidYMid slice" clipPath={`url(#gs-card-${uid})`} />}
                   <rect width={CW} height={CH} rx="1.9" fill="none" stroke="#1d1a33" strokeWidth="0.7" />
                   <text x={CW / 2} y={CH / 2 + 1.5} textAnchor="middle" fontSize="4.2" fill="#1d1a33" stroke="#fffaf0" strokeWidth="0.7" paintOrder="stroke" style={{ fontFamily: "'Grow Year', var(--font-display)" }}>{n}</text>
                 </g>
@@ -352,8 +358,8 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
         <div className={base} style={{ background: `${PK.mint} url(/classic/castle-quest/meadow.webp) center / cover` }} aria-hidden="true">
           <svg className="absolute" style={{ left: '3%', top: '9%', width: '88%', height: '82%' }} viewBox="-22 -3 130 80" preserveAspectRatio="xMidYMid meet">
             <defs>
-              <clipPath id="cq-cover-square"><rect width={S} height={S} rx="4.8" /></clipPath>
-              <clipPath id="cq-cover-icon"><circle cx="8.25" cy="8.25" r="8.25" /></clipPath>
+              <clipPath id={`cq-square-${uid}`}><rect width={S} height={S} rx="4.8" /></clipPath>
+              <clipPath id={`cq-icon-${uid}`}><circle cx="8.25" cy="8.25" r="8.25" /></clipPath>
             </defs>
             <g fill="none" stroke="#1d1a33" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
               {[0, 1, 2].map((r) => [0, 1, 2].map((c) => {
@@ -367,7 +373,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
               <g key={i} data-cover-square transform={`translate(${X(c)} ${Y(r)}) rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]} ${S / 2} ${S / 2})`}>
                 <rect y="0.9" width={S} height={S} rx="4.8" fill="#1d1a33" />
                 <rect width={S} height={S} rx="4.8" fill="#fffaf0" />
-                <image href={src(i)} width={S} height={S} preserveAspectRatio="xMidYMid meet" clipPath="url(#cq-cover-square)" />
+                <image href={src(i)} width={S} height={S} preserveAspectRatio="xMidYMid meet" clipPath={`url(#cq-square-${uid})`} />
                 <rect width={S} height={S} rx="4.8" fill="none" stroke="#1d1a33" strokeWidth="0.9" />
               </g>
             ))}
@@ -376,7 +382,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
               <g key={k} transform={`translate(-19.5 ${-5.5 + k * 18})`}>
                 <circle cx="8.25" cy="8.95" r="8.25" fill="#1d1a33" />
                 <circle cx="8.25" cy="8.25" r="8.25" fill="#fffaf0" />
-                <image href={CLASSIC_TEAM_ART[k]} width="16.5" height="16.5" preserveAspectRatio="xMidYMid meet" clipPath="url(#cq-cover-icon)" />
+                <image href={CLASSIC_TEAM_ART[k]} width="16.5" height="16.5" preserveAspectRatio="xMidYMid meet" clipPath={`url(#cq-icon-${uid})`} />
                 <circle cx="8.25" cy="8.25" r="8.25" fill="none" stroke="#1d1a33" strokeWidth="0.7" />
               </g>
             ))}
