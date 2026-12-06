@@ -8,8 +8,7 @@ import type { ThemePieceSpec } from '../types';
 import { isRound } from './template';
 import { CLASSIC_ITEM_ART } from '../classicItems';
 import { CrayonDieFace } from '../../games/castle-quest/park';
-import { backdropStyle } from '../library';
-import { windowpaneIn } from '../../brand/PatternProposal';
+import { PATTERNS, windowpaneIn } from '../../brand/PatternProposal';
 import { PP } from '../../brand/PaletteProposal';
 import { CatArt, HoleArt, MouseArt, PoofArt, RoomArt } from '../../games/territory/art';
 
@@ -70,7 +69,7 @@ export function ClassicPiece({ piece, gameId }: { piece: ThemePieceSpec; gameId:
   // Classic backgrounds and boards drawn the way play draws them (Art Director, 2026-12-06).
   if (id === 'background' && (gameId === 'match-three' || gameId === 'four-in-a-row')) {
     // Four in a Row's squiggle at the size the cover and stage show it (45% of the width).
-    const style = gameId === 'match-three' ? { backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) } : { ...backdropStyle(classicTheme(gameId), false), backgroundSize: `${w * 0.45}px auto`, backgroundPosition: 'center' };
+    const style = gameId === 'match-three' ? { backgroundColor: PP.blueCrystal, ...windowpaneIn(PP.blueCrystal, PP.lavender, false) } : { backgroundColor: '#f6f0e4', ...PATTERNS.find((x) => x.id === 'squiggle-pastel')!.make(false), backgroundSize: '45% auto', backgroundPosition: 'center' };
     return <foreignObject width={w} height={h}><div style={{ width: w, height: h, ...style }} /></foreignObject>;
   }
   if (id === 'background' && gameId === 'bowling') {
