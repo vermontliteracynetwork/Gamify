@@ -513,7 +513,7 @@ export default function Pinball() {
               </div>
             </section>
             {/* Starts under the top buttons (reviewer, 2026-12-06: on iPad landscape the Hint button sat on Team 1). */}
-            <div className="order-first lg:order-none lg:w-[260px] lg:shrink-0 min-w-0 grid gap-3 content-start lg:pt-[4rem]">
+            <div className="order-first lg:order-none lg:w-[260px] lg:shrink-0 min-w-0 grid gap-3 content-start lg:[@media(min-height:700px)]:pt-[4rem]">
               <ScoreBoard turns={turns} playing={phase === 'play'} round={`${round}/${setup.rounds}`} roundLabel={t('pb.roundWord')} />
               {/* Held power-ups, right under the scores (teacher, 2026-10-31). */}
               {/* One tray on every screen size, so a power-up card never opens twice. */}
