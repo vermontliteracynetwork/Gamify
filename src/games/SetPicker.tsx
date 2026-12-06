@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUDownRight, Check, CheckCircle } from '@phosphor-icons/react';
+import Gif from '../ui/Gif';
 import { motion } from 'motion/react';
 import { useSettings } from '../settings/SettingsContext';
 import { matchesFilter, missingDetails, type SetFilter } from '../data/setDetails';
@@ -141,7 +142,7 @@ export default function SetPicker({ sets, value, onChange, max = 1 }: {
                   ) : (
                     <>
                       <span className="text-[11px] font-bold uppercase tracking-wide text-muted pr-9">{t('sets.question1')}</span>
-                      {q?.imageUrl && <img src={q.imageUrl} alt={q.imageAlt ?? ''} className="w-full h-auto max-h-28 object-contain rounded-input" />}
+                      {q?.imageUrl && <Gif src={q.imageUrl} alt={q.imageAlt ?? ''} className="w-full h-auto max-h-28 object-contain rounded-input" />}
                       <span className="text-sm font-bold leading-snug">{q ? q.prompt : t('sets.noQuestions')}</span>
                       {q && (
                         <ol className="grid gap-1 list-none p-0 m-0">

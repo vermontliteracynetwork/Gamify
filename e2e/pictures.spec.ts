@@ -52,3 +52,21 @@ test('play: the question picture sits above the question and answer pictures bes
   await page.screenshot({ path: `test-results/pictures-play-${info.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0))).toBeLessThanOrEqual(1);
 });
+
+test('play: a blocked question picture shows a tidy picture box and the question stays readable', async ({ page }, info) => {
+  await page.route('**/blocked-by-school.png', (r) => r.abort());
+  await page.addInitScript(() => {
+    const sets = JSON.parse(localStorage.getItem('gamify:sets') ?? '[]');
+    for (const q of sets[0]?.questions ?? []) q.imageUrl = 'https://pictures.example.com/blocked-by-school.png';
+    localStorage.setItem('gamify:sets', JSON.stringify(sets));
+  });
+  await openSetup(page, '/games/question-tracker');
+  await page.getByRole('radio', { name: /^Picture pets/ }).click();
+  await finishSetup(page);
+  const dialog = page.getByRole('dialog');
+  const box = dialog.locator('[data-picture-missing]');
+  await expect(box).toBeVisible();
+  await expect(box).toHaveAttribute('aria-label', 'A blue sky');
+  await expect(dialog.getByRole('heading', { level: 2 })).toContainText('Which one is the cat?');
+  await page.screenshot({ path: `test-results/pictures-blocked-${info.project.name}.png` });
+});
