@@ -854,3 +854,4 @@ line that fits, and add each new preference the same turn she says it.
 - Covers (owner, 2026-12-06): a game with her new Classic art shows that art on its cover photo.
 - Power-up templates (owner, 2026-12-05/06): power-up spaces are circles the size of the player icons, with a note that a see-through background works in the game.
 - Question Tracker (owner, 2026-12-06): "never stored as star quiz": its id, saved data, links and files say question-tracker.
+- Board Game squares (owner, 2026-12-06): "Board game tiles should always be 1:1 and should never be resized." Her answer: the art is never stretched, squashed or cropped; each square keeps its 1:1 shape everywhere (squares may still get smaller on a longer board or a small screen so the whole board fits with no scrolling).

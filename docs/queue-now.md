@@ -1,84 +1,65 @@
-# The queue, in order (2026-12-05, late)
+# The queue now (2026-12-06)
 
-Full wording for every item is in `docs/queue.md` (numbers match).
-[x] = fixed on the branch, still needs review and a merge to main before it counts as done.
+Full wording for every item is in `docs/queue.md` (numbers match). "P" numbers are
+the items in section P of queue.md. Main is at 2426f04 (pull request #6, merged
+2026-12-06), and main's GitHub check on it was green.
 
-## 0. Fixed at once (your messages tonight)
-- [x] 306 How Will You Play? cards back to the larger size (every game with Share/Solo)
-- [x] 307 No "Who goes first?": Player 1 starts, then the other players in order
-- [x] 308 Every game defaults to 1 question per turn (Match Three, Farm Grow, Pinball changed from 2)
-- [x] 309 Four in a Row: the computer moves within 3 seconds
+## Done and on main
+- Homework and Create an Activity: 275-292, 296-298 (PR #6)
+- Your fixes at once: 306-309 (PR #6)
+- Developer Portal: 313-323, 329 (PR #6)
+- Marketing tab and email: 302, 324-328 (PR #6)
+- AI theme review: 330; Compare chart wording: 331 (PR #6)
+- Theme guides and custom art: 300, 303, 304 (PR #6)
+- Classic art from your zips: 310-312 (PR #6)
+- Power-up chart in the games: 228-230, 233-238, 240-248 (PR #2 and later)
+- Classic redesign and reviewer notes, section P: P204, P206, P208, P213, P217, P218, P220, P222, P224-P226, P229, P230, P235-P237, P239-P243 (P241, P242, P239 in PR #6)
+- Older items closed as replaced: 74, 90, 95, 137, 140, 141; 68 checked
 
-## 1. Homework and Create an Activity (working now, in this order)
-- [x] 275 Start date and end date, never "Due"
-- [x] 276 No "look at your teacher" screen on homework
-- [x] 277-279 Homework done screen: purple background, "YOU'VE COMPLETED YOUR HOMEWORK" (Grow Year, black capitals, animated), "Have another assignment?" and Join
-- [x] 280 Teacher picks how homework ends: question set or number of questions, accuracy %, a time, or game XP
-- [x] 281 The homework link is made once (no second code)
-- [x] 282 Loading animation while the link is made
-- [x] 283 A homework link joins by itself: loading, then Who's Playing
-- [x] 284 Names centered on Who's Playing
-- [x] 285 Games in even rows (2 and 2)
-- [x] 286 Tap a game, then Play; Pick a Theme only when the teacher gave choices
-- [x] 287 No Share or Solo on homework
-- [x] 288 Every game setting lives in Create an Activity
-- [x] 289 Student is Player 1 and picks a picture; the computer gets a leftover picture and a silly name
-- [x] 290 Teacher sets the computer level
-- [x] 291 Students never pick power-ups
-- [x] 292 "Additional settings" button, defaults first
-- [x] 296 Class page: Assignments tab becomes Homework
-- [x] 297 Remove sets assigned per student everywhere, for good
-- [x] 298 Homework must have a class; choice boards stay; a game for each student only inside choice boards
-
-## 2. Then
-- [x] 302 + 328 Email marketing designer and email campaigns in the Developer Portal
-- [x] 303 Theme guides recommend power-ups that look clearly different (advice only)
-- [x] 304 Automatic template border on custom-theme art; power-ups transparent or a black-bordered circle
-- [ ] 305 Power-up template spaces become circles, with the transparent-background note
-- [ ] 299 Confirm the Grow Year font license
-- [x] 300 Every game starts Music and Sound effects on Medium (done 2026-12-06: defaults are Medium; a unit test fails if any game file sets music or effects levels or a volume)
-- [ ] 301 Steady the slow-machine tests on GitHub
-- [x] 241 Game Show: iPad and computer only (done 2026-12-06: Game Show manifest says tablet and computer; the device check names it on a phone; e2e/device-check.spec.ts passes)
-- [x] 242 Upright iPad with 7-10 teams: scoreboard strip at the bottom (done 2026-12-06: shared ScoreRows puts 7-10 teams in two even rows (4+3, 5+5) with XP under each name so "Team 10" stays on one line; Game Show shows it under the board; Road Hop, Lunch Rush and Pinball keep their strip above the board, where it already sat, because their move buttons are at the bottom; browser-checked 7 and 10 teams at 820x1180 and 1440x900, no scrolling)
-- [x] 239 Tied teams in the results box in even rows (done 2026-12-06: tied winners sit in even rows, 2+2, 3+3, 5+5; browser-checked at 820x1180 and 1440x900 for 4, 6 and 10 ties; fixed the 6-tie case that fell to 2 columns on big screens)
-
-## 3. Classic art from your zips
-- [x] 310 Game Show: curtains background and radial question background into play (stripes card back already in). The yellow squiggle is ignored; the pale yellow stripes stay the card back (your answer) (done 2026-12-06: her curtains picture is the Classic background, edge to edge at every size as in her mockups; her radial burst is the Classic question background; a teacher-picked stage color or plain backgrounds still get the drawn studio; browser-checked at 1440x900, 1180x820 and 820x1180; Classic Art Director review still to run)
-- [x] 311 Board Game: same squares, arrow, flag and meadow already in play; fix pieces covering the arrow (P237) and the old path in the Theme Builder preview (P243) (done 2026-12-06: pieces at Start wait beside the Start square so the arrow always shows (P237), in play and in the Theme Builder preview; the preview already used the same path as play (P243 checked, no change needed); browser-checked 1440x900 and 820x1180)
-- [x] 312 Match Three: same 6 gems and 3 specials already in play with your rules; still to see every special go off and pass review. No stripes, ever. (done 2026-12-06: new e2e/match-three-specials.spec.ts plays real boards until the green gem, gold star and purple crystals are each made, taps each and keeps frames: the green gem cleared its column, the star cleared its 3 by 3 twice, the crystals cleared every orange square)
-
-## 4. Developer Portal
-- [x] 313 Daily Brief: a newspaper-style header on the dashboard (no tab)
-- [x] 314 Remove the eco agent tab
-- [x] 315 "Agents" (renamed), with one message box to every agent, like an operator
-- [x] 316 Affiliates moves under Money and growth
-- [x] 317 Remove the plan preview tab
-- [x] 318 Remove the astrology tab (its information is kept)
-- [x] 319 Remove the Theme Builder link
-- [x] 320 Drafts becomes "Forms and paperwork", a folder list
-- [x] 321 Access codes and beta plans move to Beta test or Coupons
-- [x] 322 New "Review" tab: public question sets and themes, auto-strike sections, Tell Gamify reports
-- [x] 323 One "Finances and Subscriptions" section (subscriptions, income forecast, books as sub-tabs)
-- [x] 329 New "Design" tab: every mockup for every game and shared part, plus the whole Brand Kit
-
-## 5. Marketing tab
-- [x] 324 Calendar shows each post's real shape; double-click opens it to edit fully, save and send back
-- [x] 325 Mockups in each platform's real frame; a much simpler, roomier look, run like a hired agency
-- [x] 326 Default post times and frequency (TikTok at least one video a day) for the one-week launch, beta and early-sale campaign
-- [x] 327 The adaptive marketing engine: organic and paid data from every platform, read by the team, reported daily and weekly
-
-## 6. AI theme review
-- [x] 330 Automatic pass/fail: design quality, inappropriate imagery or language, contrast and colors, art fills the space with no white space
-
-## 7. Reviewer notes and Classic redesign still open
-- [x] P235 Question Tracker message covers a star (done 2026-12-06: the sky keeps the cheer pill's spot clear, so no star sits under it)
-- [x] P236 Match Three Theme Builder preview and Play cards show old pictures (done 2026-12-06: the preview already showed her gems; the game card with no theme now shows her gems too)
-- P238 Bigger power-up cards on upright iPads (checked 2026-12-06 at 820x1180: the power-up card is already about three quarters of the screen width; no change made, tell us if it is a different card)
-- P202 All Classic assets for published games in the brand-kit style
-- P203 New Board Game cover
-- P205 Mockups to you before any preview or main link
-- P206 Leftover non-kit power-up art: recheck
+## Built, waiting on review
+- 332 Question Tracker is never stored as "star quiz" (on this branch, 7db11d8)
+- 305 Power-up template spaces are circles the size of the player icons, with the see-through note (on this branch, 7db11d8)
+- 299 Grow Year license: your "It's commercial use, all good." is recorded (on this branch, 7db11d8)
+- P203 Board Game cover in your art; Game Show and Match Three covers too (on this branch, 7db11d8)
+- P209, P210, P211, P214, P216 Color pieces, dark purple backs, scoreboard lights, eyedropper, portrait backgrounds (on main; review and your look)
+- P219 The yellow button reads "Play" (on main; the FAQ and a blog post still say "Play or share")
+- 133-136, 138, 139, 143, 144, 146, 147 Googler live screens, developer menu, setup, This device, set preview, Reports, Games buttons (on main)
+- 50, 52-54, 56-60, 62-67, 69-73, 75-77, 79-84, 86, 87, 89, 92-94 Public pages, portal and teacher pages from 2026-11-27 (on main)
 
 ## Waiting on you
-- Community theme guidelines; beta criteria; legal entity (LLC); affiliate decisions
-- Domain, then Google Workspace, Stripe and the other accounts (the marketing engine and email need these to read live data)
+- 301 (b) The GitHub setting that makes main require the green check. Part (a) is built: the tests were steadied and main was green on 2426f04; 10 runs in a row on a slow machine is not proven yet.
+- P212, P215 Your look at the Game Show card numbers and card back
+- P238 Did you mean a different power-up card? (the one checked already fills about three quarters of an upright iPad)
+- 55 The attorney reviews the photo release
+- 88 Database update 0019
+- 100 Approve the Quirky Capybaras theme
+- 103 Affiliate decisions
+- 148 Your final design and sound edits on each game
+- 181 The domain going live
+- Also: community theme guidelines; beta criteria; legal entity (LLC); domain, then Google Workspace, Stripe and the other accounts
+
+## In progress
+- 334 Board Game tiles always get an automatic border
+- 335 Board Game cover image as 4x3 cards
+
+## Not started
+- 333 Redo the Classic art for the games with new cover art (Game Show, Board Game, Match Three)
+- P202 Classic assets for the other published games (Game Show, Board Game, Match Three are done from your zips)
+- 293 More power-ups on the Board Game (now about one square in four)
+- 85, 102 The Figma-guided portal pass
+- 155 Game lengths of 8 to 12 minutes
+- 169, 173 Welcome animation and guided tour
+- 176 Live games when the WebSocket is blocked
+- 178 Device check tests the school network
+- 180 Tidy placeholder when a question picture is blocked
+
+## Partly built, still open
+- 227 One picture, one action: done in the chart games; Pinball, Lunch Rush and Farm Grow keep their own
+- 231 Pocket Watch gone from every game; the /brand Match Three mockup still shows one
+- 239 One name per Classic power-up: Pinball's Mystery Bottle and Cast and Catch's Message in a Bottle still use the mystery action
+- 232 The chart page itself (not code; not re-checked)
+- 152 Classes optional (not checked)
+- 154 Territory and Question Tracker deeper design pass
+
+## Standing rule
+- P205 Mockups to you before anything goes to a preview or main link

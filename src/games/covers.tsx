@@ -324,7 +324,7 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
             </span>
             {trail.map(([c, r], i) => (
               <span key={i} className="h-[86%] aspect-square self-center justify-self-center rounded-[22%] border-[0.18rem] border-[#1d1a33] overflow-hidden" data-cover-square
-                style={{ gridColumn: c + 2, gridRow: r + 1, background: `#fffaf0 center / cover url("${src(i)}")`, boxShadow: '0 0.18rem 0 #1d1a33', transform: `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }} />
+                style={{ gridColumn: c + 2, gridRow: r + 1, background: `#fffaf0 center / contain no-repeat url("${src(i)}")`, boxShadow: '0 0.18rem 0 #1d1a33', transform: `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }} />
             ))}
           </div>
           {/* The die rests on the grass beside the board, clear of the finish square (owner, 2026-11-26). */}
