@@ -59,7 +59,7 @@ export function ScoreRows({ players, now, piece, detail, scores = true, layout =
   const stripCols = players.length <= 6 ? players.length : Math.ceil(players.length / 2);
   const stackScore = strip && layout !== 'column';
   const rowList = 'flex flex-wrap justify-center gap-1.5 p-2';
-  const list = layout === 'column' ? 'grid grid-cols-1 gap-2 p-2.5' : layout === 'row' ? rowList
+  const list = layout === 'column' ? `grid grid-cols-1 ${dense ? 'gap-1 p-2' : 'gap-2 p-2.5'}` : layout === 'row' ? rowList
     : `flex flex-wrap justify-center lg:grid lg:grid-cols-1 gap-1.5 ${dense ? 'lg:gap-1 lg:p-2' : 'lg:gap-2 lg:p-3'}`;
   const liStrip = !strip || layout === 'column' ? '' : layout === 'row'
     ? '[flex-basis:calc((100%-(var(--strip-cols)-1)*0.375rem)/var(--strip-cols))]'

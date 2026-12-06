@@ -18,12 +18,16 @@ async function check(page: Page, what: string) {
     const scroll = document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0);
     // Every score row and the round box sit inside the screen, top to bottom.
     const out = [...(aside?.querySelectorAll('li') ?? []), ...document.querySelectorAll('.score-card')].some((el) => { const b = el.getBoundingClientRect(); return b.height > 0 && (b.top < -0.5 || b.bottom > window.innerHeight + 0.5); });
-    return { found: !!aside, under, cut, scroll, out };
+    // Bowling's frame boxes stay readable, never shrunk to fit (reviewer, 2026-12-06).
+    const boxes = [...document.querySelectorAll<HTMLElement>('[data-frame-box]')].filter((b) => b.getBoundingClientRect().width > 0);
+    const small = boxes.some((b) => b.getBoundingClientRect().width < 20 || (!b.textContent && parseFloat(getComputedStyle(b).fontSize) < 11));
+    return { found: !!aside, under, cut, scroll, out, small };
   });
   expect(r.found, `${what}: scores shown`).toBe(true);
   expect(r.under, `${what}: scores clear of the top buttons`).toBe(false);
   expect(r.cut, `${what}: every row whole`).toBe(false);
   expect(r.out, `${what}: every row inside the screen`).toBe(false);
+  expect(r.small, `${what}: frame boxes big enough to read`).toBe(false);
   // Not even 1px (reviewer, 2026-12-06: a 1px allowance hid a real overflow).
   expect(r.scroll, `${what}: no page scroll`).toBeLessThanOrEqual(0);
 }
