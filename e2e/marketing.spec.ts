@@ -43,7 +43,8 @@ test('Marketing: one request at a time in its frame, edit from the calendar, rhy
   // Posting rhythm: TikTok at least one video every day.
   await page.getByRole('tab', { name: 'Posting rhythm' }).click();
   await expect(page.getByText('At least 1 video every day (your rule).')).toBeVisible();
-  await expect(page.getByRole('table')).toContainText('Day 7');
+  // A table when it fits, one card a day when it does not (reviewer, 2026-12-06).
+  await expect(page.getByText('Day 7', { exact: true }).locator('visible=true').first()).toBeVisible();
   await page.screenshot({ path: `test-results/mkt-rhythm-${info.project.name}.png` });
 
   // Email: the 4 launch-week emails, blocks to reorder, a phone and computer preview.
