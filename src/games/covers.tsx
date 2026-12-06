@@ -304,23 +304,27 @@ function coverArt(gameId: string, base: string, theme?: GameTheme) {
       );
     case 'castle-quest': {
       // Her Classic art (owner, 2026-12-05/06; P203 "the board game cover needs
-      // to be redesigned to match the new standard"): her crayon meadow, her
-      // four crayon squares, her arrow Start and flag Finish, two of her round
-      // player icons waiting beside the arrow, and the die on the grass.
+      // to be redesigned to match the new standard"): her crayon meadow, and a
+      // board of 4 x 3 squares (owner, 2026-12-06: "Cover image for board game
+      // should be 4x3 cards") winding from her arrow Start to her flag Finish,
+      // every square with the automatic black border it wears in play (owner,
+      // 2026-12-06: "Board game places tiles should always have an auto boarder
+      // around them"). Two of her round player icons wait beside Start, never
+      // on its arrow (P237), and the die rests on the grass.
       const SQ = [1, 2, 3, 4].map((n) => `/classic/castle-quest/squares/square-${n}.webp`);
-      const path: [number, number][] = [...Array.from({ length: 7 }, (_, i) => [i, 0] as [number, number]), [6, 1], ...Array.from({ length: 7 }, (_, i) => [6 - i, 2] as [number, number]), [0, 3], ...Array.from({ length: 7 }, (_, i) => [i, 4] as [number, number])];
-      const src = (i: number) => (i === 0 ? '/classic/castle-quest/squares/start.webp' : i === path.length - 1 ? '/classic/castle-quest/squares/finish.webp' : SQ[i % 4]);
+      const trail: [number, number][] = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2], [3, 2]];
+      const src = (i: number) => (i === 0 ? '/classic/castle-quest/squares/start.webp' : i === trail.length - 1 ? '/classic/castle-quest/squares/finish.webp' : SQ[(i - 1) % 4]);
       return (
         <div className={base} style={{ background: `${PK.mint} url(/classic/castle-quest/meadow.webp) center / cover` }} aria-hidden="true">
-          <div className={BOARD_BOX}>
-            {path.map(([c, r], i) => (
-              <img key={i} src={src(i)} alt="" draggable="false" className="absolute object-contain"
-                style={{ left: `${(4 + c * 10.4) / 0.8}%`, top: `${(10.5 + r * 9) / 0.64}%`, width: `${8.6 / 0.8}%`, height: `${7.4 / 0.64}%` }} />
-            ))}
-            {/* Two round player icons wait just above the Start arrow, never on it (P237). */}
-            {[0, 1].map((k) => (
-              <img key={`p${k}`} src={CLASSIC_TEAM_ART[k]} alt="" draggable="false" className="absolute w-[7.5%] aspect-square rounded-full border-[0.14rem] border-[#1d1a33] bg-[#fffaf0]"
-                style={{ left: `${2 + k * 8.5}%`, top: '5%', boxShadow: '0 0.12rem 0 #1d1a33' }} />
+          <div className={`${BOARD_BOX} grid gap-[4%] p-[2%]`} style={{ gridTemplateColumns: '0.5fr repeat(4, 1fr)', gridTemplateRows: 'repeat(3, 1fr)' }}>
+            <span className="flex flex-col items-center justify-center gap-[8%]" style={{ gridColumn: 1, gridRow: 1 }}>
+              {[0, 1].map((k) => (
+                <img key={k} src={CLASSIC_TEAM_ART[k]} alt="" draggable="false" className="w-full aspect-square rounded-full border-[0.14rem] border-[#1d1a33] bg-[#fffaf0]" style={{ boxShadow: '0 0.12rem 0 #1d1a33' }} />
+              ))}
+            </span>
+            {trail.map(([c, r], i) => (
+              <span key={i} className="rounded-[22%] border-[0.18rem] border-[#1d1a33] overflow-hidden" data-cover-square
+                style={{ gridColumn: c + 2, gridRow: r + 1, background: `#fffaf0 center / cover url("${src(i)}")`, boxShadow: '0 0.18rem 0 #1d1a33', transform: `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }} />
             ))}
           </div>
           {/* The die rests on the grass beside the board, clear of the finish square (owner, 2026-11-26). */}
