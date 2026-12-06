@@ -16,23 +16,29 @@ the items in section P of queue.md. Main is at 2426f04 (pull request #6, merged
 - Classic redesign and reviewer notes, section P: P204, P206, P208, P213, P217, P218, P220, P222, P224-P226, P229, P230, P235-P237, P239-P243 (P241, P242, P239 in PR #6)
 - Older items closed as replaced: 74, 90, 95, 137, 140, 141; 68 checked
 
+## Reviewed PASS on this branch (2026-12-06, going to main in this push)
+Quality Reviewer and Classic Art Director, after fixes, on real screenshots at 1440x900, 1180x820, 1190x540 and 820x1180:
+- 332 Question Tracker is never stored as "star quiz" (old addresses, saved settings and storage move over)
+- 333, P203 Covers in her Classic art: Game Show, Board Game, Match Three, Question Tracker, plus Four in a Row and Bowling with her player icons
+- 334, 335 Board Game squares wear the automatic border; the cover is 4 x 3 squares with direction marks
+- 305 Power-up template spaces are circles, with the see-through note on the page, the PDF and the guide (the PDF shrinks text to fit, never cuts it)
+- 180 A blocked question picture shows one tidy dashed picture box and the words stay readable
+- 209, 210 Scoreboard back color piece in every scoreboard game (Board Game added) and its purple preview back
+- 211 Scoreboard lights inside the purple band, all the way round
+- 212, 215 Game Show card backs and lifted numbers in play
+- 219 The yellow button reads "Play"
+- 222, 224, 225, 226 Match Three specials (now on a Paper disc with a Lemon ring so they stand out; guess, to confirm) and the Windowpane
+- 229 Results with 5 or more tied; 230 power-up cards
+- Theme guide Classic examples now show her real art for every piece, at its real shape; how-to screenshots retaken in her art (the Question Tracker ones were missing since the rename)
+- 299 Grow Year license recorded
+
 ## Built, waiting on review
-- 332 Question Tracker is never stored as "star quiz" (on this branch, 7db11d8)
-- 333 Covers in her Classic art for Game Show, Board Game, Match Three
-- 334 Board Game squares always wear the automatic border
-- 335 Board Game cover as 4 x 3 squares
-- 293 More Board Game power-ups: about one square in three (was one in four; guess, to confirm)
-- 336 Board Game tiles always 1:1, never resized: the art is never stretched, squashed or cropped (on this branch)
-- 305 Power-up template spaces are circles the size of the player icons, with the see-through note (on this branch, 7db11d8)
-- 299 Grow Year license: your "It's commercial use, all good." is recorded (on this branch, 7db11d8)
-- P203 Board Game cover in your art; Game Show and Match Three covers too (on this branch, 7db11d8)
-- P209, P210, P211, P214, P216 Color pieces, dark purple backs, scoreboard lights, eyedropper, portrait backgrounds (on main; review and your look)
-- P219 The yellow button reads "Play" (on main; the FAQ and a blog post still say "Play or share")
+- 293 More Board Game power-ups: about one square in three (guess, to confirm)
+- 336 Board Game tiles always 1:1, never resized (the e2e check passes; no reviewer pass on its own yet)
+- 231, 219 notes: text fixes (FAQ and blog say "tap Play")
+- P209, P210, P211, P214, P216 on main; your look
 - 133-136, 138, 139, 143, 144, 146, 147 Googler live screens, developer menu, setup, This device, set preview, Reports, Games buttons (on main)
 - 50, 52-54, 56-60, 62-67, 69-73, 75-77, 79-84, 86, 87, 89, 92-94 Public pages, portal and teacher pages from 2026-11-27 (on main)
-
-- 180 A blocked question picture shows a tidy dashed picture box and the words stay readable, in every game that shows question pictures (e2e: pictures.spec.ts)
-- Art Director fixes (2026-12-06): Board Game cover with even gaps, direction marks and bigger player icons; one ink outline on the Match Three cover; Question Tracker cover star inside the frame; Four in a Row and Bowling covers use your player icons; theme guide Classic examples show your real art; Game Show scoreboard lights inside the purple band; Board Game preview scoreboard back; Match Three specials on a Lemon disc so they stand out (guess, to confirm)
 
 ## Waiting on you
 - Game Show on an upright iPad: your whole stage at the top (your 216 rule), or the zoomed curtains? (Art Director)
@@ -56,8 +62,8 @@ the items in section P of queue.md. Main is at 2426f04 (pull request #6, merged
 - 178 Device check tests the school network
 
 ## Partly built, still open
+- 216 Game Show on an upright iPad: both reviewers failed the zoomed curtains; the code notes your approval of them (2026-12-05), so it waits on your answer
 - 220 Question Tracker on an upright iPad: earned items are small and crowd a thin strip at the top (Art Director FAIL); needs the question card shortened on portrait
-- Older start-screen screenshots in the Game Show, Board Game and Match Three how-to guides still show the old boards
 - 227 One picture, one action: done in the chart games; Pinball, Lunch Rush and Farm Grow keep their own
 - 239 One name per Classic power-up: Pinball's Mystery Bottle and Cast and Catch's Message in a Bottle still use the mystery action
 - 232 The chart page itself (not code; not re-checked)
