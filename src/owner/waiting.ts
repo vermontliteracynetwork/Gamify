@@ -9,9 +9,6 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
-  { id: 'supabase-0022', kind: 'setup', added: '2026-12-06', urgent: true, title: 'Run database update 0022 so homework links carry the teacher\'s settings',
-    why: 'Homework is now made in Create an Activity with a start date, an end date, how the game ends, the computer level and every game setting. On a student\'s own device those choices come from the cloud, so the game codes table needs two new columns (start date and settings). Until 0022 runs, a homework link still opens and plays, but on other devices it uses the game\'s default settings and opens at once instead of on the start date.',
-    how: 'Supabase, SQL Editor: run supabase/migrations/0022_homework_plan.sql (safe to run twice).' },
   { id: 'double-star-slam', kind: 'decide', added: '2026-12-05', title: 'Later: the Double Star slam animation',
     why: 'You described it (2026-12-05): your XP shows, a copy appears beside it, they slam together, flash to the total, then tick up. You said "no slam yet. just add to my do to for the future". It is built and parked (DoubleSlam in src/engine/PowerShows.tsx), not used in any game.',
     how: 'When you want it, say "turn on the slam" and which games get it (Game Show only, or every game with a Double Star).' },
