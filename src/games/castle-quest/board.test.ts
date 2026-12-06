@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canDeal, layout, PATTERNS, placePowers, POWERS, spaceKinds, tornadoSpots, TRAIL_SPACES, type DealCtx, type PatternId } from './board';
+import { canDeal, layout, PATTERNS, placePowers, POWERS, startNook, spaceKinds, tornadoSpots, TRAIL_SPACES, type DealCtx, type PatternId } from './board';
 
 const seeded = (s = 1) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
@@ -70,6 +70,18 @@ describe('Board Game board', () => {
       expect(out[3]).toBe(20);
       [0, 1, 2].forEach((i) => expect(out[i]).not.toBe(pos[i]));
       expect(new Set(out.slice(0, 3)).size).toBe(3);
+    }
+  });
+});
+
+describe('startNook', () => {
+  it('finds an empty side of Start inside the board, never a path square', () => {
+    for (const [w, h] of [[1440, 900], [820, 1180], [1180, 820], [1190, 540]] as const) for (const n of [20, 30, 40]) {
+      const L = layout(n, w, h);
+      const { dx, dy } = startNook(L);
+      const x = L.cells[0].x + dx, y = L.cells[0].y + dy;
+      expect(Math.abs(dx) + Math.abs(dy)).toBe(1);
+      if (x >= 0 && y >= 0 && x < L.cols && y < L.rows) expect(L.cells.some((c) => c.x === x && c.y === y)).toBe(false);
     }
   });
 });

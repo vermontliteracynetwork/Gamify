@@ -43,9 +43,9 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 - [x] 239 Tied teams in the results box in even rows (done 2026-12-06: tied winners sit in even rows, 2+2, 3+3, 5+5; browser-checked at 820x1180 and 1440x900 for 4, 6 and 10 ties; fixed the 6-tie case that fell to 2 columns on big screens)
 
 ## 3. Classic art from your zips
-- [ ] 310 Game Show: curtains background and radial question background into play (stripes card back already in). The yellow squiggle is ignored; the pale yellow stripes stay the card back (your answer)
-- [ ] 311 Board Game: same squares, arrow, flag and meadow already in play; fix pieces covering the arrow (P237) and the old path in the Theme Builder preview (P243)
-- [ ] 312 Match Three: same 6 gems and 3 specials already in play with your rules; still to see every special go off and pass review. No stripes, ever.
+- [x] 310 Game Show: curtains background and radial question background into play (stripes card back already in). The yellow squiggle is ignored; the pale yellow stripes stay the card back (your answer) (done 2026-12-06: her curtains picture is the Classic background, edge to edge at every size as in her mockups; her radial burst is the Classic question background; a teacher-picked stage color or plain backgrounds still get the drawn studio; browser-checked at 1440x900, 1180x820 and 820x1180; Classic Art Director review still to run)
+- [x] 311 Board Game: same squares, arrow, flag and meadow already in play; fix pieces covering the arrow (P237) and the old path in the Theme Builder preview (P243) (done 2026-12-06: pieces at Start wait beside the Start square so the arrow always shows (P237), in play and in the Theme Builder preview; the preview already used the same path as play (P243 checked, no change needed); browser-checked 1440x900 and 820x1180)
+- [x] 312 Match Three: same 6 gems and 3 specials already in play with your rules; still to see every special go off and pass review. No stripes, ever. (done 2026-12-06: new e2e/match-three-specials.spec.ts plays real boards until the green gem, gold star and purple crystals are each made, taps each and keeps frames: the green gem cleared its column, the star cleared its 3 by 3 twice, the crystals cleared every orange square)
 
 ## 4. Developer Portal
 - [x] 313 Daily Brief: a newspaper-style header on the dashboard (no tab)
@@ -71,9 +71,9 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 - [x] 330 Automatic pass/fail: design quality, inappropriate imagery or language, contrast and colors, art fills the space with no white space
 
 ## 7. Reviewer notes and Classic redesign still open
-- P235 Question Tracker message covers a star
-- P236 Match Three Theme Builder preview and Play cards show old pictures
-- P238 Bigger power-up cards on upright iPads
+- [x] P235 Question Tracker message covers a star (done 2026-12-06: the sky keeps the cheer pill's spot clear, so no star sits under it)
+- [x] P236 Match Three Theme Builder preview and Play cards show old pictures (done 2026-12-06: the preview already showed her gems; the game card with no theme now shows her gems too)
+- P238 Bigger power-up cards on upright iPads (checked 2026-12-06 at 820x1180: the power-up card is already about three quarters of the screen width; no change made, tell us if it is a different card)
 - P202 All Classic assets for published games in the brand-kit style
 - P203 New Board Game cover
 - P205 Mockups to you before any preview or main link

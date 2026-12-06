@@ -38,11 +38,22 @@ import { getLive } from '../../live/session';
 
 const SKY_GROUND = { style: {} };
 
-function useTopStrip() {
-  const read = () => [{ l: 0, t: 0, r: 100, b: Math.min(20, (4.25 * parseFloat(getComputedStyle(document.documentElement).fontSize) / Math.max(1, window.innerHeight)) * 100) }];
+function useTopStrip(live = false) {
+  // The top buttons, and the cheer pill's spot at the bottom (reviewer P235,
+  // 2026-12-05: the message covered a star), so no star sits under either.
+  const read = () => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const H = Math.max(1, window.innerHeight), W = Math.max(1, window.innerWidth);
+    const lift = live ? 4.5 * rem : Math.max(rem, H * 0.03);
+    const half = Math.min(32, ((12 * rem) / W) * 100);
+    return [
+      { l: 0, t: 0, r: 100, b: Math.min(20, ((4.25 * rem) / H) * 100) },
+      { l: 50 - half, t: Math.max(55, 100 - ((lift + 4.75 * rem) / H) * 100), r: 50 + half, b: 100 },
+    ];
+  };
   const [strip, setStrip] = useState(read);
   useEffect(() => {
-    const on = () => setStrip((was) => { const now = read(); return Math.abs(now[0].b - was[0].b) > 0.5 ? now : was; });
+    const on = () => setStrip((was) => { const now = read(); return Math.abs(now[0].b - was[0].b) > 0.5 || Math.abs(now[1].t - was[1].t) > 0.5 || Math.abs(now[1].l - was[1].l) > 0.5 ? now : was; });
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
   }, []);
@@ -126,7 +137,7 @@ export default function StarQuiz() {
   }
 
   // Items never sit under the logo or the top buttons (the strip is about 4rem).
-  const topStrip = useTopStrip();
+  const topStrip = useTopStrip(myLive);
   return (
     <ThemedPage theme={theme} menu={phase !== 'play' && phase !== 'end'}>
     <main className={phase === 'play' || phase === 'end' ? '!p-0' : 'w-full px-4 sm:px-6 pt-6 pb-6'}>

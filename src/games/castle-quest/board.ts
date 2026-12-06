@@ -226,3 +226,18 @@ export function tornadoSpots(pos: number[], lifted: boolean[], finish: number, r
   return pos.map((p, i) => { if (!lifted[i]) return p; const s = spots[who.indexOf(i)]; return s === p ? Math.min(finish - 1, s + 1) : s; });
 }
 
+
+// Where pieces wait at Start (reviewer P237, 2026-12-05: pieces covered the
+// Start arrow): the first empty side of the Start square inside the board,
+// above it first, so the arrow always shows. Returns the step from the Start
+// square's center, in squares.
+export function startNook(L: Layout): { dx: number; dy: number } {
+  const s = L.cells[0];
+  if (!s) return { dx: 0, dy: 0 };
+  const taken = new Set(L.cells.map((c) => `${c.x},${c.y}`));
+  for (const [dx, dy] of [[0, -1], [-1, 0], [0, 1], [1, 0]]) {
+    const x = s.x + dx, y = s.y + dy;
+    if (x >= 0 && y >= 0 && x < L.cols && y < L.rows && !taken.has(`${x},${y}`)) return { dx, dy };
+  }
+  return { dx: 0, dy: -1 };
+}
