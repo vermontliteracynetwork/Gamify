@@ -6,13 +6,13 @@ import { finishSetup, noPowerUps, openSetup, showSetting } from './setup';
 // upright iPad and a short laptop window. The game screen never scrolls, the
 // rows never slide under the top buttons, and every row shows whole.
 const GAMES = ['game-show', 'road-hop', 'lunch-rush', 'pinball', 'castle-quest', 'bowling'];
-const SIZES = [[820, 1180], [1190, 540]] as const;
+const SIZES = [[820, 1180], [1180, 820], [1190, 540], [1440, 900]] as const;
 
 async function check(page: Page, what: string) {
   const r = await page.evaluate(() => {
     const aside = document.querySelector('aside[aria-label]') as HTMLElement | null;
     const box = aside?.getBoundingClientRect();
-    const tops = [...document.querySelectorAll('button')].filter((b) => /Close the game|Full screen|Settings/.test(b.getAttribute('aria-label') ?? '')).map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.top < 120);
+    const tops = [...document.querySelectorAll('button')].filter((b) => /Close the game|Full screen|Settings|Tips|Report/.test(b.getAttribute('aria-label') ?? '')).map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.top < 120);
     const under = !!box && tops.some((b) => b.left < box.right && b.right > box.left && b.top < box.bottom && b.bottom > box.top);
     const cut = [...(aside?.querySelectorAll('li') ?? [])].some((li) => li.scrollWidth > li.clientWidth + 2);
     const scroll = document.documentElement.scrollHeight - window.innerHeight - (document.getElementById('teacher-footer')?.getBoundingClientRect().height ?? 0);

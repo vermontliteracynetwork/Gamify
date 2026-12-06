@@ -512,7 +512,8 @@ export default function Pinball() {
                 </AnimatePresence>
               </div>
             </section>
-            <div className="order-first lg:order-none lg:w-[260px] lg:shrink-0 min-w-0 grid gap-3">
+            {/* Starts under the top buttons (reviewer, 2026-12-06: on iPad landscape the Hint button sat on Team 1). */}
+            <div className="order-first lg:order-none lg:w-[260px] lg:shrink-0 min-w-0 grid gap-3 content-start lg:pt-[4rem]">
               <ScoreBoard turns={turns} playing={phase === 'play'} round={`${round}/${setup.rounds}`} roundLabel={t('pb.roundWord')} />
               {/* Held power-ups, right under the scores (teacher, 2026-10-31). */}
               {/* One tray on every screen size, so a power-up card never opens twice. */}
