@@ -46,6 +46,21 @@ test('Marketing: one request at a time in its frame, edit from the calendar, rhy
   await expect(page.getByRole('table')).toContainText('Day 7');
   await page.screenshot({ path: `test-results/mkt-rhythm-${info.project.name}.png` });
 
+  // Email: the 4 launch-week emails, blocks to reorder, a phone and computer preview.
+  await page.getByRole('tab', { name: 'Email' }).click();
+  const emails = page.getByRole('navigation', { name: 'Emails' }).getByRole('button');
+  await expect(emails).toHaveCount(4);
+  const subject = page.getByLabel('Subject', { exact: true });
+  await subject.fill('Gamify is here for every K-12 class');
+  await expect(page.frameLocator('iframe[title="Email preview"]').getByText('Unsubscribe')).toBeVisible();
+  const blocks = page.getByRole('list', { name: 'Blocks in this email' }).getByRole('listitem');
+  const firstKind = await blocks.first().locator('span.uppercase').textContent();
+  await blocks.first().getByRole('button', { name: 'Move down' }).click();
+  await expect(blocks.nth(1).locator('span.uppercase')).toHaveText(firstKind ?? '');
+  await page.screenshot({ path: `test-results/mkt-email-${info.project.name}.png` });
+  await page.getByRole('radio', { name: 'Computer' }).click();
+  await page.screenshot({ path: `test-results/mkt-email-computer-${info.project.name}.png` });
+
   await page.getByRole('tab', { name: 'Reports' }).click();
   await expect(page.getByRole('region', { name: 'Daily report' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Weekly report' })).toBeVisible();

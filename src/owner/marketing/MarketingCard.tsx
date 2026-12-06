@@ -12,6 +12,7 @@ import { ACTIVITY, CAMPAIGNS, PLATFORMS, POSTS, shownStatus, teamExport, type De
 import { publishState, withEdits, withMoves, type Edits, type Moves } from './autopost';
 import VisualPlanner, { Publishing, StateTag } from './VisualPlanner';
 import PlatformFrame from './PlatformFrame';
+import EmailDesigner from './EmailDesigner';
 import { DEFAULT_RHYTHM, LAUNCH_WEEK, rhythmWith, type Rhythm, type RhythmEdits } from './rhythm';
 import { buildReport, dailyRange, weeklyRange, type Report } from './reports';
 
@@ -23,7 +24,7 @@ import { buildReport, dailyRange, weeklyRange, type Report } from './reports';
 // sharing posts with me for approval"): one request at a time, each post in
 // the frame it will have on the platform. Her decisions, moves, edits, rhythm
 // and ideas save with her settings; "Copy for the team" hands them on.
-type View = 'ok' | 'calendar' | 'rhythm' | 'reports' | 'campaigns' | 'publishing' | 'team';
+type View = 'ok' | 'calendar' | 'rhythm' | 'email' | 'reports' | 'campaigns' | 'publishing' | 'team';
 const DECISIONS_KEY = 'marketing-decisions';
 const IDEAS_KEY = 'marketing-ideas';
 const MOVES_KEY = 'marketing-moves';
@@ -90,6 +91,7 @@ export default function MarketingCard() {
     { id: 'ok', label: t('mkt.tab.ok') },
     { id: 'calendar', label: t('mkt.tab.calendar') },
     { id: 'rhythm', label: t('mkt.tab.rhythm') },
+    { id: 'email', label: t('mkt.tab.email') },
     { id: 'reports', label: t('mkt.tab.reports') },
     { id: 'campaigns', label: t('mkt.tab.campaigns') },
     { id: 'publishing', label: t('mkt.tab.publishing') },
@@ -127,6 +129,7 @@ export default function MarketingCard() {
       {view === 'ok' && <ForYourOk posts={waiting} onDecide={decide} onEdit={(id) => setOpen({ id, edit: true })} />}
       {view === 'calendar' && <VisualPlanner posts={posts} decisions={decisions} connected={connected} onMove={(id, d) => void move(id, d)} onOpen={(p) => setOpen({ id: p.id, edit: false })} onEdit={(p) => setOpen({ id: p.id, edit: true })} />}
       {view === 'rhythm' && <RhythmView edits={savedRhythm ?? {}} onSave={async (next) => { await data.setSetting(RHYTHM_KEY, next); reloadRhythm(); }} />}
+      {view === 'email' && <EmailDesigner />}
       {view === 'reports' && <Reports posts={posts} />}
       {view === 'publishing' && <Publishing posts={posts} decisions={decisions} connected={connected} onOpen={(p) => setOpen({ id: p.id, edit: false })} />}
       {view === 'campaigns' && <Campaigns posts={posts} decisions={decisions} />}

@@ -9,6 +9,9 @@ import { repoFile } from './repo';
 export interface WaitingItem { id: string; title: string; why: string; how: string; added: string; kind: 'setup' | 'money' | 'legal' | 'people' | 'decide'; urgent?: boolean }
 
 export const WAITING: WaitingItem[] = [
+  { id: 'email-resend', kind: 'setup', added: '2026-12-06', title: 'Set up email sending (Resend) for the marketing emails',
+    why: 'The email designer and the four launch-week emails are on /owner, Marketing, Email. To send them (and a test to you), the server needs a Resend account sending from a side address on the Gamify domain, plus a business mailing address for the footer (the law, CAN-SPAM, requires one; a PO box works).',
+    how: 'After the domain is bought: make a free Resend account, add a side address such as hello@news.learngamify.com and the DNS records it shows, then tell Claude; the Resend key is asked through the secure form, never in chat. Also send the mailing address to use.' },
   { id: 'theme-image-ai', kind: 'money', added: '2026-12-06', title: 'Turn on the image AI check for public themes',
     why: 'The automatic theme check now reads words, colors, white space, washed-out and blurry pictures (queue 330). Spotting inappropriate imagery (violence, sexual content, hate symbols, brands and characters) needs an image AI on the server, which costs a little per picture. Until then every photo is held for you and drawings pass on the other checks.',
     how: 'Say yes and which key to use (the OpenRouter key in Vercel, if you add it for the CEO Agent, works; or an Anthropic API key). Claude asks for it through the secure form, never in chat, then builds the server check.' },
