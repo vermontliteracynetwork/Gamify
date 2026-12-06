@@ -25,3 +25,13 @@ describe('settings', () => {
   it('settings saved on the old 0-5 scale start on Medium, Off stays Off', () => expect(withDefaults({ effects: 5, music: 0 })).toMatchObject({ effects: 2, music: 0, soundScale: 3 }));
   it('saved tools merge with new tool defaults', () => expect(withDefaults({ tools: { calculator: false } as never }).tools).toMatchObject({ calculator: false, listen: true, timesTable: false }));
 });
+
+// Every game starts Music and Sound effects on Medium (owner, 2026-12-05,
+// queue 300): no game sets its own level or its own volume.
+describe('no game overrides the sound levels', () => {
+  it('no game file sets music or effects levels, or a volume of its own', async () => {
+    const files = import.meta.glob('../games/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    const bad = Object.entries(files).filter(([f, src]) => !f.includes('.test.') && /\b(music|effects)\s*:\s*[0-3]\b|\.volume\s*=/.test(src)).map(([f]) => f);
+    expect(bad).toEqual([]);
+  });
+});

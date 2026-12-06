@@ -37,6 +37,7 @@ import { COLS, cpuMove, drop, emptyBoard, isFull, ROWS, winningLine, type Board 
 import { ScoreRows } from '../../engine/ScoreBoard';
 import { GAME_SONGS, useGameMusic } from '../../engine/music';
 import Title from '../../ui/Title';
+import FramedArt from '../../theme/FramedArt';
 
 
 type Phase = 'welcome' | 'theme' | 'setup' | 'waiting' | 'joining' | 'play' | 'end';
@@ -255,7 +256,9 @@ export default function FourInARow() {
       discs.length >= 2 || classicPiece ? (
         // The whole piece shows, never cropped to a circle (teacher, 2026-11-06).
         <span className="flex items-center justify-center" style={{ width: size, height: size }}>
-          <img src={discs.length >= 2 ? discs[picks[who - 1]]?.image : PLAYER_ICONS[ci % PLAYER_ICONS.length]} alt="" className="w-full h-full object-contain" draggable="false" />
+          {discs.length >= 2 && discs[picks[who - 1]]?.image
+            ? <FramedArt src={discs[picks[who - 1]].image} size="100%" />
+            : <img src={PLAYER_ICONS[ci % PLAYER_ICONS.length]} alt="" className="w-full h-full object-contain" draggable="false" />}
         </span>
       ) :
       <span className="rounded-full border-bold border-border flex items-center justify-center" style={{ width: size, height: size, ...pieceFill(theme, `piece-${who}`, TEAM_COLORS[p?.colorIndex ?? 0]) }}>

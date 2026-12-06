@@ -33,14 +33,14 @@ Full wording for every item is in `docs/queue.md` (numbers match).
 ## 2. Then
 - [x] 302 + 328 Email marketing designer and email campaigns in the Developer Portal
 - [x] 303 Theme guides recommend power-ups that look clearly different (advice only)
-- [ ] 304 Automatic template border on custom-theme art; power-ups transparent or a black-bordered circle
+- [x] 304 Automatic template border on custom-theme art; power-ups transparent or a black-bordered circle
 - [ ] 305 Power-up template spaces become circles, with the transparent-background note
 - [ ] 299 Confirm the Grow Year font license
-- [ ] 300 Every game starts Music and Sound effects on Medium
+- [x] 300 Every game starts Music and Sound effects on Medium (done 2026-12-06: defaults are Medium; a unit test fails if any game file sets music or effects levels or a volume)
 - [ ] 301 Steady the slow-machine tests on GitHub
-- [ ] 241 Game Show: iPad and computer only
-- [ ] 242 Upright iPad with 7-10 teams: scoreboard strip at the bottom
-- [ ] 239 Tied teams in the results box in even rows
+- [x] 241 Game Show: iPad and computer only (done 2026-12-06: Game Show manifest says tablet and computer; the device check names it on a phone; e2e/device-check.spec.ts passes)
+- [x] 242 Upright iPad with 7-10 teams: scoreboard strip at the bottom (done 2026-12-06: shared ScoreRows puts 7-10 teams in two even rows (4+3, 5+5) with XP under each name so "Team 10" stays on one line; Game Show shows it under the board; Road Hop, Lunch Rush and Pinball keep their strip above the board, where it already sat, because their move buttons are at the bottom; browser-checked 7 and 10 teams at 820x1180 and 1440x900, no scrolling)
+- [x] 239 Tied teams in the results box in even rows (done 2026-12-06: tied winners sit in even rows, 2+2, 3+3, 5+5; browser-checked at 820x1180 and 1440x900 for 4, 6 and 10 ties; fixed the 6-tie case that fell to 2 columns on big screens)
 
 ## 3. Classic art from your zips
 - [ ] 310 Game Show: curtains background and radial question background into play (stripes card back already in). The yellow squiggle is ignored; the pale yellow stripes stay the card back (your answer)

@@ -39,3 +39,12 @@ describe('Classic colors pass the contrast check in every game', () => {
     expect(GAMES.map((g) => [g.id, lowContrast(classicTheme(g.id))]).filter(([, x]) => x)).toEqual([]);
   });
 });
+
+describe('automatic border on custom art (queue 304)', () => {
+  it('knows a solid picture edge from a see-through one', async () => {
+    const { edgeIsSolid } = await import('./FramedArt');
+    const img = (alphaEdge: number) => { const w = 8, a = new Uint8ClampedArray(w * w * 4); for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const edge = x === 0 || y === 0 || x === w - 1 || y === w - 1; a[(y * w + x) * 4 + 3] = edge ? alphaEdge : 255; } return a; };
+    expect(edgeIsSolid(img(255), 8, 8)).toBe(true);
+    expect(edgeIsSolid(img(0), 8, 8)).toBe(false);
+  });
+});

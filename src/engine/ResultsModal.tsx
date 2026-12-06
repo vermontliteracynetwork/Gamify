@@ -80,6 +80,10 @@ function GameReview({ onDone }: { onDone: () => void }) {
 // icon (no circle, no podium, no stat chips) in THE turn glow, the spinning
 // sun rays and the breathing halo; a tie shows each winner. Solo games show a
 // star.
+// Tied teams split into even rows (2 and 2, 5 and 5), like the power-up
+// cards (queue 239, from "3 and 3, never 5 and 1").
+export const winnerCols = (n: number) => (n <= 3 ? n : Math.ceil(n / 2));
+
 function WinnerStage({ winners }: { winners?: { name: string; colorIndex: number; art?: string }[] }) {
   const { settings } = useSettings();
   const still = settings.motion === 'still';
@@ -88,11 +92,13 @@ function WinnerStage({ winners }: { winners?: { name: string; colorIndex: number
   // and the icons step down by how many tied, never below 60px.
   const n = list?.length ?? 1;
   const size = n <= 2 ? 150 : n <= 4 ? 96 : n <= 6 ? 76 : 60;
+  const cols = winnerCols(n);
+  const GAP = 12;
   return (
     <div className="relative w-full mx-auto min-h-[15rem] py-2 select-none overflow-hidden grid place-items-center" aria-hidden="true">
       <span className="turn-rays absolute left-1/2 top-1/2 w-[26rem] h-[26rem] -ml-[13rem] -mt-[13rem] rounded-full pointer-events-none" />
       <span className="turn-halo absolute left-1/2 top-1/2 w-[17rem] h-[17rem] -ml-[8.5rem] -mt-[8.5rem] rounded-full pointer-events-none" />
-      <div className="relative flex flex-wrap justify-center gap-3 max-w-full px-2">
+      <div className="relative flex flex-wrap justify-center max-w-full" style={{ width: cols * size + (cols - 1) * GAP + 2, gap: GAP }} data-cols={cols}>
         {(list ?? [null]).map((w, i) => (
           <motion.span key={i} className="grid place-items-center shrink-0"
             animate={still ? undefined : { y: [0, -8, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}>

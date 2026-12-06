@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { Crown, Fish, Flower, Heart, Leaf, Lightning, Moon, Rocket, Star, Sun, type Icon } from '@phosphor-icons/react';
 import { TEAM_COLORS } from './turns';
+import FramedArt from '../theme/FramedArt';
 
 // Every team has a color AND an icon, so young students find their team
 // without reading and color is never the only cue.
@@ -23,7 +24,10 @@ export const PLAYER_ICONS = CLASSIC_TEAM_ART;
 
 export function TeamBadge({ colorIndex, size = 36 }: { colorIndex: number; size?: number }) {
   const Icon = TEAM_ICONS[colorIndex % TEAM_ICONS.length];
-  const art = useContext(TeamArt)[colorIndex % TEAM_ICONS.length] ?? CLASSIC_TEAM_ART[colorIndex % CLASSIC_TEAM_ART.length];
+  const own = useContext(TeamArt)[colorIndex % TEAM_ICONS.length];
+  // A theme's own player icon gets the template's border (queue 304).
+  if (own) return <FramedArt src={own} size={size} className="max-w-full max-h-full" />;
+  const art = CLASSIC_TEAM_ART[colorIndex % CLASSIC_TEAM_ART.length];
   if (art) return <img src={art} alt="" aria-hidden="true" className="shrink-0 object-contain max-w-full max-h-full aspect-square" style={{ width: size, height: size }} />;
   return (
     <span
